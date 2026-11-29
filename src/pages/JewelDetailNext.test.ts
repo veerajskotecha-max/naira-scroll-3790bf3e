@@ -209,6 +209,16 @@ describe("redesigned product page", () => {
     expect(back).toMatch(/navigate\("\/jewellery"\)/);
   });
 
+  it("shows the history back action on phones too, not only in the laptop breadcrumb", () => {
+    // The laptop-only button left phone shoppers without a visible way back
+    // to their filtered grid and its restored scroll position.
+    const phone = code.match(/<div className="px-4 pt-\[107px\] md:hidden">[\s\S]*?<\/div>/)?.[0] ?? "";
+    expect(phone).toContain("onClick={goBack}");
+    expect(phone).toContain("Back to previous page");
+    expect(phone).toContain("<ArrowLeft");
+    expect(code.indexOf(phone)).toBeLessThan(code.indexOf('<div className="md:hidden">{MobileGallery}</div>'));
+  });
+
   it("lets the phone's back close the photo zoom and the size guide, not leave the piece", () => {
     expect(code).toMatch(/useBackToClose\("nfZoom", lightboxOpen, setLightboxOpen\)/);
     expect(code).toMatch(/useBackToClose\("nfSizeGuide", sizeGuideOpen, setSizeGuideOpen\)/);

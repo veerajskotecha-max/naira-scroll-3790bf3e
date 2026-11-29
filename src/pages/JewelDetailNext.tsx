@@ -1084,8 +1084,17 @@ const JewelDetailNext = () => {
         </button>
       </div>
 
+      {/* The phone gets the same way back as the breadcrumb's laptop button.
+          It uses history, not a hard-coded collection link, so Shop All,
+          a filtered edit and a collection each return to their own saved spot. */}
+      <div className="px-4 pt-[107px] md:hidden">
+        <button type="button" onClick={goBack} className="nc-small nc-link nc-tap gap-1.5" aria-label="Back to previous page">
+          <ArrowLeft size={14} strokeWidth={1.25} aria-hidden="true" /> Back
+        </button>
+      </div>
+
       {/* Phone gallery. Both galleries are in the page and CSS shows one (see JewelDetail.tsx). */}
-      <div className="pt-[107px] md:hidden">{MobileGallery}</div>
+      <div className="md:hidden">{MobileGallery}</div>
 
       <div className="mx-auto max-w-[1400px] md:px-6">
         <div className="flex flex-col lg:grid lg:items-start lg:gap-0" style={{ gridTemplateColumns: "1fr 1fr" }}>

@@ -12,7 +12,7 @@ import { QUANTITY_OFFERS } from "@/lib/promo";
  * ("10 and 20% offer shown as extra discount on current discount"). The
  * owner had asked for the percentage to come off the strip on 25 Oct; the
  * later ask puts it back.
- * Then the Black Friday sale line (the owner's wording of 28 Nov 2026), the
+ * Then the offer-price reminder, the
  * shipping promise and the small-run scarcity line. NAIRA10 used to alternate
  * here too, but the owner asked for the code to come off the header; the code
  * still exists in Shopify and the resolver still accepts it.
@@ -24,7 +24,7 @@ const OFFER_LINE = QUANTITY_OFFERS.map(
   (offer) => `BUY ${offer.minQuantity} GET EXTRA ${Math.round(offer.rate * 100)}% OFF`,
 ).join(" · ");
 
-const SALE_LINE = "BLACK FRIDAY SALE IS LIVE! GET YOUR OFFER PRICES TODAY.";
+const SALE_LINE = "GET YOUR OFFER PRICES TODAY.";
 const MESSAGES = [OFFER_LINE, SALE_LINE, "FREE INSURED SHIPPING", "MADE IN LIMITED BATCHES"];
 
 /* The run keeps the pace it had before the offer led it: 22 s for the three

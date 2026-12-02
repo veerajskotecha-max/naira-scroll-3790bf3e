@@ -16,9 +16,9 @@ const rungText = (rung: Element) => {
   return copy.textContent;
 };
 
-/* The bag's offer is one quiet Black Friday line, then the rungs as words
+/* The bag's offer is one quiet reminder, then the rungs as words
    over one 2px line: the one the bag sits on marked, and the line filling as
-   pieces arrive. The sale sentence is the owner's wording of 28 Nov 2026;
+   pieces arrive. The reminder names no seasonal sale;
    it changes no offer or checkout rule. */
 describe("SimpleLadder: the bag's offer strip", () => {
   /* The owner's offer of 25 Nov 2026, as literals: Buy 2 at 10%, Buy 3 at
@@ -32,10 +32,10 @@ describe("SimpleLadder: the bag's offer strip", () => {
     expect(rungs.map((rung) => rung.getAttribute("data-rung"))).toEqual(QUANTITY_OFFERS.map((offer) => String(offer.minQuantity)));
   });
 
-  it("shows the owner's Black Friday sentence above the offers", () => {
+  it("shows the offer-price reminder above the offers", () => {
     const { container } = render(<SimpleLadder totalItems={3} />);
     const ladder = container.querySelector("[data-ladder]") as HTMLElement;
-    expect(ladder.firstElementChild?.textContent).toBe("Black Friday sale is live! Get your offer prices today.");
+    expect(ladder.firstElementChild?.textContent).toBe("Get your offer prices today.");
     expect(ladder.textContent).not.toMatch(/sitewide sale/i);
     expect(ladder.textContent).not.toMatch(/up to/i);
   });
@@ -199,7 +199,7 @@ describe("the bag's files draw from the clean system alone", () => {
     expect(text).toMatch(/closeClassName="hidden"/);
   });
 
-  /* The Black Friday wording replaced the old sitewide-sale sentence. */
+  /* The reminder does not make a sitewide-sale claim. */
   it("does not revive the old sitewide-sale wording anywhere in the bag", () => {
     for (const file of FILES) expect(code(file)).not.toMatch(/sitewide sale/i);
   });

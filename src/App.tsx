@@ -46,6 +46,7 @@ import {
   JournalArticle,
   Gifting,
   GoldenHourEdit,
+  BaguetteBracelet,
   TrackOrder,
   InnerCircle,
   Auth,
@@ -143,6 +144,9 @@ const AppShell = () => {
           <Route path="/gifting" element={<Gifting />} />
           {/* Private, ads-only edit: unlinked in navigation and noindex. */}
           <Route path="/the-golden-hour" element={<GoldenHourEdit />} />
+          {/* One bracelet in its seven colours: where the colours' adverts
+              land. Indexed and pre-built, like a product page. */}
+          <Route path="/baguette-bracelet" element={<BaguetteBracelet />} />
           <Route path="/track-order" element={<TrackOrder />} />
           <Route path="/innercircle" element={<InnerCircle />} />
           <Route path="/inner-circle" element={<InnerCircle />} />

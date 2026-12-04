@@ -38,6 +38,7 @@ import { fetchShopifyProducts } from "@/lib/shopify";
 import { jewellery as authored } from "@/data/jewellery";
 import { isJewelleryProduct } from "@/lib/isJewelleryProduct";
 import { fromShopify, liveCatalogue } from "@/hooks/useLiveJewellery";
+import { writeBaguetteSnapshot } from "./baguetteSnapshot";
 
 const nodes = await fetchShopifyProducts();
 if (nodes.length < 20) {
@@ -106,3 +107,8 @@ for (const piece of authored) {
 writeFileSync(authoredPath, authoredSrc);
 console.log(`refreshed ${refreshed.length} hand-authored pieces in jewellery.ts`);
 console.log(refreshed.join("\n"));
+
+/* The Baguette Bracelet landing page's own first-paint copy, from the same
+   response, so one run leaves no page on older data than another. */
+const baguette = writeBaguetteSnapshot(nodes);
+console.log(`baguette landing: ${baguette.length} colours`);

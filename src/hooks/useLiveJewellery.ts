@@ -158,7 +158,12 @@ const normalizeMetalCopy = (raw: string): string => {
 
   return text
     .replace(/(gold tone[, ]+)+gold tone/gi, "gold tone")
-    .replace(/(rhodium coated[, ]+)+rhodium coated/gi, "rhodium coated");
+    .replace(/(rhodium coated[, ]+)+rhodium coated/gi, "rhodium coated")
+    /* "…cut in steps, in silver tone." came out "…, in rhodium coated.": a
+       plating named as the thing itself, at the end of a clause, where the
+       replacement is an adjective with nothing after it to describe
+       (Crystal Baguette Bracelet — Silver, 4 Dec 2026). The "in" goes. */
+    .replace(/\bin rhodium coated(?=\s*[.,;:]|\s*$)/gi, "rhodium coated");
 };
 
 const isRhodium = (text: string) => /rhodium/i.test(text || "") && !/gold/i.test(text || "");

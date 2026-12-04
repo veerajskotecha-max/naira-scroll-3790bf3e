@@ -24,6 +24,7 @@ export const ROUTE_CODE = [
   ["/blogs/:blog/:slug", "JournalArticle"],
   ["/gifting", "Gifting"],
   ["/the-golden-hour", "GoldenHourEdit"],
+  ["/baguette-bracelet", "BaguetteBracelet"],
   ["/track-order", "TrackOrder"],
   ["/innercircle", "InnerCircle"],
   ["/inner-circle", "InnerCircle"],

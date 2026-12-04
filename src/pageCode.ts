@@ -29,6 +29,8 @@ export const Journal = lazyRoute(() => import("./pages/Journal.tsx"));
 export const JournalArticle = lazyRoute(() => import("./pages/JournalArticle.tsx"));
 export const Gifting = lazyRoute(() => import("./pages/Gifting.tsx"));
 export const GoldenHourEdit = lazyRoute(() => import("./pages/GoldenHourEdit.tsx"));
+// The Baguette Bracelet in its seven colours: the landing page its adverts link to.
+export const BaguetteBracelet = lazyRoute(() => import("./pages/BaguetteBracelet.tsx"));
 export const TrackOrder = lazyRoute(() => import("./pages/TrackOrder.tsx"));
 export const InnerCircle = lazyRoute(() => import("./pages/InnerCircle.tsx"));
 export const Auth = lazyRoute(() => import("./pages/Auth.tsx"));
@@ -39,7 +41,7 @@ export const AdminReels = lazyRoute(() => import("./pages/admin/Reels.tsx"));
 
 const PAGES: Record<RouteKey, LazyRoute> = {
   Index, ProductDetail, MadeForYou, Jewellery, JewelleryCategory, JewelDetailNext,
-  Journal, JournalArticle, Gifting, GoldenHourEdit, TrackOrder, InnerCircle, Auth, Account,
+  Journal, JournalArticle, Gifting, GoldenHourEdit, BaguetteBracelet, TrackOrder, InnerCircle, Auth, Account,
   ContactUs, PrivacyPolicy, TermsOfService, ExchangeReturnPolicy, FAQs,
 };
 

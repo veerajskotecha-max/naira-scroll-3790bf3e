@@ -106,10 +106,15 @@ describe("the set view, first paint", () => {
 });
 
 describe("the catalogue views", () => {
-  it("shows the curated bestsellers with the pills, in their curated order", () => {
+  it("shows the curated bestsellers with the pills, in their curated order, sold-out pieces last", () => {
     open("?view=bestsellers");
     expect(pressed()).toContain("OUR BESTSELLERS");
-    expect(cards()).toEqual(resolveEdit(jewellery).map((p) => p.handle));
+    const edit = resolveEdit(jewellery);
+    /* An advert click must not open this view on a piece it cannot buy:
+       Rivière of Light, first in the curated list, was sold out on 4 Dec 2026. */
+    const expected = [...edit.filter((p) => p.availableForSale !== false), ...edit.filter((p) => p.availableForSale === false)];
+    expect(edit.some((p) => p.availableForSale === false)).toBe(true);
+    expect(cards()).toEqual(expected.map((p) => p.handle));
     expect(screen.getByRole("button", { name: "ALL" })).toBeTruthy();
     expect(shopify.products).toHaveBeenCalled();
   });

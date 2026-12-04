@@ -134,12 +134,14 @@ const BoldNocturneSet = () => {
     () => (shownCategory === "All" ? edit : edit.filter((p) => p.category === shownCategory)),
     [shownCategory, edit],
   );
-  /* The curated list keeps its order, as GoldenHourEdit does; the catalogue
-     sinks sold-out pieces as /jewellery does. */
+  /* The curated list keeps its order, with a sold-out piece moved to its end:
+     kept in place, as GoldenHourEdit keeps it, Rivière of Light (sold out on
+     4 Dec 2026) was the first card an advert click on this view saw. The
+     catalogue sinks sold-out pieces as /jewellery does. */
   const pieces = useMemo(
     () =>
       view === "bestsellers"
-        ? applyJewelFilters(inCategory, activeFilters, { keepSoldOutInPlace: true })
+        ? applyJewelFilters(inCategory, activeFilters)
         : placeSoldOut(applyJewelFilters(inCategory, activeFilters)),
     [view, inCategory, activeFilters],
   );

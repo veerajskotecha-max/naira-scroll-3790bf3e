@@ -5,8 +5,9 @@
 
 Built on branch `baguette-landing` (from main `1b287443`), saved here as
 `landing-pages.bundle` (`git fetch landing-pages.bundle baguette-landing`).
-Nothing is live: it goes live when the branch is merged to `main` (owner's word
-needed) and Lovable's Publish is pressed.
+On `main` since 4 Dec 2026 (`59eb4672`, a fast-forward from `1b287443`), at the
+owner's word ("Make it live"). Live once Lovable's Publish is pressed; before
+Publish both addresses still served the homepage's file.
 
 Owner preview: https://claude.ai/artifact/CFYRc7hrCYLnERFYPconqt
 

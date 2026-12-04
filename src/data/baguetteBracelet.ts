@@ -12,7 +12,10 @@
   price, the stock, the photographs and the words about each colour. To add or
   retire a colour, change this list, then regenerate the first-paint copy:
 
-    npx vite-node scripts/generate-jewellery-snapshot.ts
+    npx vite-node scripts/generate-baguette-snapshot.ts
+
+  (the catalogue's generator, scripts/generate-jewellery-snapshot.ts, writes
+  it too; baguetteBraceletSnapshot.test.ts fails until one of them is run).
 
   `tint` is what a colour's swatch shows until its photograph has arrived. It
   pictures the stone, not the brand's palette.

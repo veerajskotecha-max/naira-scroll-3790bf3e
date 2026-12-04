@@ -19,6 +19,7 @@ import { useLiveJewellery } from "@/hooks/useLiveJewellery";
 import { leanPiece, offerLine, paramsForView, rupees, setTotal, viewOf, withCatalogue, type SetView } from "@/lib/boldNocturneSet";
 import { cardKey, colourCards } from "@/lib/colourCards";
 import { placeSoldOut } from "@/lib/shopOrder";
+import { shopifyOgImage } from "@/lib/shopifyImage";
 
 /* NOTE, deliberate: as on GoldenHourEdit and /jewellery, --font-cormorant is
    defined nowhere and these headings inherit the app sans; that is the
@@ -163,7 +164,9 @@ const BoldNocturneSet = () => {
         title="The Bold Nocturne Set: Drops, Bracelet and Chain"
         description="The Bold Nocturne Drops, Bracelet and Chain by Naira Petite: polished oval links with one pavé set link, a PVD 18K gold coating on surgical stainless steel, waterproof and tarnish free."
         canonical={CANONICAL}
-        image={setPieces[0]?.image}
+        /* The share card's photo at 1200px as a JPEG (lib/shopifyImage): the
+           full-size original is several MB, which WhatsApp drops silently. */
+        image={setPieces[0]?.image ? shopifyOgImage(setPieces[0].image) : undefined}
         jsonLd={[
           breadcrumbLd([
             { name: "Home", url: `${SITE_URL}/` },

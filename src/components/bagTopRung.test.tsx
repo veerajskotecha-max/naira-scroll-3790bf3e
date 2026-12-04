@@ -105,9 +105,11 @@ describe("the bag at the top of the offer: three pieces or more, extra 20%", () 
     expect((document.querySelector('[data-ladder] [role="progressbar"] > span') as HTMLElement).style.width).toBe("100%");
     // Nothing in the bag still names Buy 4 or the rate only it gave.
     expect(document.body.textContent).not.toMatch(/Buy 4|30%|fourth piece/i);
-    // The strip states the offer and nothing else: no line that a sale is live today.
-    expect(document.querySelector("[data-ladder] > p")).toBeNull();
-    expect(text("[data-ladder]")).not.toMatch(/sitewide sale|live today|up to/i);
+    // The strip carries the owner's one line above the steps (CartDrawerNext.test.tsx pins its
+    // words; it was "Black Friday sale is live!…" until 2 Dec 2026) and nothing more: no line
+    // that a sale is live or ends today.
+    expect(text("[data-ladder] > p")).toBe("Get your offer prices today.");
+    expect(text("[data-ladder]")).not.toMatch(/sitewide sale|live today|sale is live|ends today|black friday|up to/i);
   });
 
   it("keeps 20% at five pieces", async () => {

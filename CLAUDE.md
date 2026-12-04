@@ -249,7 +249,8 @@ too). Both are PRODUCT class scoped to the hidden auto-updating collection
 for reading old notes: 10 / 20 / 30% at 2 / 3 / 4 pieces from 9 Nov 2026 (Buy 2
 came back in a Lovable commit), 20 / 30% at 3 / 4 from 7 Nov, 10 / 20% at 2 / 3
 from 3 Nov, 20 / 30% on 2-3 Nov, 15 / 25% from 25 Oct. (A 15% Buy 3 sat on
-`main` for an hour on 25 Nov, commit `c18a5c8b`; it was never published.)
+`main` for an hour on 25 Nov, commit `c18a5c8b`, and was live for about half
+an hour of it; Shopify charged 20% throughout.)
 
 **The offer is stated as EXTRA wherever it is stated**, also the owner's ask
 of 25 Nov 2026: "Buy 2 · extra 10% off" in the bag's strip, "Extra 10% off" in
@@ -566,6 +567,55 @@ piece) before one it only appears in (`reelForPiece`). Sandbox Chromium has no
 H.264 decoder, so a reel's playback is checked with ffmpeg; the harness branch's
 `reelpreview.mjs` shows the rail and galleries with new edits added, writing
 nothing.
+
+## The two advert landing pages (4 Dec 2026)
+
+The owner asked for pages for adverts to land on: "Make one landing page with
+baguette bracelet recent and its colors. We need for ads", then "Make one
+landing page for these 3 set too ... like other all product page ... For ads"
+and "We dont want this to create any double orders or inventory issues!"
+
+- **`/baguette-bracelet`** (`src/pages/BaguetteBracelet.tsx`): one bracelet
+  in seven colours. Shopify sells each colour as its own listing (listed
+  3 Dec 2026, ₹1,299 each); `src/data/baguetteBracelet.ts` says which
+  listings belong, their names (the advert's: Violet, Silver, Navy, Pink,
+  Clear, Rouge, Noir) and their order. A row of swatches (each cut from the
+  listing's close photograph by Shopify's CDN, `lib/baguetteBracelet`
+  `swatchOf`) changes which listing the page sells. It is the product page's
+  parts (clean and renewed layers, buttons, bag, `PdpOfferTracker`, `PdpTrust`,
+  dropdowns, reviews) plus "Stack the colours" (`components/baguette`), which
+  ticks two or three colours and adds them together, priced by `bundleEffect`.
+  An advert for one colour links to `?colour=navy`. Picking a colour writes
+  the address with `history.replaceState`, not the router, so seven colours
+  tried are not seven PageViews; ViewContent goes once, for the colour the
+  page opened on.
+- **`/bold-nocturne-set`** (`src/pages/BoldNocturneSet.tsx`): the drops,
+  bracelet and chain as `JewelCard`s, laid out as `GoldenHourEdit.tsx` (and
+  so as `/jewellery`), with a switch: THE SET (default), OUR BESTSELLERS (the
+  curated `resolveEdit` list) and ALL PIECES (`?view=bestsellers|all`). The
+  430 KB catalogue is fetched only when a catalogue view opens. The set's
+  price together shows only while all three can be bought, worked by promo.ts.
+- **Neither page creates anything in Shopify.** No set or bundle listing: one
+  with stock of its own would sell pieces the three listings also count.
+  Every add is an existing variant through `CartContext` (`addItem`,
+  `buyNow`), so stock comes off each listing once, at checkout. A piece
+  already in the bag is not added again (the button reads "View bag", the
+  stack's tile is fixed), every Add is disabled while the bag is busy, and a
+  repeated add raises the line's quantity, which Shopify caps at its stock.
+- **First paint.** Both are pre-built (`scripts/routes.ts`) and carry their
+  listings in the HTML (`nf-baguette`, `nf-nocturne-set`), with small bundled
+  copies behind that: `src/data/baguetteBraceletSnapshot.ts` and
+  `src/data/boldNocturneSetSnapshot.ts`. Neither imports the 500 KB catalogue
+  snapshot. Regenerate after a colour or piece changes in Shopify:
+  `npx vite-node scripts/generate-baguette-snapshot.ts` and
+  `npx vite-node scripts/generate-nocturne-snapshot.ts` (the catalogue's own
+  generator writes the Baguette file too). A test fails while a listed handle
+  has no first-paint entry.
+- **Words.** Only what the listings and the product page already say. The one
+  line of the page's own is the Baguette advert's "New colours are here" on
+  the first photograph: take it off when the colours are no longer new.
+- Shared fix that came with it: `normalizeMetalCopy` turned "…, in silver
+  tone." into "…, in rhodium coated."; it now reads "…, rhodium coated."
 
 ## There is ONE jewellery PDP, and /products hops to it
 

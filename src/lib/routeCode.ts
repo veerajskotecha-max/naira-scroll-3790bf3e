@@ -25,6 +25,7 @@ export const ROUTE_CODE = [
   ["/gifting", "Gifting"],
   ["/the-golden-hour", "GoldenHourEdit"],
   ["/baguette-bracelet", "BaguetteBracelet"],
+  ["/bold-nocturne-set", "BoldNocturneSet"],
   ["/track-order", "TrackOrder"],
   ["/innercircle", "InnerCircle"],
   ["/inner-circle", "InnerCircle"],

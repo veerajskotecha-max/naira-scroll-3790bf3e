@@ -63,6 +63,9 @@ export const siteRoutes: SiteRoute[] = [
      to. Listed here so it is pre-built, and an advert click paints from the
      HTML instead of waiting for the app (src/pages/BaguetteBracelet.tsx). */
   { path: "/baguette-bracelet", changefreq: "weekly", priority: "0.8" },
+  /* The Bold Nocturne set: the page its adverts link to, pre-built for the
+     same reason (src/pages/BoldNocturneSet.tsx). */
+  { path: "/bold-nocturne-set", changefreq: "weekly", priority: "0.8" },
   { path: "/track-order", changefreq: "monthly", priority: "0.4" },
   { path: "/innercircle", changefreq: "monthly", priority: "0.5" },
 

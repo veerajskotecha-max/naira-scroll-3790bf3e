@@ -56,6 +56,6 @@ refused, Fastrr blocked): `bag-earned-390.png`.
 
 ## Still to do
 
-- Push `free-chain` to main (owner's word needed), then Publish in Lovable.
+- Pushed to main as `2b1ff521` on 11 Dec 2026 at the owner's word. Next: Publish in Lovable.
 - One Fastrr test checkout of ₹4,000+ (stop before paying): a ₹0 Toggle Link
   Chain line, total unchanged.

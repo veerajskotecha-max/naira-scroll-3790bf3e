@@ -1,0 +1,590 @@
+From 2b1ff5215ffffb7adcdc886e5fd867dcaeb4f617 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 11 Dec 2026 15:34:23 +0000
+Subject: [PATCH] =?UTF-8?q?Free=20Toggle=20Link=20Chain=20on=20orders=20of?=
+ =?UTF-8?q?=20=E2=82=B94,000+=20after=20discounts?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The owner's ask (11 Dec 2026): a free Toggle Link Chain with qualifying
+orders, reaching Shopify and Fastrr the way BUY2/BUY3 do, at ₹4,000 and
+above after the bag's discount.
+
+Fastrr carries one coupon, so the chain goes in as a product: the ₹0
+"Toggle Link Chain — Free Gift" listing (variant 51190855237794, in no
+sales channel, 20 chains moved to it) is added to the Fastrr hand-off
+once when the pieces earn it, with a free_gift note on the order. Fastrr
+prices it ₹0 from Shopify and BUY2/BUY3 still apply to the rest.
+
+The bag lists the chain as a free line once earned and stops suggesting
+the paid chain. Tests cover the ₹4,000 line before and after the coupon,
+no second gift line, and the bag. Notes record the gift setup and that
+BUY4 is now switched off in Shopify.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01TpEhS3XnffjKP5JTdNrd3V
+---
+ AGENTS.md                                 |  1 +
+ CLAUDE.md                                 | 40 +++++++---
+ roadmap.md                                |  5 +-
+ src/components/AnnouncementBar.test.tsx   |  2 +-
+ src/components/CartDrawerNext.test.tsx    |  2 +-
+ src/components/CartDrawerNext.tsx         | 28 ++++++-
+ src/components/bagTopRung.test.tsx        |  6 +-
+ src/components/cart/bagChainGift.test.tsx | 97 +++++++++++++++++++++++
+ src/components/pdp/renewParts.test.tsx    |  3 +-
+ src/lib/fastrr.test.ts                    | 52 ++++++++++++
+ src/lib/fastrr.ts                         | 10 ++-
+ src/lib/giftOffer.test.ts                 | 61 +++++++++++---
+ src/lib/giftOffer.ts                      | 50 +++++++++++-
+ 13 files changed, 322 insertions(+), 35 deletions(-)
+ create mode 100644 src/components/cart/bagChainGift.test.tsx
+
+diff --git a/AGENTS.md b/AGENTS.md
+index 5bc7b384..fd5cf6d9 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -23,3 +23,4 @@
+ - The advert landing pages /baguette-bracelet and /bold-nocturne-set sell existing Shopify listings through the shared bag and never create a set or bundle listing; a listing of their own would hold stock the pieces also count and cause double orders.
+ - Landing pages carry their own small first-paint copies (baguetteBraceletSnapshot, boldNocturneSetSnapshot) and never import the 500 KB catalogue snapshot; regenerate them with their scripts when their listings change in Shopify.
+ - Gift eligibility lives in giftOffer and gift/quantity milestones share OfferMilestones; spend-based gift presentation must not alter promo discount selection or add a paid gift variant.
++- The free Toggle Link Chain (from 11 Dec 2026): pieces at ₹4,000 or more after the bag's one discount earn one chain. It reaches the order as a product, not a coupon: startFastrrCheckout (src/lib/fastrr.ts) adds the ₹0 "Toggle Link Chain — Free Gift" variant 51190855237794 once, by orderEarnsChain in src/lib/giftOffer.ts, so BUY2/BUY3 stay the single coupon. Never add the paid chain, never hand Fastrr a second code, and keep the gift listing out of every sales channel.
+diff --git a/CLAUDE.md b/CLAUDE.md
+index d847d4be..cc170881 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -268,16 +268,36 @@ and a typed BUY4 (or one left in storage) is worth nothing and is never
+ handed to Fastrr; at checkout the bag replaces whatever code a Shopify cart
+ still carries with the one it resolves.
+ 
+-**Shopify has one edit to follow, after the site is live.** Removing Buy 4
+-LOWERS what a four-piece bag gets, so the site goes live first (Publish in
+-Lovable) and only then is `BUY4` switched off, never before, so the live bag
+-never promises more than the checkout gives. BUY2 (10%) and BUY3 (20%)
+-already match the site and are left alone. Until BUY4 is off it can still be
+-typed into the checkout's own coupon field. Sessions do not write to Shopify:
+-the owner makes the edit in Shopify admin (Discounts). Tick the box in
+-`roadmap.md` when done. Read from Shopify on 25 Nov 2026: BUY2 10% (2 or
+-more), BUY3 20% (3 or more), BUY4 30% (4 or more), NAIRA10 10% and
+-FRIENDSANDFAMILY 20%, all five active.
++**BUY4 is switched off in Shopify** (11 Dec 2026, the owner's "Swituc off
++30%"): it reads EXPIRED, so it can no longer be typed into the checkout's own
++coupon field either. Active codes after that: BUY2 10% (2 or more), BUY3 20%
++(3 or more), NAIRA10 10% and FRIENDSANDFAMILY 20%.
++
++## The free Toggle Link Chain (from 11 Dec 2026)
++
++One free Toggle Link Chain (worth ₹999) with every order whose pieces come
++to ₹4,000 or more AFTER the bag's one discount, shipping and the gift left
++out (the owner: "Make it for 4000 and above"). `src/lib/giftOffer.ts` holds
++the line (`CHAIN_GIFT`) and the rule (`orderEarnsChain`).
++
++It reaches the order the way BUY2/BUY3 do, through the Fastrr hand-off, but
++as a PRODUCT, not a coupon (Fastrr carries one coupon; a second would knock
++out BUY3). Shopify holds a listing of its own, "Toggle Link Chain — Free
++Gift" (`toggle-link-chain-free-gift`, variant `51190855237794`, SKU
++`YF5143-GIFT`): ₹0, compare-at ₹999, in NO sales channel, tagged
++`free-gift` and `not-for-sale`, selling past zero (CONTINUE). When the order
++earns it, `startFastrrCheckout` adds that variant as one more line, at most
++once, and notes `free_gift: Toggle Link Chain` on the order. Fastrr prices
++every line from Shopify, so the line is ₹0 and the coupon still applies to
++the rest. The bag shows it as a free line (`data-gift-line`) and stops
++suggesting the paid chain.
++
++Stock: 20 chains were moved from the Toggle Link Chain listing (86 → 66) to
++the gift listing (0 → 20) on 11 Dec 2026, so a gift is never counted twice.
++A negative count on the gift listing means move more chains across in
++Shopify, or end the offer. Not covered: the Shopify-checkout fallback (when
++Fastrr fails to start) has no gift line; Fastrr's own 5% prepaid discount
++can take a ₹4,000 order a little under after the gift is added.
+ 
+ `NAIRA10` (10%) is LIVE again. It was retired, then brought back because two
+ thirds of orders are a single piece, which the ladder gives nothing — before it
+diff --git a/roadmap.md b/roadmap.md
+index e1c19e29..7d5df839 100644
+--- a/roadmap.md
++++ b/roadmap.md
+@@ -1,6 +1,6 @@
+ # Roadmap
+ - [x] Buy-more offer is two steps only since 25 Nov 2026, the owner's ask ("Remove buy 4 offer", then "Buy 3 keep 20% not 15.... so only buy 2 and 3 remain! 10 and 20% offer shown as extra discount on current discount"): Buy 2 = extra 10% (BUY2) and Buy 3 = extra 20% (BUY3, "3 or more", so four pieces take 20% too); Buy 4 and its 30% are gone. One code change for the rates, `src/lib/promo.ts`; the bag's offer strip, totals and suggestion, the product page's offer panel and bundle, the header strip ("BUY 2 GET EXTRA 10% OFF · BUY 3 GET EXTRA 20% OFF") and the home line ("Up to extra 20% off when you buy more") all read it from there, and each states the offer as "extra". Do not put Buy 4 back, move a rate, or drop the word "extra" unprompted.
+-- [ ] Shopify, AFTER the two-step offer is published (never before, so the live bag never promises more than checkout gives): switch BUY4 off ("BUY4 — extra 30% off 4 or more items", active at 30% when read on 25 Nov 2026). BUY2 (10%), BUY3 (20%) and NAIRA10 (10%) already match the site and stay as they are.
++- [x] Shopify, AFTER the two-step offer is published (never before, so the live bag never promises more than checkout gives): switch BUY4 off ("BUY4 — extra 30% off 4 or more items", active at 30% when read on 25 Nov 2026). Done 11 Dec 2026 at the owner's word; it reads EXPIRED. BUY2 (10%), BUY3 (20%) and NAIRA10 (10%) already match the site and stay as they are.
+ - [x] Renewed product page and bag, approved by the owner from a preview on 25 Nov 2026: proof above the name, ticked benefits, Buy now and Add to bag with the price inside, reassurance and pay marks under the buttons, the buy-more offer as a panel that fills with the bag, a tick-and-add bundle, the MRP saving kept in the bag and a one-tap suggestion there. Reviewed by a designer, a copy editor and a conversion specialist; 1,214 checks pass, the full pre-render builds, and the first paint is level with the page it replaces at about 30% less data.
+ - [x] Remove PDP gift-box sentence and keep feature/offer rows on one line with quiet separators; verified at 320/360/393px and 27 passing checks. Narrow feature rows scroll without shrinking text.
+ - [x] Simplify PDP stickers into plain feature text, remove sales/offer panels and leave one quiet offer note; verified phone/desktop, real add-to-bag and 58 checks.
+@@ -75,4 +75,5 @@
+ - [x] Add soft popularity-based bestseller badges to Shop All and menu category cards; cap mixed sold-out cards at one per 20 and put the rest last. Verified live cards on phone/tablet/desktop and 19 browsing tests.
+ 
+ - [x] Declutter bag summary and remove offer-price reminder; add free-chain milestone to bag, header and PDP. Verified real three-piece additions at phone/tablet widths and focused pricing tests.
+-- [ ] Automatic Toggle Link Chain on Fastrr orders: one free chain when discounted goods total is ₹5,000+, excluding shipping and the gift; retain BUY2/BUY3. Shiprocket advertises milestone freebies, but the current public buyDirect script exposes no gift-rule parameter, and no Shiprocket account connection is available. Await the owner’s gift-settings screenshot/account configuration; verify ₹0 gift line, unchanged payable total and stock deduction before marking live. Never add the normal paid chain or invent a second coupon.
++- [x] Automatic Toggle Link Chain on Fastrr orders (11 Dec 2026): one free chain when the pieces come to ₹4,000+ after BUY2/BUY3 (the owner moved the line from ₹5,000), shipping and the gift left out. The hand-off adds the ₹0 "Toggle Link Chain — Free Gift" listing (variant 51190855237794, in no sales channel, 20 chains moved to it) as one more product, so BUY2/BUY3 stay the one coupon; the bag shows it as a free line. Never the normal paid chain, never a second coupon. See CLAUDE.md, "The free Toggle Link Chain".
++- [ ] Free chain, live check: after Publish, one Fastrr checkout of ₹4,000+ (stop before paying) shows a ₹0 Toggle Link Chain line and an unchanged payable total; then watch the gift listing's stock and refill it from the paid listing before it reaches zero.
+diff --git a/src/components/AnnouncementBar.test.tsx b/src/components/AnnouncementBar.test.tsx
+index edad2200..180cb407 100644
+--- a/src/components/AnnouncementBar.test.tsx
++++ b/src/components/AnnouncementBar.test.tsx
+@@ -27,7 +27,7 @@ describe("AnnouncementBar", () => {
+     const lines = [...container.querySelectorAll("a > div > span")].map((s) => s.firstChild?.textContent);
+     expect(lines.slice(0, 4)).toEqual([
+       "BUY 2 GET EXTRA 10% OFF · BUY 3 GET EXTRA 20% OFF",
+-      "FREE CHAIN WORTH ₹1,000 ON ₹5,000+ AFTER DISCOUNTS",
++      "FREE CHAIN WORTH ₹999 ON ₹4,000+ AFTER DISCOUNTS",
+       "FREE INSURED SHIPPING",
+       "MADE IN LIMITED BATCHES",
+     ]);
+diff --git a/src/components/CartDrawerNext.test.tsx b/src/components/CartDrawerNext.test.tsx
+index ba4f6aae..44ce6764 100644
+--- a/src/components/CartDrawerNext.test.tsx
++++ b/src/components/CartDrawerNext.test.tsx
+@@ -14,7 +14,7 @@ describe("SimpleLadder: quantity offers and spend-based gift", () => {
+     expect(reached).toEqual([totalItems >= 2, totalItems >= 3]);
+     expect(container.querySelector("[data-chain-gift]")?.hasAttribute("data-reached")).toBe(false);
+   });
+-  it.each([[4999, false], [5000, true], [5500, true]] as const)("qualifies the gift at ₹%i: %s", (goodsTotal, eligible) => {
++  it.each([[3999, false], [4000, true], [4500, true]] as const)("qualifies the gift at ₹%i: %s", (goodsTotal, eligible) => {
+     const { container } = render(<SimpleLadder totalItems={3} goodsTotal={goodsTotal} />);
+     expect(container.querySelector("[data-chain-gift]")?.hasAttribute("data-reached")).toBe(eligible);
+   });
+diff --git a/src/components/CartDrawerNext.tsx b/src/components/CartDrawerNext.tsx
+index c980ef77..5a03c149 100644
+--- a/src/components/CartDrawerNext.tsx
++++ b/src/components/CartDrawerNext.tsx
+@@ -32,6 +32,9 @@ import { getSupabase } from "@/integrations/supabase/lazy";
+ import { clarityEvent } from "@/lib/clarity";
+ import { WHATSAPP_NUMBER, type JewelPiece, type JewelVariant } from "@/data/jewellery";
+ import { GST_LABEL } from "@/lib/gst";
++import { CHAIN_GIFT, qualifiesForChain } from "@/lib/giftOffer";
++
++const CHAIN_HANDLE = "toggle-link-chain";
+ 
+ /*
+   The bag, on every page, drawn from the clean system the product page uses
+@@ -327,7 +330,12 @@ const CartDrawerNext = () => {
+   /* One piece that goes with the bag, while a richer step is still ahead of
+      it (lib/pairings: none from the top step on). Offered against the bag as
+      it will be once Shopify answers, and never while a piece is on its way. */
+-  const addOn = useMemo(() => bagAddOns(lines.map((item) => item.id), lineCount, jewellery)?.pieces[0] ?? null, [lines, lineCount, jewellery]);
++  /* A bag that has earned the free chain is not offered the same chain for ₹999. */
++  const chainEarned = lines.length > 0 && qualifiesForChain(goodsTotal);
++  const addOn = useMemo(
++    () => bagAddOns(lines.map((item) => item.id), lineCount, jewellery)?.pieces.find((piece) => !(chainEarned && piece.handle === CHAIN_HANDLE)) ?? null,
++    [lines, lineCount, jewellery, chainEarned],
++  );
+   const addOnEffectNow = addOn ? addOnEffect({ subtotal: lineSubtotal, totalItems: lineCount, promoCode }, addOn.price) : null;
+ 
+   const best = BEST_SELLERS.map((handle) => catalogueByHandle.get(handle)).filter(
+@@ -437,6 +445,24 @@ const CartDrawerNext = () => {
+                     />
+                   );
+                 })}
++                {/* The free Toggle Link Chain, once the bag earns it: the
++                    checkout hand-off adds it to the order at ₹0 (fastrr.ts),
++                    so the bag says so rather than leave it a surprise. */}
++                {chainEarned && (
++                  <li data-gift-line className={`flex items-start justify-between gap-3 border-t ${RULE} px-4 py-3`}>
++                    <span className="flex min-w-0 flex-col">
++                      <span className="nc-text">Toggle Link Chain</span>
++                      <span className="nc-small">Free gift, added to your order at checkout</span>
++                    </span>
++                    <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
++                      <del className="nc-small">
++                        <span className="nc-sr">worth </span>
++                        {formatPrice(CHAIN_GIFT.worth)}
++                      </del>
++                      <span className="nc-text nc-text--strong">Free</span>
++                    </span>
++                  </li>
++                )}
+               </ul>
+               {addOn && addOnEffectNow && (
+                 <BagAddOn
+diff --git a/src/components/bagTopRung.test.tsx b/src/components/bagTopRung.test.tsx
+index 739fd0b7..cf8c4d5c 100644
+--- a/src/components/bagTopRung.test.tsx
++++ b/src/components/bagTopRung.test.tsx
+@@ -154,14 +154,16 @@ describe("the bag at the top of the offer: three pieces or more, extra 20%", ()
+ 
+   /* Three pieces reach the top: ₹1,499 + ₹2,399 + ₹1,799 = ₹5,697, at 20%
+      ₹4,557.60, so ₹4,558 and ₹1,139 saved. The line is full; there is no
+-     further step to show. */
++     further step to show. ₹4,558 is over ₹4,000, so the chain is earned too
++     (from 11 Dec 2026), and the bag lists it as a free line. */
+   it("shows an extra 20% at three pieces, the top of the offer", async () => {
+     await openBagWith(PRICES.slice(0, 3));
+     expect(text("[data-total]")).toBe("₹4,558");
+ 
+     expect(rungs("[data-current]")).toEqual(["3"]);
+     expect(rungs("[data-reached]")).toEqual(["2", "3"]);
+-    expect(document.querySelector("[data-chain-gift][data-reached]")).toBeNull();
++    expect(document.querySelector("[data-chain-gift][data-reached]")).not.toBeNull();
++    expect(document.querySelector("[data-gift-line]")?.textContent).toMatch(/Toggle Link Chain/);
+   });
+ 
+   /* Two pieces sit on the first step: ₹1,499 + ₹2,399 = ₹3,898, at 10%
+diff --git a/src/components/cart/bagChainGift.test.tsx b/src/components/cart/bagChainGift.test.tsx
+new file mode 100644
+index 00000000..bf3f241b
+--- /dev/null
++++ b/src/components/cart/bagChainGift.test.tsx
+@@ -0,0 +1,97 @@
++import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
++import { MemoryRouter } from "react-router-dom";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import type { JewelPiece } from "@/data/jewellery";
++
++/*
++  The free Toggle Link Chain in the bag (11 Dec 2026): once the pieces come
++  to ₹4,000 or more after the offer, the bag shows the chain as a free line
++  (the checkout hand-off adds it to the order, fastrr.ts), and stops offering
++  the same chain for ₹999. The cart is a stand-in; nothing reaches Shopify.
++*/
++type Line = { id: string; variantId: string; name: string; price: number; priceLabel: string; currencyCode: string; image: string; quantity: number; lineId: string | null };
++const line = (id: string, name: string, price: number): Line => ({
++  id, variantId: `gid://shopify/ProductVariant/${id}`, name, price, priceLabel: `₹${price.toLocaleString("en-IN")}`, currencyCode: "INR", image: `${id}.jpg`, quantity: 1, lineId: `line-${id}`,
++});
++const gold = "18k gold plated · surgical stainless steel";
++const silver = "Rhodium coated · surgical stainless steel";
++const piece = (handle: string, name: string, category: JewelPiece["category"], price: number, materials: string): JewelPiece => ({
++  handle, name, category, sku: "", number: "1", price, priceLabel: `₹${price.toLocaleString("en-IN")}`, variantId: `gid://shopify/ProductVariant/${handle}`,
++  availableForSale: true, image: `https://cdn.shopify.com/${handle}.jpg`, blurb: "", materials,
++});
++const catalogue = [
++  piece("prism-riviere-bracelet", "Prism Rivière Bracelet", "Bracelets", 2399, silver),
++  piece("woven-gold-hoops", "Woven Gold Hoops", "Earrings", 1049, gold),
++  piece("toggle-link-chain", "Toggle Link Chain", "Necklaces", 999, gold),
++];
++const hoops = line("woven-gold-hoops", "Woven Gold Hoops", 1049);
++const bracelet = line("prism-riviere-bracelet", "Prism Rivière Bracelet", 2399);
++
++const cart = vi.hoisted(() => ({
++  state: {} as Record<string, unknown>,
++  calls: { addItem: vi.fn(async () => "line"), updateQuantity: vi.fn(), removeItem: vi.fn(), setDrawerOpen: vi.fn(), checkout: vi.fn(), syncCart: vi.fn() },
++}));
++vi.mock("@/contexts/CartContext", () => ({ useCart: () => ({ ...cart.calls, ...cart.state }) }));
++vi.mock("@/lib/pixel", () => ({ trackPixel: vi.fn(), shopifyNumericId: (id?: string) => id?.split("/").pop(), productParams: (p: unknown) => p }));
++const clarity = vi.hoisted(() => ({ event: vi.fn() }));
++vi.mock("@/lib/clarity", () => ({ clarityEvent: clarity.event, setClarityTag: vi.fn() }));
++const live = vi.hoisted(() => ({ value: { jewellery: [] as unknown[], isLoading: false } }));
++vi.mock("@/hooks/useLiveJewellery", () => ({ useLiveJewellery: () => live.value }));
++vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
++
++import CartDrawerNext from "../CartDrawerNext";
++
++const open = (items: Line[], more: Record<string, unknown> = {}) => {
++  cart.state = {
++    items,
++    totalItems: items.reduce((sum, item) => sum + item.quantity, 0),
++    subtotal: items.reduce((sum, item) => sum + item.price * item.quantity, 0),
++    isDrawerOpen: true, checkoutUrl: "https://c/1", isLoading: false, isSyncing: false, pending: null, addError: null,
++    ...more,
++  };
++  return render(
++    <MemoryRouter>
++      <CartDrawerNext />
++    </MemoryRouter>,
++  );
++};
++const text = (selector: string) => document.querySelector(selector)?.textContent ?? null;
++
++beforeEach(() => {
++  vi.clearAllMocks();
++  localStorage.clear();
++  live.value = { jewellery: catalogue, isLoading: false };
++});
++afterEach(cleanup);
++
++
++const ring = line("verdant-eternity-band", "Verdant Eternity Band", 1951);
++
++describe("the free chain in the bag", () => {
++  it("shows the chain as a free line once the pieces come to ₹4,000 after the offer", () => {
++    /* 2,399 + 2,049 = 4,448 at 10% is 4,003.20 → ₹4,003. */
++    open([bracelet, { ...hoops, price: 2049, priceLabel: "₹2,049" }]);
++    const gift = document.querySelector("[data-bag-list] [data-gift-line]") as HTMLElement;
++    expect(gift).not.toBeNull();
++    expect(gift.textContent).toMatch(/Toggle Link Chain/);
++    expect(gift.textContent).toMatch(/Free gift, added to your order at checkout/);
++    expect(gift.querySelector("del")?.textContent).toMatch(/₹999/);
++    expect(gift.textContent).toMatch(/Free$/);
++  });
++
++  it("shows no gift line below ₹4,000 after the offer", () => {
++    /* 2,399 + 1,951 = 4,350 at 10% is 3,915: under, though the pieces add to more. */
++    open([bracelet, ring]);
++    expect(document.querySelector("[data-gift-line]")).toBeNull();
++  });
++
++  it("does not offer the chain for ₹999 to a bag that gets it free", () => {
++    open([bracelet, { ...hoops, price: 2049, priceLabel: "₹2,049" }]);
++    expect(document.querySelector("[data-bag-addon]")?.getAttribute("data-bag-addon")).not.toBe("toggle-link-chain");
++  });
++
++  it("still offers the chain to a bag that has not earned it", () => {
++    open([hoops]);
++    expect(document.querySelector("[data-bag-addon]")?.getAttribute("data-bag-addon")).toBe("toggle-link-chain");
++  });
++});
+diff --git a/src/components/pdp/renewParts.test.tsx b/src/components/pdp/renewParts.test.tsx
+index 3954b642..5bab961a 100644
+--- a/src/components/pdp/renewParts.test.tsx
++++ b/src/components/pdp/renewParts.test.tsx
+@@ -143,7 +143,8 @@ describe("PdpTrust: what the shop already promises, under the buttons", () => {
+ });
+ 
+ describe("PdpOfferTracker: shared gift eligibility", () => {
+-  it.each([[6249, false], [6250, true]] as const)("uses discounted subtotal %i for the gift", (subtotal, eligible) => {
++  /* At three pieces, 20% off: ₹4,999 is ₹3,999 and ₹5,000 is ₹4,000, the line for the chain. */
++  it.each([[4999, false], [5000, true]] as const)("uses discounted subtotal %i for the gift", (subtotal, eligible) => {
+     cart.totalItems = 3;
+     cart.subtotal = subtotal;
+     render(<PdpOfferTracker price={1049} />);
+diff --git a/src/lib/fastrr.test.ts b/src/lib/fastrr.test.ts
+index 6d6ea1dc..2a90901a 100644
+--- a/src/lib/fastrr.test.ts
++++ b/src/lib/fastrr.test.ts
+@@ -116,3 +116,55 @@ describe("the size picked reaches a Fastrr order", () => {
+     expect(payload.cartAttributes).not.toHaveProperty("sizes");
+   });
+ });
++
++/**
++ * The free Toggle Link Chain reaches the order the way BUY2 and BUY3 do:
++ * through the hand-off. Fastrr carries one coupon only, so the chain is one
++ * more product — the ₹0 "Toggle Link Chain — Free Gift" listing — added when
++ * the pieces come to ₹4,000 or more after the coupon the bag resolved.
++ */
++describe("the free chain reaches a Fastrr order", () => {
++  const handoff = vi.fn();
++  const GIFT = { variantId: "51190855237794", quantity: 1 };
++  afterEach(() => {
++    handoff.mockReset();
++    delete window.shiprocketCheckoutEvents;
++  });
++  const piece = (id: string, price: number, quantity = 1) =>
++    item({ id, variantId: `gid://shopify/ProductVariant/4750178${id.length}00${price}`, name: id, price, quantity });
++
++  it("adds the ₹0 gift line to an order of ₹4,000 or more, and notes it on the order", async () => {
++    window.shiprocketCheckoutEvents = { buyDirect: handoff };
++    await startFastrrCheckout([piece("a", 4000)]);
++    const payload = handoff.mock.calls[0][0];
++    expect(payload.products).toContainEqual(GIFT);
++    expect(payload.products).toHaveLength(2);
++    expect(payload.cartAttributes.free_gift).toBe("Toggle Link Chain");
++  });
++
++  it("counts the order after its coupon: ₹6,250 at BUY3 is ₹5,000, ₹4,999 at BUY3 is ₹3,999", async () => {
++    window.shiprocketCheckoutEvents = { buyDirect: handoff };
++    await startFastrrCheckout([piece("a", 2500), piece("b", 2500), piece("c", 1250)], { couponCode: "BUY3" });
++    expect(handoff.mock.calls[0][0].products).toContainEqual(GIFT);
++    expect(handoff.mock.calls[0][0].couponCode).toBe("BUY3");
++
++    await startFastrrCheckout([piece("a", 2000), piece("b", 2000), piece("c", 999)], { couponCode: "BUY3" });
++    expect(handoff.mock.calls[1][0].products).not.toContainEqual(GIFT);
++  });
++
++  it("adds nothing below ₹4,000", async () => {
++    window.shiprocketCheckoutEvents = { buyDirect: handoff };
++    await startFastrrCheckout([piece("a", 3999)]);
++    const payload = handoff.mock.calls[0][0];
++    expect(payload.products).toEqual([{ variantId: "47501781003999", quantity: 1 }]);
++    expect(payload.cartAttributes).not.toHaveProperty("free_gift");
++  });
++
++  it("never adds a second chain to an order that already carries one", async () => {
++    window.shiprocketCheckoutEvents = { buyDirect: handoff };
++    const gift = item({ id: "toggle-link-chain-free-gift", variantId: "gid://shopify/ProductVariant/51190855237794", price: 0 });
++    await startFastrrCheckout([piece("a", 4500), gift]);
++    const gifts = handoff.mock.calls[0][0].products.filter((p: { variantId: string }) => p.variantId === GIFT.variantId);
++    expect(gifts).toHaveLength(1);
++  });
++});
+diff --git a/src/lib/fastrr.ts b/src/lib/fastrr.ts
+index e0cf31e9..49b4a06a 100644
+--- a/src/lib/fastrr.ts
++++ b/src/lib/fastrr.ts
+@@ -23,6 +23,7 @@ import { sessionUtmParams } from "@/lib/landingUtm";
+ import { shopifyNumericId, CURRENCY } from "@/lib/pixel";
+ import { getFbBrowserId, getFbClickId, getVisitorId } from "@/lib/visitorId";
+ import { SIZE_ATTRIBUTE } from "@/lib/shopify";
++import { CHAIN_GIFT_VARIANT_ID, hasGiftLine, orderEarnsChain } from "@/lib/giftOffer";
+ 
+ const SCRIPT_SRC = "https://fastrr-boost-ui.pickrr.com/assets/js/channels/shopify.js";
+ const STYLE_HREF = "https://fastrr-boost-ui.pickrr.com/assets/styles/shopify.css";
+@@ -217,6 +218,13 @@ export const startFastrrCheckout = async (
+   if (!isFastrrEnabled()) return false;
+   const products = toFastrrProducts(items);
+   if (!products.length) return false;
++  /* The free Toggle Link Chain (giftOffer.ts): an order whose pieces come to
++     ₹4,000 or more after its one coupon gets the ₹0 gift listing as one more
++     line. Fastrr prices it from Shopify, so it adds nothing to the total and
++     the coupon still applies to the rest; its stock comes off the gift
++     listing. Never a second one, and never in a bag that does not earn it. */
++  const earnsChain = orderEarnsChain(items, options.couponCode) && !hasGiftLine(items);
++  if (earnsChain) products.push({ variantId: CHAIN_GIFT_VARIANT_ID, quantity: 1 });
+ 
+   try {
+     const ready = await loadFastrrScript();
+@@ -230,7 +238,7 @@ export const startFastrrCheckout = async (
+     const payload: BuyDirectPayload = {
+       type: "cart",
+       products,
+-      cartAttributes: fastrrCartAttributes(items),
++      cartAttributes: { ...fastrrCartAttributes(items), ...(earnsChain ? { free_gift: "Toggle Link Chain" } : {}) },
+       ...(utmParams ? { utmParams } : {}),
+       /* Their payload carries exactly ONE coupon code and there is no way to
+          hand it a second: the script reduces `couponCode` to a single
+diff --git a/src/lib/giftOffer.test.ts b/src/lib/giftOffer.test.ts
+index 5c96e5bd..1ca4a062 100644
+--- a/src/lib/giftOffer.test.ts
++++ b/src/lib/giftOffer.test.ts
+@@ -1,28 +1,63 @@
+ import { describe, expect, it } from "vitest";
+-import { CHAIN_GIFT, offerMilestoneStates, qualifiesForChain } from "./giftOffer";
++import { CHAIN_GIFT, CHAIN_GIFT_VARIANT_ID, hasGiftLine, offerMilestoneStates, orderEarnsChain, qualifiesForChain } from "./giftOffer";
+ import { discountedSubtotal, resolveCartDiscount } from "./promo";
+ 
++/* The owner's numbers of 11 Dec 2026 ("Make it for 4000 and above"), typed
++   here on purpose: moving the threshold in giftOffer.ts alone fails this. */
+ describe("free chain eligibility", () => {
+-  it("requires a purchase of ₹5,000 or more", () => {
+-    expect(qualifiesForChain(4999)).toBe(false);
+-    expect(qualifiesForChain(5000)).toBe(true);
+-    expect(qualifiesForChain(5001)).toBe(true);
++  it("requires goods of ₹4,000 or more", () => {
++    expect(qualifiesForChain(3999)).toBe(false);
++    expect(qualifiesForChain(4000)).toBe(true);
++    expect(qualifiesForChain(4001)).toBe(true);
+     expect(qualifiesForChain(Number.NaN)).toBe(false);
+   });
+-  it("values the free chain at ₹1,000", () => {
+-    expect(CHAIN_GIFT.worth).toBe(1000);
++  /* The chain sells at ₹999: "worth ₹1,000" named a price it never had. */
++  it("values the free chain at its own price, ₹999", () => {
++    expect(CHAIN_GIFT.worth).toBe(999);
+   });
+   it("uses the discounted goods total, not the original price", () => {
+     const discount = resolveCartDiscount({ totalItems: 3, promoCode: null });
+-    expect(qualifiesForChain(discountedSubtotal(6000, discount))).toBe(false);
+-    expect(qualifiesForChain(discountedSubtotal(6250, discount))).toBe(true);
++    expect(qualifiesForChain(discountedSubtotal(4999, discount))).toBe(false); // ₹3,999 after 20%
++    expect(qualifiesForChain(discountedSubtotal(5000, discount))).toBe(true); // ₹4,000 after 20%
+   });
+   it("does not turn the gift into another quantity discount", () => {
+-    expect(offerMilestoneStates(1, 5000)).toEqual([false, false, true]);
+-    expect(offerMilestoneStates(3, 4999)).toEqual([true, true, false]);
++    expect(offerMilestoneStates(1, 4000)).toEqual([false, false, true]);
++    expect(offerMilestoneStates(3, 3999)).toEqual([true, true, false]);
+     expect(resolveCartDiscount({ totalItems: 3, promoCode: null }).rate).toBe(0.2);
+   });
+   it("does not earn gifts on pre-orders", () => {
+-    expect(offerMilestoneStates(3, 5000, true)).toEqual([false, false, false]);
++    expect(offerMilestoneStates(3, 4000, true)).toEqual([false, false, false]);
+   });
+-});
+\ No newline at end of file
++});
++
++/* What the checkout hand-off decides (fastrr.ts): the pieces' total after the
++   one code the bag hands Fastrr, the gift itself never counted. */
++describe("orderEarnsChain: the order handed to the checkout", () => {
++  const line = (price: number, quantity = 1, variantId = `gid://shopify/ProductVariant/${price}${quantity}`) => ({ variantId, price, quantity });
++
++  it("earns it with one piece of ₹4,000 and no code", () => {
++    expect(orderEarnsChain([line(4000)], null)).toBe(true);
++    expect(orderEarnsChain([line(3999)], null)).toBe(false);
++  });
++
++  it("counts the bag's code: three pieces at 20% need ₹5,000 before it", () => {
++    expect(orderEarnsChain([line(2000), line(2000), line(1000)], "BUY3")).toBe(true); // ₹5,000 → ₹4,000
++    expect(orderEarnsChain([line(2000), line(1999), line(1000)], "BUY3")).toBe(false); // ₹4,999 → ₹3,999
++    expect(orderEarnsChain([line(2300), line(2200)], "BUY2")).toBe(true); // ₹4,500 → ₹4,050
++    expect(orderEarnsChain([line(2200), line(2200)], "BUY2")).toBe(false); // ₹4,400 → ₹3,960
++  });
++
++  it("counts quantities", () => {
++    expect(orderEarnsChain([line(1299, 4)], "BUY3")).toBe(true); // ₹5,196 → ₹4,157
++    expect(orderEarnsChain([line(1299, 3)], "BUY3")).toBe(false); // ₹3,897 → ₹3,118
++  });
++
++  /* The gift is ₹0 and must never count towards itself, nor towards a rung. */
++  it("never counts the gift line, and knows when the order already carries one", () => {
++    const gift = { variantId: `gid://shopify/ProductVariant/${CHAIN_GIFT_VARIANT_ID}`, price: 0, quantity: 1 };
++    expect(orderEarnsChain([line(3999), gift], null)).toBe(false);
++    expect(hasGiftLine([line(4000), gift])).toBe(true);
++    expect(hasGiftLine([line(4000), { ...gift, variantId: CHAIN_GIFT_VARIANT_ID }])).toBe(true);
++    expect(hasGiftLine([line(4000)])).toBe(false);
++  });
++});
+diff --git a/src/lib/giftOffer.ts b/src/lib/giftOffer.ts
+index 20d17c60..739202cb 100644
+--- a/src/lib/giftOffer.ts
++++ b/src/lib/giftOffer.ts
+@@ -1,11 +1,55 @@
+-import { QUANTITY_OFFERS } from "@/lib/promo";
++import { discountedSubtotal, QUANTITY_OFFERS, resolveCartDiscount } from "@/lib/promo";
+ 
+-export const CHAIN_GIFT = { minimum: 5000, worth: 1000 } as const;
++/*
++  The free Toggle Link Chain: one with every order whose goods come to
++  ₹4,000 or more after the bag's discount (the owner, 11 Dec 2026: "Make it
++  for 4000 and above"). Worth ₹999, the chain's own price on the site.
++
++  How it reaches the order. Fastrr carries exactly ONE coupon (see fastrr.ts),
++  and that one is BUY2 or BUY3, so the gift cannot be a second code. Instead
++  Shopify holds a listing of its own, "Toggle Link Chain — Free Gift"
++  (handle toggle-link-chain-free-gift), priced ₹0 with the chain's ₹999 as its
++  compare-at price, and the checkout hand-off adds that variant to the order
++  when the bag qualifies. Fastrr reads every price from Shopify, so the line
++  is ₹0 and BUY2/BUY3 apply to the rest exactly as before.
++
++  Stock: the gift listing holds chains moved out of the Toggle Link Chain
++  listing (20 on 11 Dec 2026), so a gift comes off the gift listing's count
++  once, and the chains on sale are never counted twice. It sells past zero
++  (inventory policy CONTINUE) so a ₹4,000 order is never blocked by it: a
++  negative count means move more chains across in Shopify, or end the offer.
++
++  The listing is in no sales channel: the site's catalogue, Meta and Google
++  never see a ₹0 chain, and a Shopify cart cannot be made with it. It is
++  tagged free-gift and not-for-sale.
++*/
++export const CHAIN_GIFT = { minimum: 4000, worth: 999 } as const;
++
++/** The ₹0 "Toggle Link Chain — Free Gift" variant the checkout adds, as Shopify's number. */
++export const CHAIN_GIFT_VARIANT_ID = "51190855237794";
+ 
+ // Gift eligibility is independent of piece count and never changes coupon selection.
+ export const qualifiesForChain = (goodsTotal: number) =>
+   Number.isFinite(goodsTotal) && goodsTotal >= CHAIN_GIFT.minimum;
+ 
++type Line = { variantId?: string | null; price: number; quantity: number };
++const isGiftLine = (line: Line) => String(line.variantId ?? "").endsWith(`/${CHAIN_GIFT_VARIANT_ID}`) || line.variantId === CHAIN_GIFT_VARIANT_ID;
++
++/**
++ * Whether the order handed to the checkout earns the chain: the pieces'
++ * total after the one discount the bag resolved (`couponCode`, as the bag
++ * hands it to Fastrr), the gift itself left out, at ₹4,000 or more.
++ */
++export const orderEarnsChain = (lines: readonly Line[], couponCode?: string | null): boolean => {
++  const pieces = lines.filter((line) => !isGiftLine(line) && line.price > 0 && line.quantity > 0);
++  const subtotal = pieces.reduce((sum, line) => sum + line.price * line.quantity, 0);
++  const totalItems = pieces.reduce((sum, line) => sum + line.quantity, 0);
++  return qualifiesForChain(discountedSubtotal(subtotal, resolveCartDiscount({ totalItems, promoCode: couponCode })));
++};
++
++/** True when the order already carries the gift line (never add a second). */
++export const hasGiftLine = (lines: readonly Line[]) => lines.some(isGiftLine);
++
+ export const offerMilestoneStates = (totalItems: number, goodsTotal: number, muted = false) => [
+   ...QUANTITY_OFFERS.map((offer) => !muted && totalItems >= offer.minQuantity),
+   !muted && qualifiesForChain(goodsTotal),
+@@ -18,4 +62,4 @@ export const offerMilestoneProgress = (totalItems: number, goodsTotal: number, m
+   return last >= 0 ? (last + 0.5) / reached.length : !muted && totalItems > 0 ? 0.25 / reached.length : 0;
+ };
+ 
+-export const milestonePosition = (index: number) => (index + 0.5) / (QUANTITY_OFFERS.length + 1);
+\ No newline at end of file
++export const milestonePosition = (index: number) => (index + 0.5) / (QUANTITY_OFFERS.length + 1);
+-- 
+2.43.0
+

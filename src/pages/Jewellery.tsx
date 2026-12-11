@@ -58,7 +58,7 @@ const filters: Array<"All" | JewelCategory> = ["All", "Rings", "Bracelets", "Ear
 /* Merchandised leads: the multi-colour Prism Rivière bracelet and Woven Gold
    Hoops open the grid on the default Featured sort. An explicit
    sort chosen by the shopper always wins over the pinning. */
-const FEATURED_LEADS = ["prism-riviere-bracelet", "woven-gold-hoops"];
+const FEATURED_LEADS = ["prism-riviere-bracelet", "woven-gold-hoops", "heartbead-bracelet", "lilac-papillon-ring"];
 
 /* The "Most loved" rail is pinned to exactly three pieces, so the row never
    drifts with tags. Like every card while browsing, each shows the piece

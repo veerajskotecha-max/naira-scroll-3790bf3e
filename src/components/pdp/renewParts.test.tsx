@@ -143,7 +143,8 @@ describe("PdpTrust: what the shop already promises, under the buttons", () => {
 });
 
 describe("PdpOfferTracker: shared gift eligibility", () => {
-  it.each([[6249, false], [6250, true]] as const)("uses discounted subtotal %i for the gift", (subtotal, eligible) => {
+  /* At three pieces, 20% off: ₹4,999 is ₹3,999 and ₹5,000 is ₹4,000, the line for the chain. */
+  it.each([[4999, false], [5000, true]] as const)("uses discounted subtotal %i for the gift", (subtotal, eligible) => {
     cart.totalItems = 3;
     cart.subtotal = subtotal;
     render(<PdpOfferTracker price={1049} />);

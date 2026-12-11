@@ -154,14 +154,16 @@ describe("the bag at the top of the offer: three pieces or more, extra 20%", () 
 
   /* Three pieces reach the top: ₹1,499 + ₹2,399 + ₹1,799 = ₹5,697, at 20%
      ₹4,557.60, so ₹4,558 and ₹1,139 saved. The line is full; there is no
-     further step to show. */
+     further step to show. ₹4,558 is over ₹4,000, so the chain is earned too
+     (from 11 Dec 2026), and the bag lists it as a free line. */
   it("shows an extra 20% at three pieces, the top of the offer", async () => {
     await openBagWith(PRICES.slice(0, 3));
     expect(text("[data-total]")).toBe("₹4,558");
 
     expect(rungs("[data-current]")).toEqual(["3"]);
     expect(rungs("[data-reached]")).toEqual(["2", "3"]);
-    expect(document.querySelector("[data-chain-gift][data-reached]")).toBeNull();
+    expect(document.querySelector("[data-chain-gift][data-reached]")).not.toBeNull();
+    expect(document.querySelector("[data-gift-line]")?.textContent).toMatch(/Toggle Link Chain/);
   });
 
   /* Two pieces sit on the first step: ₹1,499 + ₹2,399 = ₹3,898, at 10%

@@ -116,3 +116,55 @@ describe("the size picked reaches a Fastrr order", () => {
     expect(payload.cartAttributes).not.toHaveProperty("sizes");
   });
 });
+
+/**
+ * The free Toggle Link Chain reaches the order the way BUY2 and BUY3 do:
+ * through the hand-off. Fastrr carries one coupon only, so the chain is one
+ * more product — the ₹0 "Toggle Link Chain — Free Gift" listing — added when
+ * the pieces come to ₹4,000 or more after the coupon the bag resolved.
+ */
+describe("the free chain reaches a Fastrr order", () => {
+  const handoff = vi.fn();
+  const GIFT = { variantId: "51190855237794", quantity: 1 };
+  afterEach(() => {
+    handoff.mockReset();
+    delete window.shiprocketCheckoutEvents;
+  });
+  const piece = (id: string, price: number, quantity = 1) =>
+    item({ id, variantId: `gid://shopify/ProductVariant/4750178${id.length}00${price}`, name: id, price, quantity });
+
+  it("adds the ₹0 gift line to an order of ₹4,000 or more, and notes it on the order", async () => {
+    window.shiprocketCheckoutEvents = { buyDirect: handoff };
+    await startFastrrCheckout([piece("a", 4000)]);
+    const payload = handoff.mock.calls[0][0];
+    expect(payload.products).toContainEqual(GIFT);
+    expect(payload.products).toHaveLength(2);
+    expect(payload.cartAttributes.free_gift).toBe("Toggle Link Chain");
+  });
+
+  it("counts the order after its coupon: ₹6,250 at BUY3 is ₹5,000, ₹4,999 at BUY3 is ₹3,999", async () => {
+    window.shiprocketCheckoutEvents = { buyDirect: handoff };
+    await startFastrrCheckout([piece("a", 2500), piece("b", 2500), piece("c", 1250)], { couponCode: "BUY3" });
+    expect(handoff.mock.calls[0][0].products).toContainEqual(GIFT);
+    expect(handoff.mock.calls[0][0].couponCode).toBe("BUY3");
+
+    await startFastrrCheckout([piece("a", 2000), piece("b", 2000), piece("c", 999)], { couponCode: "BUY3" });
+    expect(handoff.mock.calls[1][0].products).not.toContainEqual(GIFT);
+  });
+
+  it("adds nothing below ₹4,000", async () => {
+    window.shiprocketCheckoutEvents = { buyDirect: handoff };
+    await startFastrrCheckout([piece("a", 3999)]);
+    const payload = handoff.mock.calls[0][0];
+    expect(payload.products).toEqual([{ variantId: "47501781003999", quantity: 1 }]);
+    expect(payload.cartAttributes).not.toHaveProperty("free_gift");
+  });
+
+  it("never adds a second chain to an order that already carries one", async () => {
+    window.shiprocketCheckoutEvents = { buyDirect: handoff };
+    const gift = item({ id: "toggle-link-chain-free-gift", variantId: "gid://shopify/ProductVariant/51190855237794", price: 0 });
+    await startFastrrCheckout([piece("a", 4500), gift]);
+    const gifts = handoff.mock.calls[0][0].products.filter((p: { variantId: string }) => p.variantId === GIFT.variantId);
+    expect(gifts).toHaveLength(1);
+  });
+});

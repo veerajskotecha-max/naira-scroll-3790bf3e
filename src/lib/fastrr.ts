@@ -23,6 +23,7 @@ import { sessionUtmParams } from "@/lib/landingUtm";
 import { shopifyNumericId, CURRENCY } from "@/lib/pixel";
 import { getFbBrowserId, getFbClickId, getVisitorId } from "@/lib/visitorId";
 import { SIZE_ATTRIBUTE } from "@/lib/shopify";
+import { CHAIN_GIFT_VARIANT_ID, hasGiftLine, orderEarnsChain } from "@/lib/giftOffer";
 
 const SCRIPT_SRC = "https://fastrr-boost-ui.pickrr.com/assets/js/channels/shopify.js";
 const STYLE_HREF = "https://fastrr-boost-ui.pickrr.com/assets/styles/shopify.css";
@@ -217,6 +218,13 @@ export const startFastrrCheckout = async (
   if (!isFastrrEnabled()) return false;
   const products = toFastrrProducts(items);
   if (!products.length) return false;
+  /* The free Toggle Link Chain (giftOffer.ts): an order whose pieces come to
+     ₹4,000 or more after its one coupon gets the ₹0 gift listing as one more
+     line. Fastrr prices it from Shopify, so it adds nothing to the total and
+     the coupon still applies to the rest; its stock comes off the gift
+     listing. Never a second one, and never in a bag that does not earn it. */
+  const earnsChain = orderEarnsChain(items, options.couponCode) && !hasGiftLine(items);
+  if (earnsChain) products.push({ variantId: CHAIN_GIFT_VARIANT_ID, quantity: 1 });
 
   try {
     const ready = await loadFastrrScript();
@@ -230,7 +238,7 @@ export const startFastrrCheckout = async (
     const payload: BuyDirectPayload = {
       type: "cart",
       products,
-      cartAttributes: fastrrCartAttributes(items),
+      cartAttributes: { ...fastrrCartAttributes(items), ...(earnsChain ? { free_gift: "Toggle Link Chain" } : {}) },
       ...(utmParams ? { utmParams } : {}),
       /* Their payload carries exactly ONE coupon code and there is no way to
          hand it a second: the script reduces `couponCode` to a single

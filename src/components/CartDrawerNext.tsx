@@ -32,6 +32,9 @@ import { getSupabase } from "@/integrations/supabase/lazy";
 import { clarityEvent } from "@/lib/clarity";
 import { WHATSAPP_NUMBER, type JewelPiece, type JewelVariant } from "@/data/jewellery";
 import { GST_LABEL } from "@/lib/gst";
+import { CHAIN_GIFT, qualifiesForChain } from "@/lib/giftOffer";
+
+const CHAIN_HANDLE = "toggle-link-chain";
 
 /*
   The bag, on every page, drawn from the clean system the product page uses
@@ -327,7 +330,12 @@ const CartDrawerNext = () => {
   /* One piece that goes with the bag, while a richer step is still ahead of
      it (lib/pairings: none from the top step on). Offered against the bag as
      it will be once Shopify answers, and never while a piece is on its way. */
-  const addOn = useMemo(() => bagAddOns(lines.map((item) => item.id), lineCount, jewellery)?.pieces[0] ?? null, [lines, lineCount, jewellery]);
+  /* A bag that has earned the free chain is not offered the same chain for ₹999. */
+  const chainEarned = lines.length > 0 && qualifiesForChain(goodsTotal);
+  const addOn = useMemo(
+    () => bagAddOns(lines.map((item) => item.id), lineCount, jewellery)?.pieces.find((piece) => !(chainEarned && piece.handle === CHAIN_HANDLE)) ?? null,
+    [lines, lineCount, jewellery, chainEarned],
+  );
   const addOnEffectNow = addOn ? addOnEffect({ subtotal: lineSubtotal, totalItems: lineCount, promoCode }, addOn.price) : null;
 
   const best = BEST_SELLERS.map((handle) => catalogueByHandle.get(handle)).filter(
@@ -437,6 +445,24 @@ const CartDrawerNext = () => {
                     />
                   );
                 })}
+                {/* The free Toggle Link Chain, once the bag earns it: the
+                    checkout hand-off adds it to the order at ₹0 (fastrr.ts),
+                    so the bag says so rather than leave it a surprise. */}
+                {chainEarned && (
+                  <li data-gift-line className={`flex items-start justify-between gap-3 border-t ${RULE} px-4 py-3`}>
+                    <span className="flex min-w-0 flex-col">
+                      <span className="nc-text">Toggle Link Chain</span>
+                      <span className="nc-small">Free gift, added to your order at checkout</span>
+                    </span>
+                    <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
+                      <del className="nc-small">
+                        <span className="nc-sr">worth </span>
+                        {formatPrice(CHAIN_GIFT.worth)}
+                      </del>
+                      <span className="nc-text nc-text--strong">Free</span>
+                    </span>
+                  </li>
+                )}
               </ul>
               {addOn && addOnEffectNow && (
                 <BagAddOn

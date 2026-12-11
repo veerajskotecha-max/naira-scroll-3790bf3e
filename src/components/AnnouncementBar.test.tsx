@@ -27,7 +27,7 @@ describe("AnnouncementBar", () => {
     const lines = [...container.querySelectorAll("a > div > span")].map((s) => s.firstChild?.textContent);
     expect(lines.slice(0, 4)).toEqual([
       "BUY 2 GET EXTRA 10% OFF · BUY 3 GET EXTRA 20% OFF",
-      "FREE CHAIN WORTH ₹1,000 ON ₹5,000+ AFTER DISCOUNTS",
+      "FREE CHAIN WORTH ₹999 ON ₹4,000+ AFTER DISCOUNTS",
       "FREE INSURED SHIPPING",
       "MADE IN LIMITED BATCHES",
     ]);

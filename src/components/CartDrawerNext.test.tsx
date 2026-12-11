@@ -14,7 +14,7 @@ describe("SimpleLadder: quantity offers and spend-based gift", () => {
     expect(reached).toEqual([totalItems >= 2, totalItems >= 3]);
     expect(container.querySelector("[data-chain-gift]")?.hasAttribute("data-reached")).toBe(false);
   });
-  it.each([[4999, false], [5000, true], [5500, true]] as const)("qualifies the gift at ₹%i: %s", (goodsTotal, eligible) => {
+  it.each([[3999, false], [4000, true], [4500, true]] as const)("qualifies the gift at ₹%i: %s", (goodsTotal, eligible) => {
     const { container } = render(<SimpleLadder totalItems={3} goodsTotal={goodsTotal} />);
     expect(container.querySelector("[data-chain-gift]")?.hasAttribute("data-reached")).toBe(eligible);
   });

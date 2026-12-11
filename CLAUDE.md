@@ -268,16 +268,36 @@ and a typed BUY4 (or one left in storage) is worth nothing and is never
 handed to Fastrr; at checkout the bag replaces whatever code a Shopify cart
 still carries with the one it resolves.
 
-**Shopify has one edit to follow, after the site is live.** Removing Buy 4
-LOWERS what a four-piece bag gets, so the site goes live first (Publish in
-Lovable) and only then is `BUY4` switched off, never before, so the live bag
-never promises more than the checkout gives. BUY2 (10%) and BUY3 (20%)
-already match the site and are left alone. Until BUY4 is off it can still be
-typed into the checkout's own coupon field. Sessions do not write to Shopify:
-the owner makes the edit in Shopify admin (Discounts). Tick the box in
-`roadmap.md` when done. Read from Shopify on 25 Nov 2026: BUY2 10% (2 or
-more), BUY3 20% (3 or more), BUY4 30% (4 or more), NAIRA10 10% and
-FRIENDSANDFAMILY 20%, all five active.
+**BUY4 is switched off in Shopify** (11 Dec 2026, the owner's "Swituc off
+30%"): it reads EXPIRED, so it can no longer be typed into the checkout's own
+coupon field either. Active codes after that: BUY2 10% (2 or more), BUY3 20%
+(3 or more), NAIRA10 10% and FRIENDSANDFAMILY 20%.
+
+## The free Toggle Link Chain (from 11 Dec 2026)
+
+One free Toggle Link Chain (worth ₹999) with every order whose pieces come
+to ₹4,000 or more AFTER the bag's one discount, shipping and the gift left
+out (the owner: "Make it for 4000 and above"). `src/lib/giftOffer.ts` holds
+the line (`CHAIN_GIFT`) and the rule (`orderEarnsChain`).
+
+It reaches the order the way BUY2/BUY3 do, through the Fastrr hand-off, but
+as a PRODUCT, not a coupon (Fastrr carries one coupon; a second would knock
+out BUY3). Shopify holds a listing of its own, "Toggle Link Chain — Free
+Gift" (`toggle-link-chain-free-gift`, variant `51190855237794`, SKU
+`YF5143-GIFT`): ₹0, compare-at ₹999, in NO sales channel, tagged
+`free-gift` and `not-for-sale`, selling past zero (CONTINUE). When the order
+earns it, `startFastrrCheckout` adds that variant as one more line, at most
+once, and notes `free_gift: Toggle Link Chain` on the order. Fastrr prices
+every line from Shopify, so the line is ₹0 and the coupon still applies to
+the rest. The bag shows it as a free line (`data-gift-line`) and stops
+suggesting the paid chain.
+
+Stock: 20 chains were moved from the Toggle Link Chain listing (86 → 66) to
+the gift listing (0 → 20) on 11 Dec 2026, so a gift is never counted twice.
+A negative count on the gift listing means move more chains across in
+Shopify, or end the offer. Not covered: the Shopify-checkout fallback (when
+Fastrr fails to start) has no gift line; Fastrr's own 5% prepaid discount
+can take a ₹4,000 order a little under after the gift is added.
 
 `NAIRA10` (10%) is LIVE again. It was retired, then brought back because two
 thirds of orders are a single piece, which the ladder gives nothing — before it

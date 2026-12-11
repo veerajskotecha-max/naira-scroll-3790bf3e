@@ -92,3 +92,13 @@ versions: the site as built on 16 Nov ("a week ago"), the version that went
 live on 25 Nov with the three-step offer, and the corrected two-step version.
 `three-stores-*.jpg` are the boards, `measurements.json` the plain
 measurements, `shoot.cjs` the script that took both.
+
+## BUY4 switched off (11 Dec 2026)
+
+At the owner's word ("Switch off 30%"), `BUY4` (`gid://shopify/DiscountCodeNode/1846163964066`)
+was deactivated in Shopify at 14:10 UTC on 11 Dec 2026 (`discountCodeDeactivate`;
+it now reads EXPIRED and can be reactivated). Active codes after the change:
+NAIRA10, FRIENDSANDFAMILY, BUY2 (10%, 2 or more), BUY3 (20%, 3 or more).
+The unticked box in `roadmap.md` on `main` ("switch BUY4 off") is done; tick it
+with the next change that goes to `main`.
+

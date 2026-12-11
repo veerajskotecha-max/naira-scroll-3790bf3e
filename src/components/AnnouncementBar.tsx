@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { QUANTITY_OFFERS } from "@/lib/promo";
+import { CHAIN_GIFT } from "@/lib/giftOffer";
 
 /**
  * Clickable strip — the marquee doubles as the entry point to the jewellery,
@@ -24,8 +25,8 @@ const OFFER_LINE = QUANTITY_OFFERS.map(
   (offer) => `BUY ${offer.minQuantity} GET EXTRA ${Math.round(offer.rate * 100)}% OFF`,
 ).join(" · ");
 
-const SALE_LINE = "GET YOUR OFFER PRICES TODAY.";
-const MESSAGES = [OFFER_LINE, SALE_LINE, "FREE INSURED SHIPPING", "MADE IN LIMITED BATCHES"];
+const GIFT_LINE = `FREE CHAIN WORTH ₹${CHAIN_GIFT.worth.toLocaleString("en-IN")} ON ₹${CHAIN_GIFT.minimum.toLocaleString("en-IN")}+ AFTER DISCOUNTS`;
+const MESSAGES = [OFFER_LINE, GIFT_LINE, "FREE INSURED SHIPPING", "MADE IN LIMITED BATCHES"];
 
 /* The run keeps the pace it had before the offer led it: 22 s for the three
    older lines, about 108 characters' worth once each line's padding and star
@@ -44,7 +45,7 @@ const AnnouncementBar = () => (
   >
     <Link
       to="/jewellery"
-      aria-label={`Shop the jewellery — ${OFFER_LINE.toLowerCase()}, ${SALE_LINE.toLowerCase()}, free insured shipping, made in limited batches`}
+      aria-label={`Shop the jewellery — ${OFFER_LINE.toLowerCase()}, ${GIFT_LINE.toLowerCase()}, free insured shipping, made in limited batches`}
       className="flex items-center h-full"
     >
       <div className="animate-marquee flex shrink-0 items-center whitespace-nowrap" style={{ animationDuration: `${RUN_SECONDS}s` }}>

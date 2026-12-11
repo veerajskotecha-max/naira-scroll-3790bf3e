@@ -27,7 +27,7 @@ describe("AnnouncementBar", () => {
     const lines = [...container.querySelectorAll("a > div > span")].map((s) => s.firstChild?.textContent);
     expect(lines.slice(0, 4)).toEqual([
       "BUY 2 GET EXTRA 10% OFF · BUY 3 GET EXTRA 20% OFF",
-      "GET YOUR OFFER PRICES TODAY.",
+      "FREE CHAIN WORTH ₹1,000 ON ₹5,000+ AFTER DISCOUNTS",
       "FREE INSURED SHIPPING",
       "MADE IN LIMITED BATCHES",
     ]);
@@ -49,8 +49,8 @@ describe("AnnouncementBar", () => {
   it("keeps the strip's pace with the longer run", () => {
     const { container } = bar();
     const seconds = parseFloat((container.querySelector(".animate-marquee") as HTMLElement).style.animationDuration);
-    expect(seconds).toBeGreaterThan(35);
-    expect(seconds).toBeLessThan(37);
+    expect(seconds).toBeGreaterThan(39);
+    expect(seconds).toBeLessThan(45);
   });
 
   /* The marquee animates to translateX(-50%): the run must be exactly two

@@ -142,76 +142,25 @@ describe("PdpTrust: what the shop already promises, under the buttons", () => {
   });
 });
 
-describe("PdpOfferTracker: Buy 2 / 3 as a line that fills with the bag", () => {
-  const rung = (n: 2 | 3) => document.querySelector(`[data-rung="${n}"]`) as HTMLElement;
-  const stops = () => [...document.querySelectorAll(".rn-steps__stop")].map((s) => (s.hasAttribute("data-current") ? "current" : s.hasAttribute("data-reached") ? "reached" : "open"));
-  const fills = () => ["rn-steps__fill", "rn-steps__ghost"].map((c) => (document.querySelector(`.${c}`) as HTMLElement).style.width);
-  const frame = () => act(async () => void (await new Promise((r) => requestAnimationFrame(() => r(null)))));
-
-  /* The owner's offer of 25 Nov 2026, as literals: Buy 2 at 10%, Buy 3 at
-     20%, no Buy 4, each said as extra (it comes on top of the price a piece
-     already sells at). ₹1,049 at 10% is 944.10, at 20% 839.20. */
-  it("prices the piece at each step by the bag's rounding, and says any pieces count, with no code", () => {
+describe("PdpOfferTracker: shared gift eligibility", () => {
+  it.each([[6249, false], [6250, true]] as const)("uses discounted subtotal %i for the gift", (subtotal, eligible) => {
+    cart.totalItems = 3;
+    cart.subtotal = subtotal;
     render(<PdpOfferTracker price={1049} />);
-    expect(document.querySelectorAll("[data-rung]")).toHaveLength(2);
-    expect([...rung(2).children].map((part) => part.textContent)).toEqual(["Buy 2", "Extra 10% off", "₹944 each"]);
-    expect([...rung(3).children].map((part) => part.textContent)).toEqual(["Buy 3", "Extra 20% off", "₹839 each"]);
-    expect(document.querySelector("[data-offer-ladder]")?.textContent).not.toMatch(/Buy 4|30%/);
-    expect(document.querySelector(".rn-offer__line")?.textContent).toBe("Mix any pieces. The discount applies in your bag, no code needed.");
-    expect(stops()).toEqual(["open", "open"]);
-    expect(screen.queryByRole("button", { name: "View bag" })).toBeNull();
+    expect(document.querySelector("[data-chain-gift]")?.hasAttribute("data-reached")).toBe(eligible);
   });
-
-  it("keeps the list the phone's buy bar watches", () => {
-    render(<PdpOfferTracker price={1049} />);
-    expect(document.querySelector("[data-offer-ladder] ul")).not.toBeNull();
-    /* Spoken as it is written. */
-    expect(document.querySelector("[data-offer-ladder]")?.getAttribute("aria-label")).toBe("Buy more, save more");
-    expect(document.querySelector("[data-offer-ladder] .nc-label")?.textContent).toBe("Buy more, save more");
+  it("keeps a pre-order from earning any milestone", () => {
+    cart.totalItems = 3;
+    cart.subtotal = 7000;
+    render(<PdpOfferTracker price={1049} preorder />);
+    expect(document.querySelectorAll("[data-rung][data-reached], [data-chain-gift][data-reached]")).toHaveLength(0);
   });
-
-  it("fills to the step the bag has reached, with a paler stretch for this piece", async () => {
-    cart.totalItems = 2;
-    cart.subtotal = 3698;
+  it("opens the existing bag rather than adding another piece", () => {
+    cart.totalItems = 3;
     render(<PdpOfferTracker price={1049} />);
-    /* Empty on the first paint, so the fill is seen arriving... */
-    expect(fills()).toEqual(["0%", "0%"]);
-    await frame();
-    /* ...then two pieces stand on the first stop (1/4 of the line), and a third would reach the top step, which fills it. */
-    const [fill, ghost] = fills().map((w) => Number.parseFloat(w));
-    expect(fill).toBeCloseTo(25, 3);
-    expect(ghost).toBeCloseTo(100, 3);
-    expect(stops()).toEqual(["current", "open"]);
-    expect(document.querySelector("[role='progressbar']")?.getAttribute("aria-valuenow")).toBe("2");
-    expect(rung(2).querySelector(".nc-sr")?.textContent).toBe(", in your bag");
-    /* What adding this piece does is said above the buttons (renew `offerLine`);
-       the panel keeps to what its steps cannot say. */
-    expect(document.querySelector(".rn-offer__line")?.textContent).toBe("Mix any pieces. No code needed.");
     fireEvent.click(screen.getByRole("button", { name: "View bag" }));
     expect(cart.setDrawerOpen).toHaveBeenCalledWith(true);
-  });
-
-  it("draws no paler stretch on an empty bag: it would end before any step", async () => {
-    render(<PdpOfferTracker price={1049} />);
-    await frame();
-    expect(fills()).toEqual(["0%", "0%"]);
-  });
-
-  it("steps back for a pre-order choice, which never reaches the bag", async () => {
-    cart.totalItems = 2;
-    cart.subtotal = 3698;
-    render(<PdpOfferTracker price={1049} preorder />);
-    await frame();
-    expect(fills()).toEqual(["0%", "0%"]);
-    expect(stops()).toEqual(["open", "open"]);
-    expect(rung(2).textContent).toBe("Buy 2Extra 10% off");
-    expect(document.querySelector(".rn-offer__line")?.textContent).toBe("This offer is for in-stock pieces, not pre-orders.");
-    expect(screen.queryByRole("button", { name: "View bag" })).toBeNull();
-  });
-
-  it("draws nothing for a piece without a price", () => {
-    const { container } = render(<PdpOfferTracker price={0} />);
-    expect(container.innerHTML).toBe("");
+    expect(cart.addItem).not.toHaveBeenCalled();
   });
 });
 

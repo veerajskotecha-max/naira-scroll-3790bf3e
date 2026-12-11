@@ -13,12 +13,10 @@ import {
   addOnEffect,
   discountedSubtotal,
   getPromoCode,
-  ladderHeadline,
   PROMO_EVENT,
-  QUANTITY_OFFERS,
   resolveCartDiscount,
 } from "@/lib/promo";
-import { SHIPPING_CHARGE, deliveryRangeFromNow } from "@/lib/serviceability";
+import { SHIPPING_CHARGE } from "@/lib/serviceability";
 import { CleanStyles, cleanButton } from "@/components/clean";
 import RenewStyles from "@/components/pdp/RenewStyles";
 import BagEmpty from "@/components/cart/BagEmpty";
@@ -183,7 +181,6 @@ const CartDrawerNext = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDrawerOpen]);
 
-  const arrivesBy = deliveryRangeFromNow();
   /* The bag as it will be once Shopify answers: the piece on its way in is
      listed and counted from the tap, as a line of its own or one more of a
      line already here. Checkout waits for Shopify (busy, below). */
@@ -215,12 +212,8 @@ const CartDrawerNext = () => {
   const lineSubtotal = subtotal + (pending ? pending.price * pending.quantity : 0);
   /* One resolver for the bag and the checkout hand-off: the total shown is the total charged. */
   const discount = resolveCartDiscount({ totalItems: lineCount, promoCode });
-  const rung = discount.automatic ? QUANTITY_OFFERS.find((offer) => offer.code === discount.code) : undefined;
   const goodsTotal = discountedSubtotal(lineSubtotal, discount);
   const linePrices = discountedCartLines(lines, discount);
-  const discountAmount = lineSubtotal - goodsTotal;
-  /* What the next rung takes, said only while nothing is off yet. */
-  const nextRung = discountAmount > 0 ? "" : ladderHeadline(lineCount, discount.rate);
   const orderTotal = goodsTotal + SHIPPING_CHARGE;
   const busy = isLoading || isSyncing;
 
@@ -240,14 +233,6 @@ const CartDrawerNext = () => {
      anywhere this is the total before the offer. */
   const mrpTotal = lines.reduce((sum, item) => sum + (mrpOf(item) ?? item.price) * item.quantity, 0) + SHIPPING_CHARGE;
   const youSave = mrpTotal - orderTotal;
-  const savedOnMrp = mrpTotal - (lineSubtotal + SHIPPING_CHARGE);
-  const offerWords = rung ? `extra ${pct(discount.rate)} off ${lineCount} pieces` : `${pct(discount.rate)} with your code`;
-  const saveLine =
-    youSave <= 0
-      ? ""
-      : savedOnMrp > 0
-        ? `You save ${formatPrice(youSave)}${discountAmount > 0 ? ` · includes ${offerWords}` : " on MRP"}`
-        : `You save ${formatPrice(youSave)} · ${offerWords}`;
 
   const [adding, setAdding] = useState<string | null>(null);
   const addPiece = async (piece: JewelPiece, event: string, variant?: JewelVariant) => {
@@ -389,7 +374,7 @@ const CartDrawerNext = () => {
           </button>
         </div>
 
-        {lines.length > 0 && <SimpleLadder totalItems={lineCount} />}
+        {lines.length > 0 && <SimpleLadder totalItems={lineCount} goodsTotal={goodsTotal} />}
         {removed && (
           <div data-undo role="status" className="nc-notice shrink-0">
             <span className="truncate">{removed.name} removed</span>
@@ -492,25 +477,6 @@ const CartDrawerNext = () => {
                   </span>
                 </span>
               </div>
-              {saveLine ? (
-                <p data-you-save className="nc-small nc-gold">
-                  {saveLine}
-                </p>
-              ) : (
-                /* Nothing saved yet and no suggestion to say it: the line
-                   where the saving would be names the piece that starts it
-                   ("A second piece takes 10% off your bag"). With a
-                   suggestion in the list, that row's heading says it. */
-                nextRung &&
-                !addOn && (
-                  <p data-next-rung className="nc-small nc-gold">
-                    {nextRung}
-                  </p>
-                )
-              )}
-              <p className="nc-small" data-bag-terms>
-                Free insured shipping · Arrives {arrivesBy}
-              </p>
               {/* The shop's rating and the ways to pay, right above the
                   button (the owner's ask, 16 Nov 2026). */}
               <BagTrust />

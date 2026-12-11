@@ -198,6 +198,20 @@
 .nf-clean .rn-bagsteps { position: relative; }
 .nf-clean .rn-bagsteps > i { position: absolute; top: -3px; width: 8px; height: 8px; margin-left: -4px; background: var(--nc-ivory); border: 1px solid var(--nc-muted); transform: rotate(45deg); transition: background-color var(--nc-slow) ease, border-color var(--nc-slow) ease; }
 .nf-clean .rn-bagsteps > i[data-reached] { background: var(--nc-gold-line); border-color: var(--nc-gold-line); }
+/* Quantity thresholds and the spend-based gift share one display, not one coupon. */
+.nf-clean .rn-milestones { margin-top: 14px; }
+.nf-clean .rn-milestones__track { position: relative; height: 1px; background: var(--nc-rule); margin: 4px 0 12px; }
+.nf-clean .rn-milestones__track > span { display: block; height: 100%; background: var(--nc-gold-line); }
+.nf-clean .rn-milestones__track > i { position: absolute; top: -3px; width: 7px; height: 7px; margin-left: -3.5px; transform: rotate(45deg); background: var(--nc-ivory); border: 1px solid var(--nc-muted); }
+.nf-clean .rn-milestones__track > i[data-reached] { background: var(--nc-gold-line); border-color: var(--nc-gold-line); }
+.nf-clean .rn-milestones__rungs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; list-style: none; text-align: center; }
+.nf-clean .rn-milestones__rungs li { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.nf-clean .rn-milestones__name { font: 400 11px/16px var(--nc-font); color: var(--nc-muted); }
+.nf-clean .rn-milestones__rate { font: 400 13px/18px var(--nc-font); color: var(--nc-ink); }
+.nf-clean .rn-milestones__detail { font: 400 11px/16px var(--nc-font); color: var(--nc-muted); }
+.nf-clean .rn-milestones__rungs li[data-reached] .rn-milestones__rate { color: var(--nc-gold); }
+.nf-clean .rn-milestones[data-compact] { margin: 0; padding: 14px 10px 10px; border-bottom: 1px solid var(--nc-rule); }
+.nf-clean .rn-milestones[data-compact] .rn-milestones__track { margin-bottom: 10px; }
 /* The suggestion stays at the foot of the list while the lines scroll under
    it: on a short phone it was cut off below the second line. */
 .nf-clean .rn-addon { position: sticky; bottom: 0; z-index: 1; margin-top: auto; padding: 12px 16px; background: var(--nc-linen); border-top: 1px solid var(--nc-rule); }

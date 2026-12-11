@@ -73,3 +73,6 @@
 - [x] State "Easy 7-day exchange & returns" in the bag, one quiet line under the checkout button linking to the policy; verified on phone and tablet.
 
 - [x] Add soft popularity-based bestseller badges to Shop All and menu category cards; cap mixed sold-out cards at one per 20 and put the rest last. Verified live cards on phone/tablet/desktop and 19 browsing tests.
+
+- [x] Declutter bag summary and remove offer-price reminder; add free-chain milestone to bag, header and PDP. Verified real three-piece additions at phone/tablet widths and focused pricing tests.
+- [ ] Automatic Toggle Link Chain fulfilment at ₹5,000+ after discounts: blocked by expired Shopify tool authentication and a checkout supporting only one coupon. Await owner confirmation of manual packing or a configured free-gift checkout mechanism; never auto-add a paid chain.

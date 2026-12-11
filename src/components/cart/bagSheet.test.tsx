@@ -127,7 +127,7 @@ describe("the bag's sheet", () => {
     open([hoops, ring]);
     const foot = document.querySelector("[data-bag-foot]") as HTMLElement;
     const order = [...foot.children].map((child) => (child.hasAttribute("data-bag-trust") ? "trust" : child.hasAttribute("data-checkout") ? "checkout" : child.querySelector("[data-returns]") ? "returns" : child.querySelector("[data-total]") ? "total" : "line"));
-    expect(order).toEqual(["total", "line", "line", "trust", "checkout", "returns"]);
+    expect(order).toEqual(["total", "trust", "checkout", "returns"]);
     expect(foot.querySelectorAll(".nc-btn--ink")).toHaveLength(1);
     /* The only drawings in the foot are the ways to pay (25 Nov 2026, the
        renewed layer), inside the trust block; the button carries none. */
@@ -293,7 +293,7 @@ describe("the bag, state by state", () => {
     open([hoops]);
     expect(text("[data-total]")).toBe("₹1,049");
     expect(document.querySelector("[data-line-price]")).toBeNull();
-    expect(text("[data-next-rung]")).toBe("A second piece takes 10% off your bag");
+    expect(document.querySelector("[data-next-rung]")).toBeNull();
     expect(document.querySelector("[data-you-save]")).toBeNull();
     expect(document.querySelector("[data-rung][data-current]")).toBeNull();
   });
@@ -301,7 +301,7 @@ describe("the bag, state by state", () => {
   it("two pieces: Buy 2 reached, each line struck with its rate, one saving sentence", () => {
     open([hoops, ring]);
     expect(text("[data-total]")).toBe("₹2,023");
-    expect(text("[data-you-save]")).toBe("You save ₹225 · extra 10% off 2 pieces");
+
     expect(document.querySelector("[data-next-rung]")).toBeNull();
     expect([...document.querySelectorAll("[data-line-price]")].map((row) => row.textContent)).toEqual(["was ₹1,04910% off", "was ₹1,19910% off"]);
     expect([...document.querySelectorAll("[data-line-total]")].map((total) => total.textContent)).toEqual(["₹944", "₹1,079"]);
@@ -323,7 +323,7 @@ describe("the bag, state by state", () => {
   it("a typed code: the saving is the code's", () => {
     localStorage.setItem("naira-promo-code", "NAIRA10");
     open([hoops]);
-    expect(text("[data-you-save]")).toBe("You save ₹105 · 10% with your code");
+
     expect(text("[data-line-price]")).toBe("was ₹1,04910% off");
   });
 

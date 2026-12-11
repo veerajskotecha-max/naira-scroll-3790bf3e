@@ -91,7 +91,7 @@ describe("the bag at the top of the offer: three pieces or more, extra 20%", () 
   it("shows an extra 20% off at four pieces, to the rupee, and no fourth step", async () => {
     await openBagWith(PRICES.slice(0, 4));
     expect(text("[data-total]")).toBe("₹5,597");
-    expect(text("[data-you-save]")).toBe("You save ₹1,399 · extra 20% off 4 pieces");
+
     const lines = [...document.querySelectorAll("[data-line-price]")].map((p) => p.textContent);
     expect(lines).toHaveLength(4);
     lines.forEach((line) => expect(line).toMatch(/20% off$/));
@@ -102,20 +102,20 @@ describe("the bag at the top of the offer: three pieces or more, extra 20%", () 
     expect(rungs("")).toEqual(["2", "3"]);
     expect(rungs("[data-current]")).toEqual(["3"]);
     expect(rungs("[data-reached]")).toEqual(["2", "3"]);
-    expect((document.querySelector('[data-ladder] [role="progressbar"] > span') as HTMLElement).style.width).toBe("100%");
+    expect((document.querySelector('[data-ladder] .rn-milestones__track > span') as HTMLElement).style.width).toBe("100%");
     // Nothing in the bag still names Buy 4 or the rate only it gave.
     expect(document.body.textContent).not.toMatch(/Buy 4|30%|fourth piece/i);
     // The strip carries the owner's one line above the steps (CartDrawerNext.test.tsx pins its
     // words; it was "Black Friday sale is live!…" until 2 Dec 2026) and nothing more: no line
     // that a sale is live or ends today.
-    expect(text("[data-ladder] > p")).toBe("Get your offer prices today.");
+    expect(document.querySelector("[data-ladder] > p")).toBeNull();
     expect(text("[data-ladder]")).not.toMatch(/sitewide sale|live today|sale is live|ends today|black friday|up to/i);
   });
 
   it("keeps 20% at five pieces", async () => {
     await openBagWith(PRICES);
     expect(text("[data-total]")).toBe("₹6,396");
-    expect(text("[data-you-save]")).toBe("You save ₹1,599 · extra 20% off 5 pieces");
+
     expect(rungs("[data-current]")).toEqual(["3"]);
   });
 
@@ -158,10 +158,10 @@ describe("the bag at the top of the offer: three pieces or more, extra 20%", () 
   it("shows an extra 20% at three pieces, the top of the offer", async () => {
     await openBagWith(PRICES.slice(0, 3));
     expect(text("[data-total]")).toBe("₹4,558");
-    expect(text("[data-you-save]")).toBe("You save ₹1,139 · extra 20% off 3 pieces");
+
     expect(rungs("[data-current]")).toEqual(["3"]);
     expect(rungs("[data-reached]")).toEqual(["2", "3"]);
-    expect((document.querySelector('[data-ladder] [role="progressbar"] > span') as HTMLElement).style.width).toBe("100%");
+    expect(document.querySelector("[data-chain-gift][data-reached]")).toBeNull();
   });
 
   /* Two pieces sit on the first step: ₹1,499 + ₹2,399 = ₹3,898, at 10%
@@ -169,9 +169,9 @@ describe("the bag at the top of the offer: three pieces or more, extra 20%", () 
   it("shows an extra 10% at two pieces, with Buy 3 still ahead", async () => {
     await openBagWith(PRICES.slice(0, 2));
     expect(text("[data-total]")).toBe("₹3,508");
-    expect(text("[data-you-save]")).toBe("You save ₹390 · extra 10% off 2 pieces");
+
     expect(rungs("[data-current]")).toEqual(["2"]);
     expect(rungs("[data-reached]")).toEqual(["2"]);
-    expect((document.querySelector('[data-ladder] [role="progressbar"] > span') as HTMLElement).style.width).toBe("25%");
+    expect((document.querySelector('[data-ladder] .rn-milestones__track > span') as HTMLElement).style.width).toBe("16.666666666666664%");
   });
 });

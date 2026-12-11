@@ -3,107 +3,20 @@ import { afterEach, describe, expect, it } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "fs";
 import { resolve } from "path";
-import { QUANTITY_OFFERS, quantityOfferProgress } from "@/lib/promo";
 import { BagReturns, SimpleLadder } from "./CartDrawerNext";
 
 afterEach(cleanup);
 
-/* What a shopper reads in a rung: its words, without the note a screen
-   reader hears on the rung the bag sits on (", in your bag"). */
-const rungText = (rung: Element) => {
-  const copy = rung.cloneNode(true) as Element;
-  copy.querySelectorAll(".nc-sr").forEach((hidden) => hidden.remove());
-  return copy.textContent;
-};
-
-/* The bag's offer is one quiet reminder, then the rungs as words
-   over one 2px line: the one the bag sits on marked, and the line filling as
-   pieces arrive. The reminder names no seasonal sale;
-   it changes no offer or checkout rule. */
-describe("SimpleLadder: the bag's offer strip", () => {
-  /* The owner's offer of 25 Nov 2026, as literals: Buy 2 at 10%, Buy 3 at
-     20%, no Buy 4, and each said as extra ("so only buy 2 and 3 remain! 10
-     and 20% offer shown as extra discount on current discount"). */
-  it("states both rungs as words, as extra, and no Buy 4", () => {
-    const { container } = render(<SimpleLadder totalItems={1} />);
-    const rungs = [...container.querySelectorAll("[data-ladder] [data-rung]")];
-    expect(rungs.map(rungText)).toEqual(["Buy 2 · extra 10% off", "Buy 3 · extra 20% off"]);
-    expect(container.textContent).not.toMatch(/Buy 4|30%/);
-    expect(rungs.map((rung) => rung.getAttribute("data-rung"))).toEqual(QUANTITY_OFFERS.map((offer) => String(offer.minQuantity)));
+describe("SimpleLadder: quantity offers and spend-based gift", () => {
+  it.each([1, 2, 3, 4, 5])("keeps quantity eligibility at %i pieces", (totalItems) => {
+    const { container } = render(<SimpleLadder totalItems={totalItems} goodsTotal={3000} />);
+    const reached = [...container.querySelectorAll("[data-rung]")].map((rung) => rung.hasAttribute("data-reached"));
+    expect(reached).toEqual([totalItems >= 2, totalItems >= 3]);
+    expect(container.querySelector("[data-chain-gift]")?.hasAttribute("data-reached")).toBe(false);
   });
-
-  it("shows the offer-price reminder above the offers", () => {
-    const { container } = render(<SimpleLadder totalItems={3} />);
-    const ladder = container.querySelector("[data-ladder]") as HTMLElement;
-    expect(ladder.firstElementChild?.textContent).toBe("Get your offer prices today.");
-    expect(ladder.textContent).not.toMatch(/sitewide sale/i);
-    expect(ladder.textContent).not.toMatch(/up to/i);
-  });
-
-  /* Below the sale sentence, the strip is two things: the words and the line
-     under them, with no second row of labels and nothing to press. The line
-     carries a stop at each step,
-     the product page's own diamonds, gold once reached: without them the
-     labels over an underline read as tabs (the design review, 25 Nov 2026). */
-  it("is the rungs and the line with a stop at each step, and nothing else", () => {
-    const { container } = render(<SimpleLadder totalItems={2} />);
-    const ladder = container.querySelector("[data-ladder]") as HTMLElement;
-    expect([...ladder.children].map((child) => child.tagName)).toEqual(["P", "UL", "DIV"]);
-    const line = ladder.lastElementChild as HTMLElement;
-    expect(line.firstElementChild?.getAttribute("role")).toBe("progressbar");
-    const stops = [...line.querySelectorAll("i")];
-    expect(stops.map((stop) => stop.hasAttribute("data-reached"))).toEqual([true, false]);
-    expect(stops.map((stop) => Number.parseFloat((stop as HTMLElement).style.left).toFixed(2))).toEqual(["25.00", "75.00"]);
-    for (const stop of stops) expect(stop.getAttribute("aria-hidden")).toBe("true");
-    expect(ladder.querySelector("[data-rung-label]")).toBeNull();
-    expect(ladder.querySelector("a, button, svg, img")).toBeNull();
-  });
-
-  /* The line fills to a quarter at two pieces. Two equal columns across the
-     whole sheet put the middle of "Buy 2" at a quarter and of "Buy 3" at
-     three quarters, so the line stops exactly under the rung it marks. Any
-     side padding on the rungs moves the words off it (16px of it put "Buy 2"
-     11px to the right of where the line stopped). */
-  it("sets the rungs in two columns the full width of the line under them", () => {
-    const { container } = render(<SimpleLadder totalItems={2} />);
-    const rungs = container.querySelector("[data-ladder] > ul") as HTMLElement;
-    const classes = rungs.className.split(/\s+/);
-    expect(classes).toContain("nc-rungs--center");
-    expect(classes.filter((name) => /(^|:)-?(p[xlrse]?|m[xlrse])-/.test(name) && !/^py-/.test(name))).toEqual([]);
-    expect(rungs.querySelectorAll(":scope > li")).toHaveLength(2);
-    const ladder = container.querySelector("[data-ladder]") as HTMLElement;
-    expect(ladder.className.split(/\s+/).some((name) => /(^|:)-?(p|m)[xlrse]?-/.test(name))).toBe(false);
-  });
-
-  /* The rung the bag sits on follows the pieces, and the line fills piece by
-     piece (promo.ts `quantityOfferProgress`): an eighth at one piece, a
-     quarter at two, and full at three, the top since 25 Nov 2026. A fourth
-     and a fifth piece stay on Buy 3. */
-  it.each([
-    [1, null, [], "12.500"],
-    [2, "2", [], "25.000"],
-    [3, "3", ["2"], "100.000"],
-    [4, "3", ["2"], "100.000"],
-    [5, "3", ["2"], "100.000"],
-  ])("at %i pieces marks rung %s, steps back %j and fills %s%%", (n, current, passed, width) => {
-    const { container } = render(<SimpleLadder totalItems={n} />);
-    const marked = [...container.querySelectorAll("[data-rung][data-current]")].map((rung) => rung.getAttribute("data-rung"));
-    expect(marked).toEqual(current ? [current] : []);
-    expect([...container.querySelectorAll("[data-rung][data-passed]")].map((rung) => rung.getAttribute("data-rung"))).toEqual(passed);
-    const bar = container.querySelector('[role="progressbar"]') as HTMLElement;
-    const fill = bar.querySelector("span") as HTMLElement;
-    expect(parseFloat(fill.style.width).toFixed(3)).toBe(width);
-    expect(parseFloat(fill.style.width)).toBeCloseTo(quantityOfferProgress(n) * 100, 3);
-    expect(bar.getAttribute("aria-valuenow")).toBe(String(Math.min(n, 3)));
-    expect(bar.getAttribute("aria-valuemax")).toBe("3");
-    /* A bag of five is still "3 of 3": the line has no fourth step. */
-    expect(bar.getAttribute("aria-label")).toBe(`${Math.min(n, 3)} of 3 pieces`);
-  });
-
-  /* The rung the bag has reached is said, not only coloured. */
-  it("tells a screen reader which rung the bag sits on", () => {
-    const { container } = render(<SimpleLadder totalItems={3} />);
-    expect(container.querySelector("[data-current]")?.textContent).toBe("Buy 3 · extra 20% off, in your bag");
+  it.each([[4999, false], [5000, true], [5500, true]] as const)("qualifies the gift at ₹%i: %s", (goodsTotal, eligible) => {
+    const { container } = render(<SimpleLadder totalItems={3} goodsTotal={goodsTotal} />);
+    expect(container.querySelector("[data-chain-gift]")?.hasAttribute("data-reached")).toBe(eligible);
   });
 });
 

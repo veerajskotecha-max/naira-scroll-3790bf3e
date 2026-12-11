@@ -118,7 +118,7 @@ describe("the bag's total, against the total before the offer", () => {
     expect(text("[data-total]")).toBe("₹3,103");
     expect(text("[data-total-was]")).toBe("was ₹3,448");
     expect(document.querySelector("[data-total-was]")?.tagName).toBe("DEL");
-    expect(text("[data-you-save]")).toBe("You save ₹345 · extra 10% off 2 pieces");
+
   });
 
   it("strikes nothing while nothing is off", () => {
@@ -127,10 +127,10 @@ describe("the bag's total, against the total before the offer", () => {
     expect(document.querySelector("[data-total-was]")).toBeNull();
   });
 
-  it("says the tax beside the total's name and the delivery terms on one line", () => {
+  it("keeps tax beside the total and omits delivery clutter", () => {
     open([hoops]);
     expect(document.querySelector("[data-bag-foot]")?.firstElementChild?.textContent).toMatch(/^Totalincl\. 3% GST/);
-    expect(text("[data-bag-terms]")).toMatch(/^Free insured shipping · Arrives /);
+    expect(document.querySelector("[data-bag-terms]")).toBeNull();
   });
 
   /* The chain's row heading already says what the next piece does; the foot
@@ -163,7 +163,7 @@ describe("the bag keeps the saving against MRP the product page showed", () => {
     expect(text("[data-line-price]")).toBe("was ₹1,74940% off");
     expect(text("[data-total]")).toBe("₹1,049");
     expect(text("[data-total-was]")).toBe("was ₹1,749");
-    expect(text("[data-you-save]")).toBe("You save ₹700 on MRP");
+
   });
 
   it("two pieces: one saving, the offer inside it, and each line's rate worked against its MRP", () => {
@@ -172,7 +172,7 @@ describe("the bag keeps the saving against MRP the product page showed", () => {
     /* 3,448 at 10% is 3,103.20 → 3,103; at MRP the two are 5,748. */
     expect(text("[data-total]")).toBe("₹3,103");
     expect(text("[data-total-was]")).toBe("was ₹5,748");
-    expect(text("[data-you-save]")).toBe("You save ₹2,645 · includes extra 10% off 2 pieces");
+
     /* 944 against 1,749 and 2,159 against 3,999 are both 46% off: "10% off"
        beside a struck MRP would be the wrong sum. */
     expect([...document.querySelectorAll("[data-line-total]")].map((total) => total.textContent)).toEqual(["₹944", "₹2,159"]);
@@ -185,7 +185,7 @@ describe("the bag keeps the saving against MRP the product page showed", () => {
     expect([...document.querySelectorAll("[data-line-price]")].map((row) => row.textContent)).toEqual(["was ₹1,04910% off", "was ₹3,99946% off"]);
     /* 1,049 + 3,999 at MRP, against 3,103 charged. */
     expect(text("[data-total-was]")).toBe("was ₹5,048");
-    expect(text("[data-you-save]")).toBe("You save ₹1,945 · includes extra 10% off 2 pieces");
+
   });
 
   it("an MRP that is not above the price is not an MRP", () => {

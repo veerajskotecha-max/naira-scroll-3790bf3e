@@ -2,6 +2,9 @@ import reelCover1 from "@/assets/reel-cover-1.webp";
 import reelCover2 from "@/assets/reel-cover-2.webp";
 import reelCoverAnanya from "@/assets/reel-cover-ananya.webp";
 import reelCoverSonal from "@/assets/reel-cover-sonal.webp";
+import { url as reelCoverHoops } from "@/assets/reel-cover-hoops.webp.asset.json";
+import { url as reelCoverPearl } from "@/assets/reel-cover-pearl.webp.asset.json";
+import { url as reelCoverChristmas } from "@/assets/reel-cover-christmas.webp.asset.json";
 
 /*
   Hand-picked cover frames, bundled with the app.
@@ -31,6 +34,9 @@ const COVERS: Record<string, string> = {
 const COVERS_BY_FILE: Record<string, string> = {
   "ananya-where-is-this-from.mp4": reelCoverAnanya,
   "sonal-doing-all-the-work.mp4": reelCoverSonal,
+  "naira-hoops-linked-ring.mp4": reelCoverHoops,
+  "naira-pearl-favourites.mp4": reelCoverPearl,
+  "naira-christmas-her.mp4": reelCoverChristmas,
 };
 
 export const reelCover = (videoPath?: string | null): string | undefined => {

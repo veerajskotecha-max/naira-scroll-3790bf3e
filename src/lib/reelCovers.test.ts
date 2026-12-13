@@ -20,6 +20,17 @@ describe("bundled reel covers", () => {
     expect(reelCover("edits/ananya-where-is-this-from.mp4")).toBe(ananya);
   });
 
+  it("paints the new reels from their own covers, without waiting for a signed poster", () => {
+    const covers = [
+      reelCover("uploads/mp4/naira-hoops-linked-ring.mp4"),
+      reelCover("uploads/mp4/ananya-where-is-this-from.mp4"),
+      reelCover("uploads/mp4/naira-pearl-favourites.mp4"),
+      reelCover("uploads/mp4/naira-christmas-her.mp4"),
+    ];
+    expect(covers.every(Boolean)).toBe(true);
+    expect(new Set(covers).size).toBe(4);
+  });
+
   it("matches the whole file name only, and nothing for a reel without a cover", () => {
     expect(reelCover("uploads/1792350000000-xsonal-doing-all-the-work.mp4")).toBeUndefined();
     expect(reelCover("uploads/1792350000000-sonal-doing-all-the-work.mov")).toBeUndefined();

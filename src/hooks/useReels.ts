@@ -29,7 +29,9 @@ export interface Reel {
 // v4 clears signed URLs cached before the seeded objects were corrected from
 // application/octet-stream to video/mp4. iOS webviews otherwise keep retrying
 // the stale response even though storage now has the right metadata.
-const CACHE_KEY = "naira:reels:v4";
+// Product tags are cached with the media; discard the misidentified pearl
+// earrings and Christmas bracelet for shoppers returning from those reels.
+const CACHE_KEY = "naira:reels:v5";
 const CACHE_MS = 1000 * 60 * 60 * 2; // re-sign well before the URLs expire
 
 /** Session cache so a second product page opens the reels instantly, with no round-trip. */

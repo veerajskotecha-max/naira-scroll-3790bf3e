@@ -372,6 +372,9 @@ describe("redesigned product page", () => {
      inside one, so nothing can arrive hidden with no one watching for it. */
   it("lets the lower sections rise in, each inside a wrapper the page renders itself", () => {
     expect(code).toMatch(/useReveal\(rootRef, /);
+    /* Choosing US 5 / 7 or a sold-out variant swaps the bundle for new card
+       nodes; without the choice in this key those nodes stayed transparent. */
+    expect(code).toContain('useReveal(rootRef, `${piece?.handle ?? ""}:${pairings.length}:${similar.length}:${selectedSize}:${variant?.id ?? ""}:${variant?.availableForSale ?? ""}:${piece?.availableForSale ?? ""}`);');
     expect(code).toMatch(/<NearView className="rn-reveal" minHeight=\{520\} slot="reviews">\s*<Suspense fallback=\{[^}]*\}>\s*<PdpReviews/);
     /* The page loads its own reviews by themselves, not through the shared
        component, whose chunk also carries the outfit page's list and bank. */

@@ -649,9 +649,11 @@ const JewelDetailNext = () => {
     () => Boolean(piece && piece.availableForSale !== false && bestsellerHandles(jewellery, readCachedVisits()).has(piece.handle)),
     [piece, jewellery],
   );
-  /* Sections below the buy area rise in as they are reached (useReveal). */
+  /* Sections below the buy area rise in as they are reached (useReveal). A
+     size or variant can replace the bundle with the pairing cards (or back),
+     so the choice belongs in the key: the new section must be observed too. */
   const rootRef = useRef<HTMLDivElement>(null);
-  useReveal(rootRef, `${piece?.handle ?? ""}:${pairings.length}:${similar.length}`);
+  useReveal(rootRef, `${piece?.handle ?? ""}:${pairings.length}:${similar.length}:${selectedSize}:${variant?.id ?? ""}:${variant?.availableForSale ?? ""}:${piece?.availableForSale ?? ""}`);
 
   /* Wait for the catalogue before calling a handle missing (see JewelDetail.tsx),
      unless Shopify has already said this one piece does not exist. */

@@ -1,4 +1,5 @@
 # Project rules
+- Capture outgoing product-card position before navigation and restore that card per history entry; pixel-only restoration can land in the footer while an expanded catalogue mounts.
 
 - Resolve specialist collection membership and occasion filters through jewelleryCollections; broad category matching alone must not put unrelated styles in named collections.
 - Keep budget bands in the shared filter module and filter colour cards by their own variant prices; disjoint boundaries prevent overlapping budget edits.

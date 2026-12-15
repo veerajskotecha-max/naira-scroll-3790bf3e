@@ -24,6 +24,9 @@ import { useLocation, useNavigationType } from "react-router-dom";
  * keeps the offsets in sessionStorage so a reload still comes back to the spot.
  */
 const positions = new Map<string, number>();
+type CardSpot = { href: string; top: number };
+const cards = new Map<string, CardSpot>();
+let restoring = false;
 const STORE = "nf-scroll:";
 
 /** A product page: /jewellery/<handle> or /jewelry/<handle> (not a collection), or /products/<id>. */
@@ -45,7 +48,14 @@ const jumpTo = (top: number) => {
 };
 
 const keep = (key: string, pathname: string, y: number) => {
-  try { sessionStorage.setItem(STORE + key, JSON.stringify({ p: pathname, y })); } catch { /* private mode */ }
+  try { sessionStorage.setItem(STORE + key, JSON.stringify({ p: pathname, y, card: cards.get(`${key}|${pathname}`) })); } catch { /* private mode */ }
+};
+const keptCard = (key: string, pathname: string): CardSpot | undefined => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORE + key) ?? "null");
+    const card = saved?.p === pathname ? saved.card : undefined;
+    return typeof card?.href === "string" && typeof card?.top === "number" ? card : undefined;
+  } catch { return undefined; }
 };
 const kept = (key: string, pathname: string): number => {
   try {
@@ -69,12 +79,14 @@ const documentReturned = () => {
    for a short window and late layout shifts cannot win. The shopper's own
    touch, wheel or key ends it at once: re-applying the offset under a finger
    that has started to scroll fights her. */
-const restoreTo = (target: number) => {
-  const until = performance.now() + 900;
+const restoreTo = (target: number, card?: CardSpot) => {
+  const until = performance.now() + (card ? 3000 : 900);
   let raf = 0;
   let stopped = false;
+  restoring = true;
   const stop = () => {
     stopped = true;
+    restoring = false;
     cancelAnimationFrame(raf);
   };
   const opts = { passive: true, capture: true } as const;
@@ -83,8 +95,14 @@ const restoreTo = (target: number) => {
   window.addEventListener("keydown", stop, opts);
   const step = () => {
     if (stopped) return;
-    jumpTo(target);
+    const link = card && Array.from(document.querySelectorAll<HTMLAnchorElement>('a[aria-label^="View "]'))
+      .find((el) => el.getAttribute("href") === card.href);
+    // A saved pixel offset can point into the footer while the catalogue mounts.
+    // Follow the actual card instead, including later image and ordering changes.
+    if (link) jumpTo(window.scrollY + link.getBoundingClientRect().top - card!.top);
+    else if (!card || performance.now() >= until) jumpTo(target);
     if (performance.now() < until) raf = requestAnimationFrame(step);
+    else stop();
   };
   step();
   return () => {
@@ -110,15 +128,35 @@ const ScrollToTop = () => {
   useEffect(() => {
     let lastY = window.scrollY;
     let pending = 0;
+    let leaving = false;
     const save = () => {
+      if (leaving || restoring) return;
       const y = window.scrollY;
       if (y === 0 && lastY > 200) return;
       lastY = y;
+      cards.delete(`${key}|${pathname}`);
       positions.set(key, y);
       if (!pending) pending = window.setTimeout(() => { pending = 0; keep(key, pathname, lastY); }, 200);
     };
+    const leave = (event: MouseEvent) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname === pathname) return;
+      // Capture before React replaces a long grid with a shorter product page.
+      leaving = true;
+      lastY = window.scrollY;
+      positions.set(key, lastY);
+      if (isProductPath(url.pathname) && link.matches('a[aria-label^="View "]')) {
+        cards.set(`${key}|${pathname}`, { href: link.getAttribute("href")!, top: link.getBoundingClientRect().top });
+      }
+      keep(key, pathname, lastY);
+    };
+    document.addEventListener("click", leave, true);
     window.addEventListener("scroll", save, { passive: true });
     return () => {
+      document.removeEventListener("click", leave, true);
       window.removeEventListener("scroll", save);
       if (pending) window.clearTimeout(pending);
     };
@@ -151,7 +189,7 @@ const ScrollToTop = () => {
          back to the spot itself, unless she is already scrolling it. */
       if (navigationType === "POP" && !isProductPath(pathname) && documentReturned() && window.scrollY < 40) {
         const target = kept(key, pathname);
-        if (target > 0) return restoreTo(target);
+        if (target > 0) return restoreTo(target, cards.get(`${key}|${pathname}`) ?? keptCard(key, pathname));
       }
       return;
     }
@@ -160,7 +198,7 @@ const ScrollToTop = () => {
 
     if (navigationType === "POP" && !isProductPath(pathname)) {
       const target = positions.get(key) ?? kept(key, pathname);
-      if (target > 0) return restoreTo(target);
+      if (target > 0) return restoreTo(target, cards.get(`${key}|${pathname}`) ?? keptCard(key, pathname));
     }
 
     jumpTo(0);

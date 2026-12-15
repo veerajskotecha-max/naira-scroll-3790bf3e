@@ -35,6 +35,7 @@ const mount = (path: string) =>
 describe("ScrollToTop", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    sessionStorage.clear();
     setY(0);
   });
 
@@ -83,6 +84,51 @@ describe("ScrollToTop", () => {
     scrollTo.mockClear();
     act(() => back());
     expect(scrollTo).toHaveBeenCalledWith(0, 1800);
+  });
+
+  it("does not replace the clicked card's position with a departure layout clamp", () => {
+    const scrollTo = spyScroll();
+    mount("/jewellery");
+    const link = document.createElement("a");
+    link.href = "/jewellery/granule-dome-ring";
+    link.setAttribute("aria-label", "View Granule Dome Ring");
+    link.addEventListener("click", (event) => event.preventDefault());
+    document.body.append(link);
+    vi.spyOn(link, "getBoundingClientRect").mockImplementation(() => ({ top: 8345 - window.scrollY + 335 }) as DOMRect);
+    act(() => shopperScrollsTo(8345));
+    // The outgoing grid can shrink before its scroll listener is cleaned up.
+    act(() => link.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    act(() => shopperScrollsTo(1200));
+    act(() => go("/jewellery/granule-dome-ring"));
+    scrollTo.mockClear();
+    act(() => back());
+    expect(scrollTo).toHaveBeenCalledWith(0, 8345);
+    window.dispatchEvent(new Event("touchstart"));
+    link.remove();
+  });
+
+  it("follows the clicked card when the returning catalogue changes its height", async () => {
+    const scrollTo = spyScroll();
+    mount("/jewellery");
+    const link = document.createElement("a");
+    link.href = "/jewellery/granule-dome-ring";
+    link.setAttribute("aria-label", "View Granule Dome Ring");
+    link.addEventListener("click", (event) => event.preventDefault());
+    document.body.append(link);
+    let documentTop = 2200;
+    vi.spyOn(link, "getBoundingClientRect").mockImplementation(() => ({ top: documentTop - window.scrollY }) as DOMRect);
+    act(() => shopperScrollsTo(1800));
+    act(() => link.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    act(() => go("/jewellery/granule-dome-ring"));
+    documentTop = 4200;
+    act(() => back());
+    expect(scrollTo).toHaveBeenCalledWith(0, 3800);
+    // A late layout shift must not move the shopper away from the chosen card.
+    documentTop = 4400;
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 60)); });
+    expect(scrollTo).toHaveBeenCalledWith(0, 4000);
+    window.dispatchEvent(new Event("touchstart"));
+    link.remove();
   });
 
   it("keeps the browser's own scroll restore off on every page, product or listing", () => {

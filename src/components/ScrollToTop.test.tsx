@@ -97,7 +97,7 @@ describe("ScrollToTop", () => {
     vi.spyOn(link, "getBoundingClientRect").mockImplementation(() => ({ top: 8345 - window.scrollY + 335 }) as DOMRect);
     act(() => shopperScrollsTo(8345));
     // The outgoing grid can shrink before its scroll listener is cleaned up.
-    act(() => link.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    act(() => link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
     act(() => shopperScrollsTo(1200));
     act(() => go("/jewellery/granule-dome-ring"));
     scrollTo.mockClear();
@@ -118,7 +118,7 @@ describe("ScrollToTop", () => {
     let documentTop = 2200;
     vi.spyOn(link, "getBoundingClientRect").mockImplementation(() => ({ top: documentTop - window.scrollY }) as DOMRect);
     act(() => shopperScrollsTo(1800));
-    act(() => link.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    act(() => link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
     act(() => go("/jewellery/granule-dome-ring"));
     documentTop = 4200;
     act(() => back());

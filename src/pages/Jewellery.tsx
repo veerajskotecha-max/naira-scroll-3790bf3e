@@ -22,6 +22,7 @@ import { Link, useLocation, useNavigationType, useSearchParams } from "react-rou
 import { shopifyImage } from "@/lib/shopifyImage";
 import { cardCover } from "@/lib/cardCover";
 import { cardKey, colourCards } from "@/lib/colourCards";
+import { returnVisibleCount } from "@/lib/listingReturn";
 import { stockedLandings } from "@/lib/jewelleryCollections";
 
 
@@ -203,7 +204,15 @@ const Jewellery = () => {
   useEffect(() => {
     try { sessionStorage.setItem(storeKey, String(visibleCount)); } catch { /* private mode */ }
   }, [storeKey, visibleCount]);
-  const visiblePieces = useMemo(() => pieces.slice(0, visibleCount), [pieces, visibleCount]);
+  let returnHref: string | undefined;
+  if (navigationType === "POP") {
+    try { returnHref = JSON.parse(sessionStorage.getItem(`nf-scroll:${entryKey}`) ?? "null")?.card?.href; } catch { /* private mode */ }
+  }
+  const returningCount = returnVisibleCount(pieces, returnHref, visibleCount, PAGE_SIZE);
+  useEffect(() => {
+    if (returningCount > visibleCount) setVisibleCount(returningCount);
+  }, [returningCount, visibleCount]);
+  const visiblePieces = useMemo(() => pieces.slice(0, returningCount), [pieces, returningCount]);
 
   /* Pinned trio, shown above the filters so the very first screen has a
      piece, a price and a way to buy. Sold-out pieces stay — the card

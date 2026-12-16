@@ -1,13 +1,16 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, SyntheticEvent } from "react";
 import { isBuyable } from "@/lib/baguetteBracelet";
-import { allColours, type SquareGroup } from "@/lib/squareBracelet";
+import { allColours, stoneOf, type SquareGroup } from "@/lib/squareBracelet";
 import { onRadioGroupKeyDown, rovingTabIndex } from "@/lib/radioGroup";
 
 /*
   The two bracelets' colours: one row for each group, Square then Round, each
-  row headed by its group's name. Every colour is a square of its stone's
-  colour with its name under it (data/squareBracelet `tint`), the Baguette
-  Bracelet's colour row (components/baguette/BaguetteColours) drawn twice.
+  row headed by its group's name. Every colour is a square showing one of its
+  own stones, photographed, with its name under it: the stone's real colour
+  and its cut, square or round (lib/squareBracelet `stoneOf`). It is the
+  Baguette Bracelet's colour row (components/baguette/BaguetteColours) drawn
+  twice. The square shows the stone's flat tint until the photograph
+  arrives, and keeps it if the photograph never does.
 
   One radio group across both rows, since one colour is chosen in all: one
   Tab stop, and the arrow keys run along the first row into the second. Each
@@ -23,6 +26,10 @@ type Props = {
   /** The chosen colour's listing. */
   selected: string;
   onPick: (handle: string) => void;
+};
+
+const hide = (event: SyntheticEvent<HTMLImageElement>) => {
+  event.currentTarget.style.display = "none";
 };
 
 const SquareColours = ({ groups, selected, onPick }: Props) => {
@@ -41,6 +48,7 @@ const SquareColours = ({ groups, selected, onPick }: Props) => {
               const index = colours.indexOf(entry);
               const soldOut = !isBuyable(entry);
               const name = `${entry.colour}, ${group.name.toLowerCase()}`;
+              const stone = stoneOf(entry, 96);
               return (
                 <button
                   key={entry.handle}
@@ -54,7 +62,19 @@ const SquareColours = ({ groups, selected, onPick }: Props) => {
                   data-colour={entry.colour.toLowerCase()}
                   data-sold-out={soldOut ? "" : undefined}
                 >
-                  <span className="bq-colour__chip" style={{ background: entry.tint }} />
+                  <span className="bq-colour__chip" style={{ background: entry.tint }}>
+                    {stone && (
+                      <img
+                        src={stone}
+                        srcSet={`${stone} 2x, ${stoneOf(entry, 144)} 3x`}
+                        alt=""
+                        width={48}
+                        height={48}
+                        decoding="async"
+                        onError={hide}
+                      />
+                    )}
+                  </span>
                   <span className="bq-colour__name" aria-hidden="true">
                     {entry.colour}
                   </span>

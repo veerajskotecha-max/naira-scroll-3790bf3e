@@ -26,8 +26,16 @@
   (the catalogue's generator, scripts/generate-jewellery-snapshot.ts, writes
   it too; squareBraceletSnapshot.test.ts fails until one of them is run).
 
-  `tint` is the colour's swatch: the stone's colour, as the product pages'
-  colour rows draw it, not the brand's palette.
+  `stone` is the colour's swatch: one of its own stones, cut from its
+  listing's close photograph (the "macro detail", named by its file) by the
+  Shopify CDN, a square of `size` pixels from `left`, `top` in that
+  photograph's own pixels. One stone in its claws, so the swatch shows the
+  stone's real colour and its cut, square or round; Confetti's shows three of
+  its colours. The listings were photographed at different times and their
+  close photographs do not share one frame, so each colour has its own
+  square. Should a listing's photograph be replaced, its swatch falls back to
+  `tint`, the stone's colour drawn flat, as it shows until the photograph
+  arrives (lib/squareBracelet `stoneOf`).
 */
 export const SQUARE_PATH = "/square-bracelet";
 
@@ -45,36 +53,39 @@ const CONFETTI = `linear-gradient(135deg, ${GREEN} 0 17%, ${PINK} 17% 34%, #E3C0
 
 export type SquareGroupName = "Square" | "Round";
 
+/** One stone, cut from a listing's close photograph: a square of `size` pixels at `left`, `top`. */
+export type StoneCut = { photo: string; left: number; top: number; size: number };
+
 export const SQUARE_GROUPS = [
   {
     name: "Square",
     title: "Square Bracelet",
     colours: [
-      { colour: "Green", handle: "emerald-carre-bracelet", tint: GREEN },
-      { colour: "Blue", handle: "sapphire-carre-bracelet", tint: BLUE },
-      { colour: "Blush", handle: "blush-carre-bracelet", tint: BLUSH },
-      { colour: "Violet", handle: "amethyst-carre-bracelet", tint: VIOLET },
-      { colour: "Noir", handle: "noir-carre-bracelet", tint: NOIR },
-      { colour: "Lilac", handle: "lilac-carre-bracelet", tint: LILAC },
-      { colour: "Confetti", handle: "confetti-carre-bracelet", tint: CONFETTI },
+      { colour: "Green", handle: "emerald-carre-bracelet", tint: GREEN, stone: { photo: "4e4babbd-c736-4eea-89b9-73037211732f.jpg", left: 445, top: 305, size: 330 } },
+      { colour: "Blue", handle: "sapphire-carre-bracelet", tint: BLUE, stone: { photo: "sapphire-carre-bracelet-04.jpg", left: 435, top: 305, size: 330 } },
+      { colour: "Blush", handle: "blush-carre-bracelet", tint: BLUSH, stone: { photo: "blush-carre-bracelet-04.jpg", left: 440, top: 385, size: 330 } },
+      { colour: "Violet", handle: "amethyst-carre-bracelet", tint: VIOLET, stone: { photo: "amethyst-carre-bracelet-04.jpg", left: 440, top: 385, size: 330 } },
+      { colour: "Noir", handle: "noir-carre-bracelet", tint: NOIR, stone: { photo: "noir-carre-bracelet-04.jpg", left: 445, top: 615, size: 330 } },
+      { colour: "Lilac", handle: "lilac-carre-bracelet", tint: LILAC, stone: { photo: "lilac-carre-bracelet-04.jpg", left: 445, top: 615, size: 330 } },
+      { colour: "Confetti", handle: "confetti-carre-bracelet", tint: CONFETTI, stone: { photo: "confetti-carre-bracelet-04.jpg", left: 550, top: 420, size: 560 } },
     ],
   },
   {
     name: "Round",
     title: "Round Bracelet",
     colours: [
-      { colour: "Clear", handle: "riviere-classique-bracelet", tint: CLEAR },
-      { colour: "Navy", handle: "navy-riviere-classique-bracelet", tint: NAVY },
-      { colour: "Violet", handle: "amethyst-riviere-classique-bracelet", tint: VIOLET },
-      { colour: "Rouge", handle: "rouge-riviere-classique-bracelet", tint: ROUGE },
-      { colour: "Green", handle: "vert-riviere-bracelet", tint: GREEN },
-      { colour: "Pink", handle: "pink-riviere-classique-bracelet", tint: PINK },
+      { colour: "Clear", handle: "riviere-classique-bracelet", tint: CLEAR, stone: { photo: "046759ce-7779-4783-8ba0-aa4f1d0feb2a.jpg", left: 320, top: 770, size: 250 } },
+      { colour: "Navy", handle: "navy-riviere-classique-bracelet", tint: NAVY, stone: { photo: "navy-riviere-classique-bracelet-04.jpg", left: 325, top: 765, size: 250 } },
+      { colour: "Violet", handle: "amethyst-riviere-classique-bracelet", tint: VIOLET, stone: { photo: "amethyst-riviere-classique-bracelet-04.jpg", left: 325, top: 765, size: 250 } },
+      { colour: "Rouge", handle: "rouge-riviere-classique-bracelet", tint: ROUGE, stone: { photo: "rouge-riviere-classique-bracelet-04.jpg", left: 325, top: 765, size: 250 } },
+      { colour: "Green", handle: "vert-riviere-bracelet", tint: GREEN, stone: { photo: "vert-riviere-bracelet-04.jpg", left: 610, top: 505, size: 270 } },
+      { colour: "Pink", handle: "pink-riviere-classique-bracelet", tint: PINK, stone: { photo: "pink-riviere-classique-bracelet-04.jpg", left: 325, top: 765, size: 250 } },
     ],
   },
 ] as const satisfies ReadonlyArray<{
   name: SquareGroupName;
   title: string;
-  colours: ReadonlyArray<{ colour: string; handle: string; tint: string }>;
+  colours: ReadonlyArray<{ colour: string; handle: string; tint: string; stone: StoneCut }>;
 }>;
 
 export const SQUARE_HANDLES: readonly string[] = SQUARE_GROUPS.flatMap((group) => group.colours.map((entry) => entry.handle));

@@ -1,5 +1,5 @@
 import type { JewelPiece } from "@/data/jewellery";
-import { SQUARE_GROUPS, type SquareGroupName } from "@/data/squareBracelet";
+import { SQUARE_GROUPS, type SquareGroupName, type StoneCut } from "@/data/squareBracelet";
 import { isBuyable, type BaguetteColour } from "@/lib/baguetteBracelet";
 import { shopifyImage } from "@/lib/shopifyImage";
 
@@ -15,8 +15,8 @@ import { shopifyImage } from "@/lib/shopifyImage";
   listing's; nothing about a colour is written here.
 */
 
-/** A colour of one of the bracelets, with the listing that sells it and its group. */
-export type SquareColour = BaguetteColour & { group: SquareGroupName };
+/** A colour of one of the bracelets, with the listing that sells it, its group and the stone its swatch shows. */
+export type SquareColour = BaguetteColour & { group: SquareGroupName; stone?: StoneCut };
 
 /** A group as the page draws it: its name, its heading, and the colours the shop still lists. */
 export type SquareGroup = { name: SquareGroupName; title: string; colours: SquareColour[] };
@@ -29,9 +29,9 @@ export type SquareGroup = { name: SquareGroupName; title: string; colours: Squar
 export const groupsOf = (pieces: ReadonlyArray<JewelPiece | null | undefined>): SquareGroup[] => {
   const byHandle = new Map(pieces.flatMap((piece) => (piece ? [[piece.handle, piece] as const] : [])));
   return SQUARE_GROUPS.flatMap((group) => {
-    const colours = group.colours.flatMap(({ colour, handle, tint }) => {
+    const colours = group.colours.flatMap(({ colour, handle, tint, stone }) => {
       const piece = byHandle.get(handle);
-      return piece ? [{ colour, handle, tint, piece, group: group.name }] : [];
+      return piece ? [{ colour, handle, tint, stone, piece, group: group.name }] : [];
     });
     return colours.length ? [{ name: group.name, title: group.title, colours }] : [];
   });
@@ -118,4 +118,28 @@ export const tilePhotoOf = (entry: { piece: JewelPiece }, width: number): string
   const photos = photosOf(entry.piece);
   const close = photos.find((url) => isClose(entry.piece, url));
   return shopifyImage(close ?? photos[0] ?? entry.piece.image, width);
+};
+
+/**
+ * A colour's swatch: one of its own stones, cut by the Shopify CDN from the
+ * close photograph its `stone` names (data/squareBracelet), `width` pixels
+ * across. Nothing when the listing no longer has that photograph, and the
+ * swatch stays its flat tint.
+ */
+export const stoneOf = (entry: Pick<SquareColour, "piece" | "stone">, width = 96): string | undefined => {
+  const stone = entry.stone;
+  if (!stone) return undefined;
+  const photo = (entry.piece.gallery ?? []).find((url) => fileOf(url) === stone.photo);
+  if (!photo || !photo.includes("cdn.shopify.com")) return undefined;
+  try {
+    const url = new URL(shopifyImage(photo, width));
+    url.searchParams.set("crop", "region");
+    url.searchParams.set("crop_left", String(stone.left));
+    url.searchParams.set("crop_top", String(stone.top));
+    url.searchParams.set("crop_width", String(stone.size));
+    url.searchParams.set("crop_height", String(stone.size));
+    return url.toString();
+  } catch {
+    return undefined;
+  }
 };

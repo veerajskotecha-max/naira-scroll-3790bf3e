@@ -651,7 +651,14 @@ so the page matches the ads.
   (`vert-riviere-bracelet`, 4mm, fold-over clasp)**, because Rivière
   Classique has no green. Every colour's size, clasp and price come from its
   own listing, so nothing claims the round group is one design.
-- Two rows of flat tint swatches, one radio group (`components/square`). The
+- Two rows of swatches, one radio group (`components/square`). **Each swatch
+  is one real stone** (owner, 16 Dec 2026: "show stones direct colors"),
+  cut by the Shopify CDN (`crop=region`) from the listing's macro photo:
+  the photo's file name and a square in its pixels are `stone` in
+  `data/squareBracelet.ts`, which `lib/squareBracelet` `stoneOf` reads. If a
+  listing's macro photo is replaced, its swatch falls back to the flat
+  `tint` and `squareBraceletSnapshot.test.ts` fails after the next snapshot
+  regeneration until a stone is picked in the new photo. The
   h1 is the chosen colour's group ("Square Bracelet" / "Round Bracelet"), and
   the count and price are the group's. "Stack the colours" stacks the
   group's colours (`BaguetteStack`'s optional `tilePhoto`, here each

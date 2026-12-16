@@ -3,7 +3,7 @@ import type { JewelPiece } from "@/data/jewellery";
 import { SQUARE_GROUPS, SQUARE_HANDLES } from "@/data/squareBracelet";
 import { squareBraceletSnapshot } from "@/data/squareBraceletSnapshot";
 import { presentJewellery } from "@/lib/jewelleryPresentation";
-import { allColours, colourFromLink, groupsOf, handleFromLink, linkNameOf, openingColour, photosOf, tilePhotoOf } from "./squareBracelet";
+import { allColours, colourFromLink, groupsOf, handleFromLink, linkNameOf, openingColour, photosOf, stoneOf, tilePhotoOf } from "./squareBracelet";
 
 const pieces = squareBraceletSnapshot.map((piece) => presentJewellery(piece));
 const CDN = "https://cdn.shopify.com/s/files/1/0680/9606/5698/files";
@@ -85,5 +85,38 @@ describe("a colour's photographs", () => {
     expect(tilePhotoOf({ piece: piece("riviere-classique-bracelet") }, 160)).toContain("046759ce-7779-4783-8ba0-aa4f1d0feb2a.jpg");
     const plain = piece("sapphire-carre-bracelet", { gallery: [`${CDN}/a.jpg?v=1`, `${CDN}/b.jpg?v=1`], galleryAlt: {} });
     expect(tilePhotoOf({ piece: plain }, 160)).toContain(`${CDN}/a.jpg`);
+  });
+});
+
+describe("a colour's swatch", () => {
+  /* One of its own stones, cut by the Shopify CDN from its close photograph,
+     not a square of flat colour. */
+  it("is one of its stones, cut from its close photograph", () => {
+    const swatch = new URL(stoneOf(allColours(groupsOf(pieces)).find((entry) => entry.handle === "emerald-carre-bracelet")!, 96)!);
+    expect(swatch.pathname).toMatch(/4e4babbd-c736-4eea-89b9-73037211732f\.jpg$/);
+    expect(Object.fromEntries(swatch.searchParams)).toMatchObject({
+      width: "96",
+      crop: "region",
+      crop_left: "445",
+      crop_top: "305",
+      crop_width: "330",
+      crop_height: "330",
+    });
+  });
+
+  it("is a stone of its own colour for every colour of both bracelets", () => {
+    for (const entry of allColours(groupsOf(pieces))) {
+      const swatch = stoneOf(entry, 96);
+      expect(swatch, `${entry.group} ${entry.colour}`).toContain(entry.stone!.photo);
+      expect(swatch).toContain("crop=region");
+    }
+  });
+
+  /* A listing whose close photograph was replaced keeps its flat tint
+     rather than showing a square of the wrong photograph. */
+  it("is nothing once the listing no longer has that photograph", () => {
+    const entry = allColours(groupsOf(pieces)).find((item) => item.handle === "blush-carre-bracelet")!;
+    expect(stoneOf({ ...entry, piece: piece("blush-carre-bracelet", { gallery: [`${CDN}/blush-carre-bracelet-01.jpg?v=1`] }) }, 96)).toBeUndefined();
+    expect(stoneOf({ ...entry, stone: undefined }, 96)).toBeUndefined();
   });
 });

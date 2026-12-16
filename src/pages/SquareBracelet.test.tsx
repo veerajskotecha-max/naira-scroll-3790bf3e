@@ -146,6 +146,15 @@ describe("the square and round bracelets' page: the colours", () => {
     expect(viewContents()).toHaveLength(1);
   });
 
+  it("shows each colour as one of its own stones, photographed", () => {
+    openPage();
+    for (const radio of screen.getAllByRole("radio")) {
+      const stone = radio.querySelector("img");
+      expect(stone?.getAttribute("src"), radio.getAttribute("aria-label") ?? "").toMatch(/cdn\.shopify\.com.*crop=region/);
+      expect(stone?.getAttribute("alt")).toBe("");
+    }
+  });
+
   it("tells the two greens apart", () => {
     openPage("/square-bracelet?colour=round-green");
     expect(heading()).toBe("Round Bracelet");

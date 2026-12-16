@@ -31,6 +31,17 @@ describe("the square and round bracelets' first paint", () => {
     }
   });
 
+  /* Each colour's swatch is one of its stones, cut from a photograph the
+     listing must still have: a listing whose photograph was replaced shows a
+     flat square until data/squareBracelet names the new one. */
+  it("has each colour's swatch photograph among its listing's photographs", () => {
+    const fileOf = (url: string) => url.split("?")[0].split("/").pop();
+    const stale = listed
+      .filter(({ handle, stone }) => !(byHandle.get(handle)?.gallery ?? []).some((url) => fileOf(url) === stone.photo))
+      .map(({ group, colour }) => `${group} ${colour}`);
+    expect(stale, "colours whose swatch photograph the listing no longer has; pick a stone in its new close photograph (data/squareBracelet `stone`)").toEqual([]);
+  });
+
   /* The page never draws the run-together description, and it rode in the
      bundle and in every pre-built page's HTML. */
   it("carries no description", () => {

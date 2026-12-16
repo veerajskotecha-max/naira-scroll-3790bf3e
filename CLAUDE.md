@@ -637,6 +637,36 @@ and "We dont want this to create any double orders or inventory issues!"
 - Shared fix that came with it: `normalizeMetalCopy` turned "…, in silver
   tone." into "…, in rhodium coated."; it now reads "…, rhodium coated."
 
+### `/square-bracelet` (16 Dec 2026)
+
+The owner: "a copy of the baguette page with two colour groups", Square
+(Green, Blue, Blush, Violet, Noir, Lilac, Confetti) and Round (Clear, Navy,
+Violet, Rouge, Green, Pink), showing "Pay online at checkout: extra 5% off"
+so the page matches the ads.
+
+- `src/pages/SquareBracelet.tsx` is a copy of the baguette page. Listings in
+  `src/data/squareBracelet.ts`: Square is the Carré Bracelet (Champagne left
+  out, as the owner's list does); Round is the Rivière Classique (3.5mm,
+  box clasp), except **Green, which is the Rivière Bracelet
+  (`vert-riviere-bracelet`, 4mm, fold-over clasp)**, because Rivière
+  Classique has no green. Every colour's size, clasp and price come from its
+  own listing, so nothing claims the round group is one design.
+- Two rows of flat tint swatches, one radio group (`components/square`). The
+  h1 is the chosen colour's group ("Square Bracelet" / "Round Bracelet"), and
+  the count and price are the group's. "Stack the colours" stacks the
+  group's colours (`BaguetteStack`'s optional `tilePhoto`, here each
+  listing's macro photo, found by its alt text or `-04`). Photographs keep
+  the listing's own order. There is no "New colours" tag.
+- Links name the group, because Green and Violet are in both:
+  `?colour=round-green`. A bare `?colour=green` is the Square one.
+- **The 5% is Fastrr's own `PrepaidDiscount`**, not the site's
+  (`src/lib/prepaid.ts`). It doesn't combine with BUY2, BUY3 or NAIRA10 (no
+  order has both), so the line says so beside it. If the rate changes in
+  Fastrr, change `PREPAID_RATE`.
+- First paint: `nf-square` plus `src/data/squareBraceletSnapshot.ts`.
+  Regenerate with `npx vite-node scripts/generate-square-snapshot.ts`; the
+  catalogue generator writes it too.
+
 ## There is ONE jewellery PDP, and /products hops to it
 
 Ads and the Shopify catalogue link to `/products/<handle>`; the site links to

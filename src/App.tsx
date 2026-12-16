@@ -48,6 +48,7 @@ import {
   GoldenHourEdit,
   BaguetteBracelet,
   BoldNocturneSet,
+  SquareBracelet,
   TrackOrder,
   InnerCircle,
   Auth,
@@ -151,6 +152,9 @@ const AppShell = () => {
           {/* The Bold Nocturne set (three listings, sold one by one): where its
               adverts land. Indexed and pre-built. */}
           <Route path="/bold-nocturne-set" element={<BoldNocturneSet />} />
+          {/* The square and round bracelets' thirteen colours, in two groups:
+              where their adverts land. Indexed and pre-built. */}
+          <Route path="/square-bracelet" element={<SquareBracelet />} />
           <Route path="/track-order" element={<TrackOrder />} />
           <Route path="/innercircle" element={<InnerCircle />} />
           <Route path="/inner-circle" element={<InnerCircle />} />

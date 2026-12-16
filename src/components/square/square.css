@@ -1,0 +1,29 @@
+/*
+  The square and round bracelets' landing page's own rules, over the Baguette
+  Bracelet page's (baguette.css), whose colour row and stack it reuses. Every
+  rule is scoped under .nf-clean and written into the page by
+  <SquareStyles />, so the pre-built page carries them and no other page is
+  touched. It adds no colour, face, radius or shadow of its own.
+*/
+
+/* ── the photographs ──────────────────────────────────────────── */
+/* Two rows of colours sit between the photograph and the name, where the
+   baguette page has one: the frame gives up their height too, so the name
+   and the price still reach the first screen (baguette.css `.bq-frame`). */
+@media (max-width: 767px) {
+  .nf-clean.sq-page .bq-frame { max-height: max(240px, calc(100vh - 440px)); }
+  @supports (height: 100svh) {
+    .nf-clean.sq-page .bq-frame { max-height: max(240px, calc(100svh - 440px)); }
+  }
+}
+
+/* ── the colours: a row for each group, headed by its name ─────── */
+.nf-clean .sq-groups { display: flex; flex-direction: column; gap: 8px; }
+.nf-clean .sq-group__name { margin-bottom: 2px; }
+
+/* ── paying online, under the price ───────────────────────────── */
+.nf-clean .sq-prepaid { display: flex; flex-wrap: wrap; column-gap: 8px; margin-top: 6px; }
+
+/* ── each colour's own page, by group ─────────────────────────── */
+.nf-clean .sq-links { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; margin-top: 4px; }
+.nf-clean .sq-links > p { min-width: 56px; }

@@ -66,6 +66,9 @@ export const siteRoutes: SiteRoute[] = [
   /* The Bold Nocturne set: the page its adverts link to, pre-built for the
      same reason (src/pages/BoldNocturneSet.tsx). */
   { path: "/bold-nocturne-set", changefreq: "weekly", priority: "0.8" },
+  /* The square and round bracelets' colours: the page their adverts link
+     to, pre-built for the same reason (src/pages/SquareBracelet.tsx). */
+  { path: "/square-bracelet", changefreq: "weekly", priority: "0.8" },
   { path: "/track-order", changefreq: "monthly", priority: "0.4" },
   { path: "/innercircle", changefreq: "monthly", priority: "0.5" },
 

@@ -38,9 +38,13 @@ type Props = {
   /** The colour chosen above: the one the stack is built round. */
   selected: string;
   className?: string;
+  /** A tile's photograph at a width; the baguette's own stones (lib `swatchOf`) unless a page gives its own. */
+  tilePhoto?: (entry: BaguetteColour, width: number) => string | undefined;
 };
 
-const BaguetteStack = ({ colours, selected, className = "mt-10 lg:mt-12" }: Props) => {
+const stonesOf = (entry: BaguetteColour, width: number) => swatchOf(entry.piece, width);
+
+const BaguetteStack = ({ colours, selected, className = "mt-10 lg:mt-12", tilePhoto = stonesOf }: Props) => {
   const { items, addItem, setDrawerOpen, isLoading, totalItems, subtotal } = useCart();
   const promoCode = usePromoCode();
   const [adding, setAdding] = useState(false);
@@ -125,7 +129,7 @@ const BaguetteStack = ({ colours, selected, className = "mt-10 lg:mt-12" }: Prop
           const soldOut = !isBuyable(entry);
           const fixed = held || soldOut;
           const on = held || (!soldOut && picked.has(entry.handle));
-          const swatch = swatchOf(entry.piece, 160);
+          const swatch = tilePhoto(entry, 160);
           return (
             <li key={entry.handle}>
               {/* A label, so a tap anywhere on the tile reaches its input. */}

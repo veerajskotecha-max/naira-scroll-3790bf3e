@@ -33,6 +33,8 @@ export const GoldenHourEdit = lazyRoute(() => import("./pages/GoldenHourEdit.tsx
 export const BaguetteBracelet = lazyRoute(() => import("./pages/BaguetteBracelet.tsx"));
 // The Bold Nocturne set (drops, bracelet, chain): the landing page its adverts link to.
 export const BoldNocturneSet = lazyRoute(() => import("./pages/BoldNocturneSet.tsx"));
+// The square and round bracelets in two groups of colours: the landing page their adverts link to.
+export const SquareBracelet = lazyRoute(() => import("./pages/SquareBracelet.tsx"));
 export const TrackOrder = lazyRoute(() => import("./pages/TrackOrder.tsx"));
 export const InnerCircle = lazyRoute(() => import("./pages/InnerCircle.tsx"));
 export const Auth = lazyRoute(() => import("./pages/Auth.tsx"));
@@ -43,7 +45,7 @@ export const AdminReels = lazyRoute(() => import("./pages/admin/Reels.tsx"));
 
 const PAGES: Record<RouteKey, LazyRoute> = {
   Index, ProductDetail, MadeForYou, Jewellery, JewelleryCategory, JewelDetailNext,
-  Journal, JournalArticle, Gifting, GoldenHourEdit, BaguetteBracelet, BoldNocturneSet, TrackOrder, InnerCircle, Auth, Account,
+  Journal, JournalArticle, Gifting, GoldenHourEdit, BaguetteBracelet, BoldNocturneSet, SquareBracelet, TrackOrder, InnerCircle, Auth, Account,
   ContactUs, PrivacyPolicy, TermsOfService, ExchangeReturnPolicy, FAQs,
 };
 

@@ -39,6 +39,7 @@ import { jewellery as authored } from "@/data/jewellery";
 import { isJewelleryProduct } from "@/lib/isJewelleryProduct";
 import { fromShopify, liveCatalogue } from "@/hooks/useLiveJewellery";
 import { writeBaguetteSnapshot } from "./baguetteSnapshot";
+import { writeSquareSnapshot } from "./squareSnapshot";
 
 const nodes = await fetchShopifyProducts();
 if (nodes.length < 20) {
@@ -112,3 +113,7 @@ console.log(refreshed.join("\n"));
    response, so one run leaves no page on older data than another. */
 const baguette = writeBaguetteSnapshot(nodes);
 console.log(`baguette landing: ${baguette.length} colours`);
+
+/* The square and round bracelets' landing page, the same way. */
+const square = writeSquareSnapshot(nodes);
+console.log(`square landing: ${square.length} colours`);

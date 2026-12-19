@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { orderByVisits, placeSoldOut, bestsellerHandles } from "@/lib/shopOrder";
+import { orderForShop, placeSoldOut, bestsellerHandles, SALES_SCORES } from "@/lib/shopOrder";
+import { leadsFor, MOST_LOVED } from "@/data/shopLeads";
 import { usePieceVisits } from "@/hooks/usePieceVisits";
 import Footer from "@/components/Footer";
 import PageSEO from "@/components/PageSEO";
@@ -56,16 +57,12 @@ const jost = { fontFamily: "var(--nf-font-label)" } as const;
 
 const filters: Array<"All" | JewelCategory> = ["All", "Rings", "Bracelets", "Earrings", "Necklaces"];
 
-/* Merchandised leads: the multi-colour Prism Rivière bracelet and Woven Gold
-   Hoops open the grid on the default Featured sort. An explicit
-   sort chosen by the shopper always wins over the pinning. */
-const FEATURED_LEADS = ["prism-riviere-bracelet", "woven-gold-hoops", "heartbead-bracelet", "lilac-papillon-ring"];
-
-/* The "Most loved" rail is pinned to exactly three pieces, so the row never
-   drifts with tags. Like every card while browsing, each shows the piece
-   alone (see cardCover); the styled and on-model shots live on the product
-   page. */
-const MOST_LOVED_HANDLES = ["prism-riviere-bracelet", "woven-gold-hoops", "bold-nocturne-chain"];
+/* The Featured sort opens on each tab's chosen leads (data/shopLeads), then
+   follows what sells. An explicit sort chosen by the shopper always wins.
+   The "Most loved" rail is pinned to exactly three pieces (MOST_LOVED), so
+   the row never drifts. Like every card while browsing, each shows the
+   piece alone (see cardCover); the styled and on-model shots live on the
+   product page. */
 
 /* One-tap budget chips beside the category tabs. */
 const bandKey = (f: JewelFilters) =>
@@ -166,13 +163,13 @@ const Jewellery = () => {
     [active, jewellery]
   );
   const visits = usePieceVisits();
-  const popularHandles = useMemo(() => bestsellerHandles(jewellery, visits), [jewellery, visits]);
+  /* The Bestseller badge marks what sold most (data/salesRank), not what was viewed most. */
+  const popularHandles = useMemo(() => bestsellerHandles(jewellery, SALES_SCORES), [jewellery]);
   const pieces = useMemo(() => {
     const filtered = applyJewelFilters(inCategory, activeFilters);
     if (activeFilters.sort !== "featured") return placeSoldOut(filtered);
-    const leads = FEATURED_LEADS.flatMap((handle) => filtered.filter((p) => p.handle === handle && p.availableForSale !== false));
-    return placeSoldOut([...leads, ...orderByVisits(filtered.filter((p) => !leads.includes(p)), visits)]);
-  }, [inCategory, activeFilters, visits]);
+    return orderForShop(filtered, leadsFor(active), visits);
+  }, [inCategory, activeFilters, visits, active]);
 
   /* Decorative backdrop on larger screens only. */
   const [showBackdrop, setShowBackdrop] = useState(false);
@@ -219,7 +216,7 @@ const Jewellery = () => {
      carries its pre-order treatment — so the row never loses a hero. */
   const bestSellers = useMemo(
     () =>
-      MOST_LOVED_HANDLES
+      MOST_LOVED
         .map((handle) => jewellery.find((p) => p.handle === handle))
         .filter((p): p is (typeof jewellery)[number] => Boolean(p)),
     [jewellery]

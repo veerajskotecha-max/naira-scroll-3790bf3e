@@ -1,5 +1,7 @@
 /* Daily seeds keep new-piece placement stable when returning from a PDP. */
 
+import { UNITS_SOLD } from "@/data/salesRank";
+
 export type VisitCounts = Record<string, number>;
 
 const CACHE_KEY = "nf-piece-visits:v1";
@@ -57,6 +59,37 @@ export function orderByVisits<T extends { handle: string; availableForSale?: boo
   const scattered = pieces.filter((p) => p.availableForSale !== false && !ranked.includes(p));
   for (const p of scattered) ranked.splice(Math.floor(rand() * (ranked.length + 1)), 0, p);
   return placeSoldOut([...ranked, ...pieces.filter((p) => p.availableForSale === false)]);
+}
+
+/* Units sold over 90 days plus the last 30 of them (data/salesRank), so a
+   piece selling now outranks one that sold the same earlier. */
+export const salesScore = (handle: string) => {
+  const sold = UNITS_SOLD[handle];
+  return sold ? sold[0] + sold[1] : 0;
+};
+
+/* The same counts in the shape bestsellerHandles reads: the Bestseller
+   badge marks the ten pieces in stock that sold most, not the most viewed. */
+export const SALES_SCORES: VisitCounts = Object.fromEntries(Object.keys(UNITS_SOLD).map((h) => [h, salesScore(h)]));
+
+/* Below this a piece has sold too few to rank on: two or three orders. */
+export const MIN_SALES_SCORE = 4;
+
+/* The featured order of a shop page: its chosen leads in their order
+   (data/shopLeads), then every piece that sells by how much it sells,
+   then the rest by how often they are opened, with pieces nobody has
+   opened yet (a new piece) scattered among them for the day. Sold-out
+   pieces leave their places for the end (placeSoldOut). */
+export function orderForShop<T extends StockPiece>(
+  pieces: T[], leads: readonly string[], visits: VisitCounts, seed = daySeed(),
+): T[] {
+  const inStock = pieces.filter((p) => p.availableForSale !== false);
+  const led = leads.flatMap((handle) => inStock.filter((p) => p.handle === handle));
+  const selling = inStock
+    .filter((p) => !led.includes(p) && salesScore(p.handle) >= MIN_SALES_SCORE)
+    .sort((a, b) => salesScore(b.handle) - salesScore(a.handle));
+  const rest = pieces.filter((p) => !led.includes(p) && !selling.includes(p));
+  return placeSoldOut([...led, ...selling, ...orderByVisits(rest, visits, seed)]);
 }
 
 export function readCachedVisits(): VisitCounts {

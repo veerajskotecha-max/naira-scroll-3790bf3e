@@ -22,7 +22,7 @@ import { usePromoCode } from "@/components/pdp/usePromoCode";
 import { cartKeyOf } from "@/lib/cartLines";
 import { useReveal } from "@/components/pdp/useReveal";
 import NearView from "@/components/pdp/NearView";
-import { bestsellerHandles, readCachedVisits } from "@/lib/shopOrder";
+import { bestsellerHandles, SALES_SCORES } from "@/lib/shopOrder";
 import { discountPercent } from "@/components/jewellery/JewelPriceTag";
 import { CleanDropdown, CleanDropdowns, CleanFact, CleanFacts, CleanPrice, CleanStyles, cleanButton, percent } from "@/components/clean";
 import PdpStyles from "@/components/pdp/PdpStyles";
@@ -641,12 +641,11 @@ const JewelDetailNext = () => {
   const pairings = useMemo(() => pairingPool.slice(0, 3), [pairingPool]);
   const bundlePieces = useMemo(() => pairingPool.filter((p) => !choiceNeeded(p)).slice(0, 3), [pairingPool]);
   const similar = useMemo(() => (piece ? moreLikeThis(piece, jewellery, 8) : []), [piece, jewellery]);
-  /* Among the shop's ten most viewed pieces that can be bought: the set the
-     listing marks "Bestseller", from the counts it already holds (cached, or
-     the seeded 30-day views). No request is made for it here. It is views,
-     so the photo says "Popular", not that it sold most. */
+  /* Among the ten pieces in stock that sold most (data/salesRank): the same
+     set the listing marks "Bestseller", so a card and its page agree. No
+     request is made for it here. */
   const popular = useMemo(
-    () => Boolean(piece && piece.availableForSale !== false && bestsellerHandles(jewellery, readCachedVisits()).has(piece.handle)),
+    () => Boolean(piece && piece.availableForSale !== false && bestsellerHandles(jewellery, SALES_SCORES).has(piece.handle)),
     [piece, jewellery],
   );
   /* Sections below the buy area rise in as they are reached (useReveal). A

@@ -291,8 +291,8 @@ describe("redesigned product page", () => {
     expect(laptop).toMatch(/\{popular && i === 0 && \(\s*<span className="rn-tag" aria-hidden="true">\s*Popular\s*<\/span>\s*\)\}/);
     expect(laptop).toMatch(/\+\{more\} \{more === 1 \? "photo" : "photos"\}/);
     expect(code.match(/onClick=\{handleWishlist\}/g)).toHaveLength(1);
-    /* Views, not sales, and never for a piece that cannot be bought. */
-    expect(code).toMatch(/piece\.availableForSale !== false && bestsellerHandles\(jewellery, readCachedVisits\(\)\)\.has\(piece\.handle\)/);
+    /* What sold most, as the listing's Bestseller badge, and never for a piece that cannot be bought. */
+    expect(code).toMatch(/piece\.availableForSale !== false && bestsellerHandles\(jewellery, SALES_SCORES\)\.has\(piece\.handle\)/);
     expect(code).not.toMatch(/usePieceVisits|fetchVisits/);
     expect(code).not.toMatch(/>\s*Bestseller\s*</i);
   });

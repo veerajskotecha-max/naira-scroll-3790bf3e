@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { orderByVisits, placeSoldOut, bestsellerHandles } from "./shopOrder";
+import { orderByVisits, placeSoldOut, bestsellerHandles, orderForShop, salesScore, SALES_SCORES } from "./shopOrder";
 
 const p = (handle: string, availableForSale = true) => ({ handle, availableForSale });
 
@@ -48,5 +48,47 @@ describe("bestsellerHandles", () => {
   it("counts colours once and withdraws bestseller status when stock sells out", () => {
     expect([...bestsellerHandles([p("a"), p("a"), p("b")], { a: 100, b: 50 }, 2)]).toEqual(["a", "b"]);
     expect([...bestsellerHandles([p("a", false), p("b")], { a: 100, b: 50 }, 2)]).toEqual(["b"]);
+  });
+});
+
+describe("orderForShop", () => {
+  const units = (handle: string) => salesScore(handle);
+  it("opens on the leads in their order, skipping a sold-out lead", () => {
+    const pieces = [p("x"), p("woven-gold-hoops"), p("cushion-halo-ring", false), p("prism-riviere-bracelet"), p("y")];
+    const out = orderForShop(pieces, ["cushion-halo-ring", "prism-riviere-bracelet", "woven-gold-hoops"], {}, 1).map((x) => x.handle);
+    expect(out.slice(0, 2)).toEqual(["prism-riviere-bracelet", "woven-gold-hoops"]);
+    expect(out[out.length - 1]).toBe("cushion-halo-ring");
+  });
+  it("follows the leads with what sells, most sold first, then the rest by visits", () => {
+    const pieces = [p("quiet-a"), p("baguette-tennis-bracelet"), p("quiet-b"), p("torsade-pearl-cuff"), p("baguette-huggies")];
+    const out = orderForShop(pieces, ["baguette-huggies"], { "quiet-b": 9, "quiet-a": 1 }, 1).map((x) => x.handle);
+    expect(units("baguette-tennis-bracelet")).toBeGreaterThan(units("torsade-pearl-cuff"));
+    expect(out).toEqual(["baguette-huggies", "baguette-tennis-bracelet", "torsade-pearl-cuff", "quiet-b", "quiet-a"]);
+  });
+  it("keeps every card of a lead together, as colour cards share a handle", () => {
+    const a = { handle: "prism-riviere-bracelet", availableForSale: true, colour: "Blue" };
+    const b = { handle: "prism-riviere-bracelet", availableForSale: true, colour: "Pink" };
+    const out = orderForShop([p("z") as typeof a, a, b], ["prism-riviere-bracelet"], {}, 1);
+    expect(out.slice(0, 2)).toEqual([a, b]);
+  });
+  it("loses and repeats no piece", () => {
+    const pieces = Array.from({ length: 50 }, (_, i) => p(`v${i}`, i % 7 !== 0));
+    const out = orderForShop([...pieces, p("cushion-halo-ring")], ["cushion-halo-ring"], { v3: 4 }, 2);
+    expect(out).toHaveLength(51);
+    expect(new Set(out).size).toBe(51);
+    expect(out[0].handle).toBe("cushion-halo-ring");
+  });
+});
+
+describe("salesScore", () => {
+  it("adds the last 30 days to the 90, so a piece selling now counts twice for it", () => {
+    expect(salesScore("cushion-halo-ring")).toBe(42 + 25);
+    expect(salesScore("not-a-piece")).toBe(0);
+    expect(SALES_SCORES["woven-gold-hoops"]).toBe(45 + 16);
+  });
+  it("gives the Bestseller badge to what sold, not to what was viewed", () => {
+    const pieces = [p("roman-numeral-trio-ring"), p("cushion-halo-ring"), p("bold-nocturne-chain", false)];
+    const marked = bestsellerHandles(pieces, SALES_SCORES, 1);
+    expect([...marked]).toEqual(["cushion-halo-ring"]);
   });
 });

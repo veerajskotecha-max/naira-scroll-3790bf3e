@@ -9,40 +9,17 @@ import RingAtelierBackdrop from "@/components/jewellery/RingAtelierBackdrop";
 import { useLiveJewellery } from "@/hooks/useLiveJewellery";
 import { cardKey, colourCards } from "@/lib/colourCards";
 import { categoryBySlug, allLandings, categoryLandings as coreCategories, SITE_URL } from "@/data/seoContent";
-import { WHATSAPP_NUMBER, type JewelPiece } from "@/data/jewellery";
+import { WHATSAPP_NUMBER } from "@/data/jewellery";
 import { collectionPieces, stockedLandings } from "@/lib/jewelleryCollections";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { usePieceVisits } from "@/hooks/usePieceVisits";
-import { bestsellerHandles, placeSoldOut } from "@/lib/shopOrder";
+import { bestsellerHandles, orderForShop, SALES_SCORES } from "@/lib/shopOrder";
+import { leadsFor } from "@/data/shopLeads";
 
 const velista = { fontFamily: "var(--font-cormorant), 'Velista', Georgia, serif" } as const;
 const editorial = { fontFamily: "'Cormorant Garamond', Georgia, serif" } as const;
 const jost = { fontFamily: "'Jost', 'Inter', sans-serif" } as const;
-
-/* Hero pieces for the paid-traffic landing: whatever the ad shows must be the
-   first thing on the page. Matched on the live Shopify title, with the bundled
-   handle as a fallback if the title is ever renamed. */
-const PINNED: { match: string[]; handle: string }[] = [
-  { match: ["prism riv", "prism"], handle: "prism-riviere-bracelet" },
-  { match: ["heartbead", "heart bead"], handle: "cuban-pearl-bracelet" },
-];
-
-const pinRank = (p: JewelPiece) => {
-  const name = p.name.toLowerCase();
-  const i = PINNED.findIndex((x) => x.handle === p.handle || x.match.some((m) => name.includes(m)));
-  return i === -1 ? PINNED.length : i;
-};
-
-/* Pinned first, then everything in stock, then sold-out pieces last so an ad
-   click never opens on something that can't be bought today. */
-const orderForLanding = (pieces: JewelPiece[]) =>
-  [...pieces].sort((a, b) => {
-    const soldA = a.availableForSale === false ? 1 : 0;
-    const soldB = b.availableForSale === false ? 1 : 0;
-    if (soldA !== soldB) return soldA - soldB;
-    return pinRank(a) - pinRank(b);
-  });
 
 const PROOF = ["Anti-tarnish 18K finish", "7-day returns", "Insured delivery in 3–5 days"];
 
@@ -51,7 +28,8 @@ const JewelleryCategory = () => {
   const landing = categoryBySlug(slug);
   const { jewellery, isLive, isLoading } = useLiveJewellery();
   const visits = usePieceVisits();
-  const popularHandles = useMemo(() => bestsellerHandles(jewellery, visits), [jewellery, visits]);
+  /* The Bestseller badge marks what sold most (data/salesRank), not what was viewed most. */
+  const popularHandles = useMemo(() => bestsellerHandles(jewellery, SALES_SCORES), [jewellery]);
   /* The grid shows 30 cards and 'Show more' adds 30. The count is kept per
      history entry, as on /jewellery, so Back from a piece opened past the
      first 30 lands on the same expanded grid: reset to 30, the page was too
@@ -78,8 +56,14 @@ const JewelleryCategory = () => {
     () => landing ? collectionPieces(colourCards(jewellery), landing) : [],
     [jewellery, landing]
   );
-  /* Each metal or stone of a piece is its own card (see colourCards). */
-  const pieces = useMemo(() => placeSoldOut(orderForLanding(inCategory)), [inCategory]);
+  /* Each metal or stone of a piece is its own card (see colourCards). The
+     page opens on its kind's chosen leads (data/shopLeads), the pieces in the
+     ads and reels among them, then follows what sells; sold-out pieces go to
+     the end so an ad click never opens on something that can't be bought. */
+  const pieces = useMemo(
+    () => orderForShop(inCategory, leadsFor(landing?.category), visits),
+    [inCategory, landing, visits]
+  );
   /* The count and the structured data name each product once, whatever its colours. */
   const products = useMemo(() => pieces.filter((p, i) => pieces.findIndex((q) => q.handle === p.handle) === i), [pieces]);
   const fromPrice = useMemo(

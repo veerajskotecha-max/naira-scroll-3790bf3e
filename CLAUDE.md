@@ -384,7 +384,8 @@ changed (`src/contexts/*`, `shopify.ts`, `promo.ts`, `pixel.ts`, `index.html`,
   `cleanCss.test.ts` and `pdp/renew.test.ts` pin the scope, the palette and
   the motion; put new rules inside those scopes.
 - **The page** (`JewelDetailNext.tsx`), top to bottom: the photos ("Popular"
-  where `bestsellerHandles` earns it, which is views, not sales; "Video" to
+  where `bestsellerHandles` earns it, which is units sold, `SALES_SCORES`,
+  the same set the listing marks "Bestseller"; "Video" to
   the piece's reel slide; on a short screen the frame gives up height,
   `.rn-frame`, so the name, the price and a buy button share the first
   screen), the rating and clients (`lib/trust.ts`), the name, the price, one
@@ -673,6 +674,24 @@ so the page matches the ads.
 - First paint: `nf-square` plus `src/data/squareBraceletSnapshot.ts`.
   Regenerate with `npx vite-node scripts/generate-square-snapshot.ts`; the
   catalogue generator writes it too.
+
+## The order of the shop pages follows sales
+
+- `/jewellery` (each tab) and `/jewellery/collections/<slug>` open on the
+  leads in `src/data/shopLeads.ts` (`SHOP_LEADS`: All, Rings, Bracelets,
+  Earrings, Necklaces), then follow units sold, then page views
+  (`lib/shopOrder` `orderForShop`). Sold-out pieces go to the end by
+  themselves. A shopper's own sort always wins. The "Most loved" row is
+  `MOST_LOVED`. To move a piece, edit the lists; don't match on names (a
+  "prism" name match once sent every Prism piece to the top of Earrings).
+- The owner's rule (19 Dec 2026): reel pieces and best sellers lead, the
+  newest piece they name stays in front, and best sellers with deep stock
+  go on the lists so stock runs down.
+- Units sold are a copy from Shopify in `src/data/salesRank.ts` (90 days and
+  the last 30, `SALES_AS_OF`). It goes stale: its header has the two
+  ShopifyQL queries to refresh it. The "Bestseller" badge and the PDP's
+  "Popular" tag are the ten in-stock pieces that sold most, from the same
+  file.
 
 ## There is ONE jewellery PDP, and /products hops to it
 

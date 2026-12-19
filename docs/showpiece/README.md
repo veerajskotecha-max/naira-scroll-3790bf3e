@@ -123,8 +123,12 @@ https://claude.ai/artifact/4EKNeWHFjYYAQ65tkv42tP
   piece opens out of its card, 11 s; the page takes the piece's colour, 12 s),
   stills of today next to Showpiece, the research behind each feature, six
   calls, two faults on today's shop, what was and was not checked.
-- **It is not watched.** The session already held its limit of web hooks, so
-  comments left on the page do not reach me. The owner answers in chat.
+- **Watched from 19 Dec 2026**, in the session that made it: a comment the
+  owner sends to Claude on the page wakes that session. A plain comment does
+  not, so the page asks for answers in chat. The session holds at most ten
+  such watches; to free one I stopped watching the older "Product page
+  preview" page (25 Nov), whose successor "Renewed product page" is still
+  watched.
 - Its source is `review-page/index.html`. The four clips and eleven images
   live in the page itself and stay there when the page is updated without
   them. To change it from a later session: read the page first, then publish

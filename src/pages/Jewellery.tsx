@@ -25,9 +25,14 @@ import { cardCover } from "@/lib/cardCover";
 import { cardKey, colourCards } from "@/lib/colourCards";
 import { returnVisibleCount } from "@/lib/listingReturn";
 import { stockedLandings } from "@/lib/jewelleryCollections";
-import { useLook } from "@/lib/look";
+import { isSerif, useLook } from "@/lib/look";
 import OfferKey from "@/components/look/OfferKey";
+import OfferDock from "@/components/look/OfferDock";
+import TabBar from "@/components/look/TabBar";
+import ToneRail from "@/components/look/ToneRail";
 import { LOOK_GRID, LOOK_WRAP } from "@/components/look/lookClasses";
+import { TONES, isToneKey, toneKeys, toneVars, type ToneKey } from "@/lib/tone";
+import { useScrollAway } from "@/components/look/useScrollAway";
 
 
 const hubFaqs = [
@@ -87,6 +92,8 @@ const Jewellery = () => {
   const look = useLook();
   const lookWrap = look === "now" ? "" : LOOK_WRAP[look];
   const lookTabOn = "after:absolute after:inset-x-0 after:bottom-0 after:h-[1.5px] after:bg-nf-ink";
+  /* PREVIEW ONLY (look "c"): the category row leaves going down, returns going up. */
+  const rowAway = useScrollAway(look === "c");
   const didScrollToGrid = useRef(false);
 
   /* Deep links such as /jewellery?category=Rings (the home category cards)
@@ -163,19 +170,33 @@ const Jewellery = () => {
     });
   };
 
-  /* Each metal or stone of a piece is its own card (see colourCards). */
-  const inCategory = useMemo(
-    () => colourCards(active === "All" ? jewellery : jewellery.filter((p) => p.category === active)),
-    [active, jewellery]
-  );
+  /* Each metal or stone of a piece is its own card (see colourCards). The
+     "Showpiece" preview keeps a piece's colours on one card, as gems to tap
+     (look/ShowCard), so there the pieces are not split. */
+  const inCategory = useMemo(() => {
+    const shown = active === "All" ? jewellery : jewellery.filter((p) => p.category === active);
+    return look === "c" ? shown : colourCards(shown);
+  }, [active, jewellery, look]);
+
+  /* PREVIEW ONLY (look "c"): the colour being shopped (look/ToneRail), kept in
+     the link like every other filter. */
+  const toneParam = searchParams.get("tone");
+  const tone: ToneKey | null = look === "c" && isToneKey(toneParam) ? toneParam : null;
+  const selectTone = (next: ToneKey | null) => {
+    const params = new URLSearchParams(searchParams);
+    if (next) params.set("tone", next);
+    else params.delete("tone");
+    setSearchParams(params, { replace: true });
+  };
   const visits = usePieceVisits();
   /* The Bestseller badge marks what sold most (data/salesRank), not what was viewed most. */
   const popularHandles = useMemo(() => bestsellerHandles(jewellery, SALES_SCORES), [jewellery]);
   const pieces = useMemo(() => {
-    const filtered = applyJewelFilters(inCategory, activeFilters);
+    const priced = applyJewelFilters(inCategory, activeFilters);
+    const filtered = tone ? priced.filter((p) => toneKeys(p).includes(tone)) : priced;
     if (activeFilters.sort !== "featured") return placeSoldOut(filtered);
     return orderForShop(filtered, leadsFor(active), visits);
-  }, [inCategory, activeFilters, visits, active]);
+  }, [inCategory, activeFilters, visits, active, tone]);
 
   /* Decorative backdrop on larger screens only. */
   const [showBackdrop, setShowBackdrop] = useState(false);
@@ -197,7 +218,7 @@ const Jewellery = () => {
     try { saved = Number(sessionStorage.getItem(storeKey)); } catch { /* private mode */ }
     return navigationType === "POP" && saved > PAGE_SIZE ? saved : PAGE_SIZE;
   });
-  const filterSig = `${active}|${JSON.stringify(activeFilters)}`;
+  const filterSig = `${active}|${JSON.stringify(activeFilters)}|${tone ?? ""}`;
   const lastSig = useRef(filterSig);
   useEffect(() => {
     if (lastSig.current === filterSig) return;
@@ -259,7 +280,7 @@ const Jewellery = () => {
           },
         ]}
       />
-      <div className="relative bg-nf-ivory pt-[107px] text-nf-ink md:pt-[114px] lg:pt-[132px]">
+      <div className="relative bg-nf-ivory pt-[107px] text-nf-ink md:pt-[114px] lg:pt-[132px]" style={tone ? toneVars(TONES[tone]) : undefined}>
         {/* The page's one main landmark; the footer stays outside it. */}
         <main>
         {look === "now" ? (
@@ -390,32 +411,60 @@ const Jewellery = () => {
               row of photographs is on the first screen of a phone; today it
               starts 734px down. The "most loved" row is not repeated here:
               since the order follows sales, those pieces are the first cards. */}
-          <div className={`${lookWrap} pt-4 md:pt-7`}>
+          <div className={`${lookWrap} pt-4 md:pt-7 ${look === "c" ? "sp-head" : ""}`}>
             <div className="flex items-baseline justify-between gap-4">
               <h1
-                className={look === "b" ? "text-[27px] font-medium leading-[1.1] md:text-[40px]" : "text-[17px] font-medium leading-6 md:text-[20px]"}
-                style={look === "b" ? editorial : jost}
+                className={isSerif(look) ? "text-[27px] font-medium leading-[1.1] md:text-[40px]" : "text-[17px] font-medium leading-6 md:text-[20px]"}
+                style={isSerif(look) ? editorial : jost}
               >
                 Demi-Fine Jewellery
               </h1>
-              <p className="shrink-0 text-[12px] leading-5 text-nf-ink/70" style={jost}>
+              <p className="shrink-0 text-[12px] leading-5 text-nf-ink/70" style={{ ...jost, fontVariantNumeric: "tabular-nums" }}>
                 {new Set(pieces.map((p) => p.handle)).size} pieces
               </p>
             </div>
-            <p className="mt-1 max-w-xl text-[12.5px] leading-[18px] text-nf-ink/75" style={jost}>
-              Brilliant-cut zircone in an 18K gold finish. Free insured shipping, delivery in 3–5 working days, 7-day returns.
-            </p>
+            {look === "c" ? (
+              <p className="mt-1 text-[12.5px] leading-[18px] text-nf-ink/75" style={jost}>
+                Free insured shipping · 7-day returns
+              </p>
+            ) : (
+              <p className="mt-1 max-w-xl text-[12.5px] leading-[18px] text-nf-ink/75" style={jost}>
+                Brilliant-cut zircone in an 18K gold finish. Free insured shipping, delivery in 3–5 working days, 7-day returns.
+              </p>
+            )}
           </div>
 
-          <div ref={gridRef} className="sticky top-[107px] z-20 mt-2.5 border-b border-nf-ink/10 bg-nf-ivory md:top-[114px] lg:top-[132px]">
-            <div className={`${lookWrap} flex items-stretch gap-5 overflow-x-auto scrollbar-hide`}>
+          {/* PREVIEW ONLY (look "c"): the colours the pieces come in, to shop by. */}
+          {look === "c" && <ToneRail pieces={inCategory} value={tone} onChange={selectTone} className={`${lookWrap} mt-1`} />}
+
+          <div
+            ref={gridRef}
+            data-away={rowAway ? "" : undefined}
+            className={`sticky top-[107px] z-20 mt-2.5 border-b border-nf-ink/10 bg-nf-ivory md:top-[114px] lg:top-[132px] ${look === "c" ? "sp-sticky" : ""}`}
+          >
+            <div className={`${lookWrap} flex items-stretch gap-5 overflow-x-auto scrollbar-hide ${look === "c" ? "sp-tabs" : ""}`}>
+              {/* The colour being shopped stays in reach once the rail has scrolled away. */}
+              {tone && (
+                <button
+                  onClick={() => selectTone(null)}
+                  aria-label={`${TONES[tone].label}: show every colour`}
+                  className="sp-tone-on min-h-[44px] shrink-0 text-[13px] font-medium text-nf-ink"
+                  style={jost}
+                >
+                  <i aria-hidden="true" className="sp-chipgem" />
+                  {TONES[tone].label}
+                  <span aria-hidden="true" className="text-[15px] leading-none text-nf-ink/60">×</span>
+                </button>
+              )}
+              {tone && <span aria-hidden="true" className="my-3.5 w-px shrink-0 bg-nf-ink/15" />}
               {filters.map((f) => (
                 <button
                   key={f}
                   onClick={() => selectCategory(f)}
                   aria-pressed={active === f}
+                  data-tab-on={look === "c" && active === f ? "" : undefined}
                   className={`relative inline-flex min-h-[44px] shrink-0 items-center text-[13px] transition-colors duration-200 ${
-                    active === f ? `font-medium text-nf-ink ${lookTabOn}` : "text-nf-ink/70 hover:text-nf-ink"
+                    active === f ? `font-medium text-nf-ink ${look === "c" ? "" : lookTabOn}` : "text-nf-ink/70 hover:text-nf-ink"
                   }`}
                   style={jost}
                 >
@@ -439,6 +488,7 @@ const Jewellery = () => {
                   </button>
                 );
               })}
+              {look === "c" && <TabBar watch={`${active}|${tone ?? ""}`} />}
             </div>
           </div>
 
@@ -478,16 +528,21 @@ const Jewellery = () => {
           </div>
         ) : (
           <>
-            <div className={look === "now" ? "mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 pt-10 sm:gap-6 sm:px-6 lg:grid-cols-3 lg:gap-8" : LOOK_GRID[look]}>
+            {/* "Showpiece" deals the grid again when what it shows changes: the key
+                brings each card in afresh, one after the other. */}
+            <div
+              key={look === "c" ? filterSig : undefined}
+              className={look === "now" ? "mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 pt-10 sm:gap-6 sm:px-6 lg:grid-cols-3 lg:gap-8" : LOOK_GRID[look]}
+            >
               {visiblePieces.map((piece, i) => (
-                <JewelCard key={cardKey(piece)} piece={piece} index={i} bestseller={isLive && popularHandles.has(piece.handle)} />
+                <JewelCard key={cardKey(piece)} piece={piece} index={i} bestseller={isLive && popularHandles.has(piece.handle)} prefer={tone} />
               ))}
             </div>
             {visibleCount < pieces.length && (
               <div className="mx-auto flex max-w-6xl justify-center px-4 pt-8 sm:px-6">
                 <button
                   onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
-                  className="press-scale border border-nf-ink px-8 min-h-[48px] text-[10.5px] tracking-nf-28 text-nf-ink transition-colors duration-200 hover:bg-nf-ink hover:text-nf-ivory"
+                  className={`press-scale border border-nf-ink px-8 min-h-[48px] text-nf-ink transition-colors duration-200 hover:bg-nf-ink hover:text-nf-ivory ${look === "now" ? "text-[10.5px] tracking-nf-28" : "text-[12px] tracking-[0.16em]"}`}
                   style={jost}
                 >
                   SHOW MORE ({pieces.length - visibleCount})
@@ -546,6 +601,8 @@ const Jewellery = () => {
         </main>
 
         <Footer />
+        {/* PREVIEW ONLY (look "c"): what the bag has earned, at the foot of the shop. */}
+        {look === "c" && <OfferDock />}
       </div>
     </>
   );

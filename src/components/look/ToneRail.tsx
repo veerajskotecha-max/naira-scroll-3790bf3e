@@ -1,0 +1,48 @@
+import type { CSSProperties } from "react";
+import type { JewelPiece } from "@/data/jewellery";
+import { toneCounts, type ToneKey } from "@/lib/tone";
+
+/*
+  PREVIEW ONLY (look "c", lib/look.ts). "Shop by colour": the metals and the
+  stone colours the pieces on show really come in, each as a small gem with
+  how many pieces it holds. A tap files the grid under that colour and the
+  page's own accents take it; a second tap, or "All", lets it go.
+
+  Counted from the catalogue as it is (lib/tone.ts); a colour with fewer than
+  three pieces is left off, so a tap never opens a nearly empty shelf. The
+  words are colours, never gemstone names: the stones are cubic zirconia.
+*/
+const FEWEST = 3;
+
+type Props = { pieces: JewelPiece[]; value: ToneKey | null; onChange: (next: ToneKey | null) => void; className?: string };
+
+const ToneRail = ({ pieces, value, onChange, className = "" }: Props) => {
+  const tones = toneCounts(pieces).filter(({ tone, count }) => count >= FEWEST || tone.key === value);
+  if (tones.length < 2) return null;
+  return (
+    <div className={`sp-rail ${className}`.trim()} role="group" aria-label="Shop by colour">
+      <button type="button" aria-pressed={value === null} onClick={() => onChange(null)} style={{ ["--i" as string]: 0 }}>
+        <i data-all="" aria-hidden="true" />
+        <span>All</span>
+      </button>
+      {tones.map(({ tone, count }, i) => (
+        <button
+          key={tone.key}
+          type="button"
+          aria-pressed={value === tone.key}
+          aria-label={`${tone.label}, ${count} ${count === 1 ? "piece" : "pieces"}`}
+          onClick={() => onChange(value === tone.key ? null : tone.key)}
+          style={{ ["--i" as string]: i + 1, ["--g" as string]: tone.fill } as CSSProperties}
+        >
+          <i aria-hidden="true" />
+          <span>
+            {tone.label}
+            <small>{count}</small>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+};
+
+export default ToneRail;

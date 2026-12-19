@@ -21,6 +21,8 @@ import { cartLineFor, choiceNeeded, oneTapVariant } from "@/lib/variants";
 import { colourOption, pieceHref } from "@/lib/colourCards";
 import { swatchOf } from "@/lib/swatch";
 import { useLook } from "@/lib/look";
+import type { ToneKey } from "@/lib/tone";
+import ShowCard from "@/components/look/ShowCard";
 
 import JewelQuickView from "@/components/jewellery/JewelQuickView";
 
@@ -38,7 +40,7 @@ const editorial = { fontFamily: "var(--nf-font-editorial)" } as const;
 /* A demi-gold jewellery product card: photoreal packshot with a 3D
    cursor-tilt + glass sheen, a tag, price, a WhatsApp
    enquiry, and a click-to-open quick-view (PDP-lite) modal. */
-const JewelCard = ({ piece, index = 0, bestseller = false }: { piece: JewelPiece; index?: number; bestseller?: boolean }) => {
+const JewelCard = ({ piece, index = 0, bestseller = false, prefer = null }: { piece: JewelPiece; index?: number; bestseller?: boolean; prefer?: ToneKey | null }) => {
   const tiltRef = useRef<HTMLDivElement>(null);
   const sheenRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -135,6 +137,10 @@ const JewelCard = ({ piece, index = 0, bestseller = false }: { piece: JewelPiece
 
   /* The timed "greet turn" and the hover image swap were removed: a still
      grid reads as considered, a flickering one as unstable. */
+
+  /* PREVIEW ONLY (lib/look.ts): "Showpiece" has a card of its own, with the
+     piece's colours as gems and the motion of an Add (look/ShowCard). */
+  if (look === "c") return <ShowCard piece={piece} index={index} bestseller={bestseller} prefer={prefer} />;
 
   /* PREVIEW ONLY (lib/look.ts): the two cards under review. Both give the
      photograph the card: no shadow, no frame, no badge stack, the saving said

@@ -16,8 +16,11 @@ import { useState } from "react";
 import { usePieceVisits } from "@/hooks/usePieceVisits";
 import { bestsellerHandles, orderForShop, SALES_SCORES } from "@/lib/shopOrder";
 import { leadsFor } from "@/data/shopLeads";
-import { titleCase, useLook } from "@/lib/look";
+import { isSerif, titleCase, useLook } from "@/lib/look";
 import OfferKey from "@/components/look/OfferKey";
+import OfferDock from "@/components/look/OfferDock";
+import { useScrollAway } from "@/components/look/useScrollAway";
+import { toneKeyOf, type ToneKey } from "@/lib/tone";
 
 const velista = { fontFamily: "var(--font-cormorant), 'Velista', Georgia, serif" } as const;
 const editorial = { fontFamily: "'Cormorant Garamond', Georgia, serif" } as const;
@@ -67,6 +70,22 @@ const JewelleryCategory = () => {
     () => orderForShop(inCategory, leadsFor(landing?.category), visits),
     [inCategory, landing, visits]
   );
+  /* PREVIEW ONLY (look "c", lib/look.ts): one card for each piece, its colours
+     chosen on the card. A piece keeps the place its first colour earned here
+     and opens on that colour, so the Rose Gold page still opens on rose gold. */
+  const showCards = useMemo(() => {
+    if (look !== "c") return null;
+    const whole = new Map(jewellery.map((p) => [p.handle, p]));
+    const seen = new Set<string>();
+    const cards: { piece: (typeof pieces)[number]; prefer: ToneKey | null }[] = [];
+    for (const card of pieces) {
+      if (seen.has(card.handle)) continue;
+      seen.add(card.handle);
+      cards.push({ piece: whole.get(card.handle) ?? card, prefer: card.colour ? toneKeyOf(card) : null });
+    }
+    return cards;
+  }, [look, pieces, jewellery]);
+  const rowAway = useScrollAway(look === "c");
   /* The count and the structured data name each product once, whatever its colours. */
   const products = useMemo(() => pieces.filter((p, i) => pieces.findIndex((q) => q.handle === p.handle) === i), [pieces]);
   const fromPrice = useMemo(
@@ -152,11 +171,11 @@ const JewelleryCategory = () => {
                 className={
                   look === "now"
                     ? "mt-3 text-[32px] leading-[1.04] md:text-[54px]"
-                    : look === "b"
+                    : isSerif(look)
                       ? "mt-2 text-[27px] font-medium leading-[1.1] md:text-[44px]"
                       : "mt-2 text-[17px] font-medium leading-6 md:text-[22px]"
                 }
-                style={look === "now" ? velista : look === "b" ? editorial : jost}
+                style={look === "now" ? velista : isSerif(look) ? editorial : jost}
               >
                 {landing.h1}
               </h1>
@@ -198,7 +217,8 @@ const JewelleryCategory = () => {
         {/* category bar — swipeable on mobile, lets ad traffic hop collections */}
         <nav
           aria-label="Shop jewellery by category"
-          className="sticky top-[105px] z-20 border-y border-[#1A1614]/10 bg-[#FBF3EC]/95 backdrop-blur-sm md:top-[112px] lg:top-[130px]"
+          className={`sticky top-[105px] z-20 border-y border-[#1A1614]/10 bg-[#FBF3EC]/95 backdrop-blur-sm md:top-[112px] lg:top-[130px] ${look === "c" ? "sp-sticky" : ""}`}
+          data-away={rowAway ? "" : undefined}
         >
           <div className={`mx-auto flex max-w-6xl items-stretch overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden ${look === "now" ? "gap-2 px-4 py-3 sm:py-3.5" : "gap-3 px-2.5"}`}>
             {[
@@ -250,14 +270,21 @@ const JewelleryCategory = () => {
                 ? "grid grid-cols-2 gap-4 pt-6 sm:gap-6 sm:pt-8 lg:grid-cols-3 lg:gap-8"
                 : look === "a"
                   ? "-mx-4 grid grid-cols-2 gap-x-0.5 gap-y-5 pt-2 sm:-mx-6 sm:grid-cols-3 lg:gap-x-1 lg:gap-y-9"
-                  : "-mx-1 grid grid-cols-2 gap-x-3 gap-y-4 pt-2 sm:mx-0 sm:gap-x-5 lg:grid-cols-3 lg:gap-x-7 lg:gap-y-9"
+                  : look === "c"
+                    ? "-mx-4 grid grid-cols-2 gap-x-0.5 gap-y-6 pt-2 sm:-mx-6 sm:grid-cols-3 lg:gap-x-1 lg:gap-y-10"
+                    : "-mx-1 grid grid-cols-2 gap-x-3 gap-y-4 pt-2 sm:mx-0 sm:gap-x-5 lg:grid-cols-3 lg:gap-x-7 lg:gap-y-9"
             }
           >
-            {pieces.slice(0, visibleCount).map((piece, i) => (
-              <Reveal key={cardKey(piece)} delay={Math.min(i, 5) * 60}>
-                <JewelCard piece={piece} index={i} bestseller={isLive && popularHandles.has(piece.handle)} />
-              </Reveal>
-            ))}
+            {showCards
+              ? /* The new card comes into view by itself (look/ShowCard). */
+                showCards.slice(0, visibleCount).map(({ piece, prefer }, i) => (
+                  <JewelCard key={piece.handle} piece={piece} index={i} bestseller={isLive && popularHandles.has(piece.handle)} prefer={prefer} />
+                ))
+              : pieces.slice(0, visibleCount).map((piece, i) => (
+                  <Reveal key={cardKey(piece)} delay={Math.min(i, 5) * 60}>
+                    <JewelCard piece={piece} index={i} bestseller={isLive && popularHandles.has(piece.handle)} />
+                  </Reveal>
+                ))}
           </section>
           {pieces.length === 0 && !isLoading && (
             <div data-empty-collection className="py-12 text-center">
@@ -265,9 +292,9 @@ const JewelleryCategory = () => {
               <Button asChild variant="outline" className="mt-5"><Link to="/jewellery">View all jewellery</Link></Button>
             </div>
           )}
-          {visibleCount < pieces.length && (
+          {visibleCount < (showCards ?? pieces).length && (
             <div className="flex justify-center pt-8">
-              <Button variant="outline" onClick={() => setVisibleCount((count) => count + 30)}>Show more ({pieces.length - visibleCount})</Button>
+              <Button variant="outline" onClick={() => setVisibleCount((count) => count + 30)}>Show more ({(showCards ?? pieces).length - visibleCount})</Button>
             </div>
           )}
 
@@ -355,6 +382,7 @@ const JewelleryCategory = () => {
           </nav>
         </div>
         <Footer />
+        {look === "c" && <OfferDock />}
       </div>
     </>
   );

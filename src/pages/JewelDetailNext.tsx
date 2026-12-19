@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useLayoutEffect, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowLeft, Heart, Play } from "lucide-react";
@@ -46,6 +46,9 @@ import { isPreviewPath, previewProductPath } from "@/lib/preview";
 import { completeTheLook, isSetRow, moreLikeThis } from "@/lib/pairings";
 import { buyableValues, cartLineFor, choiceNeeded, choices, choose, findVariant, oneTapVariant, sizeOption, variantLabel } from "@/lib/variants";
 import { colourFromParam, colourOfVariant, colourOption, openingChoice, variantChoice, variantPhoto } from "@/lib/colourCards";
+import { useLook } from "@/lib/look";
+import { toneOf, toneVars } from "@/lib/tone";
+import { cardPhotoFor, cardPhotoIn } from "@/lib/showMotion";
 import { swatchOf } from "@/lib/swatch";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { coatingOf, hasZirconeStone, presentJewellery, stoneOf } from "@/lib/jewelleryPresentation";
@@ -294,7 +297,7 @@ const PairingCard = ({ piece, href, compact = false, prefer }: { piece: JewelPie
 
 const JewelDetailNext = () => {
   const { handle } = useParams();
-  const { pathname } = useLocation();
+  const { pathname, state: arrivedWith } = useLocation();
   const navigate = useNavigate();
   const inPreview = isPreviewPath(pathname);
   const hrefFor = useCallback((h: string) => (inPreview ? previewProductPath(h) : `/jewellery/${h}`), [inPreview]);
@@ -424,6 +427,23 @@ const JewelDetailNext = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [piece?.handle, variantKey, colourParam, variantLink]);
   const variant = piece ? findVariant(piece, chosen) : undefined;
+  /* PREVIEW ONLY (look "c", lib/look.ts): the colour of the piece as it is
+     chosen here, for the page's small marks to take (look/show.css). */
+  const look = useLook();
+  const tone = look === "c" && piece ? toneOf(piece, chosen[colourOption(piece)?.name ?? ""]) : null;
+  /* Handed to the page's root from here, before it is first drawn, so the
+     root's own line stays exactly as the page's rules expect it. */
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || !tone) return;
+    const vars = Object.entries(toneVars(tone) as Record<string, string>);
+    root.setAttribute("data-tone", tone.key);
+    for (const [name, value] of vars) root.style.setProperty(name, value);
+    return () => {
+      root.removeAttribute("data-tone");
+      for (const [name] of vars) root.style.removeProperty(name);
+    };
+  }, [tone]);
   const pick = (option: string, value: string) => {
     if (!piece) return;
     setChosen((current) => choose(piece, current, option, value));
@@ -579,14 +599,30 @@ const JewelDetailNext = () => {
     };
   }, [handle]);
 
-  const leadImage = picked && piece ? variantPhoto(piece, variant) : undefined;
+  /* PREVIEW ONLY (look "c"): the first photograph is always the colour the
+     page has chosen. Today a plain link opens on the listing's own first
+     photograph while the colour chosen is the first one in stock, so a red
+     band can sit above "Amethyst"; here the two always agree. */
+  const leadImage = (picked || tone) && piece ? variantPhoto(piece, variant) : undefined;
+  /* PREVIEW ONLY (look "c"): a piece in one colour, opened from a shop card,
+     starts on the photograph that was tapped (the one that grows into the
+     page). A piece in several colours starts on its colour's, as above. */
+  const tappedImage = useMemo(() => {
+    if (!tone || !piece || colourOption(piece)) return undefined;
+    return cardPhotoIn(arrivedWith, piece.gallery && piece.gallery.length > 0 ? piece.gallery : [piece.image]);
+  }, [tone, piece, arrivedWith]);
+  const firstImage = tappedImage ?? leadImage;
   const images = useMemo(() => {
     if (!piece) return [];
     const base = piece.gallery && piece.gallery.length > 0 ? piece.gallery : [piece.image];
-    if (!leadImage) return base;
+    if (!firstImage) return base;
     const path = (url: string) => url.split("?")[0];
-    return [leadImage, ...base.filter((url) => path(url) !== path(leadImage))];
-  }, [piece, leadImage]);
+    return [firstImage, ...base.filter((url) => path(url) !== path(firstImage))];
+  }, [piece, firstImage]);
+  /* PREVIEW ONLY (look "c"): the photograph the shop card was showing sits
+     behind the first one here until its sharper copy arrives, so the picture
+     that grew out of the card is never an empty frame (lib/showMotion). */
+  const cardPhoto = tone ? cardPhotoFor(arrivedWith, images[0]) : undefined;
   /* A new choice's photo leads the gallery: show it. */
   useEffect(() => {
     if (!leadImage) return;
@@ -864,6 +900,9 @@ const JewelDetailNext = () => {
                 loading={i === 0 ? "eager" : "lazy"}
                 fetchPriority={i === 0 ? "high" : "auto"}
                 decoding={i === 0 ? "sync" : "async"}
+                /* PREVIEW ONLY (look "c"): the photograph a shop card grows into. */
+                data-sp-photo={tone && i === 0 ? "" : undefined}
+                style={i === 0 && cardPhoto ? { background: `center / cover no-repeat url("${cardPhoto.replace(/"/g, "%22")}")` } : undefined}
               />
             )}
           </button>
@@ -1085,7 +1124,7 @@ const JewelDetailNext = () => {
               them, sized to the screen so the lower row is never cut off. */}
           <div className="hidden md:block lg:sticky lg:top-[140px] lg:h-[calc(100vh-156px)] lg:self-start">{DesktopGallery}</div>
 
-          <div className="w-full px-4 pt-3.5 md:px-0 md:pt-6 lg:pl-10 lg:pt-0 xl:pl-12 min-[1440px]:pl-16">
+          <div className="w-full px-4 pt-3.5 md:px-0 md:pt-6 lg:pl-10 lg:pt-0 xl:pl-12 min-[1440px]:pl-16" data-sp-info={tone ? "" : undefined}>
           <div className="lg:max-w-[600px]">
             {/* Category, the way back to the collection; and the shop's own
                 rating (lib/trust), the way down to the reviews. */}
@@ -1501,6 +1540,7 @@ const JewelDetailNext = () => {
           transform: stickyBarVisible ? "translateY(0)" : "translateY(110%)",
           visibility: stickyBarVisible ? "visible" : "hidden",
           pointerEvents: stickyBarVisible ? "auto" : "none",
+          ...(tone ? toneVars(tone) : null),
         }}
         aria-hidden={!stickyBarVisible}
       >

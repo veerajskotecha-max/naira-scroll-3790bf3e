@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { menuLabel, readLook, titleCase } from "./look";
+import { isSerif, menuLabel, readLook, titleCase } from "./look";
 
 describe("the preview switch", () => {
   it("shows today's shop unless a link asks for a look", () => {
@@ -12,5 +12,10 @@ describe("the preview switch", () => {
     expect(menuLabel("CUSTOM OUTFITS", "b")).toBe("Custom Outfits");
     expect(menuLabel("CUSTOM OUTFITS", "a")).toBe("CUSTOM OUTFITS");
     expect(menuLabel("CUSTOM OUTFITS", "now")).toBe("CUSTOM OUTFITS");
+  });
+
+  it("gives the third look the serif look's type", () => {
+    expect(menuLabel("CUSTOM OUTFITS", "c")).toBe("Custom Outfits");
+    expect([isSerif("b"), isSerif("c"), isSerif("a"), isSerif("now")]).toEqual([true, true, false, false]);
   });
 });

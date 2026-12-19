@@ -25,6 +25,9 @@ import { cardCover } from "@/lib/cardCover";
 import { cardKey, colourCards } from "@/lib/colourCards";
 import { returnVisibleCount } from "@/lib/listingReturn";
 import { stockedLandings } from "@/lib/jewelleryCollections";
+import { useLook } from "@/lib/look";
+import OfferKey from "@/components/look/OfferKey";
+import { LOOK_GRID, LOOK_WRAP } from "@/components/look/lookClasses";
 
 
 const hubFaqs = [
@@ -81,6 +84,9 @@ const Jewellery = () => {
     | JewelCategory;
   const [active, setActive] = useState<"All" | JewelCategory>(initialCategory);
   const gridRef = useRef<HTMLDivElement | null>(null);
+  const look = useLook();
+  const lookWrap = look === "now" ? "" : LOOK_WRAP[look];
+  const lookTabOn = "after:absolute after:inset-x-0 after:bottom-0 after:h-[1.5px] after:bg-nf-ink";
   const didScrollToGrid = useRef(false);
 
   /* Deep links such as /jewellery?category=Rings (the home category cards)
@@ -256,6 +262,8 @@ const Jewellery = () => {
       <div className="relative bg-nf-ivory pt-[107px] text-nf-ink md:pt-[114px] lg:pt-[132px]">
         {/* The page's one main landmark; the footer stays outside it. */}
         <main>
+        {look === "now" ? (
+        <>
         {/* hero block — pressed-flower wash, 3D drift, touch blooms (hero + heading only) */}
         <div className="relative overflow-hidden bg-[#FBF3EC]">
           {/* The drifting atelier backdrop is decorative; a phone spends its
@@ -373,6 +381,71 @@ const Jewellery = () => {
           value={activeFilters}
           onChange={setFilters}
         />
+        </>
+        ) : (
+        <>
+          {/* PREVIEW ONLY (lib/look.ts). The page's head in the two looks under
+              review: the name, one line of what the pieces are and how they
+              arrive, the categories as plain words, and the grid. The first
+              row of photographs is on the first screen of a phone; today it
+              starts 734px down. The "most loved" row is not repeated here:
+              since the order follows sales, those pieces are the first cards. */}
+          <div className={`${lookWrap} pt-4 md:pt-7`}>
+            <div className="flex items-baseline justify-between gap-4">
+              <h1
+                className={look === "b" ? "text-[27px] font-medium leading-[1.1] md:text-[40px]" : "text-[17px] font-medium leading-6 md:text-[20px]"}
+                style={look === "b" ? editorial : jost}
+              >
+                Demi-Fine Jewellery
+              </h1>
+              <p className="shrink-0 text-[12px] leading-5 text-nf-ink/70" style={jost}>
+                {new Set(pieces.map((p) => p.handle)).size} pieces
+              </p>
+            </div>
+            <p className="mt-1 max-w-xl text-[12.5px] leading-[18px] text-nf-ink/75" style={jost}>
+              Brilliant-cut zircone in an 18K gold finish. Free insured shipping, delivery in 3–5 working days, 7-day returns.
+            </p>
+          </div>
+
+          <div ref={gridRef} className="sticky top-[107px] z-20 mt-2.5 border-b border-nf-ink/10 bg-nf-ivory md:top-[114px] lg:top-[132px]">
+            <div className={`${lookWrap} flex items-stretch gap-5 overflow-x-auto scrollbar-hide`}>
+              {filters.map((f) => (
+                <button
+                  key={f}
+                  onClick={() => selectCategory(f)}
+                  aria-pressed={active === f}
+                  className={`relative inline-flex min-h-[44px] shrink-0 items-center text-[13px] transition-colors duration-200 ${
+                    active === f ? `font-medium text-nf-ink ${lookTabOn}` : "text-nf-ink/70 hover:text-nf-ink"
+                  }`}
+                  style={jost}
+                >
+                  {f}
+                </button>
+              ))}
+              <span aria-hidden="true" className="my-3.5 w-px shrink-0 bg-nf-ink/15" />
+              {PRICE_BANDS.map((b) => {
+                const on = bandKey(activeFilters) === b.key;
+                return (
+                  <button
+                    key={b.key}
+                    onClick={() => selectBand(b)}
+                    aria-pressed={on}
+                    className={`relative inline-flex min-h-[44px] shrink-0 items-center text-[13px] transition-colors duration-200 ${
+                      on ? `font-medium text-nf-ink ${lookTabOn}` : "text-nf-ink/70 hover:text-nf-ink"
+                    }`}
+                    style={{ ...jost, fontVariantNumeric: "tabular-nums" }}
+                  >
+                    {b.label.replace("UNDER", "Under")}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <JewelFilterBar pieces={inCategory} value={activeFilters} onChange={setFilters} quiet={lookWrap} />
+          <OfferKey className={`${lookWrap} pb-3`} />
+        </>
+        )}
 
 
 
@@ -405,7 +478,7 @@ const Jewellery = () => {
           </div>
         ) : (
           <>
-            <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 pt-10 sm:gap-6 sm:px-6 lg:grid-cols-3 lg:gap-8">
+            <div className={look === "now" ? "mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 pt-10 sm:gap-6 sm:px-6 lg:grid-cols-3 lg:gap-8" : LOOK_GRID[look]}>
               {visiblePieces.map((piece, i) => (
                 <JewelCard key={cardKey(piece)} piece={piece} index={i} bestseller={isLive && popularHandles.has(piece.handle)} />
               ))}

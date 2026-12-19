@@ -105,10 +105,14 @@ const JewelFilterBar = ({
   pieces,
   value,
   onChange,
+  quiet,
 }: {
   pieces: JewelPiece[];
   value: JewelFilters;
   onChange: (next: JewelFilters) => void;
+  /** PREVIEW ONLY (lib/look.ts): the bar drawn as two plain words, in the
+      width its page gives it. */
+  quiet?: string;
 }) => {
   const [open, setOpen] = useState(false);
   const tags = useMemo(() => collectTags(pieces), [pieces]);
@@ -121,26 +125,35 @@ const JewelFilterBar = ({
   const set = (patch: Partial<JewelFilters>) => onChange({ ...value, ...patch });
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6">
-      <div className="flex items-center justify-between gap-3 border-t border-nf-ink/10 pt-3">
+    <div className={quiet ?? "mx-auto max-w-6xl px-4 sm:px-6"}>
+      <div className={quiet ? "flex items-center justify-between gap-3" : "flex items-center justify-between gap-3 border-t border-nf-ink/10 pt-3"}>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className={`press-scale inline-flex min-h-[44px] items-center gap-2 border px-3.5 text-[10px] tracking-nf-18 transition-colors sm:px-4 sm:text-[10.5px] ${
-            activeCount ? "border-nf-ink bg-nf-ink text-nf-ivory" : "border-nf-ink/25 text-nf-ink/70 hover:border-nf-ink/60"
-          }`}
+          className={
+            quiet
+              ? `inline-flex min-h-[44px] items-center gap-2 text-[12.5px] transition-colors ${activeCount ? "font-medium text-nf-ink" : "text-nf-ink/75 hover:text-nf-ink"}`
+              : `press-scale inline-flex min-h-[44px] items-center gap-2 border px-3.5 text-[10px] tracking-nf-18 transition-colors sm:px-4 sm:text-[10.5px] ${
+                  activeCount ? "border-nf-ink bg-nf-ink text-nf-ivory" : "border-nf-ink/25 text-nf-ink/70 hover:border-nf-ink/60"
+                }`
+          }
           style={jost}
         >
           <SlidersHorizontal size={13} strokeWidth={1.6} />
-          FILTER{activeCount ? ` (${activeCount})` : ""}
+          {quiet ? "Filter" : "FILTER"}
+          {activeCount ? ` (${activeCount})` : ""}
         </button>
 
         {/* The sort menu shows its choice in the bar's small type, while the
             real <select> sits on top of it, invisible, at 16px. A phone-sized
             select (10px) made iPhones zoom the whole shop in on every tap. */}
         <label
-          className="relative inline-flex min-h-[44px] items-center gap-2 border border-nf-ink/25 px-3 text-[10px] tracking-nf-14 text-nf-ink/80 focus-within:border-nf-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[color:var(--nf-focus-ring)] sm:text-[10.5px]"
+          className={
+            quiet
+              ? "relative inline-flex min-h-[44px] items-center gap-1.5 text-[12.5px] text-nf-ink/75 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-nf-ink"
+              : "relative inline-flex min-h-[44px] items-center gap-2 border border-nf-ink/25 px-3 text-[10px] tracking-nf-14 text-nf-ink/80 focus-within:border-nf-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[color:var(--nf-focus-ring)] sm:text-[10.5px]"
+          }
           style={jost}
         >
           <span className="sr-only">Sort pieces</span>

@@ -6,6 +6,7 @@ import { useWishlist } from "@/contexts/WishlistContext";
 import { menuCategories, menuEdits, menuOccasions, customOutfitsLink } from "@/data/navigation";
 import { followOut } from "@/hooks/useBackToClose";
 import { useModalFocus } from "@/hooks/useModalFocus";
+import { menuLabel, useLook } from "@/lib/look";
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -39,6 +40,7 @@ const sections: Section[] = [
 const MobileMenu = ({ isOpen, onClose, closeThen }: MobileMenuProps) => {
   const leave = followOut(closeThen, useNavigate());
   const [openSection, setOpenSection] = useState<string | null>("JEWELLERY");
+  const look = useLook();
   const { totalItems, setDrawerOpen: openCart }       = useCart();
   const { totalItems: wishlistCount, setDrawerOpen: openWishlist } = useWishlist();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -109,9 +111,9 @@ const MobileMenu = ({ isOpen, onClose, closeThen }: MobileMenuProps) => {
                 <button
                   onClick={() => setOpenSection(openSection === item.label ? null : item.label)}
                   aria-expanded={openSection === item.label}
-                  className="flex min-h-[52px] w-full items-center justify-between font-cormorant text-[19px] font-medium uppercase tracking-[0.14em] opacity-80"
+                  className="lk-menu flex min-h-[52px] w-full items-center justify-between font-cormorant text-[19px] font-medium uppercase tracking-[0.14em] opacity-80"
                 >
-                  {item.label}
+                  {menuLabel(item.label, look)}
                   <ChevronDown
                     size={17}
                     strokeWidth={1.5}
@@ -125,7 +127,7 @@ const MobileMenu = ({ isOpen, onClose, closeThen }: MobileMenuProps) => {
                         <Link
                           to={l.to}
                           onClick={leave}
-                          className="flex min-h-[44px] items-center py-2 font-cormorant text-[15px] uppercase tracking-[0.1em] opacity-60"
+                          className="lk-menu-sub flex min-h-[44px] items-center py-2 font-cormorant text-[15px] uppercase tracking-[0.1em] opacity-60"
                         >
                           {l.label}
                         </Link>
@@ -139,9 +141,9 @@ const MobileMenu = ({ isOpen, onClose, closeThen }: MobileMenuProps) => {
                 key={item.label}
                 to={item.to!}
                 onClick={leave}
-                className="flex min-h-[52px] items-center border-b border-black/5 font-cormorant text-[19px] font-medium uppercase tracking-[0.14em] opacity-80 transition-opacity duration-200 hover:opacity-100 last:border-0"
+                className="lk-menu flex min-h-[52px] items-center border-b border-black/5 font-cormorant text-[19px] font-medium uppercase tracking-[0.14em] opacity-80 transition-opacity duration-200 hover:opacity-100 last:border-0"
               >
-                {item.label}
+                {menuLabel(item.label, look)}
               </Link>
             )
           )}
@@ -196,7 +198,7 @@ const MobileMenu = ({ isOpen, onClose, closeThen }: MobileMenuProps) => {
             href="https://wa.me/919561557935"
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-auto inline-flex min-h-[44px] items-center font-cormorant text-[13px] font-medium uppercase tracking-[0.1em] opacity-60 hover:opacity-100 transition-opacity duration-200"
+            className="lk-menu-aux ml-auto inline-flex min-h-[44px] items-center font-cormorant text-[13px] font-medium uppercase tracking-[0.1em] opacity-60 hover:opacity-100 transition-opacity duration-200"
             onClick={onClose}
           >
             WhatsApp Us

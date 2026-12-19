@@ -16,6 +16,8 @@ import { useState } from "react";
 import { usePieceVisits } from "@/hooks/usePieceVisits";
 import { bestsellerHandles, orderForShop, SALES_SCORES } from "@/lib/shopOrder";
 import { leadsFor } from "@/data/shopLeads";
+import { titleCase, useLook } from "@/lib/look";
+import OfferKey from "@/components/look/OfferKey";
 
 const velista = { fontFamily: "var(--font-cormorant), 'Velista', Georgia, serif" } as const;
 const editorial = { fontFamily: "'Cormorant Garamond', Georgia, serif" } as const;
@@ -27,6 +29,7 @@ const JewelleryCategory = () => {
   const { slug } = useParams();
   const landing = categoryBySlug(slug);
   const { jewellery, isLive, isLoading } = useLiveJewellery();
+  const look = useLook();
   const visits = usePieceVisits();
   /* The Bestseller badge marks what sold most (data/salesRank), not what was viewed most. */
   const popularHandles = useMemo(() => bestsellerHandles(jewellery, SALES_SCORES), [jewellery]);
@@ -130,17 +133,33 @@ const JewelleryCategory = () => {
             <RingAtelierBackdrop variant="section" />
           </div>
           <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
-            <nav aria-label="Breadcrumb" className="flex items-center pt-3 text-[10px] tracking-[0.24em] text-[#1A1614]/45" style={jost}>
-              <Link to="/" className="inline-flex min-h-[44px] items-center hover:text-[#1A1614]">HOME</Link>
+            <nav
+              aria-label="Breadcrumb"
+              className={look === "now" ? "flex items-center pt-3 text-[10px] tracking-[0.24em] text-[#1A1614]/45" : "flex items-center pt-2 text-[11px] text-[#1A1614]/70"}
+              style={jost}
+            >
+              <Link to="/" className="inline-flex min-h-[44px] items-center hover:text-[#1A1614]">{look === "now" ? "HOME" : "Home"}</Link>
               <span className="px-2">/</span>
-              <Link to="/jewellery" className="inline-flex min-h-[44px] items-center hover:text-[#1A1614]">JEWELLERY</Link>
+              <Link to="/jewellery" className="inline-flex min-h-[44px] items-center hover:text-[#1A1614]">{look === "now" ? "JEWELLERY" : "Jewellery"}</Link>
               <span className="px-2">/</span>
-              <span className="text-[#1A1614]/80">{label.toUpperCase()}</span>
+              <span className={look === "now" ? "text-[#1A1614]/80" : "text-[#1A1614]"}>{look === "now" ? label.toUpperCase() : titleCase(label)}</span>
             </nav>
 
-            <header className="pb-7 pt-6 md:pb-9 md:pt-8">
-              <p className="text-[10px] tracking-[0.4em] text-[#9A7634]" style={jost}>{landing.kicker}</p>
-              <h1 className="mt-3 text-[32px] leading-[1.04] md:text-[54px]" style={velista}>{landing.h1}</h1>
+            <header className={look === "now" ? "pb-7 pt-6 md:pb-9 md:pt-8" : "pb-4 pt-1 md:pb-7 md:pt-5"}>
+              <p className={look === "now" ? "text-[10px] tracking-[0.4em] text-[#9A7634]" : "text-[11px] tracking-[0.18em] text-[#876629]"} style={jost}>{landing.kicker}</p>
+              {/* PREVIEW ONLY (lib/look.ts): the two looks set the name smaller. */}
+              <h1
+                className={
+                  look === "now"
+                    ? "mt-3 text-[32px] leading-[1.04] md:text-[54px]"
+                    : look === "b"
+                      ? "mt-2 text-[27px] font-medium leading-[1.1] md:text-[44px]"
+                      : "mt-2 text-[17px] font-medium leading-6 md:text-[22px]"
+                }
+                style={look === "now" ? velista : look === "b" ? editorial : jost}
+              >
+                {landing.h1}
+              </h1>
               {/* On a phone the opening copy and the proof chips pushed the
                   first product a full screen down; both stay for wider
                   screens and for crawlers, hidden only on mobile. */}
@@ -151,9 +170,9 @@ const JewelleryCategory = () => {
               )}
 
               {pieces.length > 0 && (
-                <p className="mt-3 text-[10px] tracking-[0.24em] text-[#1A1614]/50" style={jost}>
-                  {products.length} {products.length === 1 ? "PIECE" : "PIECES"}
-                  {fromPrice ? ` · FROM ₹${fromPrice.toLocaleString("en-IN")}` : ""}
+                <p className={look === "now" ? "mt-3 text-[10px] tracking-[0.24em] text-[#1A1614]/50" : "mt-1.5 text-[12px] leading-[18px] text-[#1A1614]/70"} style={{ ...jost, fontVariantNumeric: "tabular-nums" }}>
+                  {products.length} {look === "now" ? (products.length === 1 ? "PIECE" : "PIECES") : products.length === 1 ? "piece" : "pieces"}
+                  {fromPrice ? ` · ${look === "now" ? "FROM" : "from"} ₹${fromPrice.toLocaleString("en-IN")}` : ""}
                 </p>
               )}
 
@@ -161,15 +180,15 @@ const JewelleryCategory = () => {
                 {PROOF.map((p) => (
                   <li
                     key={p}
-                    className="border border-[#C99A4C]/35 bg-white/45 px-3 py-1.5 text-[9.5px] tracking-[0.18em] text-[#1A1614]/70 backdrop-blur-[2px]"
+                    className={`border border-[#C99A4C]/35 bg-white/45 px-3 py-1.5 backdrop-blur-[2px] ${look === "now" ? "text-[9.5px] tracking-[0.18em] text-[#1A1614]/70" : "text-[11px] tracking-[0.1em] text-[#1A1614]/80"}`}
                     style={jost}
                   >
                     {p.toUpperCase()}
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-[10px] tracking-[0.18em] text-[#1A1614]/55 sm:hidden" style={jost}>
-                ANTI-TARNISH 18K · 7-DAY RETURNS · INSURED DELIVERY
+              <p className={look === "now" ? "mt-3 text-[10px] tracking-[0.18em] text-[#1A1614]/55 sm:hidden" : "mt-1 text-[12px] leading-[18px] text-[#1A1614]/70 sm:hidden"} style={jost}>
+                {look === "now" ? "ANTI-TARNISH 18K · 7-DAY RETURNS · INSURED DELIVERY" : "Anti-tarnish 18K · 7-day returns · Insured delivery"}
               </p>
             </header>
           </div>
@@ -181,7 +200,7 @@ const JewelleryCategory = () => {
           aria-label="Shop jewellery by category"
           className="sticky top-[105px] z-20 border-y border-[#1A1614]/10 bg-[#FBF3EC]/95 backdrop-blur-sm md:top-[112px] lg:top-[130px]"
         >
-          <div className="mx-auto flex max-w-6xl items-stretch gap-2 overflow-x-auto px-4 py-3 [-ms-overflow-style:none] [scrollbar-width:none] sm:px-6 sm:py-3.5 [&::-webkit-scrollbar]:hidden">
+          <div className={`mx-auto flex max-w-6xl items-stretch overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden ${look === "now" ? "gap-2 px-4 py-3 sm:py-3.5" : "gap-3 px-2.5"}`}>
             {[
               { label: "SHOP ALL", to: "/jewellery", active: false },
               ...coreCategories.filter((c) => c.slug === landing.slug || linkedSlugs.has(c.slug)).map((c) => ({
@@ -194,19 +213,27 @@ const JewelleryCategory = () => {
                 <span
                   key={c.label}
                   aria-current="page"
-                  className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap border border-[#1A1614] bg-[#1A1614] px-4 text-[10px] tracking-[0.22em] text-[#FBF3EC]"
+                  className={
+                    look === "now"
+                      ? "inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap border border-[#1A1614] bg-[#1A1614] px-4 text-[10px] tracking-[0.22em] text-[#FBF3EC]"
+                      : "relative inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap px-1.5 text-[13px] font-medium text-nf-ink after:absolute after:inset-x-1.5 after:bottom-0 after:h-[1.5px] after:bg-nf-ink"
+                  }
                   style={jost}
                 >
-                  {c.label}
+                  {look === "now" ? c.label : titleCase(c.label)}
                 </span>
               ) : (
                 <Link
                   key={c.label}
                   to={c.to}
-                  className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap border border-[#1A1614]/25 px-4 text-[10px] tracking-[0.22em] text-[#1A1614]/70 transition-colors hover:border-[#1A1614] hover:text-[#1A1614]"
+                  className={
+                    look === "now"
+                      ? "inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap border border-[#1A1614]/25 px-4 text-[10px] tracking-[0.22em] text-[#1A1614]/70 transition-colors hover:border-[#1A1614] hover:text-[#1A1614]"
+                      : "inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap px-1.5 text-[13px] text-nf-ink/70 transition-colors hover:text-nf-ink"
+                  }
                   style={jost}
                 >
-                  {c.label}
+                  {look === "now" ? c.label : titleCase(c.label)}
                 </Link>
               )
             )}
@@ -214,10 +241,17 @@ const JewelleryCategory = () => {
         </nav>
 
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          {look !== "now" && <OfferKey className="pb-1 pt-3" />}
           {/* grid — hero pieces first, sold out last */}
           <section
             aria-label={`${label} collection`}
-            className="grid grid-cols-2 gap-4 pt-6 sm:gap-6 sm:pt-8 lg:grid-cols-3 lg:gap-8"
+            className={
+              look === "now"
+                ? "grid grid-cols-2 gap-4 pt-6 sm:gap-6 sm:pt-8 lg:grid-cols-3 lg:gap-8"
+                : look === "a"
+                  ? "-mx-4 grid grid-cols-2 gap-x-0.5 gap-y-5 pt-2 sm:-mx-6 sm:grid-cols-3 lg:gap-x-1 lg:gap-y-9"
+                  : "-mx-1 grid grid-cols-2 gap-x-3 gap-y-4 pt-2 sm:mx-0 sm:gap-x-5 lg:grid-cols-3 lg:gap-x-7 lg:gap-y-9"
+            }
           >
             {pieces.slice(0, visibleCount).map((piece, i) => (
               <Reveal key={cardKey(piece)} delay={Math.min(i, 5) * 60}>

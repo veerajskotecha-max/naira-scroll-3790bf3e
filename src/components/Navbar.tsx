@@ -11,6 +11,8 @@ import { useWishlist } from "@/contexts/WishlistContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { followOut, useBackToClose } from "@/hooks/useBackToClose";
 import { customOutfitsLink } from "@/data/navigation";
+import { menuLabel, useLook } from "@/lib/look";
+import LookStyles from "@/components/look/LookStyles";
 
 interface NavbarProps {
   scrolled: boolean;
@@ -34,6 +36,7 @@ const Navbar = ({ scrolled }: NavbarProps) => {
   const menu = useBackToClose("nfMenu", mobileOpen, setMobileOpen);
   const [searchOpen, setSearchOpen] = useState(false);
   const location = useLocation();
+  const look = useLook();
   const navigate = useNavigate();
   /* Product pages, where catalogue ads land, keep the flower in the logo
      still: the turning one costs a phone three.js (130 KB) and its frames
@@ -51,6 +54,7 @@ const Navbar = ({ scrolled }: NavbarProps) => {
 
   return (
     <>
+      <LookStyles />
       <nav
         className="w-full transition-all duration-300"
         style={{
@@ -96,11 +100,11 @@ const Navbar = ({ scrolled }: NavbarProps) => {
                   <div key={link.label} className="relative group">
                     <Link
                       to={link.to}
-                      className={`nav-link font-cormorant text-[13px] lg:text-[14px] font-medium uppercase tracking-[0.12em] whitespace-nowrap transition-opacity duration-200 hover:opacity-80 ${
+                      className={`nav-link lk-nav font-cormorant text-[13px] lg:text-[14px] font-medium uppercase tracking-[0.12em] whitespace-nowrap transition-opacity duration-200 hover:opacity-80 ${
                         location.pathname.startsWith("/jewellery") || location.pathname.startsWith("/shop") ? "active" : ""
                       }`}
                     >
-                      {link.label}
+                      {menuLabel(link.label, look)}
                     </Link>
                     {/* Mega panel is anchored to the viewport, not the trigger,
                         so the four-column grid stays centred on every width. */}
@@ -116,11 +120,11 @@ const Navbar = ({ scrolled }: NavbarProps) => {
                   <Link
                     key={link.label}
                     to={link.to}
-                    className={`nav-link font-cormorant text-[13px] lg:text-[14px] font-medium uppercase tracking-[0.12em] whitespace-nowrap transition-opacity duration-200 hover:opacity-80 ${
+                    className={`nav-link lk-nav font-cormorant text-[13px] lg:text-[14px] font-medium uppercase tracking-[0.12em] whitespace-nowrap transition-opacity duration-200 hover:opacity-80 ${
                       location.pathname === link.to ? "active" : ""
                     }`}
                   >
-                    {link.label}
+                    {menuLabel(link.label, look)}
                   </Link>
                 )
               )}
@@ -139,9 +143,9 @@ const Navbar = ({ scrolled }: NavbarProps) => {
           <div className="flex items-center justify-end gap-[12px] min-[300px]:gap-[16px] lg:gap-[22px]">
             <Link
               to="/contact"
-              className="hidden lg:inline nav-link font-cormorant text-[13px] lg:text-[14px] font-medium uppercase tracking-[0.12em] whitespace-nowrap transition-opacity duration-200 hover:opacity-80"
+              className="hidden lg:inline nav-link lk-nav font-cormorant text-[13px] lg:text-[14px] font-medium uppercase tracking-[0.12em] whitespace-nowrap transition-opacity duration-200 hover:opacity-80"
             >
-              CONTACT
+              {menuLabel("CONTACT", look)}
             </Link>
             <button onClick={() => setSearchOpen(true)} aria-label="Search" className="hidden lg:flex -m-3 p-3 items-center">
               <Search

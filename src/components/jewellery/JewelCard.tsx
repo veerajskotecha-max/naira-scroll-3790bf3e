@@ -15,10 +15,12 @@ const cdn = (url: string, w: number) => {
 
 import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
-import { Heart } from "lucide-react";
+import { Heart, Plus } from "lucide-react";
 import JewelPriceTag, { discountPercent } from "@/components/jewellery/JewelPriceTag";
 import { cartLineFor, choiceNeeded, oneTapVariant } from "@/lib/variants";
-import { pieceHref } from "@/lib/colourCards";
+import { colourOption, pieceHref } from "@/lib/colourCards";
+import { swatchOf } from "@/lib/swatch";
+import { useLook } from "@/lib/look";
 
 import JewelQuickView from "@/components/jewellery/JewelQuickView";
 
@@ -31,6 +33,7 @@ import JewelQuickView from "@/components/jewellery/JewelQuickView";
 const velista = { fontFamily: "var(--font-cormorant), 'Velista', Georgia, serif" } as const;
 
 const jost = { fontFamily: "var(--nf-font-label)" } as const;
+const editorial = { fontFamily: "var(--nf-font-editorial)" } as const;
 
 /* A demi-gold jewellery product card: photoreal packshot with a 3D
    cursor-tilt + glass sheen, a tag, price, a WhatsApp
@@ -41,6 +44,7 @@ const JewelCard = ({ piece, index = 0, bestseller = false }: { piece: JewelPiece
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   const [buying, setBuying] = useState(false);
+  const look = useLook();
   const { addItem, buyNow, setDrawerOpen, isLoading: cartLoading } = useCart();
   const { toggleItem, isWishlisted } = useWishlist();
   const saved = isWishlisted(piece.handle);
@@ -131,6 +135,160 @@ const JewelCard = ({ piece, index = 0, bestseller = false }: { piece: JewelPiece
 
   /* The timed "greet turn" and the hover image swap were removed: a still
      grid reads as considered, a flickering one as unstable. */
+
+  /* PREVIEW ONLY (lib/look.ts): the two cards under review. Both give the
+     photograph the card: no shadow, no frame, no badge stack, the saving said
+     once in the price line, and one quiet way into the bag.
+       a, "Quiet":   photos edge to edge, name and price in small Jost at the
+                     left, a plus on the photo's corner.
+       b, "Atelier": a little air round each photo, the name in the serif,
+                     centred, and the words "Add to bag" as an underlined link.
+     The heart and the add control stay siblings of the link, never inside it. */
+  if (look !== "now") {
+    const quiet = look === "a";
+    const tagText = soldOut ? "Sold out" : piece.tag === "NEW" ? "New" : bestseller ? "Bestseller" : null;
+    const option = colourOption(piece);
+    const dots = (option?.values ?? []).map((value) => ({ value, fill: swatchOf(value) })).filter((d) => d.fill);
+    return (
+      <article className="jewel-shop-card group flex h-full flex-col" data-look-card={look} style={{ ["--i" as string]: index }}>
+        <div className="relative">
+          <Link to={href} aria-label={`View ${shown}`} className="block w-full">
+            <div className="relative aspect-square w-full overflow-hidden bg-nf-ivory-deep">
+              <img
+                src={cdn(frontImg, 500)}
+                srcSet={`${cdn(frontImg, 300)} 300w, ${cdn(frontImg, 400)} 400w, ${cdn(frontImg, 500)} 500w, ${cdn(frontImg, 700)} 700w, ${cdn(frontImg, 900)} 900w`}
+                sizes={quiet ? "(max-width: 1023px) 50vw, 25vw" : "(max-width: 1023px) 46vw, 400px"}
+                alt={shown}
+                loading={index < 4 ? "eager" : "lazy"}
+                fetchPriority={index < 2 ? "high" : "auto"}
+                decoding="async"
+                width={800}
+                height={800}
+                className={`absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03] ${soldOut ? "opacity-70" : ""}`}
+              />
+              {tagText && (
+                <span className="pointer-events-none absolute left-2 top-2 bg-nf-ivory/95 px-1.5 text-[11px] leading-5 tracking-[0.1em] text-nf-ink/85" style={jost}>
+                  {tagText.toUpperCase()}
+                </span>
+              )}
+            </div>
+          </Link>
+          <button
+            type="button"
+            onClick={toggleWishlist}
+            aria-label={saved ? `Remove ${piece.name} from wishlist` : `Add ${piece.name} to wishlist`}
+            aria-pressed={saved}
+            className={`absolute right-0 top-0 z-10 flex h-11 w-11 items-center justify-center transition-colors duration-200 ${
+              saved ? "text-nf-gold-deep" : "text-nf-ink/60 hover:text-nf-ink"
+            }`}
+          >
+            <Heart size={17} strokeWidth={1.4} fill={saved ? "currentColor" : "none"} />
+          </button>
+          {quiet &&
+            !soldOut &&
+            (need ? (
+              <Link
+                to={href}
+                aria-label={`Choose a ${need} for ${shown}`}
+                className="absolute bottom-0 right-0 z-10 flex h-11 items-end justify-end p-1.5"
+              >
+                <span className="inline-flex h-[30px] items-center gap-1 bg-nf-ivory/95 px-2 text-[11px] tracking-[0.1em] text-nf-ink" style={jost}>
+                  <Plus size={13} strokeWidth={1.4} aria-hidden="true" />
+                  {need.toUpperCase()}
+                </span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={handleAdd}
+                disabled={adding || cartLoading}
+                aria-label={`Add ${shown} to bag`}
+                className="absolute bottom-0 right-0 z-10 flex h-11 items-end justify-end p-1.5 disabled:opacity-60"
+              >
+                {/* A plus with its word: a bare icon on a photograph is missed. */}
+                <span className="inline-flex h-[30px] items-center gap-1 bg-nf-ivory/95 px-2 text-[11px] tracking-[0.1em] text-nf-ink transition-colors duration-200 group-hover:bg-nf-ink group-hover:text-nf-ivory" style={jost}>
+                  <Plus size={13} strokeWidth={1.4} aria-hidden="true" />
+                  ADD
+                </span>
+              </button>
+            ))}
+        </div>
+
+        <div className={quiet ? "flex flex-1 flex-col px-2 pt-2" : "flex flex-1 flex-col items-center px-1 pt-3 text-center"}>
+          <h3
+            className={
+              quiet
+                ? "line-clamp-2 text-[13px] leading-[18px] text-nf-ink lg:text-[14px] lg:leading-5"
+                : "line-clamp-2 min-h-[42px] text-[17px] font-medium leading-[21px] text-nf-ink lg:min-h-[48px] lg:text-[20px] lg:leading-6"
+            }
+            style={quiet ? jost : editorial}
+          >
+            <Link to={href} className="underline-offset-4 hover:underline">
+              {piece.name}
+            </Link>
+          </h3>
+          <p
+            className={`flex flex-wrap items-baseline gap-x-1.5 pt-0.5 ${quiet ? "" : "justify-center"}`}
+            style={{ ...jost, fontVariantNumeric: "tabular-nums" }}
+          >
+            <span className="text-[14px] font-medium leading-5 text-nf-ink lg:text-[15px]">{piece.priceLabel}</span>
+            {off > 0 && (
+              <>
+                <span className="text-[12px] leading-5 text-[#625D59] line-through">{piece.compareAtLabel}</span>
+                <span className="text-[12px] leading-5 text-[#876629]">{off}% off</span>
+              </>
+            )}
+          </p>
+          {/* The stones or metals a piece comes in, the card's own outlined
+              and named. Not buttons: each colour has its own card. */}
+          {(dots.length > 1 || piece.colour) && (
+            <p className={`mt-1 flex items-center gap-[5px] ${quiet ? "" : "justify-center"}`}>
+              {(dots.length > 1 ? dots : []).map((d) => (
+                <span
+                  key={d.value}
+                  aria-hidden="true"
+                  className={`h-[9px] w-[9px] border border-nf-ink/15 ${
+                    piece.colour?.value === d.value ? "outline outline-1 outline-offset-[1.5px] outline-nf-ink/70" : ""
+                  }`}
+                  style={{ background: d.fill }}
+                />
+              ))}
+              {piece.colour && (
+                <span className="ml-0.5 text-[11.5px] leading-4 text-[#625D59]" style={jost}>
+                  {piece.colour.value}
+                </span>
+              )}
+              {dots.length > 1 && <span className="sr-only">. Comes in {dots.map((d) => d.value).join(", ")}</span>}
+            </p>
+          )}
+          {/* A sold-out piece says so once, on its photograph. */}
+          {!quiet &&
+            !soldOut &&
+            (need ? (
+              <Link
+                to={href}
+                aria-label={`Choose a ${need} for ${shown}`}
+                className="mt-auto inline-flex min-h-[44px] items-center text-[11px] tracking-[0.16em] text-nf-ink"
+                style={jost}
+              >
+                <span className="border-b border-nf-ink/35 pb-1">{`CHOOSE ${need.toUpperCase()}`}</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={handleAdd}
+                disabled={adding || cartLoading}
+                className="mt-auto inline-flex min-h-[44px] items-center text-[11px] tracking-[0.16em] text-nf-ink disabled:opacity-50"
+                style={jost}
+              >
+                <span className="border-b border-nf-ink/35 pb-1">{adding ? "ADDING…" : "ADD TO BAG"}</span>
+              </button>
+            ))}
+        </div>
+      </article>
+    );
+  }
+
 
 
 

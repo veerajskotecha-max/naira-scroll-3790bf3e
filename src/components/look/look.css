@@ -1,0 +1,123 @@
+/*
+  PREVIEW ONLY (lib/look.ts): the two looks under the owner's review, on the
+  branch shop-look. Written into a page only while ?look=a or ?look=b is being
+  previewed. Nothing here is live.
+
+    a, "Quiet":   one face (Jost), small type, photographs edge to edge.
+    b, "Atelier": the serif (Cormorant Garamond) for names and the menu, a
+                  little more air.
+
+  The offers keep one colour each wherever they are said: gold for a saving
+  on the price, sage for buying more, blush for the gift.
+*/
+html[data-look] {
+  --lk-save: #C99A4C;
+  --lk-save-wash: #F3E6CE;
+  --lk-more: #99B4AF;
+  --lk-more-deep: #5F8279;
+  --lk-more-wash: #E7EEEA;
+  --lk-gift: #FFBDA8;
+  --lk-gift-wash: #FCE7DE;
+}
+
+/* ---------- the menu ---------- */
+html[data-look="a"] .lk-nav { font-family: var(--nf-font-label); font-size: 13px; font-weight: 400; letter-spacing: 0.12em; }
+html[data-look="a"] .lk-menu { font-family: var(--nf-font-label); font-size: 15px; font-weight: 400; letter-spacing: 0.12em; opacity: 1; }
+html[data-look="a"] .lk-menu-sub { font-family: var(--nf-font-label); font-size: 15px; letter-spacing: 0.01em; text-transform: none; opacity: 0.74; }
+html[data-look="a"] .lk-menu-aux { font-family: var(--nf-font-label); font-size: 12px; font-weight: 400; letter-spacing: 0.14em; }
+
+html[data-look="b"] .lk-nav { font-family: var(--nf-font-editorial); font-size: 18px; font-weight: 500; letter-spacing: 0.01em; text-transform: none; }
+html[data-look="b"] .lk-menu { font-family: var(--nf-font-editorial); font-size: 24px; font-weight: 500; letter-spacing: 0; text-transform: none; opacity: 1; }
+html[data-look="b"] .lk-menu-sub { font-family: var(--nf-font-editorial); font-size: 19px; font-weight: 500; letter-spacing: 0; text-transform: none; opacity: 0.8; }
+html[data-look="b"] .lk-menu-aux { font-family: var(--nf-font-label); font-size: 12px; font-weight: 400; letter-spacing: 0.14em; }
+
+/* ---------- the offers, in one line above a grid ---------- */
+.lk-offerkey { display: flex; flex-wrap: wrap; gap: 2px 12px; font: 400 11px/18px var(--nf-font-label); color: rgba(26, 22, 20, 0.72); }
+.lk-offerkey > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lk-offerkey i { flex: none; width: 7px; height: 7px; }
+.lk-offerkey i[data-code="more"] { background: var(--lk-more); }
+.lk-offerkey i[data-code="gift"] { background: var(--lk-gift); }
+
+/* ---------- the product page ---------- */
+html[data-look] { --lk-more-ink: #4A6B63; --lk-gift-line: #D98C73; }
+
+/* Smaller words: the photograph and the price carry the first screen. */
+html[data-look] .nf-clean.rn-page .nc-title { font-size: 20px; line-height: 26px; }
+html[data-look] .nf-clean.rn-page .nc-price__now { font-size: 17px; line-height: 22px; }
+html[data-look] .nf-clean.rn-page .rn-lede { margin-top: 4px; font-size: 13px; line-height: 20px; }
+html[data-look] .nf-clean.rn-page .rn-sure { gap: 4px 20px; margin-top: 10px; padding-top: 10px; }
+html[data-look] .nf-clean.rn-page .nc-heading { font-size: 18px; line-height: 24px; }
+html[data-look="b"] .nf-clean.rn-page .nc-title { font-family: var(--nc-serif); font-size: 28px; line-height: 30px; font-weight: 500; letter-spacing: 0; }
+html[data-look="b"] .nf-clean.rn-page .nc-heading { font-family: var(--nc-serif); font-size: 25px; line-height: 28px; font-weight: 500; letter-spacing: 0; }
+
+/* The photograph. "Quiet" keeps it whole and square, and gets the few pixels
+   the smaller words give back on a short screen; "Atelier" lets it stand
+   taller, four to five, which fills with a worn photograph and trims the
+   sides of a square one. */
+@media (max-width: 767px) {
+  html[data-look="a"] .nf-clean .rn-frame { max-height: max(240px, calc(100vh - 298px)); }
+  html[data-look="b"] .nf-clean .rn-frame { aspect-ratio: 4 / 5 !important; max-height: max(240px, calc(100vh - 300px)); }
+  @supports (height: 100svh) {
+    html[data-look="a"] .nf-clean .rn-frame { max-height: max(240px, calc(100svh - 298px)); }
+    html[data-look="b"] .nf-clean .rn-frame { max-height: max(240px, calc(100svh - 300px)); }
+  }
+}
+
+/* The buttons: a little lower, and one box on the page. In "Quiet" Buy now is
+   a plain underlined word beside the one filled button; in "Atelier" both
+   keep their box and are set in sentence case. */
+html[data-look] .nf-clean .rn-actions .nc-btn,
+html[data-look] .nf-clean .rn-panel--bundle .nc-btn { height: 48px; }
+html[data-look="a"] .nf-clean .rn-actions .nc-btn,
+html[data-look="a"] .nf-clean .rn-panel--bundle .nc-btn { font-size: 12px; letter-spacing: 0.16em; }
+html[data-look="a"] .nf-clean .rn-actions .rn-buy,
+html[data-look="a"] .nf-clean .rn-bar .nc-btn:not(.nc-btn--ink) { padding: 0 14px 0 2px; border-color: transparent; background: transparent; color: var(--nc-ink); font: 400 14px/20px var(--nc-font); letter-spacing: 0; text-transform: none; text-decoration: underline; text-decoration-color: var(--nc-muted); text-decoration-thickness: 1px; text-underline-offset: 5px; }
+html[data-look="a"] .nf-clean .rn-bar { grid-template-columns: auto auto minmax(0, 1fr); }
+html[data-look="a"] .nf-clean .rn-bar[data-price-shown] { grid-template-columns: auto minmax(0, 1fr); }
+@media (hover: hover) {
+  html[data-look="a"] .nf-clean .rn-actions .rn-buy:not(:disabled):hover,
+  html[data-look="a"] .nf-clean .rn-bar .nc-btn:not(.nc-btn--ink):not(:disabled):hover { background: transparent; color: var(--nc-ink); text-decoration-color: var(--nc-ink); }
+}
+html[data-look="b"] .nf-clean .rn-actions .nc-btn,
+html[data-look="b"] .nf-clean .rn-panel--bundle .nc-btn,
+html[data-look="b"] .nf-clean .rn-bar .nc-btn { font-size: 14px; letter-spacing: 0.03em; text-transform: none; }
+
+/* The offers, each in its own colour. Buying more is sage: its steps, the
+   note above the buttons and the bundle that earns it. The gift is blush. A
+   saving on a price stays gold, as the price line already is.
+
+   The two looks differ in how loudly they say it. "Atelier" sets the two
+   buy-more panels on a soft sage. "Quiet" keeps them as plain page content
+   between two hairlines, because a coloured box reads as an advert and is
+   skipped, and lets the small square and the sage words carry the colour. */
+html[data-look="b"] .nf-clean .rn-panel[data-offer-ladder],
+html[data-look="b"] .nf-clean .rn-panel--bundle { background: var(--lk-more-wash); }
+html[data-look="a"] .nf-clean .rn-panel[data-offer-ladder],
+html[data-look="a"] .nf-clean .rn-panel--bundle { padding-inline: 0; background: transparent; border-block: 1px solid var(--nc-rule); }
+html[data-look] .nf-clean .rn-panel[data-offer-ladder] .rn-panel__head .nc-label::before,
+html[data-look] .nf-clean .rn-panel--bundle [data-bundle-label]::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; background: var(--lk-more); vertical-align: 1px; }
+html[data-look] .nf-clean .rn-milestones__track > span { background: var(--lk-more-deep); }
+html[data-look] .nf-clean .rn-milestones__track > i[data-reached] { background: var(--lk-more-deep); border-color: var(--lk-more-deep); }
+html[data-look] .nf-clean .rn-milestones__track > i:last-of-type { border-color: var(--lk-gift-line); }
+html[data-look] .nf-clean .rn-milestones__track > i:last-of-type[data-reached] { background: var(--lk-gift); border-color: var(--lk-gift-line); }
+html[data-look] .nf-clean .rn-milestones__rungs li[data-reached] .rn-milestones__rate { color: var(--lk-more-ink); }
+html[data-look] .nf-clean .rn-milestones__rungs li[data-chain-gift] .rn-milestones__rate { align-self: center; padding: 0 7px; background: var(--lk-gift-wash); color: var(--nc-ink); }
+html[data-look] .nf-clean .rn-offer-note,
+html[data-look] .nf-clean .rn-panel--bundle [data-bundle-label],
+html[data-look] .nf-clean section[aria-labelledby="complete-the-look"] .nc-label--gold { color: var(--lk-more-ink); }
+/* The bag says the same offer in the same colour: the piece that would earn
+   the next step is headed in sage, and in "Atelier" sits on sage too. */
+html[data-look="b"] .nf-clean .rn-addon { background: var(--lk-more-wash); }
+html[data-look] .nf-clean .rn-addon .rn-addon__head,
+html[data-look] .nf-clean .rn-addon .rn-addon__rate { color: var(--lk-more-ink); }
+/* The heart beside the name keeps its 44px target without holding the row
+   taller than the smaller name. */
+html[data-look] .nf-clean.rn-page [data-pdp="title"] ~ .nc-iconbtn { margin-block: -9px; }
+
+@media (min-width: 1024px) {
+  html[data-look] .nf-clean.rn-page .nc-title { font-size: 26px; line-height: 32px; }
+  html[data-look] .nf-clean.rn-page .nc-price__now { font-size: 18px; line-height: 24px; }
+  html[data-look] .nf-clean.rn-page .nc-heading { font-size: 20px; line-height: 26px; }
+  html[data-look="b"] .nf-clean.rn-page .nc-title { font-size: 38px; line-height: 40px; }
+  html[data-look="b"] .nf-clean.rn-page .nc-heading { font-size: 30px; line-height: 34px; }
+}

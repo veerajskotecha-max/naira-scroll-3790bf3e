@@ -31,7 +31,7 @@ const Column = ({
           <Link
             to={l.to}
             onClick={onNavigate}
-            className="font-cormorant text-[13px] uppercase tracking-[0.1em] text-nf-ink/75 transition-colors hover:text-nf-ink"
+            className="lk-menu-sub font-cormorant text-[13px] uppercase tracking-[0.1em] text-nf-ink/75 transition-colors hover:text-nf-ink"
           >
             {l.label}
           </Link>
@@ -78,7 +78,7 @@ const MegaMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
                     />
                   )}
                 </div>
-                <p className="mt-2 font-cormorant text-[12px] uppercase tracking-[0.1em] text-nf-ink/75 transition-colors group-hover/tile:text-nf-ink">
+                <p className="lk-menu-sub mt-2 font-cormorant text-[12px] uppercase tracking-[0.1em] text-nf-ink/75 transition-colors group-hover/tile:text-nf-ink">
                   {t.label}
                 </p>
               </Link>

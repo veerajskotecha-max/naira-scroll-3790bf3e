@@ -1,0 +1,547 @@
+<title>Naira Showpiece look</title>
+<meta name="claude:search" content="A review page for Showpiece, a proposed phone look for the Naira jewellery shop. It holds four phone screen recordings of the shop and product page, stills of today's shop next to the new look, the research behind each feature, and six decisions for the owner. An ivory page with a serif title, gem-shaped colour marks and looping phone clips. Also a design preview or look review.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column for the words; the phone clips and the stills sit in a wider band, each clip beside its own number. */
+:root {
+  --ground: #FBF3EC;
+  --ground-2: #F4EBE2;
+  --ink: #1A1614;
+  --muted: #625D59;
+  --rule: #DCD4CE;
+  --gold: #B0843A;
+  --gold-text: #8A6A2F;
+  --sage: #99B4AF;
+  --sage-wash: #E4ECEA;
+  --sage-text: #3F5F59;
+  --blush: #FFBDA8;
+  --blush-wash: #FBE5DC;
+  --blush-text: #8A4630;
+  --gem-edge: rgba(26, 22, 20, 0.24);
+  --display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --text: "Jost", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #171311;
+    --ground-2: #211B18;
+    --ink: #F3E9DF;
+    --muted: #B3A79D;
+    --rule: #3B322D;
+    --gold: #C99A4C;
+    --gold-text: #D9B272;
+    --sage: #7FA39C;
+    --sage-wash: #22302D;
+    --sage-text: #A9C7C1;
+    --blush: #E9A48F;
+    --blush-wash: #38241D;
+    --blush-text: #F0B8A6;
+    --gem-edge: rgba(243, 233, 223, 0.38);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #171311;
+  --ground-2: #211B18;
+  --ink: #F3E9DF;
+  --muted: #B3A79D;
+  --rule: #3B322D;
+  --gold: #C99A4C;
+  --gold-text: #D9B272;
+  --sage: #7FA39C;
+  --sage-wash: #22302D;
+  --sage-text: #A9C7C1;
+  --blush: #E9A48F;
+  --blush-wash: #38241D;
+  --blush-text: #F0B8A6;
+  --gem-edge: rgba(243, 233, 223, 0.38);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 16px/1.55 var(--text); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.band { padding-block: 52px; }
+.band--deep { background: var(--ground-2); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.col { max-width: 660px; }
+.stack { display: grid; gap: 16px; }
+
+.label { font: 500 12px/16px var(--text); letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-text); }
+h1 { font: 500 clamp(56px, 17vw, 96px)/0.92 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font: 500 32px/1.08 var(--display); text-wrap: balance; }
+h3 { font: 600 22px/1.18 var(--display); text-wrap: balance; }
+h1, h2, h3, .lede { font-variant-numeric: lining-nums; }
+.lede { font: 500 22px/1.32 var(--display); max-width: 30ch; }
+.quiet { color: var(--muted); }
+.small { font-size: 14px; line-height: 1.5; }
+
+/* ---------- top ---------- */
+.top { padding-block: 44px 40px; }
+.top .wrap { display: grid; gap: 22px; }
+.status { display: flex; gap: 10px; align-items: baseline; max-width: 44ch; font-weight: 500; }
+.status::before { content: ""; flex: none; width: 9px; height: 9px; transform: translateY(-1px) rotate(45deg); background: var(--sage); border: 1px solid var(--gem-edge); }
+.gems { display: flex; flex-wrap: wrap; gap: 12px 20px; padding-top: 4px; }
+.gems li { display: flex; align-items: center; gap: 9px; font: 400 14px/18px var(--text); }
+.gems small { font: 400 13px/18px var(--text); color: var(--muted); font-variant-numeric: tabular-nums; }
+.gem { flex: none; display: inline-block; width: 12px; height: 12px; transform: rotate(45deg); background-color: var(--g, var(--gold)); background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0 50%, rgba(255, 255, 255, 0) 50%); border: 1px solid var(--gem-edge); }
+.gem--open { background: none; }
+
+/* ---------- the clips ---------- */
+.reel { display: grid; gap: 44px; margin-top: 28px; }
+.clip { display: grid; grid-template-columns: minmax(0, 264px) minmax(0, 1fr); grid-template-areas: "phone n" "cap cap"; gap: 16px 18px; }
+.clip__n { grid-area: n; display: grid; align-content: start; gap: 2px; }
+.clip__n b { font: 500 64px/0.8 var(--display); color: var(--gold-text); font-variant-numeric: lining-nums; }
+.clip__n span { font: 500 12px/16px var(--text); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 10px; }
+.phone { grid-area: phone; border: 1px solid var(--rule); background: var(--ground); line-height: 0; }
+.phone video { display: block; width: 100%; height: auto; aspect-ratio: 720 / 1558; object-fit: cover; }
+.clip figcaption { grid-area: cap; display: grid; gap: 6px; max-width: 44ch; }
+.hint { margin-top: 12px; }
+.hint .still { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hint .moving { display: none; }
+  .hint .still { display: inline; }
+}
+@media (min-width: 900px) {
+  .reel { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+  .clip { grid-template-columns: minmax(0, 1fr); grid-template-areas: "n" "phone" "cap"; gap: 14px; }
+  .clip__n { display: flex; align-items: baseline; gap: 12px; }
+  .clip__n b { font-size: 44px; line-height: 1; }
+  .clip__n span { padding-top: 0; }
+}
+
+/* ---------- features ---------- */
+.feats { display: grid; gap: 34px; margin-top: 30px; }
+.feat { display: grid; gap: 10px; }
+.feat p { max-width: 62ch; }
+.tag { justify-self: start; display: inline-block; padding: 6px 9px; font: 500 12px/14px var(--text); letter-spacing: 0.1em; text-transform: uppercase; background: var(--ground-2); color: var(--muted); }
+.tag--up { background: var(--sage-wash); color: var(--sage-text); }
+.tag--mixed { background: var(--blush-wash); color: var(--blush-text); }
+@media (min-width: 900px) {
+  .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; }
+}
+
+.times { display: grid; gap: 14px; margin-top: 18px; max-width: 560px; }
+.times li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: baseline; font-size: 14px; line-height: 18px; }
+.times__ms { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.times__bar { grid-column: 1 / -1; position: relative; height: 5px; background: var(--rule); }
+.times__bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--ms) / 1000 * 100%); background: var(--gold); }
+.times__bar::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--ink); }
+.axis { display: flex; justify-content: space-between; max-width: 560px; margin-top: 8px; font: 400 12px/16px var(--text); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- stills ---------- */
+.pairs { display: grid; gap: 40px; margin-top: 28px; }
+.pair { display: grid; gap: 14px; }
+.pair__shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 520px; }
+.shot { display: grid; gap: 8px; align-content: start; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: var(--ground-2); }
+.pair p { max-width: 58ch; }
+@media (min-width: 900px) {
+  .pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 56px; }
+}
+
+/* ---------- the calls ---------- */
+.calls { display: grid; gap: 30px; margin-top: 28px; counter-reset: call; }
+.calls > li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 14px; counter-increment: call; }
+.calls > li::before { content: counter(call); grid-row: 1 / span 3; font: 500 44px/0.9 var(--display); color: var(--gold-text); font-variant-numeric: lining-nums; }
+.calls h3, .calls p { grid-column: 2; max-width: 60ch; }
+.calls p + p { margin-top: 6px; }
+.advice b { font: 500 12px/16px var(--text); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sage-text); margin-right: 8px; }
+.names { color: var(--muted); }
+
+/* ---------- faults, checks, next ---------- */
+.two { display: grid; gap: 32px; margin-top: 26px; }
+.two > * { display: grid; gap: 10px; align-content: start; }
+.two p { max-width: 60ch; }
+.marks { display: grid; gap: 12px; }
+.marks li { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 14px; align-items: start; max-width: 60ch; }
+.marks .gem { margin-top: 6px; width: 9px; height: 9px; }
+.offer { margin-top: 30px; padding: 20px; background: var(--sage-wash); display: grid; gap: 8px; max-width: 660px; }
+.offer p { max-width: 58ch; }
+@media (min-width: 900px) {
+  .two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; }
+}
+
+.sources { display: grid; gap: 8px; margin-top: 16px; }
+.sources li { font-size: 14px; line-height: 1.45; max-width: 70ch; overflow-wrap: anywhere; }
+.foot { padding-block: 36px 56px; border-top: 1px solid var(--rule); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .gems .gem { animation: set 0.5s cubic-bezier(0.34, 1.4, 0.5, 1) backwards; animation-delay: calc(var(--i, 0) * 45ms + 160ms); }
+  @keyframes set { from { transform: rotate(0deg) scale(0.6); opacity: 0.45; } }
+}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <p class="label">Naira · Phone preview · 19 Dec 2026</p>
+    <h1>Showpiece</h1>
+    <p class="lede">A bolder phone look for the shop. Every piece brings its own colour to the page, and the page moves when it is touched.</p>
+    <p class="status">Preview only. Nothing here is live, and nothing goes live without your word.</p>
+    <ul class="gems" aria-label="The colour row, with today's counts from the shop">
+      <li style="--i:0"><span class="gem" style="--g:#C99A4C"></span>Gold <small>179</small></li>
+      <li style="--i:1"><span class="gem" style="--g:#BFC5CC"></span>Silver <small>41</small></li>
+      <li style="--i:2"><span class="gem" style="--g:#EADFCF"></span>Pearl <small>19</small></li>
+      <li style="--i:3"><span class="gem" style="--g:#1F7A4D"></span>Green <small>15</small></li>
+      <li style="--i:4"><span class="gem" style="--g:#9B1B30"></span>Red <small>10</small></li>
+      <li style="--i:5"><span class="gem" style="--g:#E79DB0"></span>Pink <small>8</small></li>
+      <li style="--i:6"><span class="gem" style="--g:#7B4FA0"></span>Violet <small>12</small></li>
+      <li style="--i:7"><span class="gem" style="--g:#2D4F9E"></span>Blue <small>6</small></li>
+      <li style="--i:8"><span class="gem" style="--g:#26211F"></span>Black <small>4</small></li>
+    </ul>
+    <p class="small quiet col">The new colour row, counted from the shop today: 222 pieces. A piece sits under its metal and under each stone colour it comes in.</p>
+  </div>
+</header>
+
+<section class="band band--deep" aria-labelledby="clips-h">
+  <div class="wrap">
+    <div class="col stack">
+      <h2 id="clips-h">Watch it on a phone</h2>
+      <p>Four short clips from a phone-sized screen, in the order a shopper meets them. The grey dot is a finger. The bag in these clips is a made-up one, so no real cart or order was touched.</p>
+    </div>
+    <p class="hint small quiet"><span class="moving">Clips play as you reach them. Tap one to pause it.</span><span class="still">Press play on a clip to watch it.</span></p>
+    <div class="reel">
+      <figure class="clip">
+        <div class="clip__n"><b>1</b><span>21 sec</span></div>
+        <div class="phone"><video data-clip muted playsinline controls preload="metadata" poster="img/poster-shop.jpg" width="720" height="1558" aria-label="Screen recording: Shop All in the new look. Cards arrive, a colour is chosen from the colour row, and gems on a card change its photo."><source src="v/shop.mp4" type="video/mp4"></video></div>
+        <figcaption>
+          <h3>Shop by colour</h3>
+          <p>Cards arrive in order as the shop opens. A row of colours sits under the title: tap Green and the shop shows green pieces. A piece that comes in several colours carries them as small gems, and a tap changes its photo, price and link.</p>
+        </figcaption>
+      </figure>
+      <figure class="clip">
+        <div class="clip__n"><b>2</b><span>20 sec</span></div>
+        <div class="phone"><video data-clip muted playsinline controls preload="metadata" poster="img/poster-add.jpg" width="720" height="1558" aria-label="Screen recording: a card's photos are swiped, then three pieces are added. Each photo flies to the bag and the offer bar counts up."><source src="v/add.mp4" type="video/mp4"></video></div>
+        <figcaption>
+          <h3>Swipe, add, and the bar counts up</h3>
+          <p>Swipe a card to see its other photos. Tap Add and the photo flies to the bag while the shop stays open. The bar at the bottom says what the next piece earns: 10% off at two pieces, 20% at three, the free chain at ₹4,000.</p>
+        </figcaption>
+      </figure>
+      <figure class="clip">
+        <div class="clip__n"><b>3</b><span>11 sec</span></div>
+        <div class="phone"><video data-clip muted playsinline controls preload="metadata" poster="img/poster-piece.jpg" width="720" height="1558" aria-label="Screen recording: a card's photo grows into the product page, then the back button returns to the same place in the shop."><source src="v/piece.mp4" type="video/mp4"></video></div>
+        <figcaption>
+          <h3>A piece opens out of its card</h3>
+          <p>Tap a photo and it grows into the product page, so the screen never goes blank. The name, price and choices arrive under it. Back returns to the same place in the shop.</p>
+        </figcaption>
+      </figure>
+      <figure class="clip">
+        <div class="clip__n"><b>4</b><span>12 sec</span></div>
+        <div class="phone"><video data-clip muted playsinline controls preload="metadata" poster="img/poster-colour.jpg" width="720" height="1558" aria-label="Screen recording: a colour is picked on a card and the product page opens in that colour. Choosing Emerald and then Ruby changes the photo, the tint and the chosen chip."><source src="v/colour.mp4" type="video/mp4"></video></div>
+        <figcaption>
+          <h3>The page takes the piece's colour</h3>
+          <p>Pick a colour on the card and the product page opens in it. Choose Emerald, then Ruby, and the photo, the tint, the lines and the chosen chip all follow.</p>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="new-h">
+  <div class="wrap">
+    <div class="col stack">
+      <h2 id="new-h">What is new, and what stands behind it</h2>
+      <p>I studied award-winning shops and published tests, then built the six ideas with the best case for a phone. The evidence is thinner than the polish suggests. Most of this is craft that winning shops share. Only one idea has test numbers that point up, and that test is small.</p>
+    </div>
+    <div class="feats">
+      <article class="feat">
+        <h3>The photo grows into the product page</h3>
+        <p>Tapping a card no longer swaps one screen for another. The photo itself travels and becomes the product photo, in under 0.4 seconds.</p>
+        <span class="tag">Award-shop habit · no sales test</span>
+        <p class="small quiet">This is the signature move of telfar.net, which took the 2025 Webby People's Voice award for fashion websites. I found no test of what it does to sales. It runs where the phone's browser supports it, about 93% of browsers by caniuse's count. Everywhere else the page changes the usual way.</p>
+      </article>
+      <article class="feat">
+        <h3>An offer bar that counts up</h3>
+        <p>A slim bar at the bottom of the shop reads the bag and says what one more piece earns, using your real offers. A step earned gets a small sparkle.</p>
+        <span class="tag tag--up">Small test · positive</span>
+        <p class="small quiet">The closest published test put a progress bar with tier markers in the cart. Revenue per visitor came out 24% higher, with an 88% chance of beating the old cart, on 119 orders against 94. The agency that ran it calls the result directional, and I agree.</p>
+      </article>
+      <article class="feat">
+        <h3>The page takes the piece's colour</h3>
+        <p>A green stone gives the page a soft green tint, a green line and a green chosen chip. Change the colour and the page fades to the new one in a third of a second.</p>
+        <span class="tag">Seen on other brands · no test found</span>
+        <p class="small quiet">Drinks brands such as OLIPOP tint each page to its flavour. I found no jewellery shop doing this by stone, and no sales test. The tint stays light and the words stay dark. Text contrast is checked for all twelve colours.</p>
+      </article>
+      <article class="feat">
+        <h3>Add to bag you can see</h3>
+        <p>The photo flies to the bag icon in about half a second and the count pops. Android phones give one short tick.</p>
+        <span class="tag">Award-shop habit · no sales test</span>
+        <p class="small quiet">Telfar and other award shops confirm an add with a small movement at the bag. I found no test. The tick is skipped on iPhone, which does not allow it from a web page.</p>
+      </article>
+      <article class="feat">
+        <h3>Swipe a card's photos</h3>
+        <p>Cards with more than one photo can be swiped, with a line that shows which photo is up. The extra photos download only when someone swipes.</p>
+        <span class="tag tag--mixed">One test · mixed</span>
+        <p class="small quiet">One published test of several photos per card: phone conversion up 20%, desktop down 12%. The shop sold coffee, and the write-up gives no sample size. The size guide and the gift box photo never appear on a card.</p>
+      </article>
+      <article class="feat">
+        <h3>Shop by colour</h3>
+        <p>A colour row under the title, and gems on any card that comes in several colours. The row uses colour words: Green, never Emerald, because the stones are zirconia.</p>
+        <span class="tag tag--mixed">One test · flat</span>
+        <p class="small quiet">The nearest test added colour swatches to cards together with two other changes. Product page visits rose by about 1,200, add-to-carts stayed level at 4,913 against 4,914, and revenue per visitor was 3.1% lower. No winner was declared. That is why this one is the second call on your list.</p>
+      </article>
+    </div>
+    <div class="col stack" style="margin-top: 44px">
+      <h3>Fast on purpose</h3>
+      <p>Speed has the best evidence of anything here. In a study Google commissioned from Deloitte, phone pages that were 0.1 seconds faster saw 8.4% more retail conversions. So every movement is short, there is no animation library, and shoppers who ask their phone for less motion get a still page that works the same.</p>
+      <ol class="times" aria-label="How long each movement takes, in milliseconds">
+        <li style="--ms:350"><span>The page takes a colour</span><span class="times__ms">350 ms</span><span class="times__bar"><i></i></span></li>
+        <li style="--ms:360"><span>The bag count pops</span><span class="times__ms">360 ms</span><span class="times__bar"><i></i></span></li>
+        <li style="--ms:380"><span>A photo grows into its page</span><span class="times__ms">380 ms</span><span class="times__bar"><i></i></span></li>
+        <li style="--ms:420"><span>A card arrives</span><span class="times__ms">360 to 420 ms</span><span class="times__bar"><i></i></span></li>
+        <li style="--ms:500"><span>A card's colour line draws</span><span class="times__ms">500 ms</span><span class="times__bar"><i></i></span></li>
+        <li style="--ms:600"><span>A photo flies to the bag</span><span class="times__ms">400 to 600 ms</span><span class="times__bar"><i></i></span></li>
+        <li style="--ms:1000"><span>Light catches the photo, once</span><span class="times__ms">900 ms to 1 sec</span><span class="times__bar"><i></i></span></li>
+      </ol>
+      <div class="axis" aria-hidden="true"><span>0</span><span>half a second</span><span>1 sec</span></div>
+      <p class="small quiet">Bars are to scale, drawn to the longer figure. The mark is half a second, where usability research says a wait starts to drag. The light on the photo runs longer, and nothing waits for it.</p>
+      <p class="small quiet">Smaller touches: the category row slides away on the way down and returns on the way up, the menu arrives line by line, and each card's colour line draws as the card lands.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band band--deep" aria-labelledby="pairs-h">
+  <div class="wrap">
+    <div class="col stack">
+      <h2 id="pairs-h">Today, next to Showpiece</h2>
+      <p>The same pages at the same phone size, taken minutes apart.</p>
+    </div>
+    <div class="pairs">
+      <div class="pair">
+        <div class="pair__shots">
+          <figure class="shot"><figcaption class="label">Today</figcaption><img src="img/now-plp.jpg" width="540" height="1168" loading="lazy" decoding="async" alt="Shop All today: the title, a Most loved row, category and price buttons, and the first product photos starting at the bottom of the screen."></figure>
+          <figure class="shot"><figcaption class="label">Showpiece</figcaption><img src="img/c-plp.jpg" width="540" height="1168" loading="lazy" decoding="async" alt="Shop All in Showpiece: the title, a row of colour gems with counts, the category words, the offers in one line, and two full product cards on the first screen."></figure>
+        </div>
+        <h3>The first screen of Shop All</h3>
+        <p>Today the first products start at the bottom of the screen. In Showpiece two full cards fit, with the colour row and the offers in one line above them.</p>
+      </div>
+      <div class="pair">
+        <div class="pair__shots">
+          <figure class="shot"><figcaption class="label">Today</figcaption><img src="img/now-row.jpg" width="540" height="1168" loading="lazy" decoding="async" alt="Shop All today, scrolled down: three separate cards for Baguette Huggies in three colours, each with a wide Add to cart button. The category row is gone from the top."></figure>
+          <figure class="shot"><figcaption class="label">Showpiece</figcaption><img src="img/c-row.jpg" width="540" height="1168" loading="lazy" decoding="async" alt="Shop All in Showpiece, scrolled down: larger photos edge to edge, a small Add button on each photo, three colour gems under one card, and the category row still at the top."></figure>
+        </div>
+        <h3>Further down the shop</h3>
+        <p>Today each colour is its own card with a wide button, and the category row has scrolled away. In Showpiece the photos are larger, Add sits on the photo, colours are gems, and the category row stays with you.</p>
+      </div>
+      <div class="pair">
+        <div class="pair__shots">
+          <figure class="shot"><figcaption class="label">Today</figcaption><img src="img/now-pdp.jpg" width="540" height="1496" loading="lazy" decoding="async" alt="The Baguette Eternity Band page today, opened from a plain link: the photo shows the red Ruby ring while Amethyst is the selected colour."></figure>
+          <figure class="shot"><figcaption class="label">Showpiece</figcaption><img src="img/c-pdp.jpg" width="540" height="1496" loading="lazy" decoding="async" alt="The same page in Showpiece: a taller photo of the violet ring, a soft violet tint under the name and price, and Amethyst shown as the chosen colour."></figure>
+        </div>
+        <h3>One product page, opened from a plain link</h3>
+        <p>Today the photo shows Ruby while Amethyst is selected. In Showpiece the first photo is always the chosen colour, the photo is taller, and the page takes the stone's tint.</p>
+      </div>
+      <div class="pair">
+        <div class="pair__shots">
+          <figure class="shot"><figcaption class="label">Showpiece</figcaption><img src="img/c-menu.jpg" width="540" height="1168" loading="lazy" decoding="async" alt="The menu in Showpiece: Home, Jewellery with Shop All, Rings, Earrings, Necklaces and Bracelets under it, then Custom Outfits, The Edits, Occasion, Gifting and Track Order, set in a large serif."></figure>
+        </div>
+        <h3>The menu</h3>
+        <p>The menu keeps the larger serif from the last round. Its lines now arrive one after another as it opens.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="calls-h">
+  <div class="wrap">
+    <div class="col stack">
+      <h2 id="calls-h">Six calls that are yours</h2>
+      <p>Reply in chat with the numbers. Each one can be kept, changed or dropped without touching the others.</p>
+    </div>
+    <ol class="calls">
+      <li>
+        <h3>Add stays in the shop</h3>
+        <p>Today, Add opens the bag. In Showpiece the photo flies to the bag, the bar says what one more piece earns, and the shopper keeps browsing toward the offer. The product page still opens the bag.</p>
+        <p class="advice"><b>My advice</b>Keep it.</p>
+      </li>
+      <li>
+        <h3>One card per piece, colours as gems</h3>
+        <p>Today every colour of a piece is its own card, so Baguette Huggies fills three cards in a row. Gems make the shop calmer. The one test I found leans slightly against swatches on cards, and it tested them alongside two other changes.</p>
+        <p class="advice"><b>My advice</b>Keep the gems for now. If this goes live, watch add-to-bag on the 23 pieces that come in colours for two weeks. Going back to one card per colour changes nothing else.</p>
+      </li>
+      <li>
+        <h3>A colour row under the title</h3>
+        <p>Nine colours show today. Rose gold and Aqua have two pieces each and stay hidden until they have three. 11 pieces carry no metal or stone in the shop's data, so they appear only under All.</p>
+        <p class="small names">The 11: Bold Dome Huggies, Quatrefoil Éclat Studs, Baguette Halo Drops, Torsade Huggies, Petite Square Huggies, Petite Bow Studs, Molten Panel Bangle, Prism Cluster Studs, Duo Link Necklace, Duo Link Bracelet, Roman Numeral Trio Ring.</p>
+        <p class="advice"><b>My advice</b>Keep it. Adding a metal or stone to those 11 listings in Shopify would file them.</p>
+      </li>
+      <li>
+        <h3>Swipe the photos on a card</h3>
+        <p>Up to three photos per card. On the first 30 cards of Shop All, 19 can be swiped. Nothing extra downloads until someone swipes.</p>
+        <p class="advice"><b>My advice</b>Keep it.</p>
+      </li>
+      <li>
+        <h3>The first photo always matches the chosen colour</h3>
+        <p>A piece opened from a card also starts on the photo that was tapped. This ends a mix-up on today's shop, described in the next section.</p>
+        <p class="advice"><b>My advice</b>Keep it, and fix the mix-up on today's shop whatever you decide about the look.</p>
+      </li>
+      <li>
+        <h3>How loud the colour is</h3>
+        <p>You asked for colour matched and bold. Each piece's colour drives the tint, the lines, the gems and the chosen chips. Every button stays black, so the thing to press looks the same on every piece. If this still feels quiet, the next step is a deeper tint across the top of the product page and inside the bag.</p>
+        <p class="advice"><b>My advice</b>Keep the buttons black. Tell me if you want the tint louder.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band band--deep" aria-labelledby="faults-h">
+  <div class="wrap">
+    <div class="col stack">
+      <h2 id="faults-h">Two faults on today's shop</h2>
+      <p>I found these while building. They are on the live shop now. They are separate from the new look, and each can be fixed without it.</p>
+    </div>
+    <div class="two">
+      <div>
+        <h3>The category row never stays put</h3>
+        <p>On Shop All, the row of All, Rings, Bracelets and the rest is built to stay at the top as you scroll. It scrolls away with the page. A setting that stops sideways scrolling is what breaks it. The second pair of stills above shows it.</p>
+      </div>
+      <div>
+        <h3>A plain link can open the wrong colour's photo</h3>
+        <p>Opened from a link that names no colour, Baguette Eternity Band shows a Ruby photo with Amethyst selected. Baguette Tennis Bracelet shows Ruby with Crystal selected, and Mesh Band Ring shows Gold with Silver selected. Someone could order a colour they never saw. Cards on Shop All name the colour in their link, so the risk sits in shared links and search results.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="checks-h">
+  <div class="wrap">
+    <div class="col stack">
+      <h2 id="checks-h">What I checked, and what I could not</h2>
+    </div>
+    <div class="two">
+      <div>
+        <p class="label">Checked</p>
+        <ul class="marks">
+          <li><span class="gem" style="--g:#99B4AF"></span><span>Types, lint and tests. 1,429 of 1,430 tests pass. The one failure is an older test about reels, in files this work does not touch.</span></li>
+          <li><span class="gem" style="--g:#99B4AF"></span><span>The site builds: all 304 pages.</span></li>
+          <li><span class="gem" style="--g:#99B4AF"></span><span>Phone-size runs at 390 and 360 wide, on Shop All, a category page, a colour page, the menu and the product page. No sideways scroll and no script errors.</span></li>
+          <li><span class="gem" style="--g:#99B4AF"></span><span>Buttons on the new cards are at least 44px, the size a thumb needs.</span></li>
+          <li><span class="gem" style="--g:#99B4AF"></span><span>With Reduce Motion on, nothing moves and everything still works.</span></li>
+          <li><span class="gem" style="--g:#99B4AF"></span><span>A card's extra photos are fetched only after a swipe: none before, two after.</span></li>
+          <li><span class="gem" style="--g:#99B4AF"></span><span>Text contrast for all twelve colours. While making this page I caught one flaw: the chosen colour and size were unreadable on their tinted chip. It is fixed, measured at 14 to 1 or better, and the two clips that show it were recorded again.</span></li>
+          <li><span class="gem" style="--g:#99B4AF"></span><span>Every run used a made-up bag. Nothing was written to Shopify, and no checkout or WhatsApp link was opened.</span></li>
+        </ul>
+      </div>
+      <div>
+        <p class="label">Not checked</p>
+        <ul class="marks">
+          <li><span class="gem gem--open"></span><span>A real iPhone or Android phone. Everything here ran in a desktop browser set to a phone's size.</span></li>
+          <li><span class="gem gem--open"></span><span>Instagram's and Facebook's in-app browsers, where shoppers from your ads land. If they lack the photo-grow effect, the page changes the usual way.</span></li>
+          <li><span class="gem gem--open"></span><span>Any effect on sales. None of this has been tried on your shoppers.</span></li>
+          <li><span class="gem gem--open"></span><span>The research beyond its own pages. I re-read every page cited here today and the figures match. The three sales tests come from agencies that sell this kind of work: one is small, one gives no sample size, and one found no winner.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="offer">
+      <h3>The quickest real test is your own phone</h3>
+      <p>I can put Showpiece on the live site behind a hidden link. Shoppers keep today's shop, and only that link shows the new look. It needs your word in chat and your Publish in Lovable.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band band--deep" aria-labelledby="next-h">
+  <div class="wrap">
+    <div class="col stack">
+      <h2 id="next-h">Not built yet, and left out on purpose</h2>
+    </div>
+    <div class="two">
+      <div>
+        <p class="label">For the next rounds</p>
+        <ul class="marks">
+          <li><span class="gem gem--open"></span><span>A size sheet that slides up from the bottom, so a ring can be added without leaving the shop.</span></li>
+          <li><span class="gem gem--open"></span><span>The lower half of Shop All. Its Shop by category block still has today's small text, 9 to 10px.</span></li>
+          <li><span class="gem gem--open"></span><span>The bag itself, in the new look.</span></li>
+        </ul>
+      </div>
+      <div>
+        <p class="label">Left out on purpose</p>
+        <ul class="marks">
+          <li><span class="gem" style="--g:#FFBDA8"></span><span>Scrolling that the page takes over, and long scroll stories. People lose control and leave.</span></li>
+          <li><span class="gem" style="--g:#FFBDA8"></span><span>AR try-on and 3D spins. AR often fails inside Instagram on iPhone. In Baymard's testing, 83% of shoppers did not try a 360 view where one was offered.</span></li>
+          <li><span class="gem" style="--g:#FFBDA8"></span><span>Pulsing buttons and banners that play by themselves. In the one test I found, the plain button beat the pulsing one for most brands.</span></li>
+          <li><span class="gem" style="--g:#FFBDA8"></span><span>Animation libraries. They add weight, and weight costs sales.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="label">Where the figures come from</p>
+    <ul class="sources">
+      <li><a href="https://convertibles.dev/blogs/case-studies/free-shipping-progress-bar-tier-upgrade-case-study" target="_blank" rel="noopener">Convertibles: the progress bar with tier markers</a> (24% more revenue per visitor, 119 orders against 94)</li>
+      <li><a href="https://blendcommerce.com/blogs/ab-tests-shopify/increase-mobile-conversion-multi-image-product-cards" target="_blank" rel="noopener">Blend Commerce: several photos on product cards</a> (phone up 20%, desktop down 12%)</li>
+      <li><a href="https://convertibles.dev/blogs/case-studies/color-swatches-product-cards-case-study" target="_blank" rel="noopener">Convertibles: colour swatches on product cards</a> (1,200 more visits, add-to-carts level)</li>
+      <li><a href="https://web.dev/case-studies/milliseconds-make-millions" target="_blank" rel="noopener">Google, with Deloitte: Milliseconds make millions</a> (0.1 seconds faster, 8.4% more retail conversions)</li>
+      <li><a href="https://www.nngroup.com/articles/animation-duration/" target="_blank" rel="noopener">Nielsen Norman Group: how long an animation should last</a></li>
+      <li><a href="https://www.nngroup.com/articles/scrolljacking-101/" target="_blank" rel="noopener">Nielsen Norman Group: scrolljacking</a></li>
+      <li><a href="https://baymard.com/ecommerce-design-examples/43-video-and-360-views" target="_blank" rel="noopener">Baymard: video and 360 views</a></li>
+      <li><a href="https://recart.com/laboratory/animated-pulse-for-collapsed-button-experiment" target="_blank" rel="noopener">Recart: the pulsing button experiment</a></li>
+      <li><a href="https://caniuse.com/view-transitions" target="_blank" rel="noopener">caniuse: browser support for the photo-grow effect</a></li>
+      <li><a href="https://winners.webbyawards.com/winners/websites-and-mobile-sites/general-desktop-mobile-sites/fashion-style-beauty" target="_blank" rel="noopener">Webby Awards: fashion, style and beauty websites</a> and <a href="https://www.awwwards.com/websites/winner_category_ecommerce/" target="_blank" rel="noopener">Awwwards: e-commerce winners</a></li>
+    </ul>
+    <p class="small quiet" style="margin-top: 20px; max-width: 62ch">Pages read on 19 Dec 2026. The clips and stills come from the preview code, which is not on the shop.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var clips = Array.prototype.slice.call(document.querySelectorAll('video[data-clip]'));
+  if (!clips.length || !('IntersectionObserver' in window)) return;
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var seen = new Map();
+  var mine = new WeakSet();
+  var held = false;
+
+  function share(v) { return seen.get(v) || 0; }
+  function playing() { for (var i = 0; i < clips.length; i += 1) { if (!clips[i].paused && !clips[i].ended) return clips[i]; } return null; }
+  function rest(v) { if (!v.paused) { mine.add(v); v.pause(); } }
+  function start(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  function best() {
+    var pick = null;
+    clips.forEach(function (v) { if (share(v) >= 0.6 && (!pick || share(v) > share(pick) + 0.05)) pick = v; });
+    return pick;
+  }
+  function settle() {
+    var now = playing();
+    if (now && share(now) < 0.3) { rest(now); now = null; }
+    if (calm || held) return;
+    var want = best();
+    if (now && want && want !== now && share(now) < 0.6) { rest(now); now = null; }
+    if (!now && want) start(want);
+  }
+
+  clips.forEach(function (v, at) {
+    v.addEventListener('play', function () {
+      held = false;
+      clips.forEach(function (other) { if (other !== v) rest(other); });
+    });
+    v.addEventListener('pause', function () {
+      if (mine.has(v)) { mine.delete(v); return; }
+      if (!v.ended) held = true;
+    });
+    v.addEventListener('ended', function () {
+      if (calm || held) return;
+      var next = v;
+      for (var step = 1; step <= clips.length; step += 1) {
+        var other = clips[(at + step) % clips.length];
+        if (share(other) >= 0.6) { next = other; break; }
+      }
+      next.currentTime = 0;
+      start(next);
+    });
+  });
+
+  var watch = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { seen.set(e.target, e.isIntersecting ? e.intersectionRatio : 0); });
+    settle();
+  }, { threshold: [0, 0.3, 0.6, 0.9] });
+  clips.forEach(function (v) { watch.observe(v); });
+})();
+</script>

@@ -1,0 +1,677 @@
+From a9c51241774920ff1e005e971c151191f07abae0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 20:13:50 +0000
+Subject: [PATCH] Link a design's other colours on its product page
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Shopify sells the Baguette, Carré, Rivière, Rivière Classique, Filament and
+Ovale bracelets and the Serpentine Whisper Chain as one listing per colour or
+metal, so nothing tied them together. A checked list of these families
+(src/data/colourFamilies.ts, 37 listings in 7 families, grouped by SKU and
+description) now drives a row of swatches under the price on each of their
+pages: the page's own colour outlined and named, each other colour a link to
+its own page. A colour Shopify stops listing drops out once the catalogue
+loads, and "More like this" no longer repeats the family.
+
+scripts/check-colour-families.ts asks the storefront for every handle; all 37
+are live and on sale today.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01TpEhS3XnffjKP5JTdNrd3V
+---
+ CLAUDE.md                              |  16 +++
+ scripts/check-colour-families.ts       |  38 ++++++++
+ src/components/pdp/PdpColours.test.tsx |  50 ++++++++++
+ src/components/pdp/PdpColours.tsx      |  63 ++++++++++++
+ src/components/pdp/renew.css           |  19 ++++
+ src/data/colourFamilies.ts             | 129 +++++++++++++++++++++++++
+ src/lib/colourFamily.test.ts           | 111 +++++++++++++++++++++
+ src/lib/colourFamily.ts                |  42 ++++++++
+ src/lib/pairings.test.ts               |  18 +++-
+ src/lib/pairings.ts                    |   7 +-
+ src/pages/JewelDetailNext.tsx          |  10 ++
+ 11 files changed, 496 insertions(+), 7 deletions(-)
+ create mode 100644 scripts/check-colour-families.ts
+ create mode 100644 src/components/pdp/PdpColours.test.tsx
+ create mode 100644 src/components/pdp/PdpColours.tsx
+ create mode 100644 src/data/colourFamilies.ts
+ create mode 100644 src/lib/colourFamily.test.ts
+ create mode 100644 src/lib/colourFamily.ts
+
+diff --git a/CLAUDE.md b/CLAUDE.md
+index cc17088..eb6866a 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -487,6 +487,22 @@ Add never takes a pre-order piece, and a ring sized to the finger gets "Choose
+ size" (its own page) instead of a silent US 6; open-back rings
+ (`isAdjustableRing`) fit US 6–8 and are added. `shopify/harness/pdplinks.mjs`
+ on the harness branch opens every product page and checks each link.
++
++### Colours sold as separate listings (`src/data/colourFamilies.ts`, 16 Dec 2026)
++
++Shopify sells some designs as one listing per colour (the Baguette, Carré,
++Rivière, Rivière Classique, Filament and Ovale bracelets; the Serpentine
++Whisper Chain in gold and silver). `COLOUR_FAMILIES` groups them, and the
++product page shows the family as a row of swatches under the price
++(`PdpColours`, "Colour · Pink"), each a link to that colour's own page,
++opened with `replace` so Back still leaves the piece. A family is one design
++only, checked by SKU and description: the Sorbet Rivière (3mm, ADT02) and the
++Rivière Classique (3.5mm, box clasp) are not the 4mm Rivière. "More …" leaves
++a piece's own family out (`sameColourFamily`), so no colour is offered twice.
++Once the live catalogue arrives, a colour Shopify no longer lists drops out of
++the row by itself. When a colour is added or retired in Shopify, change the
++list and run `npx vite-node scripts/check-colour-families.ts`, which asks the
++storefront for every handle and fails on any that leads nowhere.
+ - Clarity events, via `clarityEvent()`: bag_opened, bag_closed, bag_pair_shown,
+   bag_pair_added, bag_gift_opened, bag_promo_opened, bag_empty_added,
+   bag_checkout_tapped. Count Checkout taps per bag opened, not per bag-add: an
+diff --git a/scripts/check-colour-families.ts b/scripts/check-colour-families.ts
+new file mode 100644
+index 0000000..c8b19ef
+--- /dev/null
++++ b/scripts/check-colour-families.ts
+@@ -0,0 +1,38 @@
++/**
++ * Checks every listing in src/data/colourFamilies.ts against live Shopify:
++ *
++ *   npx vite-node scripts/check-colour-families.ts
++ *
++ * Each colour swatch on a product page links to /jewellery/<handle>. This asks
++ * the shop's own storefront for each handle, as the page does, and prints one
++ * line per colour: on sale, sold out, or missing (archived, unlisted, renamed),
++ * with its price, so a family's colours can be seen to share one. It exits
++ * non-zero while any listing is missing or is not jewellery. The page itself
++ * leaves a missing colour out of its row once the catalogue has loaded; this
++ * catches it before a shopper's first paint offers it.
++ */
++import { fetchShopifyProductByHandle } from "@/lib/shopify";
++import { isJewelleryProduct } from "@/lib/isJewelleryProduct";
++import { COLOUR_FAMILIES } from "@/data/colourFamilies";
++
++let broken = 0;
++for (const family of COLOUR_FAMILIES) {
++  console.log(`${family.name} (${family.members.length})`);
++  const nodes = await Promise.all(family.members.map((member) => fetchShopifyProductByHandle(member.handle)));
++  family.members.forEach((member, i) => {
++    const node = nodes[i];
++    if (!node || !isJewelleryProduct(node)) {
++      broken += 1;
++      console.log(`  MISSING  ${member.colour.padEnd(10)} /jewellery/${member.handle}`);
++      return;
++    }
++    const forSale = node.availableForSale;
++    const price = Number(node.priceRange.minVariantPrice.amount);
++    console.log(`  ${forSale ? "on sale " : "sold out"} ${member.colour.padEnd(10)} /jewellery/${member.handle}  ₹${price}  "${node.title}"`);
++  });
++}
++if (broken) {
++  console.error(`${broken} colour link(s) lead nowhere: fix src/data/colourFamilies.ts`);
++  process.exit(1);
++}
++console.log("every colour link leads to a live jewellery listing");
+diff --git a/src/components/pdp/PdpColours.test.tsx b/src/components/pdp/PdpColours.test.tsx
+new file mode 100644
+index 0000000..ea9327a
+--- /dev/null
++++ b/src/components/pdp/PdpColours.test.tsx
+@@ -0,0 +1,50 @@
++import { cleanup, render, screen, within } from "@testing-library/react";
++import { MemoryRouter } from "react-router-dom";
++import { afterEach, describe, expect, it } from "vitest";
++import { COLOUR_FAMILIES } from "@/data/colourFamilies";
++import { colourChoices } from "@/lib/colourFamily";
++import PdpColours from "./PdpColours";
++
++afterEach(cleanup);
++
++const baguette = COLOUR_FAMILIES.find((family) => family.name === "Baguette Bracelet")!;
++const draw = (handle: string, hrefFor = (h: string) => `/jewellery/${h}`) =>
++  render(
++    <MemoryRouter>
++      <PdpColours family={baguette} choices={colourChoices({ handle }, [], false)} hrefFor={hrefFor} />
++    </MemoryRouter>,
++  );
++
++describe("PdpColours", () => {
++  it("links every colour to its own product page", () => {
++    draw("pink-baguette-bracelet");
++    const links = within(screen.getByRole("list", { name: "Baguette Bracelet, every colour" })).getAllByRole("link");
++    expect(links.map((link) => link.getAttribute("href"))).toEqual(baguette.members.map((member) => `/jewellery/${member.handle}`));
++  });
++
++  it("marks the page's own colour, and names it in the heading in the listing's words", () => {
++    draw("crystal-baguette-bracelet-silver");
++    const own = screen.getByRole("link", { current: "page" });
++    expect(own.getAttribute("href")).toBe("/jewellery/crystal-baguette-bracelet-silver");
++    expect(screen.getByText("Colour")).toBeTruthy();
++    expect(screen.getByText("Crystal · Silver")).toBeTruthy();
++    expect(screen.getAllByRole("link").filter((link) => link.getAttribute("aria-current"))).toHaveLength(1);
++  });
++
++  it("names each colour for a screen reader as the piece it opens", () => {
++    draw("pink-baguette-bracelet");
++    expect(screen.getByRole("link", { name: "Navy Baguette Bracelet" }).getAttribute("href")).toBe("/jewellery/navy-baguette-bracelet");
++  });
++
++  it("keeps a preview inside the preview", () => {
++    draw("pink-baguette-bracelet", (h) => `/preview/jewellery/${h}`);
++    expect(screen.getByRole("link", { name: "Noir Baguette Bracelet" }).getAttribute("href")).toBe("/preview/jewellery/noir-baguette-bracelet");
++  });
++
++  it("lays out five or fewer in one row on a phone, more in two nearly equal rows", () => {
++    draw("pink-baguette-bracelet");
++    const list = screen.getByRole("list") as HTMLElement;
++    expect(list.style.getPropertyValue("--rn-per-row")).toBe("4");
++    expect(list.style.getPropertyValue("--rn-count")).toBe("7");
++  });
++});
+diff --git a/src/components/pdp/PdpColours.tsx b/src/components/pdp/PdpColours.tsx
+new file mode 100644
+index 0000000..13a251d
+--- /dev/null
++++ b/src/components/pdp/PdpColours.tsx
+@@ -0,0 +1,63 @@
++import type { CSSProperties } from "react";
++import { Link } from "react-router-dom";
++import type { ColourFamily } from "@/data/colourFamilies";
++import { fullName, type ColourChoice } from "@/lib/colourFamily";
++
++/*
++  The other colours of a piece Shopify sells as a listing per colour, under
++  the price where a metal or stone sold within one listing is chosen: a
++  square of each colour's stone with its name under it, the page's own colour
++  outlined and named in the heading, as the Baguette Bracelet's page draws its
++  colours. Each is a link to that colour's own page, which opens in place of
++  this one (Back still goes where the shopper came from) and at the same
++  scroll, so the row stays under the thumb.
++
++  A colour that is sold out stays in the row, stepped back and named as sold
++  out: its page offers to reserve it on WhatsApp.
++
++  Up to five colours make one row on a phone; more make two rows of nearly
++  equal length (four and four, four and three), so no name is cut short. A
++  laptop has room for all of them in one row.
++*/
++type Props = {
++  family: ColourFamily;
++  choices: readonly ColourChoice[];
++  hrefFor: (handle: string) => string;
++};
++
++const PdpColours = ({ family, choices, hrefFor }: Props) => {
++  const own = choices.find((choice) => choice.current);
++  const perRow = choices.length > 5 ? Math.ceil(choices.length / 2) : choices.length;
++  return (
++    <div className="mt-4" data-colours={family.name}>
++      <p className="flex min-h-[24px] min-w-0 items-baseline gap-2">
++        <span className="nc-label">{family.label}</span>
++        {own && <span className="nc-small nc-small--ink">{fullName(own)}</span>}
++      </p>
++      <ul className="rn-colours mt-2" aria-label={`${family.name}, every ${family.label === "Metal" ? "metal" : "colour"}`} style={{ "--rn-per-row": perRow, "--rn-count": choices.length } as CSSProperties}>
++        {choices.map((choice) => {
++          const name = choice.piece?.name ?? `${choice.colour} ${family.name}`;
++          return (
++            <li key={choice.handle}>
++              <Link
++                to={hrefFor(choice.handle)}
++                replace
++                aria-current={choice.current ? "page" : undefined}
++                aria-label={choice.soldOut ? `${name}, sold out` : name}
++                className="rn-colour"
++                data-sold-out={choice.soldOut ? "" : undefined}
++              >
++                <span className="rn-colour__chip" style={{ background: choice.tint }} />
++                <span className="rn-colour__name" aria-hidden="true">
++                  {choice.colour}
++                </span>
++              </Link>
++            </li>
++          );
++        })}
++      </ul>
++    </div>
++  );
++};
++
++export default PdpColours;
+diff --git a/src/components/pdp/renew.css b/src/components/pdp/renew.css
+index b29beb4..401e181 100644
+--- a/src/components/pdp/renew.css
++++ b/src/components/pdp/renew.css
+@@ -104,6 +104,25 @@
+ .nf-clean.rn-page .nc-chips[data-cols] .nc-chip[aria-checked="true"] { padding: 0 6px; }
+ .nf-clean.rn-page .nc-chip[aria-checked="true"] .nc-chip__note { color: var(--nc-ivory); opacity: 0.8; }
+ 
++/* ── colours sold as listings of their own (PdpColours): a square of each
++   colour's stone, its name under it, the page's own outlined. Five or fewer
++   make one row on a phone, more make two of nearly equal length; from a
++   tablet up, one row. The names stay at 12px everywhere: at 13px
++   "Champagne" is wider than its 64px column. */
++.nf-clean .rn-colours { display: grid; grid-template-columns: repeat(var(--rn-per-row, 5), minmax(0, 64px)); gap: 4px; list-style: none; }
++.nf-clean .rn-colour { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 44px; padding: 4px 0 0; font: 400 12px/16px var(--nc-font); color: var(--nc-muted); text-decoration: none; -webkit-tap-highlight-color: transparent; }
++.nf-clean .rn-colour__chip { display: block; width: calc(100% - 8px); max-width: 48px; aspect-ratio: 1; border: 1px solid var(--nc-rule); }
++.nf-clean .rn-colour__name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
++.nf-clean .rn-colour[aria-current="page"] { font-weight: 500; color: var(--nc-ink); }
++.nf-clean .rn-colour[aria-current="page"] .rn-colour__chip { outline: 2px solid var(--nc-ink); outline-offset: 2px; }
++.nf-clean .rn-colour[data-sold-out] .rn-colour__chip { opacity: 0.4; }
++@media (hover: hover) {
++  .nf-clean .rn-colour:hover { color: var(--nc-ink); }
++}
++@media (min-width: 640px) {
++  .nf-clean .rn-colours { grid-template-columns: repeat(var(--rn-count, 8), 64px); }
++}
++
+ /* ── the buttons: Buy now, then the one that adds, price inside ── */
+ .nf-clean .rn-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+ .nf-clean .rn-actions > .nc-btn:only-of-type { grid-column: 1 / -1; }
+diff --git a/src/data/colourFamilies.ts b/src/data/colourFamilies.ts
+new file mode 100644
+index 0000000..1ae3b0c
+--- /dev/null
++++ b/src/data/colourFamilies.ts
+@@ -0,0 +1,129 @@
++/*
++  One design, several listings: the bracelets and the chain Shopify sells as a
++  listing for each colour (or metal). Nothing in Shopify says that the Pink and
++  the Navy Baguette Bracelet are one bracelet; this list does, so each
++  product page can offer the other colours the way it offers a metal or a
++  stone sold within one listing.
++
++  A family is one design only: the same cut and size of stone, setting and
++  clasp, checked against each listing's own description and SKU (16 Dec 2026).
++  Pieces that only look alike are not here. They are "More like this"
++  (lib/pairings): the Sorbet Rivière is a 3mm bracelet (ADT02), not the 4mm
++  Rivière (ADT05); the Rivière Classique is 3.5mm with a box clasp. A piece
++  that already sells its colours as choices within one listing (Aquarelle
++  Rivière, the dome rings in two finishes) needs no family.
++
++  Each member:
++    - `colour`, its name under its swatch: the listing's own colour word, so
++      the page it opens is titled the same way. Unique within the family.
++    - `full`, what the row's heading says while the member is the page's
++      own, where the listing's title says more than the colour: its metal
++      ("Noir · Silver" for the Noir Rivière Bracelet — Silver).
++    - `tint`, the swatch: the stone (or, for the chain, the metal), not the
++      brand's palette. Any CSS background, so the mixed Confetti can be a
++      run of its colours.
++
++  The order is the row's, light to dark, and the same on every page of the
++  family. A listing Shopify stops selling drops out of the row by itself
++  (lib/colourFamily); add a new colour here once it is listed.
++*/
++export type ColourMember = { colour: string; handle: string; tint: string; full?: string };
++export type ColourFamily = { name: string; label: "Colour" | "Metal"; members: readonly ColourMember[] };
++
++const CLEAR = "#ECE8DF";
++const SILVER = "#DCDAD6";
++const AMETHYST = "#8F72C4";
++const LILAC = "#B9A0D6";
++const PINK = "#D98EA6";
++const BLUSH = "#E8B9C0";
++const CHAMPAGNE = "#E2C796";
++const ROUGE = "#B9143F";
++const GREEN = "#1F7A4D";
++const SAPPHIRE = "#2D4F9E";
++const NAVY = "#2C4585";
++const MIDNIGHT = "#1F2B57";
++const NOIR = "#23262C";
++const GOLD = "#C9A55A";
++const CONFETTI = `linear-gradient(135deg, ${GREEN} 0 17%, ${PINK} 17% 34%, #E3C04D 34% 50%, ${SAPPHIRE} 50% 67%, ${AMETHYST} 67% 84%, ${ROUGE} 84%)`;
++
++export const COLOUR_FAMILIES: readonly ColourFamily[] = [
++  {
++    name: "Baguette Bracelet",
++    label: "Colour",
++    members: [
++      { colour: "Crystal", handle: "crystal-baguette-bracelet", tint: CLEAR },
++      { colour: "Silver", full: "Crystal · Silver", handle: "crystal-baguette-bracelet-silver", tint: SILVER },
++      { colour: "Pink", handle: "pink-baguette-bracelet", tint: PINK },
++      { colour: "Amethyst", handle: "amethyst-baguette-bracelet", tint: AMETHYST },
++      { colour: "Rouge", handle: "rouge-baguette-bracelet", tint: ROUGE },
++      { colour: "Navy", handle: "navy-baguette-bracelet", tint: NAVY },
++      { colour: "Noir", handle: "noir-baguette-bracelet", tint: NOIR },
++    ],
++  },
++  {
++    name: "Carré Bracelet",
++    label: "Colour",
++    members: [
++      { colour: "Champagne", handle: "champagne-carre-bracelet", tint: CHAMPAGNE },
++      { colour: "Blush", handle: "blush-carre-bracelet", tint: BLUSH },
++      { colour: "Lilac", handle: "lilac-carre-bracelet", tint: LILAC },
++      { colour: "Amethyst", handle: "amethyst-carre-bracelet", tint: AMETHYST },
++      { colour: "Emerald", handle: "emerald-carre-bracelet", tint: GREEN },
++      { colour: "Sapphire", handle: "sapphire-carre-bracelet", tint: SAPPHIRE },
++      { colour: "Noir", handle: "noir-carre-bracelet", tint: NOIR },
++      { colour: "Confetti", handle: "confetti-carre-bracelet", tint: CONFETTI },
++    ],
++  },
++  {
++    name: "Rivière Bracelet",
++    label: "Colour",
++    members: [
++      { colour: "Crystal", handle: "crystal-riviere-bracelet", tint: CLEAR },
++      { colour: "Amethyst", handle: "amethyst-riviere-bracelet", tint: AMETHYST },
++      { colour: "Rouge", handle: "rouge-riviere-bracelet", tint: ROUGE },
++      { colour: "Vert", handle: "vert-riviere-bracelet", tint: GREEN },
++      { colour: "Midnight", handle: "midnight-riviere-bracelet", tint: MIDNIGHT },
++      { colour: "Noir", full: "Noir · Silver", handle: "noir-riviere-bracelet-silver", tint: NOIR },
++    ],
++  },
++  {
++    name: "Rivière Classique Bracelet",
++    label: "Colour",
++    members: [
++      { colour: "Crystal", handle: "riviere-classique-bracelet", tint: CLEAR },
++      { colour: "Pink", handle: "pink-riviere-classique-bracelet", tint: PINK },
++      { colour: "Amethyst", handle: "amethyst-riviere-classique-bracelet", tint: AMETHYST },
++      { colour: "Rouge", handle: "rouge-riviere-classique-bracelet", tint: ROUGE },
++      { colour: "Navy", handle: "navy-riviere-classique-bracelet", tint: NAVY },
++    ],
++  },
++  {
++    name: "Filament Bracelet",
++    label: "Colour",
++    members: [
++      { colour: "Crystal", full: "Crystal · Silver", handle: "crystal-filament-bracelet-silver", tint: CLEAR },
++      { colour: "Rose tone", full: "Crystal · Rose tone", handle: "crystal-filament-bracelet-rose-tone", tint: CLEAR },
++      { colour: "Amethyst", full: "Amethyst · Silver", handle: "amethyst-filament-bracelet-silver", tint: AMETHYST },
++      { colour: "Rouge", handle: "rouge-filament-bracelet", tint: ROUGE },
++      { colour: "Verdant", handle: "verdant-filament-bracelet", tint: GREEN },
++      { colour: "Noir", full: "Noir · Silver", handle: "noir-filament-bracelet-silver", tint: NOIR },
++    ],
++  },
++  {
++    name: "Ovale Bracelet",
++    label: "Colour",
++    members: [
++      { colour: "Rouge", handle: "rouge-ovale-bracelet", tint: ROUGE },
++      { colour: "Verdant", handle: "verdant-ovale-bracelet", tint: GREEN },
++      { colour: "Navy", handle: "navy-ovale-bracelet", tint: NAVY },
++    ],
++  },
++  {
++    name: "Serpentine Whisper Chain",
++    label: "Metal",
++    members: [
++      { colour: "Gold", handle: "serpentine-whisper-chain", tint: GOLD },
++      { colour: "Silver", handle: "serpentine-whisper-chain-silver", tint: SILVER },
++    ],
++  },
++];
+diff --git a/src/lib/colourFamily.test.ts b/src/lib/colourFamily.test.ts
+new file mode 100644
+index 0000000..e96e5d9
+--- /dev/null
++++ b/src/lib/colourFamily.test.ts
+@@ -0,0 +1,111 @@
++import { describe, expect, it } from "vitest";
++import type { JewelPiece } from "@/data/jewellery";
++import { COLOUR_FAMILIES } from "@/data/colourFamilies";
++import { colourChoices, colourFamilyOf, fullName, sameColourFamily } from "./colourFamily";
++import { moreLikeThis } from "./pairings";
++
++const piece = (handle: string, extra: Partial<JewelPiece> = {}): JewelPiece => ({
++  handle,
++  name: handle,
++  category: "Bracelets",
++  sku: "",
++  number: "1",
++  price: 1099,
++  priceLabel: "₹1,099",
++  variantId: `gid://shopify/ProductVariant/${handle}`,
++  availableForSale: true,
++  image: `https://cdn.shopify.com/${handle}.jpg`,
++  blurb: "",
++  materials: "18k gold plated · surgical stainless steel",
++  ...extra,
++});
++
++const handles = COLOUR_FAMILIES.flatMap((family) => family.members.map((member) => member.handle));
++const carre = COLOUR_FAMILIES.find((family) => family.name === "Carré Bracelet")!;
++const carreCatalogue = carre.members.map((member) => piece(member.handle, { name: `${member.colour} Carré Bracelet` }));
++
++describe("the colour families", () => {
++  /* Checked against Shopify on 16 Dec 2026: every one of these handles is an
++     active Naira Petite listing on the storefront. Re-check any time with
++     npx vite-node scripts/check-colour-families.ts */
++  it("puts each listing in one family only, and every family has two colours or more", () => {
++    expect(new Set(handles).size).toBe(handles.length);
++    for (const family of COLOUR_FAMILIES) expect(family.members.length).toBeGreaterThanOrEqual(2);
++  });
++
++  it("names each colour once in its family, short enough to sit under its swatch", () => {
++    for (const family of COLOUR_FAMILIES) {
++      const names = family.members.map((member) => member.colour);
++      expect(new Set(names).size).toBe(names.length);
++      for (const name of names) expect(name.length).toBeLessThanOrEqual(9);
++    }
++  });
++
++  it("gives every swatch a colour, and keeps the hex colours in the data, out of the page", () => {
++    for (const member of COLOUR_FAMILIES.flatMap((family) => family.members)) expect(member.tint).toMatch(/^#[0-9A-F]{6}$|^linear-gradient\(/);
++  });
++
++  it("links by Shopify handle: lower case, hyphens, no spaces", () => {
++    for (const handle of handles) expect(handle).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
++  });
++
++  it("says a metal in the heading where the listing's own title does", () => {
++    const named = (handle: string) => fullName(COLOUR_FAMILIES.flatMap((f) => f.members).find((m) => m.handle === handle)!);
++    expect(named("noir-riviere-bracelet-silver")).toBe("Noir · Silver");
++    expect(named("crystal-filament-bracelet-rose-tone")).toBe("Crystal · Rose tone");
++    expect(named("crystal-baguette-bracelet-silver")).toBe("Crystal · Silver");
++    expect(named("pink-baguette-bracelet")).toBe("Pink");
++  });
++
++  it("keeps lookalikes that are not one design apart: the 3mm Sorbet is not a 4mm Rivière, the Classique is its own", () => {
++    expect(colourFamilyOf("sorbet-riviere-bracelet")).toBeUndefined();
++    expect(sameColourFamily("riviere-classique-bracelet", "crystal-riviere-bracelet")).toBe(false);
++    expect(sameColourFamily("midnight-riviere-bracelet", "noir-riviere-bracelet-silver")).toBe(true);
++    expect(sameColourFamily("pink-baguette-bracelet", "pink-baguette-bracelet")).toBe(false);
++  });
++});
++
++describe("colourChoices", () => {
++  it("offers the whole family in its own order, the page's own colour marked", () => {
++    const row = colourChoices(carreCatalogue[4], carreCatalogue, true);
++    expect(row.map((choice) => choice.colour)).toEqual(carre.members.map((member) => member.colour));
++    expect(row.filter((choice) => choice.current).map((choice) => choice.handle)).toEqual(["emerald-carre-bracelet"]);
++    expect(row.every((choice) => choice.piece)).toBe(true);
++  });
++
++  it("drops a colour Shopify no longer lists once the catalogue is live, so no swatch leads nowhere", () => {
++    const withoutNoir = carreCatalogue.filter((p) => p.handle !== "noir-carre-bracelet");
++    const row = colourChoices(carreCatalogue[0], withoutNoir, true);
++    expect(row.map((choice) => choice.handle)).not.toContain("noir-carre-bracelet");
++    expect(row).toHaveLength(carre.members.length - 1);
++  });
++
++  it("offers the checked list before the catalogue arrives", () => {
++    const row = colourChoices({ handle: "blush-carre-bracelet" }, [], false);
++    expect(row).toHaveLength(carre.members.length);
++    expect(row.find((choice) => choice.current)?.handle).toBe("blush-carre-bracelet");
++  });
++
++  it("keeps a sold-out colour in the row, marked", () => {
++    const catalogue = carreCatalogue.map((p) => (p.handle === "lilac-carre-bracelet" ? { ...p, availableForSale: false } : p));
++    const row = colourChoices(catalogue[0], catalogue, true);
++    expect(row.find((choice) => choice.handle === "lilac-carre-bracelet")?.soldOut).toBe(true);
++    expect(row.filter((choice) => choice.soldOut)).toHaveLength(1);
++  });
++
++  it("offers nothing for a piece with no family, or one left alone in its family", () => {
++    expect(colourChoices(piece("woven-gold-hoops"), [piece("woven-gold-hoops")], true)).toEqual([]);
++    const gold = piece("serpentine-whisper-chain", { category: "Necklaces" });
++    expect(colourChoices(gold, [gold], true)).toEqual([]);
++    expect(colourChoices(gold, [gold, piece("serpentine-whisper-chain-silver", { category: "Necklaces" })], true)).toHaveLength(2);
++  });
++});
++
++describe("More like this, beside the colours", () => {
++  it("leaves the piece's own design in other colours to the row of colours, not offered twice", () => {
++    const others = [piece("prism-riviere-bracelet", { price: 2399 }), piece("fine-tennis-bracelet", { price: 1299 })];
++    const picks = moreLikeThis(carreCatalogue[0], [...carreCatalogue, ...others]).map((p) => p.handle);
++    expect(picks.some((handle) => handle.endsWith("-carre-bracelet"))).toBe(false);
++    expect(picks).toEqual(expect.arrayContaining(["prism-riviere-bracelet", "fine-tennis-bracelet"]));
++  });
++});
+diff --git a/src/lib/colourFamily.ts b/src/lib/colourFamily.ts
+new file mode 100644
+index 0000000..f3c8cac
+--- /dev/null
++++ b/src/lib/colourFamily.ts
+@@ -0,0 +1,42 @@
++import type { JewelPiece } from "@/data/jewellery";
++import { COLOUR_FAMILIES, type ColourFamily, type ColourMember } from "@/data/colourFamilies";
++
++/*
++  The other colours of a piece Shopify sells as one listing per colour
++  (data/colourFamilies), for the row of swatches on its product page.
++*/
++
++const FAMILY = new Map<string, ColourFamily>(COLOUR_FAMILIES.flatMap((family) => family.members.map((member) => [member.handle, family] as const)));
++
++/** The family a listing belongs to, if it has one. */
++export const colourFamilyOf = (handle: string): ColourFamily | undefined => FAMILY.get(handle);
++
++/** Whether two listings are one design in two colours. */
++export const sameColourFamily = (a: string, b: string): boolean => a !== b && FAMILY.has(a) && FAMILY.get(a) === FAMILY.get(b);
++
++/** A colour in the row: the member, its listing when the catalogue has it, and whether it is the page's own. */
++export type ColourChoice = ColourMember & { piece?: JewelPiece; current: boolean; soldOut: boolean };
++
++/**
++ * The row for a piece's page, in the family's order, the page's own colour
++ * among them. Once the catalogue has been read from Shopify (`live`), a
++ * colour Shopify no longer sells (archived or unlisted) is left
++ * out, so no swatch leads to a missing page; before that, every colour on the
++ * list is offered, as it was checked against the shop. Nothing for a piece
++ * with no family, or one left with no other colour.
++ */
++export const colourChoices = (piece: Pick<JewelPiece, "handle">, catalogue: readonly JewelPiece[], live: boolean): ColourChoice[] => {
++  const family = colourFamilyOf(piece.handle);
++  if (!family) return [];
++  const byHandle = new Map(catalogue.map((p) => [p.handle, p]));
++  const row = family.members.flatMap((member) => {
++    const listing = byHandle.get(member.handle);
++    const current = member.handle === piece.handle;
++    if (live && !listing && !current) return [];
++    return [{ ...member, piece: listing, current, soldOut: listing?.availableForSale === false }];
++  });
++  return row.length > 1 ? row : [];
++};
++
++/** What the row's heading says for a colour: the listing's own words. */
++export const fullName = (member: ColourMember) => member.full ?? member.colour;
+diff --git a/src/lib/pairings.test.ts b/src/lib/pairings.test.ts
+index 0b596b5..f34235f 100644
+--- a/src/lib/pairings.test.ts
++++ b/src/lib/pairings.test.ts
+@@ -150,8 +150,12 @@ describe("completeTheLook: the product page's one-tap row", () => {
+ });
+ 
+ describe("moreLikeThis: the same category, closest first", () => {
+-  it("puts the same design in the other metal first", () => {
+-    expect(handles(moreLikeThis(byHandle("serpentine-whisper-chain"), live))[0]).toBe("serpentine-whisper-chain-silver");
++  /* It came first here until 16 Dec 2026; the product page now offers it in
++     its row of metals (data/colourFamilies), so it is not offered twice. */
++  it("leaves the same design in the other metal to the row of metals", () => {
++    const more = handles(moreLikeThis(byHandle("serpentine-whisper-chain"), live));
++    expect(more.length).toBeGreaterThan(0);
++    expect(more).not.toContain("serpentine-whisper-chain-silver");
+   });
+ 
+   it("keeps a style together: bands beside a band", () => {
+@@ -264,10 +268,14 @@ describe("pieces made as a pair or a family", () => {
+     expect(handles(completeTheLook(family("watch-link-bracelet"), families))[0]).toBe("watch-link-ring");
+   });
+ 
+-  /* One design in four colours: the deep-stock Heartbead Bracelet came first. */
+-  it("show the other colours of a design first under More", () => {
++  /* One design in eight colours. They led "More" until 16 Dec 2026; the
++     product page now offers them as its row of colours (data/colourFamilies),
++     so "More" goes on to other bracelets. */
++  it("leave the other colours of a design to the row of colours, not More", () => {
+     expect(styleOf(family("amethyst-carre-bracelet"))).toBe("tennis");
+-    expect(handles(moreLikeThis(family("amethyst-carre-bracelet"), families))[0]).toBe("sapphire-carre-bracelet");
++    const more = handles(moreLikeThis(family("amethyst-carre-bracelet"), families));
++    expect(more).not.toContain("sapphire-carre-bracelet");
++    expect(more[0]).toBe("heartbead-bracelet");
+   });
+ 
+   /* The pendant's row led with Molten Bloom Hoops, which share only a flower motif. */
+diff --git a/src/lib/pairings.ts b/src/lib/pairings.ts
+index 431d638..0e8b59b 100644
+--- a/src/lib/pairings.ts
++++ b/src/lib/pairings.ts
+@@ -2,6 +2,7 @@ import type { JewelPiece } from "@/data/jewellery";
+ import { LOOKALIKES, type Lookalike } from "@/data/lookalikes";
+ import { TOP_QUANTITY_OFFER } from "@/lib/promo";
+ import { choiceNeeded } from "@/lib/variants";
++import { sameColourFamily } from "@/lib/colourFamily";
+ 
+ /*
+   How the shop's pieces connect: what to suggest beside a piece on its product
+@@ -284,10 +285,12 @@ export const isSetRow = (piece: JewelPiece, pieces: JewelPiece[]) =>
+     return line === "set" || line === "twin";
+   }).length >= 2;
+ 
+-/** "More bracelets": the same category, closest in line, style, metal and price. */
++/** "More bracelets": the same category, closest in line, style, metal and price.
++    The piece's own design in its other colours is left to the row of colours
++    above the buttons (components/pdp/PdpColours), not offered twice. */
+ export const moreLikeThis = (piece: JewelPiece, catalogue: JewelPiece[], count = 8): JewelPiece[] =>
+   ranked(
+-    catalogue.filter((p) => p.handle !== piece.handle && p.category === piece.category && buyable(p)),
++    catalogue.filter((p) => p.handle !== piece.handle && p.category === piece.category && buyable(p) && !sameColourFamily(piece.handle, p.handle)),
+     (p) => similarScore(piece, p),
+   )
+     .slice(0, count)
+diff --git a/src/pages/JewelDetailNext.tsx b/src/pages/JewelDetailNext.tsx
+index 5b032a1..b836d49 100644
+--- a/src/pages/JewelDetailNext.tsx
++++ b/src/pages/JewelDetailNext.tsx
+@@ -16,6 +16,7 @@ import PdpAssurances from "@/components/pdp/PdpAssurances";
+ import PdpOfferTracker from "@/components/pdp/PdpOfferTracker";
+ import PdpTrust from "@/components/pdp/PdpTrust";
+ import PdpBundle from "@/components/pdp/PdpBundle";
++import PdpColours from "@/components/pdp/PdpColours";
+ import RenewStyles from "@/components/pdp/RenewStyles";
+ import { ledeOf, offerLine, setLede } from "@/components/pdp/renew";
+ import { usePromoCode } from "@/components/pdp/usePromoCode";
+@@ -44,6 +45,7 @@ import { useViewContent } from "@/hooks/useViewContent";
+ import { addWorkingDays, deliveryRangeFromNow, formatDeliveryDate, getServiceability, isValidPincode } from "@/lib/serviceability";
+ import { isPreviewPath, previewProductPath } from "@/lib/preview";
+ import { completeTheLook, isSetRow, moreLikeThis } from "@/lib/pairings";
++import { colourChoices, colourFamilyOf } from "@/lib/colourFamily";
+ import { buyableValues, cartLineFor, choiceNeeded, choices, choose, findVariant, oneTapVariant, sizeOption, variantLabel } from "@/lib/variants";
+ import { colourFromParam, colourOfVariant, colourOption, openingChoice, variantChoice, variantPhoto } from "@/lib/colourCards";
+ import { useBackToClose } from "@/hooks/useBackToClose";
+@@ -641,6 +643,10 @@ const JewelDetailNext = () => {
+   const pairings = useMemo(() => pairingPool.slice(0, 3), [pairingPool]);
+   const bundlePieces = useMemo(() => pairingPool.filter((p) => !choiceNeeded(p)).slice(0, 3), [pairingPool]);
+   const similar = useMemo(() => (piece ? moreLikeThis(piece, jewellery, 8) : []), [piece, jewellery]);
++  /* The same design's other colours, where Shopify sells each as a listing of
++     its own (data/colourFamilies). */
++  const colourFamily = piece ? colourFamilyOf(piece.handle) : undefined;
++  const colours = useMemo(() => (piece ? colourChoices(piece, jewellery, isLive) : []), [piece, jewellery, isLive]);
+   /* Among the shop's ten most viewed pieces that can be bought: the set the
+      listing marks "Bestseller", from the counts it already holds (cached, or
+      the seeded 30-day views). No request is made for it here. It is views,
+@@ -1164,6 +1170,10 @@ const JewelDetailNext = () => {
+                 listing, not the generic summary. */}
+             <PdpAssurances items={["Anti-tarnish", "Skin-friendly", platingBadge(finish), hasZirconeStone(piece) && "Zircone stone"]} />
+ 
++            {/* The same design in its other colours, each a listing of its
++                own: chosen like a metal or a stone, each opening its own page. */}
++            {colourFamily && colours.length > 1 && <PdpColours family={colourFamily} choices={colours} hrefFor={hrefFor} />}
++
+             {/* The ways Shopify sells this piece: a metal, a stone, a size, a
+                 month. Each value shows whether it can be bought with the other
+                 choices as they stand; a sold-out one can still be reserved. */}
+-- 
+2.43.0
+

@@ -202,7 +202,10 @@ html[data-look="c"] .nf-clean .nc-segs > span[data-on] { background: var(--tn-de
 html[data-look="c"] .nf-clean .rn-tag::before { content: ""; width: 6px; height: 6px; transform: rotate(45deg); background: var(--tn-line); }
 html[data-look="c"] .nf-clean .rn-tag--video::before { content: none; }
 html[data-look="c"] .nf-clean .nc-swatch { width: 11px; height: 11px; margin-right: 10px; transform: rotate(45deg); vertical-align: 0; border-color: rgba(26, 22, 20, 0.22); background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0 50%, rgba(255, 255, 255, 0) 50%); }
-html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] { border-color: var(--tn-deep); background: var(--tn-wash); }
+/* The choice made: the piece's colour as the ground, so the words on it are
+   ink again (today's chosen chip is ivory words on ink). */
+html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] { border-color: var(--tn-deep); background: var(--tn-wash); color: var(--nc-ink); box-shadow: inset 0 0 0 1px var(--tn-deep); }
+html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] .nc-chip__note { color: var(--tn-deep); opacity: 1; }
 html[data-look="c"] .nf-clean .rn-bar { box-shadow: inset 0 2px 0 var(--tn-line); }
 html[data-look="c"] .nf-clean .rn-frame { position: relative; overflow: hidden; }
 html[data-look="c"] [data-sp-photo] { view-transition-name: sp-piece; }

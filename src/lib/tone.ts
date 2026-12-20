@@ -71,6 +71,12 @@ export const TONE_ORDER: ToneKey[] = ["gold", "silver", "rose", "pearl", "green"
 const METALS: ToneKey[] = ["gold", "silver", "rose"];
 const isMetal = (key: ToneKey | null): key is "gold" | "silver" | "rose" => key !== null && METALS.includes(key);
 
+/** What a colour is made of, which is how its mark is drawn (look/Gem): a
+    band of the metal, a pearl, or a cut stone. A colour the shop does not
+    file (null) is a stone. */
+export type ToneMaterial = "metal" | "pearl" | "stone";
+export const materialOf = (key: ToneKey | null | undefined): ToneMaterial => (isMetal(key ?? null) ? "metal" : key === "pearl" ? "pearl" : "stone");
+
 /* "Emerald-cut" names a shape, not a colour; "Rose" alone is a flower. */
 const STONE_WORDS: Array<[RegExp, ToneKey]> = [
   [/\b(aqua|aquamarine|sky blue|blue zircon)\b/, "aqua"],

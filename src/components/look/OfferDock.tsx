@@ -17,7 +17,8 @@ import { sparkle } from "@/lib/showMotion";
   the same resolver the checkout is handed. The colours are the look's: sage
   for buying more, blush for the gift.
 
-  A step earned a moment ago is marked once, with a few small diamonds.
+  Each step is a small stone on the bar's line, pale until it is earned. A
+  step earned a moment ago is marked once, with a few small sparks.
 */
 const OfferDock = () => {
   const { totalItems, subtotal, isDrawerOpen, setDrawerOpen } = useCart();
@@ -35,6 +36,10 @@ const OfferDock = () => {
   const earned = reached.filter(Boolean).length;
   const chain = reached[reached.length - 1];
   const headline = ladderHeadline(totalItems, discount.rate) || (discount.rate > 0 ? `${percent(discount.rate)} off your bag` : "In your bag");
+  /* The bag's sentence has two halves when a better step is in reach ("10% off
+     your bag · a third piece makes it 20%"). Each is given its own line, so
+     the bar never breaks the sentence in the middle of one. */
+  const [has, next] = headline.split(" · ");
   const open = totalItems > 0 && !isDrawerOpen;
 
   /* The diamonds fly from the step just earned, never on arrival at the page. */
@@ -57,7 +62,7 @@ const OfferDock = () => {
   return (
     <>
       {/* Room at the foot of the page, so the dock never covers its last line. */}
-      {totalItems > 0 && <div aria-hidden="true" className="h-[84px]" />}
+      {totalItems > 0 && <div aria-hidden="true" className="h-[92px]" />}
       <div className="sp-dock" data-open={open ? "" : undefined} data-offer-dock="" aria-hidden={!open}>
         <div ref={trackRef} className="sp-dock__track" aria-hidden="true" style={{ ["--p" as string]: progress } as CSSProperties}>
           <span />
@@ -73,7 +78,8 @@ const OfferDock = () => {
         <div className="sp-dock__row">
           <div className="sp-dock__say" role="status" aria-live="polite">
             <p key={headline} className="sp-dock__head">
-              {headline}
+              {has}
+              {next && <span>{next.charAt(0).toUpperCase() + next.slice(1)}</span>}
             </p>
             <p key={`${earned}-${goodsTotal}`} className="sp-dock__sub">
               Bag {rupees(goodsTotal)} ·{" "}

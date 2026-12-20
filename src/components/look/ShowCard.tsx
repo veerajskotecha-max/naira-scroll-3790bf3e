@@ -10,15 +10,16 @@ import { colourCards, pieceHref } from "@/lib/colourCards";
 import { PACKAGING, SIZE_GUIDE } from "@/lib/galleryAlt";
 import { CARD_PHOTO, flyToBag, openWithMorph, tick } from "@/lib/showMotion";
 import { swatchOf } from "@/lib/swatch";
-import { TONES, toneOf, toneOfValue, toneVars, type ToneKey } from "@/lib/tone";
+import { TONES, materialOf, toneOf, toneOfValue, toneVars, type ToneKey } from "@/lib/tone";
 import { cartLineFor, choiceNeeded, oneTapVariant } from "@/lib/variants";
 import { preloadRouteFor } from "@/pageCode";
+import Gem from "./Gem";
 
 /*
   PREVIEW ONLY (look "c", "Showpiece", lib/look.ts). The shop card on a phone:
 
     - one card per piece. A piece sold in several metals or stones shows them
-      as small gems under its price; a tap on one changes the photograph, the
+      as small marks under its price (look/Gem: a band, a pearl, a cut stone); a tap on one changes the photograph, the
       price and what Add puts in the bag, without leaving the grid;
     - a piece in one colour can be swiped through its next two photographs
       (never the size guide or the gift box). They are asked for only once a
@@ -290,7 +291,7 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
           (need ? (
             <Link to={href} aria-label={`Choose a ${need} for ${label}`} onClick={open} onPointerDown={warm} className="absolute bottom-0 right-0 z-10 flex h-11 items-end justify-end p-1.5">
               <span className="sp-add" style={jost}>
-                <Plus size={13} strokeWidth={1.4} aria-hidden="true" />
+                <Plus size={13} strokeWidth={1.8} aria-hidden="true" />
                 {need.toUpperCase()}
               </span>
             </Link>
@@ -303,7 +304,7 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
               className="sp-addbtn absolute bottom-0 right-0 z-10 flex h-11 items-end justify-end p-1.5"
             >
               <span className="sp-add" data-phase={phase} style={jost}>
-                {phase === "added" ? <Check size={13} strokeWidth={1.8} aria-hidden="true" /> : <Plus size={13} strokeWidth={1.4} aria-hidden="true" />}
+                {phase === "added" ? <Check size={13} strokeWidth={1.8} aria-hidden="true" /> : <Plus size={13} strokeWidth={1.8} aria-hidden="true" />}
                 {phase === "added" ? "ADDED" : "ADD"}
               </span>
             </button>
@@ -347,7 +348,7 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
                   aria-label={`${piece.name} in ${value}`}
                   className="sp-gem flex h-11 w-9 items-center justify-center"
                 >
-                  <i aria-hidden="true" style={{ background: fill }} />
+                  <Gem kind={materialOf(key)} fill={fill} size={14} on={i === pick} />
                 </button>
               );
             })}

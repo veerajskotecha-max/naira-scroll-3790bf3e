@@ -85,17 +85,17 @@ export const flyToBag = (photo: HTMLImageElement | null, colour = "#C99A4C") => 
   flight.oncancel = () => outer.remove();
 };
 
-/* A diamond outline that opens out from a point and fades. */
+/* A bezel, the cut of the colour marks, that opens out from a point and fades. */
 const ring = (x: number, y: number, colour: string) => {
   const el = document.createElement("i");
   el.className = "sp-ring";
   el.setAttribute("aria-hidden", "true");
-  el.style.cssText = `left:${x}px;top:${y}px;border-color:${colour};`;
+  el.style.cssText = `left:${x}px;top:${y}px;color:${colour};`;
   document.body.appendChild(el);
   const pulse = el.animate(
     [
-      { transform: "translate(-50%, -50%) rotate(45deg) scale(0.5)", opacity: 0.9 },
-      { transform: "translate(-50%, -50%) rotate(45deg) scale(1.9)", opacity: 0 },
+      { transform: "translate(-50%, -50%) scale(0.5)", opacity: 0.9 },
+      { transform: "translate(-50%, -50%) scale(1.9)", opacity: 0 },
     ],
     { duration: 520, easing: EASE },
   );
@@ -103,7 +103,7 @@ const ring = (x: number, y: number, colour: string) => {
 };
 
 /**
- * A few small diamonds leave a point and fade: played once, when the bag
+ * A few points of light leave a point and fade: played once, when the bag
  * earns an offer it did not have a moment ago.
  */
 export const sparkle = (host: Element | null, colours: string[]) => {
@@ -118,14 +118,14 @@ export const sparkle = (host: Element | null, colours: string[]) => {
     el.setAttribute("aria-hidden", "true");
     const angle = (Math.PI * 2 * i) / count - Math.PI / 2 + (i % 2 ? 0.22 : -0.12);
     const reach = 26 + (i % 3) * 13;
-    const size = 5 + (i % 3) * 2;
+    const size = 7 + (i % 3) * 3;
     el.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;background:${colours[i % colours.length]};`;
     document.body.appendChild(el);
     const fly = el.animate(
       [
-        { transform: "translate(-50%, -50%) rotate(45deg) scale(0.2)", opacity: 1 },
-        { transform: `translate(calc(-50% + ${Math.cos(angle) * reach}px), calc(-50% + ${Math.sin(angle) * reach - 6}px)) rotate(135deg) scale(1)`, opacity: 1, offset: 0.55 },
-        { transform: `translate(calc(-50% + ${Math.cos(angle) * reach * 1.25}px), calc(-50% + ${Math.sin(angle) * reach * 1.25 + 8}px)) rotate(200deg) scale(0)`, opacity: 0 },
+        { transform: "translate(-50%, -50%) rotate(0deg) scale(0.2)", opacity: 1 },
+        { transform: `translate(calc(-50% + ${Math.cos(angle) * reach}px), calc(-50% + ${Math.sin(angle) * reach - 6}px)) rotate(70deg) scale(1)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(calc(-50% + ${Math.cos(angle) * reach * 1.25}px), calc(-50% + ${Math.sin(angle) * reach * 1.25 + 8}px)) rotate(120deg) scale(0)`, opacity: 0 },
       ],
       { duration: 560 + (i % 4) * 40, easing: "cubic-bezier(0.1, 0.7, 0.3, 1)" },
     );

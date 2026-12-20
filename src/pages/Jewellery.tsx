@@ -20,6 +20,7 @@ import { useLiveJewellery } from "@/hooks/useLiveJewellery";
 import { allLandings as categoryLandings, SITE_URL } from "@/data/seoContent";
 import { breadcrumbLd, faqLd } from "@/components/PageSEO";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
+import { X } from "lucide-react";
 import { shopifyImage } from "@/lib/shopifyImage";
 import { cardCover } from "@/lib/cardCover";
 import { cardKey, colourCards } from "@/lib/colourCards";
@@ -30,8 +31,9 @@ import OfferKey from "@/components/look/OfferKey";
 import OfferDock from "@/components/look/OfferDock";
 import TabBar from "@/components/look/TabBar";
 import ToneRail from "@/components/look/ToneRail";
+import Gem from "@/components/look/Gem";
 import { LOOK_GRID, LOOK_WRAP } from "@/components/look/lookClasses";
-import { TONES, isToneKey, toneKeys, toneVars, type ToneKey } from "@/lib/tone";
+import { TONES, isToneKey, materialOf, toneKeys, toneVars, type ToneKey } from "@/lib/tone";
 import { useScrollAway } from "@/components/look/useScrollAway";
 
 
@@ -451,9 +453,9 @@ const Jewellery = () => {
                   className="sp-tone-on min-h-[44px] shrink-0 text-[13px] font-medium text-nf-ink"
                   style={jost}
                 >
-                  <i aria-hidden="true" className="sp-chipgem" />
+                  <Gem kind={materialOf(tone)} fill={TONES[tone].fill} size={12} />
                   {TONES[tone].label}
-                  <span aria-hidden="true" className="text-[15px] leading-none text-nf-ink/60">×</span>
+                  <X aria-hidden="true" size={13} strokeWidth={1.8} className="text-nf-ink/60" />
                 </button>
               )}
               {tone && <span aria-hidden="true" className="my-3.5 w-px shrink-0 bg-nf-ink/15" />}

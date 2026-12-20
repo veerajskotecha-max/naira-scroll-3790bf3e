@@ -1,0 +1,124 @@
+/*
+  PREVIEW ONLY (lib/look.ts): look c, "Showpiece". The colour marks.
+
+  Each mark is drawn as the thing it stands for, so its shape says what kind
+  of colour it is before its colour does:
+
+    stone   a step-cut stone: a square with its corners cut, its facets lit
+            from the upper left
+    metal   a polished band
+    pearl   a pearl
+    all     a stone in line only, with no colour: every colour. Chosen, it
+            is drawn once more at the bezel's size, so it is one stone, not
+            a stone inside a frame
+
+    <span class="gm" data-kind="stone" style="--g: #1F7A4D"><i></i></span>
+
+    --g         the colour
+    --gs        the size (20px)
+    data-fine   one row of facets, for a mark under 16px
+    data-on     the mark is the choice made: a fine bezel is drawn round it
+
+  A mark is given its colour and nothing else. Light and shade are white and
+  black laid over that colour, so any colour the shop names is cut the same
+  way, and the darker edge is the colour itself mixed toward ink.
+
+  The marks are the one place the look repaints as it moves (a stone's facets
+  take the light in turn, a bezel is drawn): each is 20px or less, so the
+  cost is nothing a phone notices. All of it is left out for a shopper who
+  asks for less motion.
+*/
+@property --gm-d { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
+
+/* The cut and the small stone's light, as two words: a rule elsewhere can
+   draw a stone on one element (an offer's step, a label's mark) with
+   `clip-path: var(--gm-cut); background: var(--gm-fine), <its colour>`. */
+:root {
+  --gm-cut: polygon(26% 0, 74% 0, 100% 26%, 100% 74%, 74% 100%, 26% 100%, 0 74%, 0 26%);
+  --gm-fine: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.12) 60%, rgba(255, 255, 255, 0.26)) 50% 50% / 44% 44% no-repeat, conic-gradient(from -45deg, rgba(255, 255, 255, 0.54) 0 25%, rgba(0, 0, 0, 0.1) 0 50%, rgba(0, 0, 0, 0.32) 0 75%, rgba(255, 255, 255, 0.24) 0);
+}
+
+.gm { --gs: 20px; --gm-gap: 4px; position: relative; display: inline-grid; flex: none; width: var(--gs); height: var(--gs); vertical-align: middle; }
+.gm[data-fine] { --gm-gap: 3px; }
+.gm > i { position: relative; display: block; width: 100%; height: 100%; }
+
+/* ---------- a stone ---------- */
+.gm[data-kind="stone"] > i,
+.gm[data-kind="stone"] > i::before { clip-path: var(--gm-cut); }
+.gm[data-kind="stone"] > i { background: rgba(26, 22, 20, 0.42); background: color-mix(in srgb, var(--g) 54%, #1A1614); }
+.gm[data-kind="stone"] > i::before {
+  content: "";
+  position: absolute;
+  inset: max(1px, calc(var(--gs) * 0.05));
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.12) 60%, rgba(255, 255, 255, 0.3)) 50% 50% / 38% 38% no-repeat,
+    conic-gradient(from calc(-45deg + var(--gm-a, 0deg)), rgba(255, 255, 255, 0.28) 0 25%, rgba(0, 0, 0, 0.04) 0 50%, rgba(0, 0, 0, 0.17) 0 75%, rgba(255, 255, 255, 0.12) 0) 50% 50% / 69% 69% no-repeat,
+    conic-gradient(from calc(-45deg + var(--gm-a, 0deg)), rgba(255, 255, 255, 0.54) 0 25%, rgba(0, 0, 0, 0.1) 0 50%, rgba(0, 0, 0, 0.32) 0 75%, rgba(255, 255, 255, 0.24) 0),
+    var(--g);
+}
+.gm[data-kind="stone"][data-fine] > i::before {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.12) 60%, rgba(255, 255, 255, 0.26)) 50% 50% / 44% 44% no-repeat,
+    conic-gradient(from calc(-45deg + var(--gm-a, 0deg)), rgba(255, 255, 255, 0.54) 0 25%, rgba(0, 0, 0, 0.1) 0 50%, rgba(0, 0, 0, 0.32) 0 75%, rgba(255, 255, 255, 0.24) 0),
+    var(--g);
+}
+/* The table, flashing white as the stone turns. */
+.gm[data-kind="stone"] > i::after { content: ""; position: absolute; inset: 31%; background: #fff; opacity: 0; }
+
+/* ---------- a metal ---------- */
+.gm[data-kind="metal"] > i {
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgba(26, 22, 20, 0) calc(100% - 1.25px), rgba(26, 22, 20, 0.3) calc(100% - 0.75px)),
+    radial-gradient(closest-side, rgba(26, 22, 20, 0) calc(56% - 0.25px), rgba(26, 22, 20, 0.3) calc(56% + 0.25px) calc(56% + 0.75px), rgba(26, 22, 20, 0) calc(56% + 1.25px)),
+    conic-gradient(from -52deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 12%, rgba(0, 0, 0, 0.24) 26%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.72) 50%, rgba(255, 255, 255, 0) 62%, rgba(0, 0, 0, 0.26) 76%, rgba(255, 255, 255, 0) 90%, rgba(255, 255, 255, 0.92)),
+    var(--g);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(56% - 0.25px), #000 calc(56% + 0.25px));
+  mask: radial-gradient(closest-side, transparent calc(56% - 0.25px), #000 calc(56% + 0.25px));
+}
+
+/* ---------- a pearl ---------- */
+.gm[data-kind="pearl"] > i {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 33% 29%, rgba(255, 255, 255, 0.98) 0 6%, rgba(255, 255, 255, 0.62) 15%, rgba(255, 255, 255, 0) 44%),
+    radial-gradient(circle at 70% 76%, rgba(255, 236, 222, 0.7) 0 6%, rgba(255, 236, 222, 0) 30%),
+    radial-gradient(circle at 46% 42%, rgba(0, 0, 0, 0) 44%, rgba(80, 56, 30, 0.32) 100%),
+    var(--g);
+  box-shadow: inset 0 0 0 max(1px, calc(var(--gs) * 0.04)) rgba(110, 98, 83, 0.55);
+}
+
+/* ---------- every colour ---------- */
+.gm[data-kind="all"] > i { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231A1614' stroke-linejoin='round'%3E%3Cpath d='M5.5.5h9l5 5v9l-5 5h-9l-5-5v-9z'/%3E%3Cpath stroke-width='.8' stroke-opacity='.8' d='M6.5 6.5h7v7h-7zM3 3l3.5 3.5M17 3l-3.5 3.5M17 17l-3.5-3.5M3 17l3.5-3.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+
+/* ---------- the choice made: a bezel ---------- */
+.gm::after { content: ""; position: absolute; inset: calc(var(--gm-gap) * -1); pointer-events: none; opacity: 0; -webkit-mask: conic-gradient(from -45deg, #000 var(--gm-d, 360deg), transparent 0); mask: conic-gradient(from -45deg, #000 var(--gm-d, 360deg), transparent 0); }
+.gm[data-kind="stone"]::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%231A1614'%3E%3Cpath d='M7.75.5h12.5l7.25 7.25v12.5l-7.25 7.25H7.75L.5 20.25V7.75z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.gm[data-kind="all"]::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%231A1614' stroke-linejoin='round'%3E%3Cpath d='M7.75.5h12.5l7.25 7.25v12.5l-7.25 7.25H7.75L.5 20.25V7.75z'/%3E%3Cpath stroke-width='.8' stroke-opacity='.8' d='M9.5 9.5h9v9h-9zM4.1 4.1l5.4 5.4M23.9 4.1l-5.4 5.4M23.9 23.9l-5.4-5.4M4.1 23.9l5.4-5.4'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.gm[data-kind="all"][data-on] > i { opacity: 0; }
+.gm[data-kind="metal"]::after,
+.gm[data-kind="pearl"]::after { border: 1px solid #1A1614; border-radius: 50%; }
+.gm[data-on]::after { opacity: 1; }
+
+@keyframes gm-pop { 0% { transform: scale(0.72); } 55% { transform: scale(1.16); } 100% { transform: scale(1); } }
+@keyframes gm-wink { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.2); } }
+@keyframes gm-turn { from { transform: rotate(0deg) scale(0.8); } 55% { transform: rotate(250deg) scale(1.14); } to { transform: rotate(360deg) scale(1); } }
+@keyframes gm-roll { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+/* A colour written as a word of CSS moves in steps, not smoothly: the light
+   goes from one facet to the next, round the stone and back to the top. */
+@keyframes gm-facets { 0% { --gm-a: 0deg; } 25% { --gm-a: 90deg; } 50% { --gm-a: 180deg; } 75% { --gm-a: 270deg; } 100% { --gm-a: 360deg; } }
+@keyframes gm-light { 0% { --gm-a: 0deg; } 25% { --gm-a: 90deg; } 50% { --gm-a: 180deg; } 75% { --gm-a: 270deg; } 100% { --gm-a: 360deg; } }
+@keyframes gm-flash { 0%, 100% { opacity: 0; } 40% { opacity: 0.78; } }
+@keyframes gm-draw { from { --gm-d: 0deg; } to { --gm-d: 360deg; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .gm > i { transition: transform 0.3s var(--sp-spring, cubic-bezier(0.34, 1.56, 0.64, 1)), opacity 0.2s ease; }
+  .gm::after { transition: opacity 0.18s ease; }
+  /* Chosen: the stone lifts and its facets take the light in turn; a band or
+     a pearl turns once; the bezel is drawn round it. */
+  .gm[data-kind="stone"][data-on] > i { animation: gm-pop 0.5s var(--sp-spring, cubic-bezier(0.34, 1.56, 0.64, 1)), gm-facets 0.6s linear 0.04s; }
+  .gm[data-kind="stone"][data-on] > i::after { animation: gm-flash 0.6s ease-out 0.04s; }
+  .gm[data-kind="metal"][data-on] > i,
+  .gm[data-kind="pearl"][data-on] > i { animation: gm-turn 0.7s var(--sp-out, cubic-bezier(0.05, 0.7, 0.1, 1)); }
+  .gm[data-on]::after { animation: gm-draw 0.52s cubic-bezier(0.3, 0, 0.1, 1) 0.06s backwards; }
+}

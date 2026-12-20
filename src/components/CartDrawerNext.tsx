@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Loader2, X } from "lucide-react";
 import { useLiveJewellery } from "@/hooks/useLiveJewellery";
-import { cartLineFor, variantById } from "@/lib/variants";
+import { cartLineFor, chosenOf, variantById } from "@/lib/variants";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useCart, type CartItem } from "@/contexts/CartContext";
 import { cartKeyOf } from "@/lib/cartLines";
@@ -33,6 +33,12 @@ import { clarityEvent } from "@/lib/clarity";
 import { WHATSAPP_NUMBER, type JewelPiece, type JewelVariant } from "@/data/jewellery";
 import { GST_LABEL } from "@/lib/gst";
 import { CHAIN_GIFT, qualifiesForChain } from "@/lib/giftOffer";
+import { useLook } from "@/lib/look";
+import { bagSuggestions, lineMark, offeredAs, stackUnits } from "@/lib/showBag";
+import { cardCover } from "@/lib/cardCover";
+import Gem from "@/components/look/Gem";
+import ShowStack from "@/components/look/ShowStack";
+import { ShowGift, ShowGoesWith, ShowTrust } from "@/components/look/ShowBag";
 
 const CHAIN_HANDLE = "toggle-link-chain";
 
@@ -145,6 +151,11 @@ const CartDrawerNext = () => {
   } = useCart();
   /* The bag's faces are asked for before its first opening. */
   useBagFaces();
+  /* PREVIEW ONLY (look "c", lib/look.ts): the Showpiece bag draws the offer
+     as a row of stones, shows the gift with its photograph, offers pieces at
+     any size of bag and keeps a shorter foot (look/ShowStack, look/ShowBag).
+     Every figure is still the one worked out below; today's bag is untouched. */
+  const show = useLook() === "c";
   const { jewellery, isLoading: catalogueLoading } = useLiveJewellery(isDrawerOpen);
   const catalogueByHandle = useMemo(() => new Map(jewellery.map((piece) => [piece.handle, piece])), [jewellery]);
   const { user } = useAuth();
@@ -337,6 +348,19 @@ const CartDrawerNext = () => {
     [lines, lineCount, jewellery, chainEarned],
   );
   const addOnEffectNow = addOn ? addOnEffect({ subtotal: lineSubtotal, totalItems: lineCount, promoCode }, addOn.price) : null;
+  /* PREVIEW ONLY (look "c"): up to three pieces beside the bag, each in one
+     colour (the colour chosen for the piece added last, when it comes in it)
+     and with what it would do to this bag by the bag's own arithmetic. */
+  const goesWith = useMemo(() => {
+    if (!show || !lines.length) return [];
+    const prefer = chosenOf(lines[lines.length - 1]) as Record<string, string>;
+    return bagSuggestions(lines.map((item) => item.id), jewellery, 3, prefer).map((piece) => {
+      const offered = offeredAs(piece, prefer);
+      const effect = addOnEffect({ subtotal: lineSubtotal, totalItems: lineCount, promoCode }, offered.price);
+      return { piece, ...offered, effect, lifts: effect.rate > discount.rate, gifts: !chainEarned && qualifiesForChain(goodsTotal + effect.adds) };
+    });
+  }, [show, lines, jewellery, lineSubtotal, lineCount, promoCode, discount.rate, chainEarned, goodsTotal]);
+  const chainPiece = show ? catalogueByHandle.get(CHAIN_HANDLE) : undefined;
 
   const best = BEST_SELLERS.map((handle) => catalogueByHandle.get(handle)).filter(
     (piece): piece is JewelPiece => Boolean(piece && piece.availableForSale !== false && piece.variantId),
@@ -382,7 +406,12 @@ const CartDrawerNext = () => {
           </button>
         </div>
 
-        {lines.length > 0 && <SimpleLadder totalItems={lineCount} goodsTotal={goodsTotal} />}
+        {lines.length > 0 &&
+          (show ? (
+            <ShowStack place="bag" units={stackUnits(lines, catalogueByHandle)} totalItems={lineCount} goodsTotal={goodsTotal} chain={chainEarned} rate={discount.rate} />
+          ) : (
+            <SimpleLadder totalItems={lineCount} goodsTotal={goodsTotal} />
+          ))}
         {removed && (
           <div data-undo role="status" className="nc-notice shrink-0">
             <span className="truncate">{removed.name} removed</span>
@@ -425,6 +454,11 @@ const CartDrawerNext = () => {
                       href={pageOf(item)}
                       onLeave={leave}
                       options={lineOptions(item)}
+                      mark={
+                        show && lineOptions(item)
+                          ? (({ kind, fill }) => <Gem kind={kind} fill={fill} size={8} className="sp-linemark" />)(lineMark(item, catalogueByHandle.get(item.id)))
+                          : undefined
+                      }
                       total={formatPrice(paid)}
                       was={mrp ? formatPrice(mrp) : off ? item.priceLabel : null}
                       each={
@@ -448,7 +482,9 @@ const CartDrawerNext = () => {
                 {/* The free Toggle Link Chain, once the bag earns it: the
                     checkout hand-off adds it to the order at ₹0 (fastrr.ts),
                     so the bag says so rather than leave it a surprise. */}
-                {chainEarned && (
+                {show ? (
+                  <ShowGift earned={chainEarned} progress={goodsTotal / CHAIN_GIFT.minimum} photo={chainPiece ? cardCover(chainPiece) : undefined} />
+                ) : chainEarned && (
                   <li data-gift-line className={`flex items-start justify-between gap-3 border-t ${RULE} px-4 py-3`}>
                     <span className="flex min-w-0 flex-col">
                       <span className="nc-text">Toggle Link Chain</span>
@@ -464,7 +500,9 @@ const CartDrawerNext = () => {
                   </li>
                 )}
               </ul>
-              {addOn && addOnEffectNow && (
+              {show ? (
+                <ShowGoesWith cards={goesWith} adding={adding} disabled={Boolean(adding) || busy} onAdd={(card) => addPiece(card.piece, "bag_pair_added", card.variant)} onLeave={leave} />
+              ) : addOn && addOnEffectNow && (
                 <BagAddOn
                   piece={addOn}
                   effect={addOnEffectNow}
@@ -487,7 +525,10 @@ const CartDrawerNext = () => {
               <div className="flex items-baseline justify-between gap-3">
                 <span className="flex min-w-0 items-baseline gap-2">
                   <span className="nc-text nc-text--strong">Total</span>
-                  <span className="nc-small truncate">incl. {GST_LABEL}</span>
+                  <span className="nc-small truncate">
+                    incl. {GST_LABEL}
+                    {show && SHIPPING_CHARGE === 0 ? " · Free shipping" : ""}
+                  </span>
                 </span>
                 <span className="flex shrink-0 items-baseline gap-2">
                   {/* What the bag would cost at MRP and without the offer,
@@ -505,7 +546,7 @@ const CartDrawerNext = () => {
               </div>
               {/* The shop's rating and the ways to pay, right above the
                   button (the owner's ask, 16 Nov 2026). */}
-              <BagTrust />
+              {show ? <ShowTrust /> : <BagTrust />}
               <button
                 type="button"
                 data-checkout
@@ -514,7 +555,16 @@ const CartDrawerNext = () => {
                 className={`${cleanButton({ fill: "ink", block: true })} mt-2`}
               >
                 {busy || opening ? <Loader2 size={14} strokeWidth={1.25} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
-                {opening ? "Opening checkout…" : "Checkout"}
+                {opening ? (
+                  "Opening checkout…"
+                ) : show ? (
+                  <>
+                    Checkout
+                    <span className="rn-price-in tabular-nums">{formatPrice(orderTotal)}</span>
+                  </>
+                ) : (
+                  "Checkout"
+                )}
               </button>
               <BagReturns onLeave={leave} />
             </div>

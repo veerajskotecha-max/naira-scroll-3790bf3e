@@ -361,6 +361,136 @@ html[data-look="c"] [data-sp-photo] { view-transition-name: sp-piece; }
   ::view-transition-new(*) { animation: none !important; }
 }
 
+/* ---------- the row of stones: the offer, in the bag and on a piece's page ---------- */
+/* One setting for each piece up to the richest step, then the gift's
+   (look/ShowStack). The row begins and ends on a setting, so it runs from
+   the page's own left edge to its right one. */
+html[data-look="c"] { --lk-gift-ink: #7A4B3A; }
+html[data-look="c"] .sp-stack { --sp-ground: #FBF3EC; }
+html[data-look="c"] .sp-stack[data-stack="bag"] { flex: none; padding: 14px 16px 11px; border-bottom: 1px solid var(--nc-rule); }
+html[data-look="c"] .sp-stack__track { position: relative; height: 20px; margin: 0 10px; }
+html[data-look="c"] .sp-stack__track > span:not(.sp-stack__set) { position: absolute; top: 9px; height: 2px; }
+/* Solid between the pieces; dotted on to the gift, which is earned by the
+   bag's total and not by a count of pieces. */
+html[data-look="c"] .sp-stack__line { left: 0; right: 0; background: linear-gradient(rgba(26, 22, 20, 0.14), rgba(26, 22, 20, 0.14)) 0 0 / calc(var(--cut) * 100%) 100% no-repeat, repeating-linear-gradient(90deg, rgba(160, 105, 87, 0.62) 0 3px, rgba(160, 105, 87, 0) 3px 7px) 100% 0 / calc((1 - var(--cut)) * 100%) 100% no-repeat; }
+html[data-look="c"] .sp-stack__fill { left: 0; width: calc(var(--cut) * 100%); background: var(--lk-more-deep); transform-origin: left center; transform: scaleX(var(--p, 0)); }
+html[data-look="c"] .sp-stack__run { left: calc(var(--cut) * 100%); width: calc((1 - var(--cut)) * 100%); background: var(--lk-gift-line); transform-origin: left center; transform: scaleX(var(--q, 0)); }
+/* A setting stands on the page's own ground, so the line stops at its edge.
+   Open, it is a fine line of its offer's colour (sage for buying more, a deep
+   blush for the gift); a piece waiting in it brings its own colour (--o). */
+html[data-look="c"] .sp-stack__set { position: absolute; top: 0; left: calc(var(--x) * 100%); display: grid; place-items: center; width: 20px; height: 20px; margin-left: -10px; background: var(--sp-ground); }
+html[data-look="c"] .sp-stack__set::before { content: ""; position: absolute; inset: 0; clip-path: var(--gm-cut); background: var(--o, var(--lk-more-deep)); }
+html[data-look="c"] .sp-stack__set::after { content: ""; position: absolute; inset: 1px; clip-path: var(--gm-cut-in); background: var(--sp-ground); }
+html[data-look="c"] .sp-stack__set[data-gift] { --o: #A06957; }
+html[data-look="c"] .sp-stack__set[data-state="set"]::before,
+html[data-look="c"] .sp-stack__set[data-state="set"]::after { content: none; }
+html[data-look="c"] .sp-stack__set > .gm { position: relative; z-index: 1; }
+html[data-look="c"] .sp-stack__set[data-state="wait"] > .gm { opacity: 0.62; }
+html[data-look="c"] .sp-stack[data-muted] .sp-stack__set { --o: rgba(26, 22, 20, 0.3); }
+/* Each step's words stand under its setting: what it earns, then how. */
+html[data-look="c"] .sp-stack__steps { position: relative; height: 30px; margin: 6px 10px 0; padding: 0; list-style: none; }
+html[data-look="c"] .sp-stack__steps > li { position: absolute; top: 0; left: calc(var(--x) * 100%); display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); white-space: nowrap; }
+html[data-look="c"] .sp-stack__steps > li[data-edge="start"] { left: -10px; align-items: flex-start; transform: none; }
+html[data-look="c"] .sp-stack__steps > li[data-gift] { left: auto; right: -10px; align-items: flex-end; transform: none; }
+html[data-look="c"] .sp-stack__steps b { font: 400 13px/16px var(--nc-font); color: var(--nc-muted); }
+html[data-look="c"] .sp-stack__steps li > span:not(.nc-sr) { font: 400 11px/14px var(--nc-font); color: var(--nc-muted); font-variant-numeric: tabular-nums; }
+html[data-look="c"] .sp-stack__steps li[data-state="here"] b { color: var(--nc-ink); }
+html[data-look="c"] .sp-stack__steps li[data-state="next"] b { font-weight: 500; color: var(--nc-ink); }
+html[data-look="c"] .sp-stack__steps li[data-state="earned"] b { font-weight: 500; color: var(--lk-more-ink); }
+html[data-look="c"] .sp-stack__steps li[data-gift] b { color: var(--nc-ink); }
+/* Earned, a step's words take its offer's own ink: sage for the steps, a
+   deep blush for the gift. */
+html[data-look="c"] .sp-stack__steps li[data-gift][data-state="earned"] b { font-weight: 500; color: var(--lk-gift-ink); }
+html[data-look="c"] .sp-stack[data-muted] .sp-stack__steps b { font-weight: 400; color: var(--nc-muted); }
+
+/* On a piece's page the row stands on the page itself, under one hairline:
+   the box it used to sit in is gone. */
+html[data-look="c"] .nf-clean .sp-offer { padding-top: 16px; border-top: 1px solid var(--nc-rule); }
+html[data-look="c"] .nf-clean .sp-offer__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 20px; margin-bottom: 14px; }
+html[data-look="c"] .nf-clean .sp-offer__head .nc-label::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; clip-path: var(--gm-cut-tiny); background: var(--gm-tiny), var(--lk-more-deep); }
+html[data-look="c"] .nf-clean .sp-offer__line { margin-top: 12px; text-wrap: balance; }
+/* The four promises under the buttons, without their grid of rules: four
+   quiet lines, two by two, then the ways to pay. */
+html[data-look="c"] .nf-clean .rn-trust { gap: 12px 16px; margin-top: 18px; border: 0; }
+html[data-look="c"] .nf-clean .rn-trust li,
+html[data-look="c"] .nf-clean .rn-trust li:nth-child(even),
+html[data-look="c"] .nf-clean .rn-trust li:nth-child(n + 3),
+html[data-look="c"] .nf-clean .rn-trust li + li { padding: 0; border: 0; }
+html[data-look="c"] .nf-clean .rn-trust li { gap: 9px; }
+html[data-look="c"] .nf-clean .rn-trust b { font-size: 13px; line-height: 18px; }
+html[data-look="c"] .nf-clean .rn-trust span { font-size: 12px; line-height: 16px; }
+html[data-look="c"] .nf-clean .rn-pay.rn-pay--marks { margin-top: 16px; }
+/* The buy bar says the colour and size it is about to add, under its price. */
+html[data-look="c"] .nf-clean .rn-bar__price > .sp-barpick { display: block; max-width: 138px; overflow: hidden; text-overflow: ellipsis; }
+html[data-look="c"] .nf-clean .sp-barpick > .gm { margin: -2px 5px 0 0; }
+
+/* ---------- the bag ---------- */
+/* A line's own mark, before its choices. */
+html[data-look="c"] .nf-clean .sp-linemark { margin: -2px 6px 0 0; }
+/* The free chain, as a thing: its photograph, what it is worth, how far the
+   bag is from it; then that it is in the order. On the gift's own blush. */
+html[data-look="c"] .nf-clean .sp-gift { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--nc-rule); background: var(--lk-gift-wash); }
+html[data-look="c"] .nf-clean .sp-gift__photo { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 60px; overflow: hidden; background: #FBF3EC; }
+html[data-look="c"] .nf-clean .sp-gift__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+html[data-look="c"] .nf-clean .sp-gift__say { flex: 1 1 0; display: flex; flex-direction: column; min-width: 0; }
+html[data-look="c"] .nf-clean .sp-gift__label { font: 500 11px/16px var(--nc-font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--lk-gift-ink); }
+html[data-look="c"] .nf-clean .sp-gift__name { font: 400 14px/20px var(--nc-font); color: var(--nc-ink); }
+html[data-look="c"] .nf-clean .sp-gift__note { font: 400 12px/16px var(--nc-font); color: var(--nc-muted); font-variant-numeric: tabular-nums; text-wrap: pretty; }
+html[data-look="c"] .nf-clean .sp-gift__price { flex: none; align-self: flex-start; display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+html[data-look="c"] .nf-clean .sp-gift__price del { font: 400 13px/20px var(--nc-font); color: var(--nc-muted); }
+html[data-look="c"] .nf-clean .sp-gift__price b { font: 500 14px/20px var(--nc-font); color: var(--nc-ink); }
+html[data-look="c"] .nf-clean .sp-gift__meter { position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: rgba(160, 105, 87, 0.2); }
+html[data-look="c"] .nf-clean .sp-gift__meter::after { content: ""; position: absolute; inset: 0; background: var(--lk-gift-line); transform-origin: left center; transform: scaleX(var(--p, 0)); }
+/* The pieces that go with the bag: one row, swiped, the next one showing at
+   the edge. A card stands on the colour of what it would earn: sage for a
+   richer step, blush for the gift, the page's linen for neither. */
+html[data-look="c"] .nf-clean .sp-goes { margin-top: auto; border-top: 1px solid var(--nc-rule); background: #FBF3EC; }
+html[data-look="c"] .nf-clean .sp-goes[data-pinned] { position: sticky; bottom: 0; z-index: 1; }
+html[data-look="c"] .nf-clean .sp-goes__row { display: flex; gap: 8px; margin: 0; padding: 8px 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; list-style: none; -webkit-overflow-scrolling: touch; }
+html[data-look="c"] .nf-clean .sp-goes__row::-webkit-scrollbar { display: none; }
+html[data-look="c"] .nf-clean .sp-goes__card { flex: 0 0 calc(100% - 40px); display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 8px 6px 6px; background: var(--nc-linen); scroll-snap-align: start; }
+html[data-look="c"] .nf-clean .sp-goes__card:only-child { flex-basis: 100%; }
+html[data-look="c"] .nf-clean .sp-goes__card[data-earns="more"] { background: var(--lk-more-wash); }
+html[data-look="c"] .nf-clean .sp-goes__card[data-earns="gift"] { background: var(--lk-gift-wash); }
+html[data-look="c"] .nf-clean .sp-goes__photo { display: block; width: 40px; height: 50px; object-fit: cover; background: #FBF3EC; }
+html[data-look="c"] .nf-clean .sp-goes__say { position: relative; flex: 1 1 0; min-width: 0; }
+/* The name's link takes a tap anywhere on the card's words. */
+html[data-look="c"] .nf-clean .sp-goes__name::after { content: ""; position: absolute; inset: 0; }
+html[data-look="c"] .nf-clean .sp-goes__name > .gm { margin: -2px 6px 0 0; }
+html[data-look="c"] .nf-clean .sp-goes__say > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-look="c"] .nf-clean .sp-goes__why { font: 500 11px/14px var(--nc-font); letter-spacing: 0.02em; color: var(--nc-muted); }
+html[data-look="c"] .nf-clean .sp-goes__card[data-earns="more"] .sp-goes__why { color: var(--lk-more-ink); }
+html[data-look="c"] .nf-clean .sp-goes__card[data-earns="gift"] .sp-goes__why { color: var(--lk-gift-ink); }
+html[data-look="c"] .nf-clean .sp-goes__name { font: 400 14px/18px var(--nc-font); color: var(--nc-ink); }
+html[data-look="c"] .nf-clean .sp-goes__adds { font: 400 12px/16px var(--nc-font); color: var(--nc-muted); font-variant-numeric: tabular-nums; }
+/* (40px high in its card, 48 to the finger.) */
+html[data-look="c"] .nf-clean .sp-goes .nc-btn { position: relative; height: 40px; padding: 0 14px; font-size: 13px; letter-spacing: 0.03em; text-transform: none; }
+html[data-look="c"] .nf-clean .sp-goes .nc-btn::before { content: ""; position: absolute; inset: -4px 0; }
+/* The foot: the rating and the ways to pay share one row, and Checkout is
+   set as the look's other buttons are, with the total in it. */
+html[data-look="c"] .nf-clean .sp-trust { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 14px; margin-top: 6px; }
+html[data-look="c"] .nf-clean .sp-trust > p { display: inline-flex; align-items: center; gap: 7px; min-height: 24px; font: 400 12px/16px var(--nc-font); color: var(--nc-muted); white-space: nowrap; }
+html[data-look="c"] .nf-clean .sp-trust > p > span:not(.nc-sr) { display: inline-flex; align-items: center; gap: 6px; }
+html[data-look="c"] .nf-clean [data-bag-foot] [data-checkout] { font-size: 15px; letter-spacing: 0.03em; text-transform: none; }
+
+@keyframes sp-wait { 0%, 100% { opacity: 0.62; transform: scale(1); } 50% { opacity: 1; transform: scale(1.16); } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-look="c"] .sp-stack__fill,
+  html[data-look="c"] .sp-stack__run { transition: transform 0.7s var(--sp-ease); }
+  /* The stones are set in turn as the row arrives; a piece added sets its own. */
+  html[data-look="c"] .sp-stack__set[data-state="set"] > .gm { animation: sp-set 0.55s var(--sp-spring) calc(var(--i, 0) * 90ms + 140ms) backwards; }
+  /* The piece on this page asks for its setting twice, then waits. */
+  html[data-look="c"] .sp-stack__set[data-state="wait"] > .gm { animation: sp-wait 1.7s ease-in-out 0.7s 2; }
+  html[data-look="c"] .nf-clean .sp-gift__meter::after { transition: transform 0.7s var(--sp-ease); }
+  /* Earned: "Free" lands, and light passes once across the chain. */
+  html[data-look="c"] .nf-clean .sp-gift[data-gift-card="earned"] .sp-gift__price b { animation: sp-pop 0.45s var(--sp-spring) 0.2s backwards; }
+  html[data-look="c"] .nf-clean .sp-gift[data-gift-card="earned"] .sp-gift__photo::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 40%; pointer-events: none; background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0) 100%); animation: sp-glint 0.9s var(--sp-ease) 0.3s 1 both; }
+  html[data-look="c"] .nf-clean .sp-goes__card { animation: sp-rise 0.4s var(--sp-out) backwards; }
+  html[data-look="c"] .nf-clean .sp-goes__card:nth-child(2) { animation-delay: 60ms; }
+  html[data-look="c"] .nf-clean .sp-goes__card:nth-child(3) { animation-delay: 120ms; }
+  html[data-look="c"] .nf-clean .sp-goes .nc-btn:active:not(:disabled) { transform: scale(0.96); }
+}
+
 /* Below the first screen, each block rises as it is reached, where the
    browser can tie that to the scroll with no script (Chrome and Android's
    in-app browsers; newer Safari). Elsewhere the blocks are simply there. */

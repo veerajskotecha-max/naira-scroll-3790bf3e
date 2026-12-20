@@ -49,6 +49,8 @@ import { colourFromParam, colourOfVariant, colourOption, openingChoice, variantC
 import { useLook } from "@/lib/look";
 import { markFill, materialOf, toneOf, toneOfValue, toneVars } from "@/lib/tone";
 import Gem from "@/components/look/Gem";
+import ShowOffer from "@/components/look/ShowOffer";
+import { lineMark } from "@/lib/showBag";
 import { cardPhotoFor, cardPhotoIn } from "@/lib/showMotion";
 import { swatchOf } from "@/lib/swatch";
 import { useBackToClose } from "@/hooks/useBackToClose";
@@ -1021,6 +1023,8 @@ const JewelDetailNext = () => {
   /* The size that ships, named in the promise under the buttons ("US 6 in
      stock"): the note that used to say so above them said stock twice. */
   const sizeInStock = sizeName ? `${isRing ? "US" : "Size"} ${chosen[sizeName] ?? ""}`.trim() : noteSize;
+  /* PREVIEW ONLY (look "c"): the colour chosen, for the phone's buy bar. */
+  const barColour = look === "c" ? chosen[colourOption(piece)?.name ?? ""] : undefined;
   /* A piece sold as a set says so wherever it is named beside others. */
   const soldAsSet = specs.some((spec) => /^set$/i.test(spec.label));
   /* One line under the price: what is in a set, for a piece sold as one;
@@ -1367,7 +1371,20 @@ const JewelDetailNext = () => {
                 on the first screen of a tall phone. A piece sold out
                 altogether is reserved on WhatsApp and never reaches the bag,
                 so it is offered nothing it cannot get. */}
-            {!soldOut && <PdpOfferTracker price={shown.price} preorder={sizePreorder || variantSoldOut} />}
+            {!soldOut &&
+              (look === "c" ? (
+                /* PREVIEW ONLY (look "c"): the same steps as a row of stones,
+                   with no box round them (look/ShowOffer). */
+                <ShowOffer
+                  handle={piece.handle}
+                  mark={lineMark({ id: piece.handle, name: piece.name, quantity: 1, selectedOptions: Object.entries(chosen).map(([name, value]) => ({ name, value })) }, piece)}
+                  price={shown.price}
+                  preorder={sizePreorder || variantSoldOut}
+                  catalogue={jewellery}
+                />
+              ) : (
+                <PdpOfferTracker price={shown.price} preorder={sizePreorder || variantSoldOut} />
+              ))}
 
             {/* Four dropdowns (the owner: "see how to put drop downs and
                 remove clutter"). The paragraph that sells the piece is open;
@@ -1551,7 +1568,14 @@ const JewelDetailNext = () => {
           <p className="rn-bar__price">
             <span className="nc-sr">Price </span>
             <b>{shown.priceLabel}</b>
-            {isRing && !isPreorder && sizeInStock ? (
+            {barColour ? (
+              /* PREVIEW ONLY (look "c"): the colour and size the bar is about
+                 to add, said under the price with the colour's own mark. */
+              <span className="sp-barpick" data-bar-pick>
+                <Gem kind={materialOf(toneOfValue(barColour))} fill={markFill(barColour)} size={8} />
+                {[barColour, !isPreorder && sizeInStock].filter(Boolean).join(" · ")}
+              </span>
+            ) : isRing && !isPreorder && sizeInStock ? (
               <span>Size {sizeInStock}</span>
             ) : (
               saving > 0 &&

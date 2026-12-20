@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { CleanStepper } from "@/components/clean";
@@ -38,6 +38,9 @@ type Props = {
   onLeave: (event: MouseEvent<HTMLAnchorElement>) => void;
   /** "Metal: Silver · Size: US 7", or nothing. */
   options: string;
+  /** A small mark set before the line's choices; nothing unless it is handed
+      one (only the look under preview does, lib/look.ts). */
+  mark?: ReactNode;
   /** What the line costs, e.g. "₹944". */
   total: string;
   /** The price a discount replaces, e.g. "₹1,049"; nothing when nothing is off. */
@@ -59,7 +62,7 @@ type Props = {
 
 const RULE = "border-[color:var(--nc-rule)]";
 
-const BagLine = ({ item, href, onLeave, options, total, was, each, off, adding, busy, eager, onDecrease, onIncrease, onRemove }: Props) => (
+const BagLine = ({ item, href, onLeave, options, mark, total, was, each, off, adding, busy, eager, onDecrease, onIncrease, onRemove }: Props) => (
   <li data-line={item.id} data-variant={item.variantId} data-adding={adding ? "" : undefined} className={`flex gap-3 border-t ${RULE} p-4 first:border-t-0`}>
     <Link to={href} onClick={onLeave} tabIndex={-1} aria-hidden="true" className="shrink-0">
       <img
@@ -91,7 +94,12 @@ const BagLine = ({ item, href, onLeave, options, total, was, each, off, adding, 
           {total}
         </span>
       </div>
-      {options ? <p className="nc-small truncate">{options}</p> : null}
+      {options ? (
+        <p className="nc-small truncate">
+          {mark}
+          {options}
+        </p>
+      ) : null}
       {adding && (
         <p role="status" className="nc-small nc-gold flex items-center gap-1.5">
           <Loader2 size={14} strokeWidth={1.25} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> Adding to your bag…

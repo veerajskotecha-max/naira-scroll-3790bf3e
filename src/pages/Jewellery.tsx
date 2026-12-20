@@ -192,7 +192,9 @@ const Jewellery = () => {
   };
   const visits = usePieceVisits();
   /* The Bestseller badge marks what sold most (data/salesRank), not what was viewed most. */
-  const popularHandles = useMemo(() => bestsellerHandles(jewellery, SALES_SCORES), [jewellery]);
+  /* PREVIEW ONLY (look "c"): the three that sold most, so the plate marks a few
+     cards, not most of the first screen. */
+  const popularHandles = useMemo(() => bestsellerHandles(jewellery, SALES_SCORES, look === "c" ? 3 : undefined), [jewellery, look]);
   const pieces = useMemo(() => {
     const priced = applyJewelFilters(inCategory, activeFilters);
     const filtered = tone ? priced.filter((p) => toneKeys(p).includes(tone)) : priced;
@@ -416,7 +418,7 @@ const Jewellery = () => {
           <div className={`${lookWrap} pt-4 md:pt-7 ${look === "c" ? "sp-head" : ""}`}>
             <div className="flex items-baseline justify-between gap-4">
               <h1
-                className={isSerif(look) ? "text-[27px] font-medium leading-[1.1] md:text-[40px]" : "text-[17px] font-medium leading-6 md:text-[20px]"}
+                className={isSerif(look) ? `text-[27px] font-medium md:text-[40px] ${look === "c" ? "leading-[30px] md:leading-[44px]" : "leading-[1.1]"}` : "text-[17px] font-medium leading-6 md:text-[20px]"}
                 style={isSerif(look) ? editorial : jost}
               >
                 Demi-Fine Jewellery
@@ -426,9 +428,11 @@ const Jewellery = () => {
               </p>
             </div>
             {look === "c" ? (
-              <p className="mt-1 text-[12.5px] leading-[18px] text-nf-ink/75" style={jost}>
-                Free insured shipping · 7-day returns
-              </p>
+              /* The two standing offers, each with the colour it keeps down the
+                 page, as the one line under the name: the filter row then sits
+                 directly on the grid. (Shipping and returns are said in the
+                 strip above the header and on every piece's page.) */
+              <OfferKey className="mt-1.5" />
             ) : (
               <p className="mt-1 max-w-xl text-[12.5px] leading-[18px] text-nf-ink/75" style={jost}>
                 Brilliant-cut zircone in an 18K gold finish. Free insured shipping, delivery in 3–5 working days, 7-day returns.
@@ -453,7 +457,7 @@ const Jewellery = () => {
                   className="sp-tone-on min-h-[44px] shrink-0 text-[13px] font-medium text-nf-ink"
                   style={jost}
                 >
-                  <Gem kind={materialOf(tone)} fill={TONES[tone].fill} size={12} />
+                  <Gem kind={materialOf(tone)} fill={TONES[tone].fill} size={14} />
                   {TONES[tone].label}
                   <X aria-hidden="true" size={13} strokeWidth={1.8} className="text-nf-ink/60" />
                 </button>
@@ -495,7 +499,7 @@ const Jewellery = () => {
           </div>
 
           <JewelFilterBar pieces={inCategory} value={activeFilters} onChange={setFilters} quiet={lookWrap} />
-          <OfferKey className={`${lookWrap} pb-3`} />
+          {look !== "c" && <OfferKey className={`${lookWrap} pb-3`} />}
         </>
         )}
 

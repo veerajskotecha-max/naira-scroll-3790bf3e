@@ -145,34 +145,74 @@ describe("ShowCard, look c", () => {
     it("is one card, opened on the first colour that can be bought", () => {
       const { container } = show(huggies);
       const gems = screen.getAllByRole("button", { name: /^Baguette Huggies in / });
-      expect(gems.map((gem) => gem.getAttribute("aria-label"))).toEqual(["Baguette Huggies in Ruby", "Baguette Huggies in Crystal", "Baguette Huggies in Emerald"]);
+      expect(gems.map((gem) => gem.getAttribute("aria-label"))).toEqual(["Baguette Huggies in Red", "Baguette Huggies in Clear", "Baguette Huggies in Green"]);
       expect(gems.map((gem) => gem.getAttribute("aria-pressed"))).toEqual(["false", "true", "false"]);
       expect(hrefs(container)).toContain("/jewellery/baguette-huggies?colour=crystal");
       expect(screen.queryByText("SOLD OUT")).toBeNull();
     });
 
+    it("names a colour by its colour, the word the colour row uses, never the stone a listing is named after", () => {
+      const { container } = show(huggies);
+      expect(container.querySelector(".sp-gemname")?.textContent).toBe("Clear");
+      expect(container.textContent).not.toMatch(/Ruby|Crystal|Emerald/);
+      expect(container.innerHTML).not.toMatch(/in (Ruby|Crystal|Emerald)/);
+    });
+
+    it("keeps a listing's own words where two of its colours would share one", () => {
+      const two = { ...huggies, options: [{ name: "Stone", values: ["Amethyst", "Light Amethyst", "Emerald"] }], variants: [way("Amethyst", 1199), way("Light Amethyst", 1199), way("Emerald", 1299)] } as unknown as JewelPiece;
+      show(two);
+      const gems = screen.getAllByRole("button", { name: /^Baguette Huggies in / });
+      expect(gems.map((gem) => gem.getAttribute("aria-label"))).toEqual(["Baguette Huggies in Amethyst", "Baguette Huggies in Light Amethyst", "Baguette Huggies in Green"]);
+    });
+
+    it("shows four marks of a piece in more colours, the one on show among them, and says how many more", () => {
+      const names = ["Emerald", "Sapphire", "Blush", "Amethyst", "Noir", "Ruby", "Crystal"];
+      const many = { ...huggies, options: [{ name: "Stone", values: names }], variants: names.map((name) => way(name, 1199)) } as unknown as JewelPiece;
+      const { container, unmount } = show(many);
+      expect(container.querySelectorAll(".sp-gem")).toHaveLength(4);
+      expect(screen.getByRole("link", { name: "Baguette Huggies: 3 more colours" }).textContent).toBe("+3");
+      expect(container.querySelector(".sp-gemname")).toBeNull();
+      unmount();
+      // Shopping by a colour that is not among the first four still shows it, chosen.
+      show(many, { prefer: "red" });
+      const gems = screen.getAllByRole("button", { name: /^Baguette Huggies in / });
+      expect(gems).toHaveLength(4);
+      expect(gems[3].getAttribute("aria-label")).toBe("Baguette Huggies in Red");
+      expect(gems[3].getAttribute("aria-pressed")).toBe("true");
+    });
+
+    it("draws a metal in the look's one colour for it, and a stone in its listing's own shade", () => {
+      const metals = { ...huggies, options: [{ name: "Colour", values: ["Gold", "Silver"] }], variants: [{ ...way("Gold", 1199), options: { Colour: "Gold" } }, { ...way("Silver", 1199), options: { Colour: "Silver" } }] } as unknown as JewelPiece;
+      const { container, unmount } = show(metals);
+      const fills = [...container.querySelectorAll<HTMLElement>(".gm")].map((mark) => [mark.dataset.kind, mark.style.getPropertyValue("--g")]);
+      expect(fills).toEqual([["metal", "#C99A4C"], ["metal", "#BFC5CC"]]);
+      unmount();
+      const stones = show(huggies);
+      expect([...stones.container.querySelectorAll<HTMLElement>(".gm")].map((mark) => [mark.dataset.kind, mark.style.getPropertyValue("--g")])).toEqual([["stone", "#9b1b30"], ["stone", "#DDE7EC"], ["stone", "#1f7a4d"]]);
+    });
+
     it("changes its photograph, its price, its link and what Add takes at a tap on a gem", async () => {
       addItem.mockResolvedValue("https://example.test/checkout");
       const { container } = show(huggies);
-      fireEvent.click(screen.getByRole("button", { name: "Baguette Huggies in Emerald" }));
+      fireEvent.click(screen.getByRole("button", { name: "Baguette Huggies in Green" }));
       expect(screen.getByText("₹1,299")).toBeInTheDocument();
       expect(hrefs(container)).toContain("/jewellery/baguette-huggies?colour=emerald");
       expect(container.querySelector(".sp-card")?.getAttribute("data-tone")).toBe("green");
-      expect(container.querySelector("img[alt='Baguette Huggies in Emerald']")?.getAttribute("src")).toContain("huggies-emerald.jpg");
-      fireEvent.click(screen.getByRole("button", { name: "Add Baguette Huggies in Emerald to bag" }));
+      expect(container.querySelector("img[alt='Baguette Huggies in Green']")?.getAttribute("src")).toContain("huggies-emerald.jpg");
+      fireEvent.click(screen.getByRole("button", { name: "Add Baguette Huggies in Green to bag" }));
       expect(JSON.stringify(addItem.mock.calls[0][0])).toContain("gid://shopify/ProductVariant/Emerald");
       await screen.findByText("ADDED");
     });
 
     it("opens on the colour being shopped", () => {
       const { container } = show(huggies, { prefer: "green" });
-      expect(screen.getByRole("button", { name: "Baguette Huggies in Emerald" }).getAttribute("aria-pressed")).toBe("true");
+      expect(screen.getByRole("button", { name: "Baguette Huggies in Green" }).getAttribute("aria-pressed")).toBe("true");
       expect(hrefs(container)).toContain("/jewellery/baguette-huggies?colour=emerald");
     });
 
     it("says a sold-out colour is sold out, and offers no Add for it", () => {
       show(huggies);
-      fireEvent.click(screen.getByRole("button", { name: "Baguette Huggies in Ruby" }));
+      fireEvent.click(screen.getByRole("button", { name: "Baguette Huggies in Red" }));
       expect(screen.getAllByText("SOLD OUT")).toHaveLength(1);
       expect(screen.queryByRole("button", { name: /to bag/i })).toBeNull();
     });

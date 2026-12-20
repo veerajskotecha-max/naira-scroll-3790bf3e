@@ -17,11 +17,11 @@ const OfferKey = ({ className = "" }: { className?: string }) => {
   return (
     <p className={`lk-offerkey ${className}`.trim()}>
       <span>
-        {stones ? <Gem kind="stone" fill="var(--lk-more)" size={9} /> : <i data-code="more" aria-hidden="true" />}
+        {stones ? <Gem kind="stone" fill="var(--lk-more)" size={8} /> : <i data-code="more" aria-hidden="true" />}
         {QUANTITY_OFFERS.map((offer) => `Buy ${offer.minQuantity}, extra ${percent(offer.rate)} off`).join(" · ")}
       </span>
       <span>
-        {stones ? <Gem kind="stone" fill="var(--lk-gift)" size={9} /> : <i data-code="gift" aria-hidden="true" />}
+        {stones ? <Gem kind="stone" fill="var(--lk-gift)" size={8} /> : <i data-code="gift" aria-hidden="true" />}
         Free chain on {rupees(CHAIN_GIFT.minimum)}+
       </span>
     </p>

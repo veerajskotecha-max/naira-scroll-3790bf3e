@@ -9,8 +9,7 @@ import { cardCover } from "@/lib/cardCover";
 import { colourCards, pieceHref } from "@/lib/colourCards";
 import { PACKAGING, SIZE_GUIDE } from "@/lib/galleryAlt";
 import { CARD_PHOTO, flyToBag, openWithMorph, tick } from "@/lib/showMotion";
-import { swatchOf } from "@/lib/swatch";
-import { TONES, materialOf, toneOf, toneOfValue, toneVars, type ToneKey } from "@/lib/tone";
+import { TONES, markFill, materialOf, toneOf, toneOfValue, toneVars, type ToneKey } from "@/lib/tone";
 import { cartLineFor, choiceNeeded, oneTapVariant } from "@/lib/variants";
 import { preloadRouteFor } from "@/pageCode";
 import Gem from "./Gem";
@@ -19,8 +18,9 @@ import Gem from "./Gem";
   PREVIEW ONLY (look "c", "Showpiece", lib/look.ts). The shop card on a phone:
 
     - one card per piece. A piece sold in several metals or stones shows them
-      as small marks under its price (look/Gem: a band, a pearl, a cut stone); a tap on one changes the photograph, the
-      price and what Add puts in the bag, without leaving the grid;
+      as small marks under its price (look/Gem: a band, a pearl, a cut stone)
+      with the colour's word beside them; a tap on one changes the photograph,
+      the price and what Add puts in the bag, without leaving the grid;
     - a piece in one colour can be swiped through its next two photographs
       (never the size guide or the gift box). They are asked for only once a
       shopper starts to swipe, so the grid downloads nothing more than today;
@@ -98,6 +98,8 @@ const watch = (el: Element, onReached: () => void) => {
   };
 };
 
+const MOST_MARKS = 4;
+
 type Props = { piece: JewelPiece; index?: number; bestseller?: boolean; prefer?: ToneKey | null };
 
 const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props) => {
@@ -133,10 +135,34 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
   const pick = Math.min(colours.length - 1, tapped ?? (preferred >= 0 ? preferred : Math.max(0, buyable)));
   const shown = colours[pick];
 
+  /* The word for each colour is the colour (lib/tone.ts), the same word the
+     colour row above the grid uses: "Green", never the stone a listing is
+     named after (the stones are cubic zirconia). Two colours of one piece
+     that would share a word keep the listing's own, so they can be told
+     apart. */
+  const words = useMemo(() => {
+    const keys = colours.map((card) => (card.colour ? toneOfValue(card.colour.value) : null));
+    return colours.map((card, i) => {
+      const key = keys[i];
+      return key && keys.filter((other) => other === key).length === 1 ? TONES[key].label : (card.colour?.value ?? "");
+    });
+  }, [colours]);
+  /* A phone's card has room for four marks and the word beside them. A piece
+     in more colours shows four and says how many more it comes in (all of
+     them are on its page); the colour on show is always one of the four. */
+  const marks = useMemo(() => {
+    const all = colours.map((_, i) => i);
+    if (all.length <= MOST_MARKS) return all;
+    const first = all.slice(0, MOST_MARKS);
+    if (pick >= MOST_MARKS) first[MOST_MARKS - 1] = pick;
+    return first;
+  }, [colours, pick]);
+  const unseen = colours.length - marks.length;
+
   const tone = toneOf(shown);
   const photo = cardCover(shown);
   const href = pieceHref(shown);
-  const label = shown.colour ? `${piece.name} in ${shown.colour.value}` : piece.name;
+  const label = shown.colour ? `${piece.name} in ${words[pick]}` : piece.name;
   const off = discountPercent(shown);
   const soldOut = shown.availableForSale === false;
   const need = choiceNeeded(piece);
@@ -270,7 +296,7 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
             </div>
             <span aria-hidden="true" className="sp-glint" />
             {tagText && (
-              <span className="pointer-events-none absolute left-2 top-2 bg-nf-ivory/95 px-1.5 text-[11px] leading-5 tracking-[0.1em] text-nf-ink/85" style={jost}>
+              <span className="pointer-events-none absolute left-2 top-2 bg-nf-ivory/95 px-1.5 indent-[0.1em] text-[11px] leading-5 tracking-[0.1em] text-nf-ink/85" style={jost}>
                 {tagText.toUpperCase()}
               </span>
             )}
@@ -283,13 +309,17 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
           aria-label={saved ? `Remove ${piece.name} from wishlist` : `Add ${piece.name} to wishlist`}
           aria-pressed={saved}
           data-pop={popped ? "" : undefined}
-          className={`sp-heart absolute right-0 top-0 z-10 flex h-11 w-11 items-center justify-center transition-colors duration-200 ${saved ? "text-[color:var(--tn-deep)]" : "text-nf-ink/60"}`}
+          className="sp-heart absolute right-0 top-0 z-10 flex h-11 w-11 items-center justify-center"
         >
-          <Heart size={17} strokeWidth={1.4} fill={saved ? "currentColor" : "none"} />
+          {/* On its own small ground, as the tag is, so it reads on a dark
+              photograph as well as a pale one. */}
+          <span className={`sp-heart__plate transition-colors duration-200 ${saved ? "text-[color:var(--tn-deep)]" : "text-nf-ink"}`}>
+            <Heart size={16} strokeWidth={1.5} fill={saved ? "currentColor" : "none"} />
+          </span>
         </button>
         {!soldOut &&
           (need ? (
-            <Link to={href} aria-label={`Choose a ${need} for ${label}`} onClick={open} onPointerDown={warm} className="absolute bottom-0 right-0 z-10 flex h-11 items-end justify-end p-1.5">
+            <Link to={href} aria-label={`Choose a ${need} for ${label}`} onClick={open} onPointerDown={warm} className="absolute bottom-0 right-0 z-10 flex h-11 items-end justify-end p-2">
               <span className="sp-add" style={jost}>
                 <Plus size={13} strokeWidth={1.8} aria-hidden="true" />
                 {need.toUpperCase()}
@@ -301,7 +331,7 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
               onClick={add}
               disabled={phase === "adding" || cartLoading}
               aria-label={phase === "added" ? `${label} is in your bag. Add another` : `Add ${label} to bag`}
-              className="sp-addbtn absolute bottom-0 right-0 z-10 flex h-11 items-end justify-end p-1.5"
+              className="sp-addbtn absolute bottom-0 right-0 z-10 flex h-11 items-end justify-end p-2"
             >
               <span className="sp-add" data-phase={phase} style={jost}>
                 {phase === "added" ? <Check size={13} strokeWidth={1.8} aria-hidden="true" /> : <Plus size={13} strokeWidth={1.8} aria-hidden="true" />}
@@ -316,7 +346,7 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col px-2 pt-2.5">
+      <div className="flex flex-1 flex-col px-3 pt-2.5">
         <h3 className="line-clamp-2 text-[17px] font-medium leading-[21px] text-nf-ink lg:text-[20px] lg:leading-6" style={editorial}>
           <Link to={href} onClick={open} onPointerDown={warm} className="underline-offset-4 hover:underline">
             {piece.name}
@@ -334,27 +364,40 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
           )}
         </p>
         {colours.length > 1 && (
-          <div className="-mb-2 -ml-2.5 -mt-1.5 flex items-center" role="group" aria-label={`${piece.name}: ${shown.colour?.option.toLowerCase() ?? "colour"}`}>
-            {colours.map((card, i) => {
-              const value = card.colour!.value;
-              const key = toneOfValue(value);
-              const fill = swatchOf(value) ?? (key ? TONES[key].fill : "#C99A4C");
+          /* The first mark stands on the words' own left edge: the row is
+             drawn back by the space a mark's button keeps round it. */
+          <div className={`-mb-2 -mt-1.5 flex items-center ${marks.length > 3 ? "-ml-[9px]" : "-ml-[11px]"}`} role="group" aria-label={`${piece.name}: ${shown.colour?.option.toLowerCase() ?? "colour"}`}>
+            {marks.map((i) => {
+              const value = colours[i].colour!.value;
               return (
                 <button
                   key={value}
                   type="button"
                   onClick={() => choose(i)}
                   aria-pressed={i === pick}
-                  aria-label={`${piece.name} in ${value}`}
-                  className="sp-gem flex h-11 w-9 items-center justify-center"
+                  aria-label={`${piece.name} in ${words[i]}`}
+                  className={`sp-gem flex h-11 flex-none items-center justify-center ${marks.length > 3 ? "w-8" : "w-9"}`}
                 >
-                  <Gem kind={materialOf(key)} fill={fill} size={14} on={i === pick} />
+                  <Gem kind={materialOf(toneOfValue(value))} fill={markFill(value)} size={14} on={i === pick} />
                 </button>
               );
             })}
-            <span key={shown.colour?.value} className="sp-gemname ml-0.5 text-[12px] leading-4 text-[#625D59]" style={jost}>
-              {shown.colour?.value}
-            </span>
+            {unseen > 0 ? (
+              <Link
+                to={href}
+                onClick={open}
+                onPointerDown={warm}
+                aria-label={`${piece.name}: ${unseen} more ${unseen === 1 ? "colour" : "colours"}`}
+                className="flex h-11 flex-none items-center px-1.5 text-[12px] leading-4 text-[#625D59]"
+                style={{ ...jost, fontVariantNumeric: "tabular-nums" }}
+              >
+                +{unseen}
+              </Link>
+            ) : (
+              <span key={words[pick]} className="sp-gemname ml-0.5 min-w-0 truncate text-[12px] leading-4 text-[#625D59]" style={jost}>
+                {words[pick]}
+              </span>
+            )}
           </div>
         )}
       </div>

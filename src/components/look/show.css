@@ -10,10 +10,13 @@
     - motion that says what happened: a card arriving, a photograph going to
       the bag, an offer being earned, a page growing out of its card.
 
-  Two rules for every movement here. It moves transform and opacity only, so
-  a mid-range phone keeps its frame rate. And all of it sits inside
-  prefers-reduced-motion: no-preference: a shopper who asks for less motion
-  gets the same page, still.
+  Two rules for every movement here. What travels or grows does it by
+  transform and opacity, so a mid-range phone keeps its frame rate (the
+  colour marks in gem.css are the one exception, and say why). And all of it
+  sits inside prefers-reduced-motion: no-preference: a shopper who asks for
+  less motion gets the same page, still. What is left for that shopper is a
+  colour fading to the next in place (a piece's colour, the Add chip taking
+  it): nothing moves.
 */
 /* Told to the browser as colours, a piece's colour can fade to the next one
    (a gem tapped, a colour chosen) instead of switching. Where this is not
@@ -69,15 +72,28 @@ html[data-look="c"] [data-announcement] .animate-marquee > span > span { display
 /* The header stands on the page's own ivory, solid, so no photograph smears
    behind it; its icons are the brand's ink, drawn in one weight of line. */
 html[data-look="c"] header > nav { background-color: #FBF3EC !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: #1A1614; }
-html[data-look="c"] header > nav svg[class*="lucide-menu"] { stroke-width: 1.364; }
+/* Every line icon is drawn in one of two weights, whatever size it was asked
+   for: 1.25px from 20px up (the header, the menu), 1px below (a card, a
+   chip, a chevron), with the look's square ends. (The numbers are that weight
+   in the icon's own 24-unit drawing.) */
+html[data-look="c"] svg.lucide { stroke-linecap: square; stroke-linejoin: miter; }
+html[data-look="c"] svg.lucide[width="12"] { stroke-width: 2; }
+html[data-look="c"] svg.lucide[width="13"] { stroke-width: 1.846; }
+html[data-look="c"] svg.lucide[width="14"] { stroke-width: 1.714; }
+html[data-look="c"] svg.lucide[width="15"] { stroke-width: 1.6; }
+html[data-look="c"] svg.lucide[width="16"] { stroke-width: 1.5; }
+html[data-look="c"] svg.lucide[width="17"] { stroke-width: 1.412; }
+html[data-look="c"] svg.lucide[width="18"] { stroke-width: 1.333; }
+html[data-look="c"] svg.lucide[width="20"] { stroke-width: 1.5; }
+html[data-look="c"] svg.lucide[width="22"] { stroke-width: 1.364; }
 /* The menu stands on the same ivory, in the same ink. */
 html[data-look="c"] #nav-menu { background-color: #FBF3EC !important; color: #1A1614; }
 /* What is in the bag, and what is saved: counted in the look's own cut, in
    the header and at the foot of the menu. */
 html[data-look="c"] header > nav button[aria-label="Open cart"] > span,
-html[data-look="c"] #nav-menu button[aria-label^="Open cart"] > span { width: 16px; height: 16px; border-radius: 0 !important; clip-path: var(--gm-cut); background-color: #1A1614 !important; color: #FBF3EC !important; font: 500 10px/1 var(--nf-font-label); font-variant-numeric: tabular-nums; }
+html[data-look="c"] #nav-menu button[aria-label^="Open cart"] > span { width: 16px; height: 16px; border-radius: 0 !important; clip-path: var(--gm-cut-fine); background-color: #1A1614 !important; color: #FBF3EC !important; font: 500 10px/1 var(--nf-font-label); font-variant-numeric: tabular-nums; }
 html[data-look="c"] header > nav button[aria-label="Open wishlist"] > span,
-html[data-look="c"] #nav-menu button[aria-label^="Open wishlist"] > span { width: 6px; height: 6px; border-radius: 0; clip-path: var(--gm-cut); background-color: #1A1614 !important; }
+html[data-look="c"] #nav-menu button[aria-label^="Open wishlist"] > span { width: 6px; height: 6px; border-radius: 0; clip-path: var(--gm-cut-tiny); background-color: #1A1614 !important; }
 html[data-look="c"] header > nav button[aria-label="Open cart"] > span { top: 5px; right: 4px; }
 html[data-look="c"] header > nav button[aria-label="Open wishlist"] > span { top: 8px; right: 7px; }
 
@@ -86,6 +102,9 @@ html[data-look="c"] .sp-line { position: absolute; inset-inline: 0; bottom: -2px
 html[data-look="c"] .sp-line[data-parts] { display: flex; gap: 2px; background: none; }
 html[data-look="c"] .sp-line[data-parts] i { flex: 1 1 0; height: 100%; background: rgba(26, 22, 20, 0.1); transition: background-color 0.25s ease; }
 html[data-look="c"] .sp-line[data-parts] i[data-on] { background: var(--tn-line); }
+/* A pale colour's line is too close to the unlit parts beside it to say
+   which photograph is on show: those pieces mark it in the colour's words. */
+html[data-look="c"] .sp-card:is([data-tone="pearl"], [data-tone="clear"], [data-tone="silver"]) .sp-line[data-parts] i[data-on] { background: var(--tn-deep); }
 /* A piece's photographs, side by side: swiped, one at a time. */
 html[data-look="c"] .sp-slide { position: relative; width: 100%; height: 100%; }
 html[data-look="c"] .sp-strip { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -98,6 +117,9 @@ html[data-look="c"] .sp-add { display: inline-flex; align-items: center; justify
 html[data-look="c"] .sp-add[data-phase="added"] { background: var(--tn); color: var(--tn-on); }
 html[data-look="c"] .sp-addbtn:disabled { cursor: default; }
 
+/* The heart stands on its own small ground, the tag's, 8px in from the
+   photograph's corner as the tag is, so it reads on any photograph. */
+html[data-look="c"] .sp-heart__plate { display: grid; place-items: center; width: 28px; height: 28px; background: rgba(251, 243, 236, 0.95); }
 html[data-look="c"] .sp-gem { -webkit-tap-highlight-color: transparent; }
 html[data-look="c"] .sp-photo__img[data-swap] { opacity: 0; }
 html[data-look="c"] .sp-photo__img[data-swap][data-in] { opacity: 1; }
@@ -128,34 +150,50 @@ html[data-look="c"] .sp-photo__img[data-swap][data-in] { opacity: 1; }
 /* What leaves a card for the bag, and what an earned offer throws off. */
 .sp-fly { position: fixed; z-index: 130; pointer-events: none; will-change: transform; }
 /* The ring is a bezel, the cut of the colour marks, in the piece's colour. */
-.sp-ring { position: fixed; z-index: 131; width: 30px; height: 30px; pointer-events: none; color: #C99A4C; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23000'%3E%3Cpath d='M7.75.5h12.5l7.25 7.25v12.5l-7.25 7.25H7.75L.5 20.25V7.75z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23000'%3E%3Cpath d='M7.75.5h12.5l7.25 7.25v12.5l-7.25 7.25H7.75L.5 20.25V7.75z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.sp-ring { position: fixed; z-index: 131; width: 30px; height: 30px; pointer-events: none; color: #C99A4C; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23000'%3E%3Cpath d='M6.55.5h14.9l6.05 6.05v14.9l-6.05 6.05H6.55L.5 21.45V6.55z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23000'%3E%3Cpath d='M6.55.5h14.9l6.05 6.05v14.9l-6.05 6.05H6.55L.5 21.45V6.55z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
 .sp-spark { position: fixed; z-index: 131; pointer-events: none; clip-path: var(--sp-star); }
 
 /* ---------- Shop All: the colour rail ---------- */
-html[data-look="c"] .sp-rail { display: flex; gap: 2px; margin-inline: -4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+/* Seven colours and part of an eighth to a phone's width. Each is an even
+   number of pixels wide (so its mark sits on whole pixels), sized so that 28
+   to 42px of the eighth is in view at any phone's width: its mark and the
+   start of its word, never a clean edge that looks like the end. The row runs
+   to the screen's edge and fades out there; the room at its end lets the last
+   colour come clear of the fade. (Where a width cannot be rounded it is
+   simply not rounded.) */
+html[data-look="c"] .sp-rail { display: flex; gap: 2px; margin-inline: -4px 0; padding-inline-end: 16px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); }
 html[data-look="c"] .sp-rail::-webkit-scrollbar { display: none; }
-html[data-look="c"] .sp-rail button { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 52px; min-height: 66px; padding: 12px 5px 0; font: 400 12px/14px var(--nf-font-label); color: rgba(26, 22, 20, 0.76); -webkit-tap-highlight-color: transparent; }
+html[data-look="c"] .sp-rail button { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; width: calc((100vw - 50px) / 7); width: clamp(44px, round(down, calc((100vw - 50px) / 7), 2px), 58px); min-width: 44px; max-width: 58px; min-height: 66px; padding: 12px 0 0; font: 400 12px/14px var(--nf-font-label); color: rgba(26, 22, 20, 0.76); -webkit-tap-highlight-color: transparent; }
 html[data-look="c"] .sp-rail button[aria-pressed="true"] { color: #1A1614; font-weight: 500; }
 html[data-look="c"] .sp-rail small { display: block; margin-top: 1px; font: 400 11px/13px var(--nf-font-label); color: #625D59; font-variant-numeric: tabular-nums; }
 
 /* The category words: one line that slides under the word in use, in the
    colour being shopped. */
-html[data-look="c"] .sp-tabs { position: relative; }
+html[data-look="c"] .sp-tabs { position: relative; padding-inline-end: 28px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+/* A short word ("All", "Rings") is still a full-width target: the room to
+   press it reaches out to 44px without moving the words apart. */
+html[data-look="c"] .sp-tabs button[aria-pressed]::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: max(100%, 44px); transform: translateX(-50%); }
+/* A price band in use is underlined as the category in use is. */
+html[data-look="c"] .sp-tabs button[aria-pressed="true"]::after { height: 2px; background: var(--tn-deep); }
 html[data-look="c"] .sp-tabbar { position: absolute; left: 0; bottom: 0; width: 1px; height: 2px; background: var(--tn-deep); transform-origin: left center; transform: translateX(var(--x, 0px)) scaleX(var(--w, 0)); }
 html[data-look="c"] .sp-tone-on { display: inline-flex; align-items: center; gap: 8px; }
 /* Going down the grid the row slips under the header, out of the way of the
    photographs; the first move back up brings it down again. */
 html[data-look="c"] .sp-sticky[data-away] { transform: translateY(-104%); }
+/* On a phone the look's strip and header come to 111px, not today's 107. */
+@media (max-width: 767px) {
+  html[data-look="c"] .sp-sticky { top: 111px; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-look="c"] .sp-rail button:active .gm > i { transform: scale(0.84); }
   html[data-look="c"] .sp-rail button { animation: sp-rise 0.5s var(--sp-out) backwards; animation-delay: calc(var(--i, 0) * 34ms + 60ms); }
-  /* Once the row is in, light passes along it: each mark lifts in turn, a
-     stone's facets taking the light one after another, a band or a pearl
-     turning once. It is on the mark's own box, which a tap never restyles,
+  /* Once the row is in, light passes along it, done in about a second: each
+     mark lifts in turn, a stone tilting to the light, a band or a pearl
+     nodding to it. It is on the mark's own box, which a tap never restyles,
      so choosing a colour cannot play it again. */
-  html[data-look="c"] .sp-rail .gm { animation: gm-wink 0.52s var(--sp-out) calc(var(--i, 0) * 60ms + 560ms) 1 backwards, gm-light 0.6s linear calc(var(--i, 0) * 60ms + 560ms) 1; }
-  html[data-look="c"] .sp-rail .gm:is([data-kind="metal"], [data-kind="pearl"]) { animation: gm-roll 0.8s var(--sp-out) calc(var(--i, 0) * 60ms + 560ms) 1 backwards; }
+  html[data-look="c"] .sp-rail .gm { animation: gm-wink 0.4s var(--sp-out) calc(var(--i, 0) * 45ms + 480ms) 1 backwards, gm-light 0.36s linear calc(var(--i, 0) * 45ms + 480ms) 1; }
+  html[data-look="c"] .sp-rail .gm:is([data-kind="metal"], [data-kind="pearl"]) { animation: gm-nod 0.5s var(--sp-out) calc(var(--i, 0) * 45ms + 480ms) 1 backwards; }
   html[data-look="c"] .sp-tabbar { transition: transform 0.42s var(--sp-ease), background-color 0.4s ease; }
   html[data-look="c"] .sp-sticky { transition: transform 0.34s var(--sp-ease); }
   html[data-look="c"] .sp-head > * { animation: sp-rise 0.55s var(--sp-out) backwards; }
@@ -170,25 +208,49 @@ html[data-look="c"] .sp-dock__track { position: relative; height: 2px; margin: 0
    bar's own ground and never on the photograph behind it. */
 html[data-look="c"] .sp-dock { padding-top: 8px; }
 html[data-look="c"] .sp-dock__track > span { position: absolute; inset: 0; background: var(--lk-more-deep); transform-origin: left center; transform: scaleX(var(--p, 0)); }
-/* Each step is a stone on the line: pale until it is earned, then its
-   offer's colour (sage for buying more, blush for the gift). */
+/* Each step is a setting on the line. Until it is earned it is empty: a fine
+   line in its offer's colour (sage for buying more, a deep blush for the
+   gift) round the ground it stands on (--sp-ground), so the line behind does
+   not show through. Earned, its stone is set in it. Empty and set cannot be
+   taken for each other, whatever the colour. */
 html[data-look="c"] .sp-dock__track > i,
-html[data-look="c"] .nf-clean .rn-milestones__track > i { --g: #DDD5CC; position: absolute; top: -5px; width: 12px; height: 12px; margin-left: -6px; border: 0; transform: none; clip-path: var(--gm-cut); background: rgba(26, 22, 20, 0.42); background: color-mix(in srgb, var(--g) 54%, #1A1614); }
+html[data-look="c"] .nf-clean .rn-milestones__track > i { --g: var(--lk-more-deep); position: absolute; top: -6px; width: 14px; height: 14px; margin-left: -7px; border: 0; transform: none; clip-path: var(--gm-cut-fine); background: var(--g); }
 html[data-look="c"] .sp-dock__track > i::before,
-html[data-look="c"] .nf-clean .rn-milestones__track > i::before { content: ""; position: absolute; inset: 1px; clip-path: var(--gm-cut); background: var(--gm-fine), var(--g); }
+html[data-look="c"] .nf-clean .rn-milestones__track > i::before { content: ""; position: absolute; inset: 1px; clip-path: var(--gm-cut-fine-in); background: var(--sp-ground, #FBF3EC); }
+/* (The gift's line is its blush taken 30% toward ink, #D98C73 to #A06957, so
+   it holds on ivory as the sage does.) */
 html[data-look="c"] .sp-dock__track > i[data-gift],
-html[data-look="c"] .nf-clean .rn-milestones__track > i:last-of-type { --g: #F1D8CD; }
+html[data-look="c"] .nf-clean .rn-milestones__track > i:last-of-type { --g: #A06957; }
 /* (The edge is said again with each colour: look.css paints these steps a
    flat colour for the other looks, and would otherwise win here.) */
 html[data-look="c"] .sp-dock__track > i[data-reached],
 html[data-look="c"] .nf-clean .rn-milestones__track > i[data-reached] { --g: var(--lk-more-deep); background: rgba(26, 22, 20, 0.42); background: color-mix(in srgb, var(--g) 54%, #1A1614); }
 html[data-look="c"] .sp-dock__track > i[data-gift][data-reached],
 html[data-look="c"] .nf-clean .rn-milestones__track > i:last-of-type[data-reached] { --g: var(--lk-gift); background: rgba(26, 22, 20, 0.42); background: color-mix(in srgb, var(--g) 54%, #1A1614); }
-html[data-look="c"] .nf-clean .rn-milestones__track > i { top: -5.5px; }
+/* The stone, as gem.css cuts one at this size: its table over one row of
+   facets. */
+html[data-look="c"] .sp-dock__track > i[data-reached]::before,
+html[data-look="c"] .nf-clean .rn-milestones__track > i[data-reached]::before {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 60%) 50% 50% / 50% 50% no-repeat,
+    linear-gradient(var(--g), var(--g)) 50% 50% / 50% 50% no-repeat,
+    conic-gradient(from -45deg, rgba(255, 255, 255, 0.3) 0 25%, rgba(0, 0, 0, 0.1) 0 50%, rgba(0, 0, 0, 0.3) 0 75%, rgba(255, 255, 255, 0.12) 0),
+    var(--g);
+}
+/* The product page's line is two pixels, as the dock's is, so a step sits on
+   it to the pixel; its steps stand over the middle of their words. */
+html[data-look="c"] .nf-clean .rn-milestones__track { height: 2px; }
+html[data-look="c"] .nf-clean .rn-milestones__rungs { gap: 0; }
+html[data-look="c"] .nf-clean .rn-milestones__rungs li { padding-inline: 3px; }
+html[data-look="c"] .nf-clean .rn-panel[data-offer-ladder] { --sp-ground: var(--lk-more-wash); }
 html[data-look="c"] .sp-dock__row { display: flex; align-items: center; gap: 12px; }
 html[data-look="c"] .sp-dock__say { flex: 1 1 0; min-width: 0; }
-html[data-look="c"] .sp-dock__head { font: 500 13px/17px var(--nf-font-label); color: #1A1614; text-wrap: balance; }
+/* Two lines, always, each kept to its line: the bar keeps one height. */
+html[data-look="c"] .sp-dock__head { font: 500 13px/17px var(--nf-font-label); color: #1A1614; }
+html[data-look="c"] .sp-dock__head,
+html[data-look="c"] .sp-dock__head > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html[data-look="c"] .sp-dock__head > span { display: block; font-weight: 400; }
+html[data-look="c"] .sp-dock__head b[data-gift] { padding: 0 5px; background: var(--lk-gift-wash); font-weight: 500; }
 html[data-look="c"] .sp-dock__sub { margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/16px var(--nf-font-label); color: #625D59; font-variant-numeric: tabular-nums; }
 html[data-look="c"] .sp-dock__sub b { font-weight: 500; color: var(--lk-more-ink); }
 html[data-look="c"] .sp-dock__sub b[data-gift] { padding: 0 5px; background: var(--lk-gift-wash); color: #1A1614; }
@@ -207,6 +269,10 @@ html[data-look="c"] .sp-dock__open span { display: inline-flex; align-items: cen
 }
 
 /* ---------- the phone menu ---------- */
+/* The list ends by fading under the row at its foot, which needs no rule of
+   its own drawn a few pixels below the list's last one. */
+html[data-look="c"] #nav-menu nav[aria-label="Main navigation"] { padding-bottom: 28px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+html[data-look="c"] #nav-menu nav[aria-label="Main navigation"] + div { border-top-color: transparent !important; }
 @media (prefers-reduced-motion: no-preference) {
   html[data-look="c"] #nav-menu[aria-hidden="false"] nav > * { animation: sp-menu-in 0.5s var(--sp-out) backwards; }
   html[data-look="c"] #nav-menu[aria-hidden="false"] nav > *:nth-child(1) { animation-delay: 90ms; }
@@ -227,22 +293,28 @@ html[data-look="c"] .nf-clean .nc-segs { height: 3px; }
 /* The rating's stars are drawn, so every phone shows the same sharp star
    (the letter-star is a different shape from one phone's font to the next).
    A review's row says how many by its label. */
-html[data-look="c"] .nf-clean .nc-star { display: inline-block; width: 12px; height: 12px; font-size: 0; vertical-align: -1px; background: var(--nc-gold-line); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 .7 7.26 4.57h4.07L8.03 6.96l1.26 3.87L6 8.44l-3.29 2.39 1.26-3.87L.67 4.57h4.07z'/%3E%3C/svg%3E") 0 50% / 12px 12px repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 .7 7.26 4.57h4.07L8.03 6.96l1.26 3.87L6 8.44l-3.29 2.39 1.26-3.87L.67 4.57h4.07z'/%3E%3C/svg%3E") 0 50% / 12px 12px repeat-x; }
+html[data-look="c"] .nf-clean .nc-star { display: inline-block; width: 12px; height: 12px; font-size: 0; vertical-align: -1px; background: var(--nf-gold-deep, #B0843A); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 .7 7.26 4.57h4.07L8.03 6.96l1.26 3.87L6 8.44l-3.29 2.39 1.26-3.87L.67 4.57h4.07z'/%3E%3C/svg%3E") 0 50% / 12px 12px repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 .7 7.26 4.57h4.07L8.03 6.96l1.26 3.87L6 8.44l-3.29 2.39 1.26-3.87L.67 4.57h4.07z'/%3E%3C/svg%3E") 0 50% / 12px 12px repeat-x; }
 html[data-look="c"] .nf-clean .nc-star[aria-label^="2 "] { width: 24px; }
 html[data-look="c"] .nf-clean .nc-star[aria-label^="3 "] { width: 36px; }
 html[data-look="c"] .nf-clean .nc-star[aria-label^="4 "] { width: 48px; }
 html[data-look="c"] .nf-clean .nc-star[aria-label^="5 "] { width: 60px; }
 html[data-look="c"] .nf-clean .nc-segs > span[data-on] { background: var(--tn-deep); transform-origin: left center; }
-html[data-look="c"] .nf-clean .rn-tag::before { content: ""; width: 8px; height: 8px; clip-path: var(--gm-cut); background: var(--gm-fine), var(--tn-line); }
+html[data-look="c"] .nf-clean .rn-tag::before { content: ""; width: 8px; height: 8px; clip-path: var(--gm-cut-tiny); background: var(--gm-tiny), var(--tn-line); }
+/* (Its letters are spaced, and the space after the last one would push the
+   word left of centre: that much is taken off the right.) */
+html[data-look="c"] .nf-clean .rn-tag:not(.rn-tag--video) { padding-right: calc(9px - 0.18em); }
 html[data-look="c"] .nf-clean .rn-tag--video::before { content: none; }
 html[data-look="c"] .nf-clean .sp-chipmark { margin: -2px 9px 0 0; }
 /* The two offer panels are headed by their stone, not a plain square. */
 html[data-look="c"] .nf-clean .rn-panel[data-offer-ladder] .rn-panel__head .nc-label::before,
-html[data-look="c"] .nf-clean .rn-panel--bundle [data-bundle-label]::before { width: 9px; height: 9px; vertical-align: 0; clip-path: var(--gm-cut); background: var(--gm-fine), var(--lk-more-deep); }
+html[data-look="c"] .nf-clean .rn-panel--bundle [data-bundle-label]::before { width: 8px; height: 8px; vertical-align: 0; clip-path: var(--gm-cut-tiny); background: var(--gm-tiny), var(--lk-more-deep); }
 /* The choice made: the piece's colour as the ground, so the words on it are
    ink again (today's chosen chip is ivory words on ink). */
 html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] { border-color: var(--tn-deep); background: var(--tn-wash); color: var(--nc-ink); box-shadow: inset 0 0 0 1px var(--tn-deep); }
 html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] .nc-chip__note { color: var(--tn-deep); opacity: 1; }
+/* "Pre-order" under a colour is a quiet note, not a second label shouting in
+   capitals beside the choice. */
+html[data-look="c"] .nf-clean .nc-chip__note { font-weight: 400; letter-spacing: 0.02em; text-transform: none; }
 html[data-look="c"] .nf-clean .rn-bar { box-shadow: inset 0 2px 0 var(--tn-line); }
 html[data-look="c"] .nf-clean .rn-frame { position: relative; overflow: hidden; }
 html[data-look="c"] [data-sp-photo] { view-transition-name: sp-piece; }
@@ -256,9 +328,9 @@ html[data-look="c"] [data-sp-photo] { view-transition-name: sp-piece; }
   html[data-look="c"] .nf-clean .nc-segs > span[data-on] { animation: sp-draw 0.4s var(--sp-ease) both; }
   html[data-look="c"] .nf-clean .nc-chip { transition: border-color 0.25s ease, background-color 0.35s ease, transform 0.18s var(--sp-out); }
   html[data-look="c"] .nf-clean .nc-chip:active { transform: scale(0.96); }
-  html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] .gm[data-kind="stone"] > i { animation: gm-pop 0.5s var(--sp-spring), gm-facets 0.6s linear 0.04s; }
-  html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] .gm[data-kind="stone"] > i::after { animation: gm-flash 0.6s ease-out 0.04s; }
-  html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] .gm:is([data-kind="metal"], [data-kind="pearl"]) > i { animation: gm-turn 0.7s var(--sp-out); }
+  html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] .gm[data-kind="stone"] > i { animation: gm-pop 0.38s var(--sp-spring), gm-facets 0.36s linear 0.04s; }
+  html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] .gm[data-kind="stone"] > i::after { animation: gm-flash 0.36s ease-out 0.04s; }
+  html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] .gm:is([data-kind="metal"], [data-kind="pearl"]) > i { animation: gm-settle 0.42s var(--sp-out); }
   html[data-look="c"] .nf-clean .nc-btn { transition: transform 0.18s var(--sp-out), opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
   html[data-look="c"] .nf-clean .nc-btn:active:not(:disabled) { transform: scale(0.975); }
   /* The first photograph catches the light once, as the page opens. */

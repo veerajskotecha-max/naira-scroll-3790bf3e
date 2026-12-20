@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { JewelPiece } from "@/data/jewellery";
-import { TONES, TONE_ORDER, isToneKey, toneCounts, toneKeyOf, toneKeys, toneOf, toneOfValue, toneVars, valueForTone } from "./tone";
+import { TONES, TONE_ORDER, isToneKey, markFill, toneCounts, toneKeyOf, toneKeys, toneOf, toneOfValue, toneVars, valueForTone } from "./tone";
 
 /* PREVIEW ONLY (look "c", lib/look.ts): the colour a piece is, read from what
    the shop says about it and never from a photograph. */
@@ -60,6 +60,18 @@ describe("a colour's words and grounds can be read", () => {
 
   it("names colours, never gemstones: the stones are cubic zirconia", () => {
     for (const tone of Object.values(TONES)) expect(tone.label).not.toMatch(/emerald|ruby|sapphire|amethyst|diamond|onyx|garnet/i);
+  });
+
+  it("draws a metal, a pearl and a clear stone in the look's one colour, a coloured stone in its listing's shade", () => {
+    expect(markFill("Gold")).toBe(TONES.gold.fill);
+    expect(markFill("18K Gold Finish")).toBe(TONES.gold.fill);
+    expect(markFill("Silver")).toBe(TONES.silver.fill);
+    expect(markFill("Rose Gold")).toBe(TONES.rose.fill);
+    expect(markFill("Crystal")).toBe(TONES.clear.fill);
+    expect(markFill("Emerald")).toBe("#1f7a4d");
+    expect(markFill("Light Amethyst")).toBe("#b9a0d6");
+    expect(markFill("Noir")).toBe(TONES.black.fill);
+    expect(markFill("Something else")).toBe(TONES.gold.fill);
   });
 
   it("hands a colour to the stylesheet as five custom properties", () => {

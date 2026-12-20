@@ -47,7 +47,7 @@ import { completeTheLook, isSetRow, moreLikeThis } from "@/lib/pairings";
 import { buyableValues, cartLineFor, choiceNeeded, choices, choose, findVariant, oneTapVariant, sizeOption, variantLabel } from "@/lib/variants";
 import { colourFromParam, colourOfVariant, colourOption, openingChoice, variantChoice, variantPhoto } from "@/lib/colourCards";
 import { useLook } from "@/lib/look";
-import { materialOf, toneOf, toneOfValue, toneVars } from "@/lib/tone";
+import { markFill, materialOf, toneOf, toneOfValue, toneVars } from "@/lib/tone";
 import Gem from "@/components/look/Gem";
 import { cardPhotoFor, cardPhotoIn } from "@/lib/showMotion";
 import { swatchOf } from "@/lib/swatch";
@@ -1237,7 +1237,7 @@ const JewelDetailNext = () => {
                             className="nc-chip"
                           >
                             <span>
-                              {swatch && (look === "c" ? <Gem kind={materialOf(toneOfValue(value))} fill={swatch} size={13} className="sp-chipmark" /> : <span aria-hidden="true" className="nc-swatch" style={{ background: swatch }} />)}
+                              {swatch && (look === "c" ? <Gem kind={materialOf(toneOfValue(value))} fill={markFill(value)} size={14} className="sp-chipmark" /> : <span aria-hidden="true" className="nc-swatch" style={{ background: swatch }} />)}
                               {value}
                             </span>
                             {!buyable[value] && <span className="nc-chip__note">Pre-order</span>}

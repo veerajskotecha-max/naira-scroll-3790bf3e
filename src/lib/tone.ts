@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { JewelPiece } from "@/data/jewellery";
 import { colourOption } from "@/lib/colourCards";
+import { swatchOf } from "@/lib/swatch";
 
 /*
   PREVIEW ONLY (look "c", lib/look.ts). The colour a piece is, so the page
@@ -103,6 +104,17 @@ const read = (words: Array<[RegExp, ToneKey]>, text: string): ToneKey | null => 
 
 /** The colour one value of a colour option names: "Silver", "Royal Blue", "Ruby". */
 export const toneOfValue = (value: string): ToneKey | null => read(METAL_WORDS, value) ?? read(STONE_WORDS, value);
+
+/** The colour a mark is drawn in (look/Gem) for a listing's colour word. A
+    metal, a pearl or a clear stone is drawn in the look's one colour for it,
+    so a gold mark is the same gold in the colour row, on a card and on a
+    piece's page. A coloured stone keeps its listing's own shade (lib/swatch:
+    a light amethyst is not an amethyst). */
+export const markFill = (value: string): string => {
+  const key = toneOfValue(value);
+  if (key && (materialOf(key) !== "stone" || key === "clear")) return TONES[key].fill;
+  return swatchOf(value) ?? (key ? TONES[key].fill : TONES.gold.fill);
+};
 
 /* A metal named at the end of a name ("Crystal Filament Bracelet — Rose Tone"),
    or as the piece's own word ("Woven Gold Hoops"). */

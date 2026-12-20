@@ -15,7 +15,8 @@ type Props = {
   kind: ToneMaterial | "all";
   /** The colour; left out for "all". */
   fill?: string;
-  /** Its size in px (20). Under 16 it is cut with one row of facets. */
+  /** Its size in px: 20 (the colour row), 14 (cards, chips: one row of
+      facets) or 8 (a tag, a label: no facets). */
   size?: number;
   /** The choice made: a fine bezel is drawn round it. */
   on?: boolean;
@@ -28,7 +29,8 @@ const Gem = ({ kind, fill, size = 20, on = false, className = "", style }: Props
     aria-hidden="true"
     className={`gm ${className}`.trim()}
     data-kind={kind}
-    data-fine={size < 16 ? "" : undefined}
+    data-fine={size < 16 && size > 10 ? "" : undefined}
+    data-tiny={size <= 10 ? "" : undefined}
     data-on={on ? "" : undefined}
     style={{ ...(fill ? { ["--g" as string]: fill } : null), ...(size !== 20 ? { ["--gs" as string]: `${size}px` } : null), ...style }}
   >

@@ -13,6 +13,7 @@ const ONLY = (process.argv[3] || '').split(',').filter(Boolean);
 fs.mkdirSync(OUT, { recursive: true });
 const W = 390, H = 844, DPR = 3;
 const measures = {};
+const facts = {};
 const errorsAll = {};
 
 // A crop of one element (CSS px box + pad), then blown up so one CSS px is
@@ -111,6 +112,13 @@ const MEASURE = () => {
   await open('shop-top', '/jewellery?look=c', async (page) => {
     await shot(page, '01-shop-top');
     await measure(page, 'shop-top');
+    facts['first-screen'] = await page.evaluate(() => {
+      const r = (sel) => { const el = document.querySelector(sel); if (!el) return null; const b = el.getBoundingClientRect(); return { top: +b.top.toFixed(1), bottom: +b.bottom.toFixed(1), left: +b.left.toFixed(1), right: +b.right.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1) }; };
+      const rail = [...document.querySelectorAll('.sp-rail button')].map((b) => { const q = b.getBoundingClientRect(); return [+(q.left).toFixed(1), +(q.width).toFixed(1)]; });
+      const tabs = [...document.querySelectorAll('.sp-tabs button')].map((b) => { const q = b.getBoundingClientRect(); const pre = getComputedStyle(b, '::before'); return [b.textContent.trim().slice(0, 14), +(q.width).toFixed(1), pre.content !== 'none' ? pre.width : '']; });
+      const plates = [...document.querySelectorAll('.sp-card span.pointer-events-none')].map((el) => el.textContent.trim());
+      return { header: r('header'), sticky: r('.sp-sticky'), offerkey: r('.lk-offerkey'), h1: r('.sp-head h1'), firstPhoto: r('.sp-card .sp-photo'), filter: r('.sp-sticky ~ div'), rail: r('.sp-rail'), railButtons: rail, tabs, plates, railW: getComputedStyle(document.querySelector('.sp-rail button')).width };
+    });
     await crop(page, 'z-header', await boxOf(page, 'header'), 0, 2);
     await crop(page, 'z-strip', await boxOf(page, '[data-announcement]'), 0, 3);
     await crop(page, 'z-rail', await boxOf(page, '.sp-rail'), 4, 2);
@@ -138,6 +146,7 @@ const MEASURE = () => {
   // 2. Shop All, further down: cards with gems, swipe marks, the sticky row.
   await open('shop-grid', '/jewellery?look=c', async (page) => {
     for (const y of [500, 1000, 1500, 2000, 1900]) await scrollTo(page, y);
+    facts['sticky-scrolled'] = await page.evaluate(() => { const h = document.querySelector('header').getBoundingClientRect(); const s = document.querySelector('.sp-sticky').getBoundingClientRect(); return { headerBottom: h.bottom, stickyTop: s.top, away: document.querySelector('.sp-sticky').hasAttribute('data-away') }; });
     await shot(page, '03-shop-grid');
     await measure(page, 'shop-grid');
     const gems = page.locator('.sp-card:has(.sp-gem)').first();
@@ -152,6 +161,21 @@ const MEASURE = () => {
       await settle(page, 1200);
       await crop(page, 'z-card-gemrow-second', await row.boundingBox(), 2, 6);
     }
+    // Every card in the shop: does any colour row run past its card?
+    for (let i = 0; i < 30; i += 1) {
+      const more = page.locator('button:has-text("SHOW MORE")').first();
+      if (!(await more.count())) break;
+      await more.scrollIntoViewIfNeeded();
+      await more.tap();
+      await settle(page, 350);
+    }
+    facts['colour-rows'] = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll('.sp-card')];
+      const rows = cards.map((card) => { const row = card.querySelector('[role="group"]'); if (!row) return null; const c = card.getBoundingClientRect(); const kids = [...row.children].map((k) => k.getBoundingClientRect().right); const word = row.querySelector('.sp-gemname'); return { name: (card.querySelector('h3') || {}).textContent, marks: row.querySelectorAll('.sp-gem').length, more: (row.querySelector('a') || {}).textContent || '', word: word ? word.textContent : '', cut: word ? word.scrollWidth > word.clientWidth + 0.5 : false, over: +(Math.max(...kids) - c.right).toFixed(1), firstMarkLeft: +(row.querySelector('.gm').getBoundingClientRect().left - c.left).toFixed(1) }; }).filter(Boolean);
+      const by = {}; for (const r of rows) by[r.marks + (r.more ? r.more : '')] = (by[r.marks + (r.more ? r.more : '')] || 0) + 1;
+      const words = {}; for (const r of rows) words[r.word] = (words[r.word] || 0) + 1;
+      return { cards: cards.length, withColours: rows.length, by, words, overflowing: rows.filter((r) => r.over > 0.5), cutWords: rows.filter((r) => r.cut).map((r) => r.name + ': ' + r.word), firstMarkLeft: [...new Set(rows.map((r) => r.firstMarkLeft))], withMore: rows.filter((r) => r.more).map((r) => r.name + ' ' + r.more) };
+    });
     const lined = page.locator('.sp-card:has(.sp-line[data-parts])').first();
     if (await lined.count()) {
       await lined.scrollIntoViewIfNeeded();
@@ -174,6 +198,7 @@ const MEASURE = () => {
       await crop(page, `z-dock-track-${i + 1}`, await boxOf(page, '.sp-dock__track'), 8, 4);
     }
     await measure(page, 'shop-dock');
+    facts['dock'] = await page.evaluate(() => { const d = document.querySelector('.sp-dock'); const t = d.querySelector('.sp-dock__track'); return { h: d.getBoundingClientRect().height, head: d.querySelector('.sp-dock__head').innerText, sub: d.querySelector('.sp-dock__sub').innerText, p: t.style.getPropertyValue('--p'), stops: [...t.querySelectorAll('i')].map((i) => { const q = i.getBoundingClientRect(); return [+(q.left).toFixed(2), +(q.top).toFixed(2), +(q.width).toFixed(2), i.hasAttribute('data-reached')]; }), track: (() => { const q = t.getBoundingClientRect(); return [q.top, q.height]; })() }; });
     await crop(page, 'z-dock-button', await boxOf(page, '.sp-dock__open'), 6, 6);
     await crop(page, 'z-header-bag-count', await boxOf(page, 'header'), 0, 3);
     await crop(page, 'z-card-added', await boxOf(page, '.sp-card', 2), 2, 2);
@@ -211,6 +236,7 @@ const MEASURE = () => {
     await shot(page, '09-pdp-offers');
     await measure(page, 'pdp-offers');
     await crop(page, 'z-pdp-milestones', await boxOf(page, '.rn-milestones'), 6, 3);
+    facts['pdp-steps'] = await page.evaluate(() => { const t = document.querySelector('.rn-milestones__track'); if (!t) return null; const q = t.getBoundingClientRect(); return { track: [q.top, q.height], stops: [...t.querySelectorAll('i')].map((i) => { const b = i.getBoundingClientRect(); return [+(b.left + b.width / 2).toFixed(2), +(b.top).toFixed(2), +(b.width).toFixed(2)]; }), rungs: [...document.querySelectorAll('.rn-milestones__rungs li')].map((li) => { const b = li.getBoundingClientRect(); return +(b.left + b.width / 2).toFixed(2); }) }; });
     await scrollTo(page, 1500);
     await shot(page, '10-pdp-lower');
     await scrollTo(page, 2300);
@@ -226,7 +252,7 @@ const MEASURE = () => {
   });
 
   // 7. A category page, and the narrowest phone.
-  await open('rings', '/jewellery/rings?look=c', async (page) => { await shot(page, '13-rings-top'); await measure(page, 'rings'); });
+  await open('rings', '/jewellery/collections/rings?look=c', async (page) => { await shot(page, '13-rings-top'); await measure(page, 'rings'); });
   await open('shop-360', '/jewellery?look=c', async (page) => { await shot(page, '14-shop-360'); await measure(page, 'shop-360'); await crop(page, 'z-rail-360', await boxOf(page, '.sp-rail'), 4, 2); }, { w: 360, h: 760 });
 
   // 8. What moves: the bezel on the bag as a piece lands, the points of light
@@ -262,6 +288,7 @@ const MEASURE = () => {
   const keep = (file, fresh) => { let old = {}; try { old = JSON.parse(fs.readFileSync(path.join(OUT, file), 'utf8')); } catch {} fs.writeFileSync(path.join(OUT, file), JSON.stringify({ ...old, ...fresh }, null, 1)); };
   keep('measures.json', measures);
   keep('errors.json', errorsAll);
+  keep('facts.json', facts);
   await b.close();
   console.log('written to', OUT);
 })();

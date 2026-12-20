@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../look/src/components/look/gem.css">
+<style>
+:root { --ivory:#FBF3EC; --ink:#1A1614; --nf-font-label: "Jost", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--ivory); font: 400 12px/16px var(--nf-font-label); color: var(--ink); width: 390px; }
+h2 { font: 500 11px/16px var(--nf-font-label); margin: 22px 16px 8px; letter-spacing: .12em; text-transform: uppercase; color:#625D59; }
+.pad { padding: 0 16px; }
+/* a mock of the rail */
+.rail { display:flex; gap: 2px; padding: 0 12px; overflow: hidden; }
+.rail button { all: unset; flex:none; display:flex; flex-direction:column; align-items:center; gap: 10px; min-width: 52px; min-height: 64px; padding: 12px 5px 0; font: 400 12px/14px var(--nf-font-label); color: rgba(26,22,20,.74); text-align:center; }
+.rail button[aria-pressed="true"] { color:#1A1614; font-weight: 500; }
+.rail small { display:block; font: 400 11px/13px var(--nf-font-label); color:#625D59; font-variant-numeric: tabular-nums; margin-top: 1px; }
+.old i { display:block; width:16px; height:16px; transform: rotate(45deg); background-color: var(--g); background-image: linear-gradient(135deg, rgba(255,255,255,.5) 0 50%, rgba(255,255,255,0) 50%), linear-gradient(45deg, rgba(0,0,0,.14) 0 50%, rgba(0,0,0,0) 50%); box-shadow: 0 0 0 1px rgba(26,22,20,.2); }
+.old button[aria-pressed="true"] i { box-shadow: 0 0 0 2px #FBF3EC, 0 0 0 3.5px #1A1614; transform: rotate(45deg) scale(1.22); }
+.old i[data-all] { background-image: conic-gradient(from 45deg, #C99A4C 0 25%, #1F7A4D 0 50%, #9B1B30 0 75%, #BFC5CC 0); }
+.row { display:flex; gap: 16px; align-items:center; padding: 6px 16px; flex-wrap: wrap; }
+.big { gap: 14px; }
+.big .gm { --gs: 76px; --gm-gap: 12px; }
+.cap { width: 76px; text-align:center; font-size: 11px; color:#625D59; margin-top: 8px; }
+.cell { display:flex; flex-direction:column; align-items:center; }
+.card .gm { --gs: 14px; }
+.chip .gm { --gs: 12px; }
+.tiny .gm { --gs: 10px; }
+.dark { background:#1A1614; }
+.photo { background: linear-gradient(135deg,#d9c3ae,#b89b83); }
+.wash { background:#E7EEEA; }
+.gold .gm::after { filter: none; }
+.gm.goldbezel[data-kind="stone"]::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23B0843A'%3E%3Cpath d='M7.75.5h12.5l7.25 7.25v12.5l-7.25 7.25H7.75L.5 20.25V7.75z'/%3E%3C/svg%3E"); }
+</style></head><body>
+<script>
+const T = { gold:['Gold','#C99A4C',179,'metal'], silver:['Silver','#BFC5CC',41,'metal'], rose:['Rose gold','#D9A28E',2,'metal'], pearl:['Pearl','#EADFCF',19,'pearl'], green:['Green','#1F7A4D',15,'stone'], red:['Red','#9B1B30',10,'stone'], pink:['Pink','#E79DB0',8,'stone'], violet:['Violet','#7B4FA0',12,'stone'], blue:['Blue','#2D4F9E',6,'stone'], aqua:['Aqua','#7FC8D6',2,'stone'], black:['Black','#26211F',4,'stone'], clear:['Clear','#eef3f6',0,'stone'] };
+const q = new URLSearchParams(location.search);
+const on = q.get('on') || 'green';
+const gm = (k, extra='') => k === 'all' ? `<span class="gm" data-kind="all" ${extra}><i></i></span>` : `<span class="gm" data-kind="${T[k][3]}" style="--g:${T[k][1]}" ${extra}><i></i></span>`;
+const railOrder = ['gold','silver','pearl','green','red','pink','violet','blue','black'];
+const btn = (k, pressed, old) => {
+  const mark = old ? (k === 'all' ? '<i data-all></i>' : `<i style="--g:${T[k][1]}"></i>`) : gm(k, pressed ? 'data-on' : '');
+  const label = k === 'all' ? '<span>All</span>' : `<span>${T[k][0]}<small>${T[k][2]}</small></span>`;
+  return `<button aria-pressed="${pressed}">${mark}${label}</button>`;
+};
+let h = '';
+h += '<h2>Before</h2><div class="rail old">' + btn('all', on==='all', true) + railOrder.slice(0,6).map(k => btn(k, k===on, true)).join('') + '</div>';
+h += '<h2>After</h2><div class="rail" id="rail">' + btn('all', on==='all') + railOrder.slice(0,6).map(k => btn(k, k===on)).join('') + '</div>';
+h += '<div class="rail">' + railOrder.slice(6).concat(['rose','aqua','clear']).map(k => btn(k, false)).join('') + '</div>';
+h += '<h2>Chosen, each kind</h2><div class="row" style="gap:26px;padding-block:12px">' + ['all','gold','pearl','red','black','clear'].map(k => gm(k,'data-on')).join('') + `<span class="gm goldbezel" data-kind="stone" data-on style="--g:#1F7A4D"><i></i></span>` + '</div>';
+h += '<h2>On a card · 14px</h2><div class="row card" style="gap:22px;padding-block:10px">' + ['red','green','violet','clear'].map((k,i) => gm(k, 'data-fine' + (i===0?' data-on':''))).join('') + '<span style="width:20px"></span>' + ['gold','silver','rose'].map((k,i) => gm(k, 'data-fine' + (i===1?' data-on':''))).join('') + gm('pearl','data-fine') + '</div>';
+h += '<h2>Chip 12px · tiny 10px</h2><div class="row chip">' + ['red','green','violet','clear','gold','silver','pearl'].map(k => gm(k,'data-fine')).join('') + '</div><div class="row tiny">' + ['red','green','violet','clear','gold','silver','pearl'].map(k => gm(k,'data-fine')).join('') + '</div>';
+h += '<h2>Offer codes · sage and blush</h2><div class="row tiny" style="gap:10px">' + `<span class="gm" data-kind="stone" data-fine style="--g:#99B4AF"><i></i></span><span>Buy 2, extra 10% off</span><span class="gm" data-kind="stone" data-fine style="--g:#FFBDA8;margin-left:10px"><i></i></span><span>Free chain on ₹4,000+</span>` + '</div>';
+h += '<div class="row tiny wash" style="gap:10px;padding-block:10px">' + `<span class="gm" data-kind="stone" data-fine style="--g:#5F8279"><i></i></span><span class="gm" data-kind="stone" data-fine style="--g:#FFBDA8"><i></i></span><span class="gm" data-kind="stone" data-fine style="--g:#99B4AF"><i></i></span>` + '</div>';
+h += '<h2>Up close</h2><div class="row big">' + ['green','red','violet','blue'].map(k => `<div class="cell">${gm(k)}<div class="cap">${T[k][0]}</div></div>`).join('') + '</div>';
+h += '<div class="row big">' + ['gold','silver','pearl','all'].map(k => `<div class="cell">${gm(k)}<div class="cap">${k==='all'?'All':T[k][0]}</div></div>`).join('') + '</div>';
+h += '<div class="row big">' + ['pink','aqua','black','clear'].map(k => `<div class="cell">${gm(k)}<div class="cap">${T[k][0]}</div></div>`).join('') + '</div>';
+h += '<h2>On other grounds</h2><div class="row photo" style="padding-block:12px">' + ['gold','silver','pearl','green','red','clear','black','all'].map(k => gm(k)).join('') + '</div>';
+document.body.insertAdjacentHTML('beforeend', h);
+</script>
+</body></html>

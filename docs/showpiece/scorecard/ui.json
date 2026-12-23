@@ -1,0 +1,178 @@
+{
+ "craft": "ui",
+ "scores": {
+  "P": {
+   "overall": 7.1,
+   "criteria": {
+    "layout_and_spacing": 7.3,
+    "type_system": 7.4,
+    "buttons_and_controls": 7.5,
+    "states_and_motion": 7.2,
+    "icons_and_small_parts": 7.2,
+    "colour_and_contrast": 7.0,
+    "component_consistency": 6.5
+   },
+   "pages": {
+    "home": 5.2,
+    "shop_all": 7.6,
+    "product": 7.6,
+    "bag": 7.2,
+    "menu": 6.9
+   }
+  },
+  "Q": {
+   "overall": 5.0,
+   "criteria": {
+    "layout_and_spacing": 4.8,
+    "type_system": 4.2,
+    "buttons_and_controls": 5.2,
+    "states_and_motion": 5.2,
+    "icons_and_small_parts": 4.8,
+    "colour_and_contrast": 4.5,
+    "component_consistency": 4.2
+   },
+   "pages": {
+    "home": 4.9,
+    "shop_all": 4.3,
+    "product": 6.3,
+    "bag": 6.2,
+    "menu": 5.3
+   }
+  },
+  "R": {
+   "overall": 7.6,
+   "criteria": {
+    "layout_and_spacing": 7.3,
+    "type_system": 7.4,
+    "buttons_and_controls": 7.5,
+    "states_and_motion": 7.7,
+    "icons_and_small_parts": 7.4,
+    "colour_and_contrast": 8.0,
+    "component_consistency": 7.2
+   },
+   "pages": {
+    "home": 5.2,
+    "shop_all": 8.0,
+    "product": 8.1,
+    "bag": 7.2,
+    "menu": 6.9
+   }
+  }
+ },
+ "one_line": {
+  "P": "The same strong layout, type and buttons as R, but Shop All and the product page are pure white while home, Rings, bag and menu are ivory, so the shop changes ground as the shopper walks through it.",
+  "Q": "Single parts are sound, above all on the product page, but three typefaces on one screen, faint small capitals, boxed chips and a black bar under every card make it look like a shop theme nobody pulled together.",
+  "R": "One ivory ground, two typefaces, real stone swatches and a choice marked in the stone's own colour: the most complete system of the three, held back by the old home page and some loose small parts."
+ },
+ "best": {
+  "P": [
+   "Shop All first screen: title, offer line, colour squares and tabs take 362 px, then four large edge-to-edge photos, so the shopper sees jewellery at once and no boxes in the way",
+   "Clear order of buttons on the product page: outlined 'Buy now', filled 'Add to bag · ₹1,199', and further down a pinned bar that repeats price, stone swatch and stone name",
+   "Black 2 px frame on the chosen stone or ring size: clear at a glance and never mistaken for the black Add to bag button",
+   "The white '+ ADD', heart and 'BESTSELLER' plates have a crisper edge on the photos than R's see-through plates and read as buttons at once"
+  ],
+  "Q": [
+   "The product page has a sound order, and its buy buttons start at 887 px against 969 px in P and R",
+   "Full 44 px high Add button on the cards and fewer small targets on the grid screen than P and R (7 against 14)",
+   "The bag writes out 'Cash on delivery' and gives its one suggestion a readable size with a clear 'ADD' button"
+  ],
+  "R": [
+   "The chosen stone carries its colour through the product page: emerald frame and pale green fill on the chip, a soft green behind the name, a green line on the pinned bar (slate for the silver ring), so the shopper always sees which piece is about to be bought",
+   "On the phone one ivory ground (#FCF3EC) on Shop All, Rings, product, bag and menu, with sage for savings, blush for the gift and gold for metal, and no faint text on Shop All or the product page",
+   "The four-stone 'All' tile with its name below stands in line with the other colour squares; P's 'All' does not",
+   "After Add, the '✓ ADDED' plate is at full strength from its first frame, in the tone of the metal, and the shopper stays in the grid"
+  ]
+ },
+ "worst": {
+  "P": [
+   "Ground: Shop All and the product page are pure white, home, Rings, bag and menu ivory; an ivory bag slides over a white page, and the card plates are white on Shop All but ivory on Rings",
+   "Home (the same page in P and R): four typefaces, 9 px pale labels, wide-spaced 'ENQUIRE' and gold 'VIEW ALL →' buttons that the rest of the shop does not use",
+   "The '✓ ADDED' plate is still grey at 750 and 1100 ms and black only in the 1700 ms frame, so the confirmation first looks switched off",
+   "The 'All' box has its word inside and a gap below, where every other colour square has a name and a count",
+   "The empty 20 px squares of the savings steps look like unticked checkboxes, on the same page as the real 22 px checkboxes of 'Complete the set'"
+  ],
+  "Q": [
+   "Page title and piece names in a plain interface typeface, labels in Jost, one line in Cormorant, display capitals in the menu; the same piece changes typeface between the card and the product page",
+   "734 px before the first full product photo: Most loved strip, two rows of boxed chips, delivery line, boxed 'FILTER' and boxed 'Featured'",
+   "The cards fight the jewellery: '40% OFF' twice, a heart in a hairline box over the pearls and the butterfly wing, a muddy shadow behind the category label, a black bar 4 px narrower than the photo on each side",
+   "Contrast: white on sage at 2.0 to 1 in the top strip, pale gold small capitals, 21 faint pieces of text on one grid screen",
+   "'ADD TO CART' on cards but 'ADD TO BAG' on the product page, and the chosen stone is the same solid black as the buy button",
+   "The see-through header lets the piece name and a grey smudge of a button show through, and Shop All jumps while loading (0.22, over 0.1 is poor)"
+  ],
+  "R": [
+   "Home (the same page in P and R): 'The' in an interface typeface beside 'edit.' in Cormorant, 9 px pale labels, a wide-spaced 'ENQUIRE' button; it does not belong to the shop around it",
+   "The empty 20 px squares of the savings steps look like unticked checkboxes; in the strip after adding, three of them have no label at all",
+   "The see-through ivory plates nearly lose their edge on pale photos, for example '+ ADD' on the Torsade Pearl Cuff",
+   "Capitals and sentence case are mixed for the same kind of button: '+ ADD', '✓ ADDED', 'VIEW BAG' against 'Add to bag', 'Add', 'Checkout'",
+   "The pinned bar has a grey line lying on the green one, and on the first screen it cuts the tick list after 'Anti-tarnish' and 'Skin-friendly'"
+  ]
+ },
+ "order": "R > P > Q. R and P share the same layout, type and buttons; R is ahead by its one ivory ground, the choice marked in the stone's colour and the cleaner 'All' and Added parts, which is worth about half a point. Q is about two points behind P because its type, contrast and card parts do not form one system, although its product page is decent.",
+ "to_reach_10": [
+  {
+   "applies_to": "P, Q and R",
+   "where": "Home page",
+   "problem": "Four typefaces in two screens, 9 px pale labels, an outlined '06' running through the headline, two text strips, and buttons ('ENQUIRE', 'VIEW ALL →') used nowhere else. A shopper who taps the logo lands in what looks like another shop.",
+   "fix": "Rebuild it from the Shop All and product parts: Cormorant titles, Jost labels of 11 px or more, the same filled and outlined buttons, the same edge-to-edge jewellery cards. Take out the '06' and one of the text strips.",
+   "gain": 0.5
+  },
+  {
+   "applies_to": "P",
+   "where": "Shop All and product page",
+   "problem": "Pure white ground between ivory pages, with an ivory bag sliding over it, so the warmth of the brand is missing where the shopper chooses and buys; also a hollow 'All' box and an Added plate that starts grey.",
+   "fix": "Use the ivory of the other pages (#FCF3EC), the frame in the stone's colour, the four-stone 'All' tile, and an Added plate at full strength from its first frame, all as in R. Keep the plates opaque.",
+   "gain": 0.5
+  },
+  {
+   "applies_to": "P and R",
+   "where": "Savings steps: product page, bag, strip after adding",
+   "problem": "Outlined 20 px squares read as unticked checkboxes, and the part is drawn three ways: a framed stone swatch with a name, a bare gold square without a name, three empty squares without names.",
+   "fix": "One drawing everywhere: a filled mark for what is reached, small ticks on the line for what is ahead, a label under each stop, also in the strip. Keep outlined squares for real checkboxes only.",
+   "gain": 0.3
+  },
+  {
+   "applies_to": "P and R",
+   "where": "Product page: first screen and stone choice",
+   "problem": "The pinned bar cuts the tick list in half; four stones break into three and one, with most of the second row empty; the gems do not line up from row to row; the stone called 'Clear' on the card is 'Crystal' here.",
+   "fix": "Make the photo about 30 px less tall so the first screen ends on a whole row, set the stones two by two or four across with the gem at a fixed left position, and use one name per stone in the whole shop. In R drop the grey line above the green one.",
+   "gain": 0.3
+  },
+  {
+   "applies_to": "P and R",
+   "where": "Bag with one piece",
+   "problem": "About 250 px of empty ground in the middle while the suggestion is squeezed into a card about 62 px high with three lines and a tiny photo; the free chain has two progress lines (steps and gift band); 'Your bag' is in Jost while the page titles of the shop are in Cormorant.",
+   "fix": "Move the suggestions up into the empty part with larger photos, keep one progress line for the chain, set the title in Cormorant, and write 'Cash on delivery' instead of 'COD'.",
+   "gain": 0.3
+  },
+  {
+   "applies_to": "P and R",
+   "where": "The moments after a tap on Shop All and on 'Add to bag'",
+   "problem": "After 'Earrings' the first row lies about a third under the tabs: hoops cut, hearts hidden. After Add the count turns to 1 while the flying photo is still over the logo. In the bag the gold square swells to about one and a half times its size, and the 'Adding to your bag…' line pushes the stepper and the gift band down and lets them jump back.",
+   "fix": "Stop the scroll with the first photos whole under the tabs; change the count when the photo lands; let the square grow by a tenth at most; show the adding text in the place of the old price so nothing moves.",
+   "gain": 0.3
+  },
+  {
+   "applies_to": "P and R",
+   "where": "Small parts that change from page to page",
+   "problem": "Left edges: header icons at about 23 px, Shop All at 12, product and bag at 16, Rings title at 16 but its card text at 12. Tabs: another order, another first word and another underline on Rings than on Shop All. Menu: sub-items set in by only 4 px, the heart at the foot 10 px further in than the words. Capitals and sentence case mixed on buttons.",
+   "fix": "One 16 px margin, one tab row, menu sub-items flush or set in by 16 px, sentence case on all buttons. In R make the card plates opaque ivory. On the computer remove the small '00' marker that floats over the fourth photo.",
+   "gain": 0.2
+  },
+  {
+   "applies_to": "Q",
+   "where": "Shop All, cards and header (only if Q is kept)",
+   "problem": "Names in an interface typeface, faint capitals from 8.5 px, boxed chips in two rows, the discount twice, a black bar on every card, 'cart' beside 'bag', a see-through header.",
+   "fix": "Two typefaces, text of 11 px or more at full contrast, one row of text tabs, one discount per card, a small Add plate on the photo, 'bag' everywhere, a solid header, and a frame instead of solid black for the chosen stone.",
+   "gain": 1.8
+  }
+ ],
+ "could_not_judge": [
+  "How smooth the movement is and how a button looks while it is pressed: the stills show moments only",
+  "Keyboard focus, hover, error, sold-out and empty-bag states: not pictured",
+  "The open Filter panel, search, checkout and the reviews lower on the product page: not pictured",
+  "The grid and the colour squares with a colour filter switched on",
+  "How R's coloured choice looks for a pale stone such as Crystal: only emerald, gold and the silver ring are pictured",
+  "Whether the greyer ivory in the computer picture of Shop All in R and Q (about #EEE7E1, against #FCF3EC on the product page) is meant, or the picture was taken during a fade",
+  "How the thin lines and see-through plates look on a real phone in daylight"
+ ]
+}

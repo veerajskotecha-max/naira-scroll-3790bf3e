@@ -1,0 +1,58 @@
+{
+ "craft": "ui",
+ "S": {
+  "overall": 7.3,
+  "criteria": {
+   "layout_and_spacing": 7.3,
+   "type_system": 7.4,
+   "buttons_and_controls": 7.5,
+   "states_and_motion": 7.6,
+   "icons_and_small_parts": 7.2,
+   "colour_and_contrast": 7.3,
+   "component_consistency": 6.4
+  },
+  "pages": {
+   "home": 5.2,
+   "shop_all": 7.7,
+   "product": 7.8,
+   "bag": 7.2,
+   "menu": 6.9
+  }
+ },
+ "one_line": "P with the stone's colour on the product page: a clearer choice and some colour where the shopper buys, but still on a white ground that the ivory pages and the bag do not share.",
+ "best": [
+  "The chosen stone speaks in one colour: a wash behind name and price, emerald frame and pale fill on the 'Emerald' chip, a green line on the pinned bar; when the chips are in view the photo is almost out of sight, so this is what confirms the tap",
+  "The green frame and fill set the chosen chip apart from the black-outlined 'Buy now' right below it; in P the two look alike",
+  "The wash is clean on white: it goes from pale green straight to white, where R's passes through a greyish beige, and the text on it stays readable (gold 'EARRINGS', the weakest, about 5.2 to 1)"
+ ],
+ "worst": [
+  "Shop All and the product page stay pure white between ivory home, Rings, bag and menu; with the green wash the product page shows two grounds of its own before the ivory bag slides over it",
+  "A chosen part now has two looks: a coloured frame with a fill for a stone, a black frame without a fill for the ring size (size 6 on the Cushion Halo Ring)",
+  "The colour is not finished, as in R: a pale grey line lies on the green line of the pinned bar, and on the computer the wash is missing, so only the chip is coloured"
+ ],
+ "against_P": "S is P with the stone's colour added on the product page (wash, chosen chip, line on the pinned bar), which makes the choice clearer and is worth two tenths on that page and one tenth overall.",
+ "against_R": "S has R's stone colour, with a cleaner fade on white, but keeps the pure white ground between ivory pages, the hollow 'All' box and a black frame for the ring size, so it stays three tenths behind R.",
+ "changed_scores": [
+  {
+   "version": "P",
+   "field": "criteria.states_and_motion",
+   "from": 7.2,
+   "to": 7.4,
+   "why": "I had marked the '✓ ADDED' plate down for staying grey; at normal speed it fades to black in about a quarter of a second, which is quick and right. Take it off P's weak points and out of the second fix. The other moments I took from sheets 17 and 18 are the same in P, S and R, so they change no gap."
+  },
+  {
+   "version": "P",
+   "field": "pages.shop_all",
+   "from": 7.6,
+   "to": 7.7,
+   "why": "The same grey plate had cost a tenth on this page; what is left against R is the white ground and the hollow 'All' box. S keeps this page score."
+  },
+  {
+   "version": "P",
+   "field": "overall",
+   "from": 7.1,
+   "to": 7.2,
+   "why": "With the plate cleared, R's lead over P shrinks from 0.5 to 0.4. The other two corrections change nothing: I had marked no version down for the arrival date or for adding the ring without asking for a size."
+  }
+ ]
+}

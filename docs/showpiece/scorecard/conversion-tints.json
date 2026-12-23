@@ -1,0 +1,36 @@
+{
+ "craft": "conversion",
+ "S": {
+  "overall": 7.7,
+  "criteria": {
+   "first_screen": 7.5,
+   "path_to_buy": 8.3,
+   "trust_and_cod": 7.2,
+   "offer_clarity": 7.9,
+   "finding_and_choosing": 8.1,
+   "bag": 7.9,
+   "speed_and_stability": 8.3
+  },
+  "pages": {
+   "home": 4.0,
+   "shop_all": 8.2,
+   "product": 8.0,
+   "bag": 7.9,
+   "menu": 7.1
+  }
+ },
+ "one_line": "P with the chosen stone's colour on the product page: it sells as well as P, with a clearer stone choice and a slightly quieter saving tag.",
+ "best": [
+  "The chosen 'Emerald' tile is filled and framed in green beside a real stone photo, so it no longer looks like the white, black-framed 'Buy now' button below it, as it does in P.",
+  "The tint behind the name and price repeats the chosen stone where the shopper is looking: in the view with the tiles and buttons (sheet 20) the photo is almost gone. Small text stays readable: by my reading the grey rating line is still about 6 to 1 against the tint.",
+  "It keeps what works in P: a white page, a black frame on the chosen ring size, the same buttons in the same place, and the white '+ ADD' plates and black 'ADDED' on Shop All."
+ ],
+ "worst": [
+  "As in P, Q and R, the first product screen says nothing about cash on delivery, returns or the delivery date; the date starts about 1,035 px down and 'Cash on delivery' about 1,115 px down, on an 844 px screen.",
+  "The pale gold '40% OFF' tag loses part of its edge on the tint: by my reading about 1.1 to 1 against its ground, and 1.2 to 1 in P. On plain gold pieces the tint is champagne, close to the tag's own colour; that state is not pictured for S, so it needs a look.",
+  "With Emerald chosen the page turns green while photos 2, 3 and 4 still show the ruby pair (computer view), so the new colour cue and the photos disagree."
+ ],
+ "against_P": "Level with P for sales: the stone choice is clearer on pieces sold in several stones and the '40% OFF' tag is a little quieter on the first screen, two small changes that cancel out (speed was not measured for S, so I kept P's score for it).",
+ "against_R": "A tenth ahead of R: it has the same stone-coloured choice but on white, where the '40% OFF' tag, the chosen ring size and the '+ ADD' plates on Shop All stand out better.",
+ "changed_scores": []
+}

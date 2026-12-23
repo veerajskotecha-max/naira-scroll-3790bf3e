@@ -1,0 +1,52 @@
+{
+ "craft": "ux",
+ "S": {
+  "overall": 7.2,
+  "nielsen_40": 27,
+  "criteria": {
+   "finding": 7.2,
+   "choosing": 7.4,
+   "feedback": 7.5,
+   "effort": 7.0,
+   "legibility_and_access": 7.3,
+   "consistency": 6.6,
+   "control": 7.2
+  },
+  "pages": {
+   "home": 4.9,
+   "shop_all": 7.4,
+   "product": 7.6,
+   "bag": 7.4,
+   "menu": 6.7
+  }
+ },
+ "one_line": "P with a product page that takes the colour of the chosen stone: the choice is easier to see, and everything else, good and weak, stays as in P.",
+ "best": [
+  "The chosen stone is marked on the first two phone screens of the product page: at the top by a green tint behind name and price and a green line above the pinned bar, further down by a green frame and fill on the 'Emerald' box. In P these parts are white, grey and black.",
+  "The colour does not cost readability: on the green tint the small gold 'EARRINGS' label still has about 5.2 to 1 and the small grey text at least 6.2 to 1 (4.5 to 1 is needed), and the green frame has about 7.8 to 1 on white.",
+  "It keeps P's clear black signals: the frame on ring size 6 (about 18 to 1 on white, R's grey frame about 6 to 1) and 'Added' on Shop All, where the shopper stays in the grid."
+ ],
+ "worst": [
+  "The tint confirms the chosen stone but does not offer the others: on the phone they still start below the first screen (about 853 px). With Emerald chosen, only the first photo in the computer view follows; the next three still show ruby.",
+  "The Cushion Halo Ring is one adjustable ring, yet its page shows five size boxes and 'US 6 in stock', as in P and R: a choice the shopper does not really have. One line such as 'One size, adjusts from US 5 to 9' would do.",
+  "'Selected' now has two looks on product pages, stone-coloured for stones and black for sizes, and the page colour still changes between ivory and white from page to page, as in P."
+ ],
+ "against_P": "Slightly ahead of P: the chosen stone is easier to see and a colour tap changes more of the page, at the small cost of a second look for 'selected'; S's champagne colour for gold, the largest group on Shop All (179 of 222 pieces), is not pictured and so not judged.",
+ "against_R": "Level with R: the same stone-coloured choice, with a clearer black 'Added' and a clearer black ring-size frame, but without R's four-stone 'All' tile and its single ivory page on the phone.",
+ "changed_scores": [
+  {
+   "version": "P",
+   "field": "feedback",
+   "from": 7.3,
+   "to": 7.4,
+   "why": "Sheet 17 was recorded on a phone slowed down on purpose, so the wait I counted, with only the plus turning for about half a second, is shorter in normal use. The overall score stays 7.1."
+  },
+  {
+   "version": "R",
+   "field": "feedback",
+   "from": 7.2,
+   "to": 7.3,
+   "why": "R is in the same slowed recording, so the same applies. The overall score stays 7.2. I also withdraw my complaint, for P and R, that the Cushion Halo Ring goes in without a size; no score rested on it."
+  }
+ ]
+}

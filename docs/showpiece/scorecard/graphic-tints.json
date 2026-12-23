@@ -1,0 +1,35 @@
+{
+ "craft": "graphic",
+ "S": {
+  "overall": 7.0,
+  "criteria": {
+   "photography_and_art_direction": 7.1,
+   "typography": 7.5,
+   "colour_and_ground": 6.5,
+   "composition_and_space": 7.3,
+   "brand_character": 6.8,
+   "finish_of_small_graphics": 7.0
+  },
+  "pages": {
+   "home": 5.6,
+   "shop_all": 7.4,
+   "product": 7.5,
+   "bag": 7.0,
+   "menu": 7.5
+  }
+ },
+ "one_line": "P with one good idea added on the page where advert visitors often land: the product page takes the colour of the stone, and does it cleanly, but on the same pure white that still makes the shop look cool and like many others.",
+ "best": [
+  "The wash under the photograph fades from pale green (#e1efe5) to pure white without the grey-beige middle it has in R; on the silver Cushion Halo Ring the pale grey looks like soft light on metal, not a smudge",
+  "The chosen stone: a deep green frame with a pale green fill sets off the dark Emerald square and shows the choice at a glance; P's black box is plainer",
+  "The green that P only has in the photo line and the POPULAR square now carries on through the wash, the frame and the thin line over the buttons, so picture and text belong together"
+ ],
+ "worst": [
+  "Pale mint and pure white are a cold pair beside a blush photograph: the wash starts as a hard edge at the foot of the picture, and the cream '40% OFF' plate and the gold 'EARRINGS' label sit uneasily on it",
+  "P's white is all still there: white header, foot bar and POPULAR plate on this page and white on Shop All, against ivory on home, category, menu and bag",
+  "The idea stops halfway: the chosen ring size keeps a black frame, the 'ADDED' plate on Shop All stays black, and on a computer there is no wash at all"
+ ],
+ "against_P": "Better by the size of one thing, the colour that follows the stone: it gives a generic white page an idea of its own (0.2 more on the product page, 0.1 overall), but green and grey, the only two colours pictured, add no warmth.",
+ "against_R": "Still behind (7.0 to 7.4): S's wash is cleaner than R's, so the product pages are only 0.1 apart, but R's one ivory on every page, its quieter card plates and its four-stone 'All' square make it the warmer and more recognisable house.",
+ "changed_scores": []
+}

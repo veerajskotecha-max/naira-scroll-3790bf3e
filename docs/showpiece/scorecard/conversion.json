@@ -1,0 +1,179 @@
+{
+ "craft": "conversion",
+ "scores": {
+  "P": {
+   "overall": 7.7,
+   "criteria": {
+    "first_screen": 7.6,
+    "path_to_buy": 8.3,
+    "trust_and_cod": 7.2,
+    "offer_clarity": 7.9,
+    "finding_and_choosing": 8.0,
+    "bag": 7.9,
+    "speed_and_stability": 8.3
+   },
+   "pages": {
+    "home": 4.0,
+    "shop_all": 8.2,
+    "product": 8.0,
+    "bag": 7.9,
+    "menu": 7.1
+   }
+  },
+  "Q": {
+   "overall": 6.9,
+   "criteria": {
+    "first_screen": 6.4,
+    "path_to_buy": 7.9,
+    "trust_and_cod": 7.3,
+    "offer_clarity": 6.6,
+    "finding_and_choosing": 6.6,
+    "bag": 7.4,
+    "speed_and_stability": 6.8
+   },
+   "pages": {
+    "home": 3.8,
+    "shop_all": 5.8,
+    "product": 7.7,
+    "bag": 7.4,
+    "menu": 6.5
+   }
+  },
+  "R": {
+   "overall": 7.6,
+   "criteria": {
+    "first_screen": 7.5,
+    "path_to_buy": 8.2,
+    "trust_and_cod": 7.2,
+    "offer_clarity": 7.9,
+    "finding_and_choosing": 8.0,
+    "bag": 7.9,
+    "speed_and_stability": 8.3
+   },
+   "pages": {
+    "home": 4.0,
+    "shop_all": 8.1,
+    "product": 7.9,
+    "bag": 7.9,
+    "menu": 7.1
+   }
+  }
+ },
+ "one_line": {
+  "P": "Shows the piece large, keeps the buy buttons in thumb reach and sells a second piece without leaving the grid; it loses most by not mentioning cash on delivery, returns or the delivery date on the first product screen.",
+  "Q": "Nearly as good a product page with a smaller piece, held back by a Shop All that puts three thumbnails and two rows of chips before the pieces, and by an offer strip too faint to read easily.",
+  "R": "Sells exactly as P does, step for step and word for word; its ivory and tinted grounds make the '40% OFF' tag and the '+ ADD' plates stand out slightly less."
+ },
+ "best": {
+  "P": [
+   "Shop All, first screen: four large pieces from 362 px down, the top two complete with price, old price, '40% off' and a '+ ADD' plate; one of the four is worn on a person.",
+   "After '+ ADD' the shopper stays in the grid and '1 piece in your bag / A second piece takes 10% off / VIEW BAG' comes up at the foot: the strongest nudge to a second piece in the three versions (same in R).",
+   "Product page, first screen: the piece at 390 x 488 px, 4.5/5 on the line above the name, ₹1,199, struck ₹1,999, '40% OFF', and 'Buy now' with 'Add to bag' pinned in thumb reach.",
+   "Its white '+ ADD' plates, black 'ADDED' and '40% OFF' tag on white stand out best of the three. By my own reading of the sheets the tag is about 1.2 to 1 against its ground in P, and about 1.0 to 1.1 in Q and R."
+  ],
+  "Q": [
+   "The plainest words for the offer: 'Buy 2 / Extra 10% off / ₹1,079 each', 'Buy 3 / Extra 20% off / ₹959 each'.",
+   "All three price bands ('UNDER ₹999', '₹999–1,499', '₹1,500+') are in view and one tap away on Shop All.",
+   "The only version with delivery time, free shipping and returns on Shop All, and with 'Cash on delivery' written in full above Checkout.",
+   "'ADD TO CART' on a card is a solid black 163 x 44 px bar under the price, and it opens the bag with Checkout in view: one tap fewer than P and R for a one-piece order from the grid."
+  ],
+  "R": [
+   "The same four large pieces from 362 px, the same '+ ADD' and the same 'A second piece takes 10% off' strip as P.",
+   "The same strong product first screen as P: large piece, rating, price, saving and pinned buttons.",
+   "The chosen 'Emerald' tile takes a green frame and tint next to a real stone photo, so the colour choice is hard to mistake.",
+   "The bag (same in P) says '₹2,951 to go' for the free chain, shows the chain itself, puts 'Free shipping' by the total and the amount on 'Checkout · ₹1,049'."
+  ]
+ },
+ "worst": {
+  "P": [
+   "First product screen: no cash on delivery, no returns, no delivery date. The date sits about 1,035 px down and 'Cash on delivery' about 1,115 px down, on an 844 px screen.",
+   "Offer steps read '10% off / ₹1,079 with 2' under a '40% OFF' tag: the word 'extra' is gone, and '₹1,079 with 2' can be read as the price of two.",
+   "Shop All: the price bands run off the right edge (only a faded 'Under ₹99' shows), and after tapping 'Earrings' the top third of the first row's photos is hidden under the tab bar.",
+   "Home: outfits instead of jewellery on the first screen, then a gold ring captioned 'Rhodium finished' with no price and an 'ENQUIRE' button (same in Q and R).",
+   "Ring sizes are in US numbers only, and the page asks for a size on a ring said to adjust from 5 to 9 (same in Q and R)."
+  ],
+  "Q": [
+   "Shop All, first screen: the first large photo starts at 734 px; the three small 'MOST LOVED' pieces show no saving and no add button, and the two real cards are cut off before name and price.",
+   "The offer strip is white on sage at 2.0 to 1, and the pictured Shop All and Rings screens do not repeat the offer anywhere else.",
+   "Adding from a card covers the grid with the bag, so choosing a second piece from the grid starts with closing it; on a slow phone the first change takes 0.59 s, and Shop All jumps by 0.22 while loading.",
+   "First product screen: no cash on delivery, returns or delivery date there either (about 955 px down for the date, 1,070 px for cash on delivery).",
+   "The bag suggests the Toggle Link Chain for ₹794 more, the same chain P and R show as the free gift; and cards say 'Add to cart' while the rest of the shop says 'bag'."
+  ],
+  "R": [
+   "First product screen: no cash on delivery, no returns, no delivery date, exactly as in P.",
+   "On gold pieces the tint behind the price is itself pale gold, so the '40% OFF' tag nearly melts into it; 179 of the 222 pieces are listed under 'Gold'.",
+   "Ivory '+ ADD' plates are paler against the beige photos than P's white ones, and on silver pieces 'ADDED' and the chosen ring size turn pale blue-grey, which looks close to switched off.",
+   "The same offer wording ('₹1,079 with 2'), the same price bands off the right edge and the same hidden top third of the first row as P.",
+   "The same weak home page as P and Q."
+  ]
+ },
+ "order": "P > R > Q. P and R sell in the same steps with the same words, and P leads by only a tenth because its '40% OFF' tag, white '+ ADD' plates and black 'ADDED' stand out better than R's on ivory and tinted grounds. Q is clearly behind because its Shop All starts the large pieces at 734 px, its offer strip is too faint, and adding a piece takes the shopper out of the grid.",
+ "to_reach_10": [
+  {
+   "applies_to": "P, Q and R",
+   "where": "Product page, first phone screen, just above the pinned 'Buy now' and 'Add to bag'",
+   "problem": "A stranger from an advert can buy here but is not told about cash on delivery, returns or the delivery date; these start 110 to 270 px below the screen. '4.5/5 · Trusted by 5,000+ clients' also does not say how many reviews it rests on.",
+   "fix": "Add one line directly above the pinned buttons, shown only where true for that piece: 'Cash on delivery · 7-day returns · Arrives 28–30 Dec'. Put the real number of reviews beside the stars. Win the height by trimming the 77 px logo bar and dropping the tagline 'A small hoop of colour.'",
+   "gain": 0.6
+  },
+  {
+   "applies_to": "Q",
+   "where": "Shop All, first screen and adding from a card",
+   "problem": "A heading, three 112 px thumbnails that repeat two of the first cards, two rows of chips and a filter row all come before the first large photo; the page jumps while loading and the bag covers the grid after each add.",
+   "fix": "Use the Shop All of P and R: photos from 362 px, four large pieces with price and saving, no jump, and the 'A second piece takes 10% off / VIEW BAG' strip. Keep Q's visible price bands and its delivery and returns line.",
+   "gain": 0.7
+  },
+  {
+   "applies_to": "P, Q and R",
+   "where": "Home page, first and second screens",
+   "problem": "The first screen has no jewellery for sale, no price, no rating and no cash on delivery, and its button is cut off at the bottom edge. The second offers one ring with 'ENQUIRE' instead of a price.",
+   "fix": "Open with one worn jewellery photo, what is sold and from what price, the rating, cash on delivery and returns, and a whole 'Shop jewellery' button; follow with four bestsellers with price, saving and add. Replace 'ENQUIRE' with the ring's price and 'Add to bag', and correct its 'Rhodium finished' caption.",
+   "gain": 0.4
+  },
+  {
+   "applies_to": "P and R",
+   "where": "Offer steps ('BUY MORE, SAVE MORE') on the product page and in the bag",
+   "problem": "'10% off / ₹1,079 with 2' next to a 40% saving looks like a smaller discount or the price of two, and the block first appears about 1,235 px down.",
+   "fix": "Write it in full: 'Any 2 pieces: extra 10% off, this one ₹1,079' and 'Any 3 pieces: extra 20% off, this one ₹959'. Repeat it as one short line under the price: '₹1,079 when you buy any 2 pieces'.",
+   "gain": 0.3
+  },
+  {
+   "applies_to": "P and R",
+   "where": "Shop All, the tab row and the Filter row; category pages",
+   "problem": "Price is off the right edge while a whole row goes to colours in which 179 of 222 pieces are 'Gold'. After a category tap the first row lands about 65 px too high, under the tab bar. Nothing on the pictured page mentions returns or cash on delivery, and Rings shows no price or sort control on its first screen.",
+   "fix": "Put 'Under ₹999', '₹999–1,499' and '₹1,500+' in the empty 255 px between 'Filter' and 'Featured', stop the scroll at the top of the first photo, add cash on delivery and 7-day returns by the offer line, and give category pages the same price and sort row.",
+   "gain": 0.3
+  },
+  {
+   "applies_to": "P, Q and R",
+   "where": "Product photos of a piece sold in several stones (Baguette Huggies, seen on the computer view)",
+   "problem": "With Emerald chosen, photos 2, 3 and 4 show the ruby pair, which is only on pre-order; the first worn photo is the fourth, and it is ruby.",
+   "fix": "Show the chosen stone's photos first, with a worn one second. Until that photo exists, label the worn one 'Shown in Ruby'.",
+   "gain": 0.2
+  },
+  {
+   "applies_to": "P, Q and R",
+   "where": "Bag with one piece",
+   "problem": "The saving is a struck ₹1,749 and '40% off', never an amount in rupees; no delivery date is repeated; cash on delivery is small grey text (only 'COD' in P and R); a large empty gap separates the piece from the suggested one.",
+   "fix": "Write 'You save ₹700' on the total line, and 'Cash on delivery available · Arrives 28–30 Dec' in ink by Checkout. Move one suggestion of the same metal directly under the piece, and in Q never suggest the free-gift chain for money.",
+   "gain": 0.2
+  },
+  {
+   "applies_to": "R (and Q for the tag)",
+   "where": "'40% OFF' tag on the product page; '+ ADD', 'ADDED' and the chosen size on silver pieces",
+   "problem": "Pale gold on a pale gold or ivory ground, ivory plates on beige photos and pale blue-grey states make the saving and the buying controls quieter than they need to be.",
+   "fix": "Give the tag a solid ink or deep gold fill with light text, make the '+ ADD' plate white or ink, and keep 'ADDED' and the chosen size in ink on every metal.",
+   "gain": 0.1
+  }
+ ],
+ "could_not_judge": [
+  "Checkout itself: its steps, any cash on delivery fee or phone check, and whether 'Buy now' goes straight there. None of it is pictured.",
+  "The reviews with customers' names and the lower half of 'Complete the set', including its button and set price.",
+  "What '+ SIZE' and 'CHOOSE SIZE' open, the Filter panel, and the grid after tapping a colour square or a price band.",
+  "The delivery date: it shows on Baguette Huggies and Cushion Halo Ring but not on Woven Gold Hoops (sheet 18, all three versions). The stills cannot say whether it loads later or is missing there.",
+  "The order of photos on a phone: only the first is pictured, so the gallery point rests on the computer view.",
+  "Whether the tab row in P and R comes back when scrolling up: it is in view after tapping 'Earrings' but not in the scrolled grid.",
+  "Whether 'BESTSELLER', 'POPULAR' and '5,000+ clients' are backed by real figures.",
+  "Where '← Back' leads for someone who arrived from an advert, and whether the page opens on the colour the advert showed."
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "craft": "ux",
+ "scores": {
+  "P": {
+   "overall": 7.1,
+   "nielsen_40": 27,
+   "criteria": {
+    "finding": 7.2,
+    "choosing": 7.2,
+    "feedback": 7.3,
+    "effort": 7.0,
+    "legibility_and_access": 7.3,
+    "consistency": 6.7,
+    "control": 7.2
+   },
+   "pages": {
+    "home": 4.9,
+    "shop_all": 7.4,
+    "product": 7.5,
+    "bag": 7.4,
+    "menu": 6.7
+   }
+  },
+  "Q": {
+   "overall": 5.9,
+   "nielsen_40": 22,
+   "criteria": {
+    "finding": 5.5,
+    "choosing": 6.1,
+    "feedback": 6.5,
+    "effort": 5.6,
+    "legibility_and_access": 4.7,
+    "consistency": 5.5,
+    "control": 5.6
+   },
+   "pages": {
+    "home": 4.7,
+    "shop_all": 5.1,
+    "product": 7.0,
+    "bag": 7.1,
+    "menu": 5.7
+   }
+  },
+  "R": {
+   "overall": 7.2,
+   "nielsen_40": 28,
+   "criteria": {
+    "finding": 7.3,
+    "choosing": 7.5,
+    "feedback": 7.2,
+    "effort": 7.0,
+    "legibility_and_access": 7.1,
+    "consistency": 7.1,
+    "control": 7.2
+   },
+   "pages": {
+    "home": 4.9,
+    "shop_all": 7.5,
+    "product": 7.6,
+    "bag": 7.4,
+    "menu": 6.7
+   }
+  }
+ },
+ "one_line": {
+  "P": "The shopper stays in the grid, can pick by stone colour and gets a clear black 'Added'; but the pages switch between ivory and white, and the card soon stops showing what is in the bag.",
+  "Q": "The product page and the bag hold up, but Shop All shows its first large photo only at 734 px, uses text down to 8.5 px with many faint pieces, and covers the grid with the bag after every Add.",
+  "R": "It works the same way as P, with the chosen stone shown more clearly and one ivory page from home to bag; its metal-coloured 'Added' is easier to miss."
+ },
+ "best": {
+  "P": [
+   "After '+ ADD' the shopper stays in the grid: the plate turns black with 'Added' (about 12 to 1 against the photo), the bag icon shows 1 and a strip offers 'View bag'.",
+   "The colour squares on Shop All are real metal and stone pictures with names and counts (Gold 179, Green 15). After tapping 'Earrings' the tabs stay pinned with 'Earrings' underlined.",
+   "The pinned bar on the product page repeats ₹1,199 and 'Emerald' beside 'Add to bag'. The bag says '₹2,951 to go' and puts the amount on 'Checkout'."
+  ],
+  "Q": [
+   "The chosen stone and ring size turn solid black with white text: the plainest selected state of the three.",
+   "The product page shows 'Stone colour: Emerald' on its first screen, and '₹1,079 each' is clearer than '₹1,079 with 2' in P and R.",
+   "The bag is calm for a one-piece order: one suggestion, and 'Cash on delivery' written out in full."
+  ],
+  "R": [
+   "The chosen stone shows in several places at once: green frame and fill on the 'Emerald' box, a green line above the pinned bar, a green tint behind name and price.",
+   "The four-stone 'All' tile with its name underneath explains that the row is about colour. In P two plain words 'All' sit one above the other.",
+   "It has everything P does on a tap, with one ivory page from home to list, product and bag on the phone."
+  ]
+ },
+ "worst": {
+  "P": [
+   "The page colour switches along the way: ivory home, white Shop All, ivory Rings page, white product page, ivory bag.",
+   "After '+ ADD' only the small plus turns for about half a second, and it looks like a ×. After about 3 seconds the plate says '+ ADD' again, so nothing on the card shows the piece is in the bag. The strip has no undo.",
+   "The first product screen shows no other stone colours (they start at about 853 px) and no 'Cash on delivery' (about 1,120 px). With Emerald chosen, the next three photos in the computer view show the ruby pair.",
+   "The home page opens with three dressed models, no piece of jewellery large enough to judge, and a button of which 9 px are visible."
+  ],
+  "Q": [
+   "Shop All puts 'Most loved', two rows of boxes, a delivery line and Filter before the first large photo at 734 px, and the page jumps while loading (0.22).",
+   "The grid has 21 faint pieces of text and 25 under 12 px. White on sage in the top strip is only 2.0 to 1.",
+   "Each 'ADD TO CART' slides the bag over the whole screen, and it must be closed to go on browsing. Cards say 'cart' while the product page and the bag say 'bag'.",
+   "After tapping 'Earrings' the black box is hidden behind the header and no count shows. Only the tiny gold labels on the cards say what is active."
+  ],
+  "R": [
+   "'Added' takes the colour of the metal, gold or pale blue-grey: its text is readable, but the plate is only about 1.4 to 1.7 to 1 against the photo, where P's black is about 12 to 1.",
+   "Selected looks different from place to place: a gold line on Shop All, a black line on the Rings page, a black frame on colour tiles, a stone-coloured frame on the product page.",
+   "It has the same gaps as P: no mark on the card for what is in the bag, no undo, stone colours and 'Cash on delivery' below the first product screen, ruby photos after choosing Emerald, and a home page that opens without jewellery to look at."
+  ]
+ },
+ "order": "R > P > Q. R and P are used in the same way (home, menu, Rings page and bag are identical), and R is only slightly ahead because the chosen stone, the 'All' tile and the single ivory page are easier to understand, while P gives the clearer 'Added' and slightly crisper plates. Q falls behind on Shop All, with a late first photo, small faint text, a page that jumps and a bag that covers the screen after every Add, although its product page and bag come close.",
+ "to_reach_10": [
+  {
+   "applies_to": "P, Q, R",
+   "where": "Product page, first screen",
+   "problem": "Most visitors land here. The other stone colours start below it (about 853 px in P and R; in Q the pinned bar covers them), and 'Cash on delivery' comes at about 1,080 to 1,120 px. With Emerald chosen, the next three photos in the computer view show ruby. '← Back' means little to someone who came from an advert.",
+   "fix": "Put the stone squares on the first screen beside the price, 32 px wide with 44 px to touch. Replace the line 'A small hoop of colour.' with 'Cash on delivery · Free shipping · 7-day returns'. Show the chosen stone's photos first. Change '← Back' to '← All earrings'.",
+   "gain": 0.5
+  },
+  {
+   "applies_to": "P, R",
+   "where": "Shop All, after tapping '+ ADD' on a card",
+   "problem": "For about half a second only the small plus turns. 'Added' is gone after about 3 seconds. The strip does not name the piece, shows three squares without labels and has no undo. In R 'Added' is gold or pale blue-grey and easy to miss. The Cushion Halo Ring, which has five sizes on its page, goes in without asking for or naming a size.",
+   "fix": "Within 0.1 s fill the plate black and write 'Adding', then 'Added', then keep 'In bag' on that card. Let the strip say, for example, 'Cushion Halo Ring, US 6, added' with 'Undo' next to 'View bag'. Use black for 'Added' in R too.",
+   "gain": 0.4
+  },
+  {
+   "applies_to": "P, Q, R",
+   "where": "Shop All and the category pages",
+   "problem": "The Rings page shows no colour squares, price steps, Filter or sort, while Shop All has price steps, Filter and sort (and colour squares in P and R). The categories come in three different orders in the menu, on Shop All and on the Rings page. In P and R the price steps run off the right edge ('Under ₹99…'), and after tapping 'Earrings' a third of the first row is hidden under the pinned tabs and no count shows.",
+   "fix": "Use one list page for all categories, with the same tools, the same page colour and one order. Pin 'Filter' and 'Price' with the tabs, write the number of pieces in the active tab, and stop with the first row fully in view.",
+   "gain": 0.4
+  },
+  {
+   "applies_to": "P, Q, R",
+   "where": "Home page, first two screens",
+   "problem": "The first screen shows three dressed models instead of jewellery, only 9 px of its button are visible, and the smallest text is 9 px. The first ring, on the second screen, offers 'Enquire' as its main button.",
+   "fix": "On the first screen show one piece of jewellery, a fully visible 'Shop jewellery' button and four photo tiles for rings, earrings, necklaces and bracelets. Change 'Enquire' to 'View this ring'. Use no text under 12 px.",
+   "gain": 0.3
+  },
+  {
+   "applies_to": "P, R",
+   "where": "Cards with stone colours, and the header icons",
+   "problem": "The stone squares on a card are 20 px wide and only 12 px apart, and the header icons are under 44 px too, so a thumb can easily miss. The card says 'Clear' where the product page says 'Crystal', and next to a row of squares 'Clear' reads like a reset button.",
+   "fix": "Make the squares 28 px with about 42 by 44 px to touch, and put the stone's name on its own line. Give the header icons 44 px to touch (in Q as well). Use one name per stone everywhere: Ruby, Crystal, Emerald, Amethyst.",
+   "gain": 0.25
+  },
+  {
+   "applies_to": "P, Q, R",
+   "where": "Product page: 'Complete the set' and ring size",
+   "problem": "Two pieces are ticked in the set while the pinned bar below still says ₹1,199 and 'Add to bag', so it is unclear what that button puts in the bag. Ring sizes come only in US numbers, although India has its own ring sizes.",
+   "fix": "While the set is in view, let the pinned bar say 'Add 2 pieces' with the set's total, and start with only this piece ticked. Under each US number add the Indian size and the inside width in mm.",
+   "gain": 0.25
+  },
+  {
+   "applies_to": "P, R",
+   "where": "Bag with one piece, and the offer steps",
+   "problem": "Most orders are one piece, yet the bag shows the free chain twice, each time with its own progress line, plus the 10% step, the 20% step and a suggested piece. 'COD' is small and grey at the end of the payment row. On the product page '₹1,079 with 2' can be read as the price of two.",
+   "fix": "Keep the step line and one suggestion, and show the blush gift row only when the chain is close. Write 'Cash on delivery' in full, as Q does. Write 'Extra 10% off, ₹1,079 each with 2'.",
+   "gain": 0.2
+  },
+  {
+   "applies_to": "Q",
+   "where": "Shop All and the menu",
+   "problem": "The first large photo starts at 734 px, text goes down to 8.5 px, 21 pieces of text in the grid are faint, the page jumps by 0.22 while loading, colour choice sits only inside Filter, there is no count, the menu uses thin spaced capitals, and the bag covers the screen after each Add.",
+   "fix": "Take over R's list page, menu lettering and Add that stays in the grid, and keep Q's clearer '₹1,079 each'. This only brings Q level with P and R, so it stands last here although its gain is the largest.",
+   "gain": 1.2
+  }
+ ],
+ "could_not_judge": [
+  "Errors, empty results and sold-out pieces: none are pictured. The Nielsen point on helping after an error therefore has a neutral 2 out of 4 in all three versions.",
+  "The open Filter panel, the sort list, search, the size guide and the pincode check.",
+  "Whether the tabs, Filter and sort come back when scrolling up in the grid (they are not on screen in picture 04), and whether the page scrolls by itself after tapping 'Earrings'.",
+  "How long the 'View bag' strip stays and whether it can be closed.",
+  "Where '← Back' leads for someone who arrived straight from an advert, and whether ring size 6 was already chosen before the tap.",
+  "How R's stone-coloured frame looks for very pale stones such as Crystal.",
+  "How the photo swipe on the cards feels, whether it gets in the way of the phone's own back swipe, and how a screen reader reads the three versions.",
+  "A bag with two or more pieces, or with a stone colour or size to show."
+ ]
+}

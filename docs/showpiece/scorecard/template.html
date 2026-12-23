@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Naira shop scorecard</title>
+<meta name="claude:search" content="A scorecard for a jewellery shop's website at four stages: before the redesign, after it, with two pages on white, and white with colour tints. Tap a stage to swap the phone picture and see four separate scores: conversion, UX, UI and graphic design, with the reasons and the fixes that would raise them. White page, black serif titles, product photographs. Also a design review, before and after comparison, report card.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1A1614;--soft:#5E5853;--line:#DCD4CE;--ivory:#FBF3EC;--gold:#C99A4C;--goldtext:#7E5E24;--grey:#BDB6B0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Jost,"Avenir Next",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.06;margin:0;text-wrap:balance;font-variant-numeric:lining-nums}
+h1{font-size:clamp(36px,7vw,58px);letter-spacing:-.01em}
+h2{font-size:clamp(29px,4.6vw,40px)}
+h3{font-size:25px}
+p{margin:0;max-width:64ch}
+section,header,footer{padding:clamp(30px,5vw,60px) max(5vw,18px)}
+.in{max-width:1100px;margin:auto}
+header{padding-bottom:18px}
+header p{margin-top:14px;font-size:18px}
+.see{padding-top:10px}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--ink)}
+.stages button{appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;border:0;border-left:1px solid var(--ink);background:#fff;color:var(--ink);font:inherit;padding:10px 4px 12px;min-height:92px;cursor:pointer;text-align:center;transition:background-color .18s ease,color .18s ease}
+.stages button:first-child{border-left:0}
+.stages b{display:block;font:600 clamp(32px,9vw,42px)/1 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums}
+.stages span{display:block;font-size:15px;line-height:1.2;margin-top:5px;text-wrap:balance}
+.stages button[aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:2px solid var(--goldtext);outline-offset:2px}
+.screens{display:flex;gap:22px;overflow-x:auto;margin:14px 0 14px;padding-bottom:4px;scrollbar-width:none}
+.screens::-webkit-scrollbar{display:none}
+.screens button{flex:none;appearance:none;background:none;border:0;border-bottom:2px solid transparent;color:var(--soft);font:inherit;font-size:16px;padding:10px 0;min-height:44px;cursor:pointer}
+.screens button[aria-pressed=true]{color:var(--ink);font-weight:500;border-color:var(--ink)}
+.pair{display:grid;gap:24px}
+.phone{position:relative;width:min(100%,390px);margin:auto;aspect-ratio:390/844;border:1px solid var(--line);background:#F6F5F4;overflow:hidden}
+.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .22s ease}
+.phone img.on{opacity:1}
+.phone.wide{aspect-ratio:1200/750;width:100%}
+.note{font-size:15px;color:var(--soft);min-height:23px;margin:10px auto 0;text-align:center}
+.who{display:grid;gap:0;align-content:start}
+.who div{border-top:1px solid var(--line);padding:13px 0;display:grid;grid-template-columns:62px minmax(0,1fr);gap:2px 14px}
+.who .lab{font-size:15px;color:var(--soft);padding-bottom:8px}
+.who b{font:600 36px/1 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums;grid-row:span 2}
+.who strong{font-weight:500}
+.who p{font-size:16px;color:var(--soft);line-height:1.42}
+.ivory{background:var(--ivory)}
+.experts{display:grid;gap:34px;margin-top:26px}
+.expert p{margin-top:12px;font-size:16.5px}
+.expert p b{font-weight:500}
+.bar{display:grid;grid-template-columns:104px minmax(0,1fr) 34px;gap:10px;align-items:center;margin-top:9px;font-size:16px}
+.bar i{display:block;height:14px;background:rgba(26,22,20,.09);position:relative}
+.bar i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--c)}
+.bar b{font-weight:500;text-align:right;font-variant-numeric:lining-nums tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-variant-numeric:lining-nums tabular-nums}
+th,td{border-top:1px solid var(--line);padding:12px 6px;text-align:right;font-weight:400;vertical-align:top}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{border-top:0;color:var(--soft);font-size:15px;padding-bottom:6px}
+td:last-child,th:last-child{padding-right:0}
+td:not(:first-child){white-space:nowrap}
+td b{font-weight:500}
+.fixes{list-style:none;margin:22px 0 0;padding:0;counter-reset:f}
+.fixes li{border-top:1px solid var(--line);padding:16px 0;display:grid;gap:4px;align-content:start}
+.fixes h3{font-size:24px}
+.fixes p{font-size:16.5px}
+.fixes small{font-size:15px;color:var(--goldtext)}
+footer{padding-top:8px;color:var(--soft);font-size:15.5px}
+footer p+p{margin-top:8px}
+@media(min-width:800px){
+ .pair{grid-template-columns:390px minmax(0,1fr);gap:56px;align-items:start}
+ .pair.full{grid-template-columns:minmax(0,1fr)}
+ .phone{margin:0}.note{text-align:left;margin-left:0}
+ .experts{grid-template-columns:1fr 1fr;gap:44px 56px}
+ .fixes{display:grid;grid-template-columns:1fr 1fr;gap:0 56px}
+ .who p{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>{{title}}</h1>
+<p>{{lead}}</p>
+</div></header>
+
+<section class="see"><div class="in">
+<div class="stages" id="stages" role="group" aria-label="Stage"></div>
+<div class="screens" id="screens" role="group" aria-label="Screen"></div>
+<div class="pair" id="pair">
+  <div><div class="phone" id="phone"></div><p class="note" id="note" aria-live="polite"></p></div>
+  <div class="who" id="who" aria-live="polite"></div>
+</div>
+</div></section>
+
+<section class="ivory"><div class="in">
+<h2>{{h_experts}}</h2>
+<div class="experts" id="experts"></div>
+</div></section>
+
+<section><div class="in">
+<h2>{{h_pages}}</h2>
+<p style="margin-top:10px">{{p_pages}}</p>
+<table><thead><tr><th scope="col">Average of the four</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">White</th><th scope="col">Tints</th></tr></thead><tbody id="pages"></tbody></table>
+</div></section>
+
+<section class="ivory"><div class="in">
+<h2>{{h_facts}}</h2>
+<table><thead><tr><th scope="col">Same phone, same pieces</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">White</th></tr></thead><tbody id="facts"></tbody></table>
+<p style="margin-top:14px;font-size:16px;color:var(--soft)">{{p_facts}}</p>
+</div></section>
+
+<section><div class="in">
+<h2>{{h_fixes}}</h2>
+<p style="margin-top:10px">{{p_fixes}}</p>
+<ol class="fixes" id="fixes"></ol>
+</div></section>
+
+<footer><div class="in">
+<p>{{how}}</p>
+<p>{{limits}}</p>
+</div></footer>
+
+<script>
+{
+const D = /*DATA*/;
+const $ = (id) => document.getElementById(id), esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), one = (n) => Number(n).toFixed(1);
+const STAGES = [['before','Before'],['after','After'],['white','White'],['tint','White + tints']], NOW = 'tint', OWN = ['pdp-1','pdp-2','ring-1'];
+let stage = NOW, screen = D.screens[0][0];
+
+$('stages').innerHTML = STAGES.map(([k, n]) => `<button type="button" id="s-${k}" data-k="${k}"><b>${one(D.average[k])}</b><span>${n}</span></button>`).join('');
+$('screens').innerHTML = D.screens.map(([k, n]) => `<button type="button" id="v-${k}" data-k="${k}">${esc(n)}</button>`).join('');
+$('phone').innerHTML = STAGES.map(([k, n]) => `<img data-k="${k}" alt="">`).join('');
+
+const show = () => {
+  for (const b of $('stages').children) b.setAttribute('aria-pressed', b.dataset.k === stage);
+  for (const b of $('screens').children) b.setAttribute('aria-pressed', b.dataset.k === screen);
+  const [, name, note] = D.screens.find((s) => s[0] === screen), wide = screen === 'wide';
+  $('phone').classList.toggle('wide', wide); $('pair').classList.toggle('full', wide);
+  for (const i of $('phone').children) { const src = `p/${i.dataset.k === 'tint' && !OWN.includes(screen) ? 'white' : i.dataset.k}-${screen}.jpg`; if (i.getAttribute('src') !== src) i.src = src; const on = i.dataset.k === stage; i.classList.toggle('on', on); i.alt = on ? `${name}, ${STAGES.find((s) => s[0] === stage)[1].toLowerCase()}` : ''; }
+  $('note').textContent = (note && note[stage]) || '';
+  $('who').innerHTML = '<p class="lab">For the whole shop at this stage, out of 10</p>' + D.experts.map((e) => `<div><b>${one(e.score[stage])}</b><strong>${esc(e.name)}</strong><p>${esc(e.line[stage])}</p></div>`).join('');
+};
+$('stages').onclick = (e) => { const b = e.target.closest('button'); if (b) { stage = b.dataset.k; show(); } };
+$('screens').onclick = (e) => { const b = e.target.closest('button'); if (b) { screen = b.dataset.k; b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); show(); } };
+$('experts').innerHTML = D.experts.map((e) => `<div class="expert"><h3>${esc(e.name)}</h3>${STAGES.map(([k, n]) => `<div class="bar"><span>${n}</span><i style="--w:${e.score[k] * 10}%;--c:${k === NOW ? 'var(--ink)' : 'var(--grey)'}"></i><b>${one(e.score[k])}</b></div>`).join('')}<p><b>What got better.</b> ${esc(e.better)}</p><p><b>What holds it back.</b> ${esc(e.back)}</p></div>`).join('');
+$('pages').innerHTML = D.pages.map((p) => `<tr><td>${esc(p.name)}</td>${STAGES.map(([k]) => `<td>${k === NOW ? '<b>' : ''}${one(p.score[k])}${k === NOW ? '</b>' : ''}</td>`).join('')}</tr>`).join('');
+$('facts').innerHTML = D.facts.map((f) => `<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td>${esc(f[2])}</td><td><b>${esc(f[3])}</b></td></tr>`).join('');
+$('fixes').innerHTML = D.fixes.map((f) => `<li><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p><small>${esc(f.who)}</small></li>`).join('');
+show();
+}
+</script>
+</body>
+</html>

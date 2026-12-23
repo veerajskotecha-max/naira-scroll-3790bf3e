@@ -1,0 +1,171 @@
+{
+ "craft": "graphic",
+ "scores": {
+  "P": {
+   "overall": 6.9,
+   "criteria": {
+    "photography_and_art_direction": 7.1,
+    "typography": 7.5,
+    "colour_and_ground": 6.3,
+    "composition_and_space": 7.3,
+    "brand_character": 6.5,
+    "finish_of_small_graphics": 6.9
+   },
+   "pages": {
+    "home": 5.6,
+    "shop_all": 7.4,
+    "product": 7.3,
+    "bag": 7.0,
+    "menu": 7.5
+   }
+  },
+  "Q": {
+   "overall": 5.4,
+   "criteria": {
+    "photography_and_art_direction": 5.8,
+    "typography": 4.7,
+    "colour_and_ground": 5.6,
+    "composition_and_space": 5.2,
+    "brand_character": 5.3,
+    "finish_of_small_graphics": 5.0
+   },
+   "pages": {
+    "home": 5.1,
+    "shop_all": 4.9,
+    "product": 6.3,
+    "bag": 6.2,
+    "menu": 6.0
+   }
+  },
+  "R": {
+   "overall": 7.4,
+   "criteria": {
+    "photography_and_art_direction": 7.4,
+    "typography": 7.5,
+    "colour_and_ground": 7.4,
+    "composition_and_space": 7.3,
+    "brand_character": 7.6,
+    "finish_of_small_graphics": 7.2
+   },
+   "pages": {
+    "home": 5.6,
+    "shop_all": 7.9,
+    "product": 7.6,
+    "bag": 7.0,
+    "menu": 7.5
+   }
+  }
+ },
+ "one_line": {
+  "P": "A handsome, well-set picture grid with a real serif voice, but on pure white it could be any good jewellery shop, and the white stops where its own ivory home, category, menu and bag begin.",
+  "Q": "The same lovely photographs, shown small and late behind rows of boxes, named in a system typeface, with smudgy shadows under them and outlines drawn across the jewellery.",
+  "R": "The most itself of the three: one warm ivory from page to page, large pictures, Cormorant and real stones; cold green and blue tints and a home page that sells outfits keep it from excellent."
+ },
+ "best": {
+  "P": [
+   "Shop All: four large photographs run edge to edge with hairline gaps, like a contact sheet, and the first one starts at 362 px (734 px in Q). Same in R",
+   "Two typefaces with clear jobs: Cormorant for page titles, piece names and the menu, Jost for prices and labels. Same in R",
+   "Product page: the 390 x 488 px photograph, and crystal, emerald and amethyst squares that look like cut stones; the black frame on the chosen one is plain and crisp",
+   "The menu: large Cormorant words, hairline rules, calm ivory. Same in R"
+  ],
+  "Q": [
+   "The photographs themselves (plaster blocks, warm side light, saffron silk) stay beautiful even at 171 px",
+   "The bag is calm: one beige band, one hairline, one black button",
+   "Ivory behind the pictures on Shop All and the product page is kinder to gold than P's white"
+  ],
+  "R": [
+   "One ivory (#fcf3ec) on every page, header included, so gold and blush photographs sit in their own light and the shop feels like one house",
+   "Ivory plates on the cards (BESTSELLER, the heart, + ADD) stay quieter than the stone; in P the white plates are the brightest thing in the picture",
+   "The page takes the colour of the piece: champagne under the Woven Gold Hoops, a gold 'ADDED' plate, a green frame round Emerald. It is the one idea a first-time visitor from an advert could remember the house by",
+   "The four-stone 'All' square with its name below keeps the stone row one family"
+  ]
+ },
+ "worst": {
+  "P": [
+   "Pure white on Shop All and the product page, ivory on home, category, menu and bag: the walls change colour from room to room, and the page an advert visitor often lands on is the coldest",
+   "Up to three pure white plates on each card photograph look cut out of the picture, and '+ SIZE' slices the wing tip off the Lilac Papillon Ring",
+   "The 'All' box is an empty frame with its word inside and nothing below, a hole at the start of the stone row",
+   "Home: cut-out women in outfits with jagged edges, leaf and grid wallpaper, an outlined '06' running through the headline"
+  ],
+  "Q": [
+   "Four typefaces pull apart across the shop: Inter for 'Demi-Fine Jewellery' and piece names, a faint Cormorant line under it, Jost labels, hairline display capitals in the menu. The plainest one gets the most important words",
+   "An olive-grey glow under every card photograph dirties the ivory, and a black 'ADD TO CART' bar under each piece outweighs the jewellery",
+   "The outlined heart box runs across the pearls of the Heartbead Bracelet and the wing of the Lilac Papillon Ring; the mustard '40% OFF' plate touches that wing and repeats the price line",
+   "Grey-ivory header against a peach-ivory page, white words on the sage strip at 2.0 to 1, and a muddy haze when a photograph or the black home button passes behind the header",
+   "The square crop on the product page cuts the white flower mark in half on the Woven Gold Hoops photograph; P and R show it whole"
+  ],
+  "R": [
+   "The emerald tint starts as mint right under a blush photograph and turns grey behind the price and the cream '40% OFF' plate; on the silver Cushion Halo Ring the tint and the 'ADDED' plate are a cold blue-grey",
+   "The '+ ADD' plates are slightly see-through, so the edge of the plaster block ghosts inside them, and '+ SIZE' still covers the wing tip of the Lilac Papillon Ring",
+   "The stone squares are not one set: pink is sharp, violet is blurred, red reads as petals, pearl sinks into the ivory. P uses the same squares",
+   "Home: the same cut-out outfits, wallpaper and '06' as P"
+  ]
+ },
+ "order": "R > P > Q. R and P share type, layout, home, bag and menu, so the gap is the ground and what follows from it: R keeps one warm ivory, quiet plates and a page that takes the piece's colour, while P's white is crisp but anonymous and breaks with its own other pages. Q is well behind because small, late pictures, a system typeface, stained shadows and outlines over the jewellery undo good photography.",
+ "to_reach_10": [
+  {
+   "applies_to": "P, Q, R",
+   "where": "Home page, first screen",
+   "problem": "A jewellery house opens with cut-out women in outfits: jagged edges, no shadow on the ground, earrings a few pixels tall, on a wallpaper of leaves, grid and dots, with an outlined '06' running through 'Softly, slowly,'. Photographs fill only 13% of the screen.",
+   "fix": "One full-width photograph of a piece on skin or on the plaster block, in the same warm side light as the shop pictures, with plain ivory under it. Keep 'Softly, slowly, worn.' and one button; drop the '06', the wallpaper and the 'Volume one' lines.",
+   "gain": 0.7
+  },
+  {
+   "applies_to": "Q",
+   "where": "Shop All: top of the page and cards",
+   "problem": "The first large photograph starts at 734 px, after an Inter title, a small 'Most loved' row and rows of outlined boxes. Cards carry Inter names, olive shadows, an outlined heart over the piece and a mustard '40% OFF' plate.",
+   "fix": "Start the grid right after one line of plain text tabs. Edge-to-edge photographs without shadow, names in Cormorant, the discount only in the price line, the heart without a box and off the piece, the header in the page's own ivory.",
+   "gain": 1.2
+  },
+  {
+   "applies_to": "P",
+   "where": "Shop All and product page",
+   "problem": "Pure white ground and plates on these two pages, ivory everywhere else, even on the category page with the same cards.",
+   "fix": "Use the ivory #fcf3ec for ground, header, foot bar and plates on both, so the photographs stop looking pasted on and the house has one wall colour.",
+   "gain": 0.4
+  },
+  {
+   "applies_to": "R",
+   "where": "Product page, panel under the photograph; 'ADDED' plate on silver pieces",
+   "problem": "Mint and blue-grey clash with the blush photographs and go grey behind the price and the cream '40% OFF' plate.",
+   "fix": "Mix each stone into the ivory so it stays warm (deep sage for emerald, pearl grey for silver) and keep the champagne one; or drop the wash and let the frame, the thin line and the stone square carry the colour.",
+   "gain": 0.3
+  },
+  {
+   "applies_to": "P, R",
+   "where": "Plates on the card photographs",
+   "problem": "'+ ADD' and '+ SIZE' cover the piece (the wing tip of the Lilac Papillon Ring, the curve of the Torsade Pearl Cuff), and bestseller pictures carry three plates each.",
+   "fix": "Move '+ ADD' beside the price or shrink it to a small '+' square, solid ivory and not see-through; draw the heart as a line without a plate; leave the piece clear.",
+   "gain": 0.3
+  },
+  {
+   "applies_to": "P, Q, R",
+   "where": "Home heading 'The edit.', the grey line of capitals on the home page, the bag",
+   "problem": "'The' is in Inter beside a Cormorant 'edit.', the line of capitals uses yet another display face, and the bag has no serif at all, so the voice of the house drops out at the moment of buying.",
+   "fix": "Cormorant for every title and piece name, 'Your bag' included; Jost for everything else; remove Inter and the display face.",
+   "gain": 0.3
+  },
+  {
+   "applies_to": "P, R",
+   "where": "Stone and metal squares on Shop All, and the ruby square on the product page",
+   "problem": "Scale, focus and light differ from square to square: pink is sharp, violet blurred, red looks like petals, pearl is muddy.",
+   "fix": "Make them one set in the baguette cut the emerald and amethyst squares already have: same crop, same light from the top left, a brighter and warmer pearl.",
+   "gain": 0.2
+  },
+  {
+   "applies_to": "P, Q, R",
+   "where": "Ring on the home page; product photographs on a computer",
+   "problem": "The home ring is a soft cut-out whose shadow is sliced by a straight edge, and the line below says 'Rhodium finished' under yellow gold. With Emerald chosen, three of the four photographs in view show ruby.",
+   "fix": "A sharp photograph with its own shadow and a true line under it; show the chosen stone in every photograph.",
+   "gain": 0.2
+  }
+ ],
+ "could_not_judge": [
+  "Movement: the piece flying to the bag, the plus turning, the stone colour changing. Stills show single moments only",
+  "The flower in the logo is caught at different stages from picture to picture, so its resting shape is not certain",
+  "R's tint for ruby, crystal and amethyst: only emerald, silver and gold are pictured",
+  "On the computer Shop All picture Q and R are slightly darker than on the phone (ivory reads #eee7e1); it looks like a layer caught mid-fade, so I did not score it",
+  "How sharp the small stone squares are on a real phone: the pictures are compressed",
+  "The lower home page, the footer, the filter panel and the reviews are not pictured"
+ ]
+}

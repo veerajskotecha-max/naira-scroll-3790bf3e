@@ -1,0 +1,327 @@
+{
+ "average": {
+  "before": 5.8,
+  "after": 7.5,
+  "white": 7.2,
+  "tint": 7.3
+ },
+ "screens": [
+  [
+   "pdp-2",
+   "Product page",
+   {
+    "before": "The chosen stone is a black box.",
+    "after": "The page takes the green of the Emerald, on ivory.",
+    "white": "White, with the colour taken out.",
+    "tint": "White, with the green of the Emerald back."
+   }
+  ],
+  [
+   "pdp-1",
+   "Its first screen",
+   {
+    "before": "A square photo.",
+    "after": "A taller photo, on ivory.",
+    "white": "The same, on white.",
+    "tint": "The tint begins under the photo."
+   }
+  ],
+  [
+   "shop-1",
+   "Shop All",
+   {
+    "before": "Three small pieces, then two rows of boxes.",
+    "after": "Four large pieces straight away.",
+    "white": "The same, on white with plain buttons.",
+    "tint": "Shop All is the same with or without the tints."
+   }
+  ],
+  [
+   "shop-2",
+   "Further down",
+   {}
+  ],
+  [
+   "add-1",
+   "After Add",
+   {
+    "before": "The bag slides over everything.",
+    "after": "The shopper stays in the grid.",
+    "white": "The shopper stays in the grid.",
+    "tint": "The shopper stays in the grid."
+   }
+  ],
+  [
+   "ring-1",
+   "Ring size",
+   {}
+  ],
+  [
+   "bag-1",
+   "Bag",
+   {
+    "white": "The bag is still ivory.",
+    "tint": "The bag is still ivory."
+   }
+  ],
+  [
+   "menu-1",
+   "Menu",
+   {
+    "white": "The menu is still ivory.",
+    "tint": "The menu is still ivory."
+   }
+  ],
+  [
+   "cat-1",
+   "Rings page",
+   {
+    "white": "Category pages are still ivory.",
+    "tint": "Category pages are still ivory."
+   }
+  ],
+  [
+   "home-1",
+   "Home",
+   {
+    "before": "Outfits first, no jewellery to judge.",
+    "after": "Still the old home page.",
+    "white": "Still the old home page.",
+    "tint": "Still the old home page."
+   }
+  ],
+  [
+   "wide",
+   "On a computer",
+   {}
+  ]
+ ],
+ "experts": [
+  {
+   "name": "Conversion",
+   "score": {
+    "before": 6.9,
+    "after": 7.6,
+    "white": 7.7,
+    "tint": 7.7
+   },
+   "line": {
+    "before": "A good product page, but Shop All shows three small pieces and two rows of boxes before the first large photo.",
+    "after": "Large pieces with price and Add at once, and a second piece offered without leaving the page.",
+    "white": "Sells the same way. The 40% off tag and the Add buttons stand out a little more.",
+    "tint": "As strong as plain white. The chosen stone is clearer, the 40% off tag a touch quieter."
+   },
+   "better": "Shop All opens on four large pieces with price and Add. After Add the shopper stays in the grid and is offered a second piece at 10% off.",
+   "back": "The first product screen says nothing about cash on delivery, returns or the arrival date. The offer reads “₹1,079 with 2”, which can look like the price of two."
+  },
+  {
+   "name": "UX design",
+   "score": {
+    "before": 5.9,
+    "after": 7.2,
+    "white": 7.1,
+    "tint": 7.2
+   },
+   "line": {
+    "before": "Text down to 8.5 px, a page that jumps while loading, and a bag that covers everything after each Add.",
+    "after": "The shopper stays in the grid, picks by real stone colour and always sees which stone is chosen.",
+    "white": "Works the same, with a clearer Added. The page colour now switches between ivory and white.",
+    "tint": "A tap on a colour now changes more of the page, so the choice is easier to see. The page colour still switches on the way."
+   },
+   "better": "No tiny or faint text in the shop, no jump while the page loads, and no bag covering the screen after every Add.",
+   "back": "The page colour changes along the way. Nothing on a card shows that a piece is already in the bag. Rings and the other category pages lack the colour, price and filter tools."
+  },
+  {
+   "name": "UI design",
+   "score": {
+    "before": 5.0,
+    "after": 7.6,
+    "white": 7.2,
+    "tint": 7.3
+   },
+   "line": {
+    "before": "Three typefaces, boxed buttons everywhere and a black bar under every piece.",
+    "after": "One ivory ground, two typefaces and real stone squares: the most complete of the four.",
+    "white": "The same strong layout, but an ivory bag slides over a white page and the All box looks empty.",
+    "tint": "The chosen stone is marked in its own colour again, so it no longer looks like the Buy now button."
+   },
+   "better": "Two typefaces instead of three, plain tabs instead of rows of boxes, one family of buttons, and a chosen stone that carries its own colour.",
+   "back": "White pages sit between ivory ones, and the home page looks like a different shop. The empty squares in the savings steps look like unticked boxes."
+  },
+  {
+   "name": "Graphic design",
+   "score": {
+    "before": 5.4,
+    "after": 7.4,
+    "white": 6.9,
+    "tint": 7.0
+   },
+   "line": {
+    "before": "Lovely photographs shown small and late, with muddy shadows and boxes over the jewellery.",
+    "after": "Warm ivory from page to page, large pictures, and a page that takes the stone's colour.",
+    "white": "Crisp and handsome, but on pure white it could be any good jewellery shop.",
+    "tint": "White gets an idea of its own again. The fade is cleaner than on ivory, but cool beside the warm photos."
+   },
+   "better": "The photographs lead at last: large, edge to edge, with no muddy shadows and no boxes across the jewellery.",
+   "back": "Pure white is cooler and less recognisable than the ivory. The home page opens on cut-out outfits with rough edges instead of jewellery."
+  }
+ ],
+ "pages": [
+  {
+   "name": "Shop All",
+   "score": {
+    "before": 5.0,
+    "after": 7.9,
+    "white": 7.7,
+    "tint": 7.7
+   }
+  },
+  {
+   "name": "Product page",
+   "score": {
+    "before": 6.8,
+    "after": 7.8,
+    "white": 7.6,
+    "tint": 7.7
+   }
+  },
+  {
+   "name": "Bag",
+   "score": {
+    "before": 6.7,
+    "after": 7.4,
+    "white": 7.4,
+    "tint": 7.4
+   }
+  },
+  {
+   "name": "Menu",
+   "score": {
+    "before": 5.9,
+    "after": 7.1,
+    "white": 7.1,
+    "tint": 7.1
+   }
+  },
+  {
+   "name": "Home page",
+   "score": {
+    "before": 4.6,
+    "after": 4.9,
+    "white": 4.9,
+    "tint": 4.9
+   }
+  }
+ ],
+ "facts": [
+  [
+   "First large photo on Shop All starts at",
+   "734 px",
+   "362 px",
+   "362 px"
+  ],
+  [
+   "Share of the first screen that is photographs",
+   "22%",
+   "43%",
+   "43%"
+  ],
+  [
+   "Height of the product photo",
+   "390 px",
+   "488 px",
+   "488 px"
+  ],
+  [
+   "Smallest text on Shop All",
+   "8.5 px",
+   "11 px",
+   "11 px"
+  ],
+  [
+   "Faint pieces of text in the grid",
+   "21",
+   "0",
+   "0"
+  ],
+  [
+   "Page jump while loading (over 0.1 is poor)",
+   "0.22",
+   "0",
+   "0"
+  ],
+  [
+   "Typefaces on Shop All",
+   "3",
+   "2",
+   "2"
+  ],
+  [
+   "Answer to a tap on Add, slow phone",
+   "0.59 s",
+   "0.24 s",
+   "0.20 s"
+  ],
+  [
+   "Answer to a tap on a category, slow phone",
+   "0.24 s",
+   "0.44 s",
+   "0.37 s"
+  ]
+ ],
+ "fixes": [
+  {
+   "title": "A home page about jewellery",
+   "text": "Home opens on dressed models, then one gold ring with “Rhodium finished” under it, no price and an Enquire button. Open on one worn piece, a whole Shop jewellery button and photo tiles for rings, earrings, necklaces and bracelets.",
+   "who": "All four · worth about +0.5"
+  },
+  {
+   "title": "Say it on the first product screen",
+   "text": "One line above the buttons with cash on delivery, returns within 7 days and the arrival date, shown only where it is true for that piece. Today these start below the screen.",
+   "who": "Conversion, UX · worth about +0.3"
+  },
+  {
+   "title": "One page colour from start to finish",
+   "text": "Shop All and the product page are white. Home, category pages, menu and bag are ivory. Carry the white through, or go back to ivory everywhere. Your choice.",
+   "who": "UI, graphic · worth about +0.2"
+  },
+  {
+   "title": "Write the offer in full",
+   "text": "“Any 2 pieces: extra 10% off, this one ₹1,079” instead of “₹1,079 with 2”. Draw the savings steps so they no longer look like unticked boxes.",
+   "who": "Conversion, UX, UI · worth about +0.2"
+  },
+  {
+   "title": "The same tools on every category page",
+   "text": "Rings, Earrings, Necklaces and Bracelets get the colour squares, price steps and filter that Shop All has.",
+   "who": "Conversion, UX · worth about +0.2"
+  },
+  {
+   "title": "Make a tap feel finished",
+   "text": "After a tap on Earrings, about a third of the first photos sits hidden under the tabs. Stop the page higher, and keep a small “In bag” mark on a piece that was added.",
+   "who": "UX, UI · worth about +0.2"
+  },
+  {
+   "title": "Show the chosen stone in every photo",
+   "text": "Choose Emerald and the next three photos are still the ruby pair. Until green photos exist, put a small “Shown in Ruby” on them.",
+   "who": "Conversion, graphic · worth about +0.1"
+  },
+  {
+   "title": "Small repairs",
+   "text": "The taller photo frame trims the size-guide picture, so its text touches the screen edge and a few labels are cut. The Filter panel shows shoppers your own stock labels, such as “Naira Petite 209”. The same stone is called Clear on the card and Crystal on its page.",
+   "who": "Found while checking"
+  }
+ ],
+ "words": {
+  "title": "From 5.8 to 7.3 out of 10",
+  "lead": "Four separate reviews scored the same phone screens, one each for conversion, UX, UI and graphic design. None was told which stage was which. The ivory look scored highest at 7.5. White with your colour tints, the one now in your live code, scores 7.3.",
+  "h_experts": "All four put the new look far ahead",
+  "h_pages": "Shop All gained the most. Home holds you back.",
+  "p_pages": "The home page has hardly changed since before, and all four reviewers named it.",
+  "h_facts": "Measured on the same phone",
+  "p_facts": "The tints change none of these. One thing got slower: the answer to a tap on a category.",
+  "h_fixes": "What would take it towards 10",
+  "p_fixes": "Biggest gain first, by the reviewers’ own estimates for the average score. None of this is built yet.",
+  "how": "How this was done: four separate AI reviews by Claude, each in one role with the design skills, all looking at the same picture sheets and measurements, with the stages marked only by letters. Their points were then checked on the shop, and the wrong ones were dropped.",
+  "limits": "These are design judgements, not sales results. The new look reached shoppers only on 23 December 2026, so give it one to two weeks of orders before judging sales."
+ }
+}

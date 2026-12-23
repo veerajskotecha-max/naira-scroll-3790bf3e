@@ -1,0 +1,189 @@
+From 725806ed620ecd5eda19897a9dd0bf2ce9c9aba9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:05:06 +0000
+Subject: [PATCH] The bag stands on white wherever it opens
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01TpEhS3XnffjKP5JTdNrd3V
+---
+ src/components/look/LookStyles.tsx |  8 +++--
+ src/components/look/bag.css        | 34 ++++++++++++++++++
+ src/components/look/white.css      |  6 ++--
+ src/components/look/white.test.tsx | 56 ++++++++++++++++++++++++++++--
+ 4 files changed, 96 insertions(+), 8 deletions(-)
+ create mode 100644 src/components/look/bag.css
+
+diff --git a/src/components/look/LookStyles.tsx b/src/components/look/LookStyles.tsx
+index be6a5b7..699bb3d 100644
+--- a/src/components/look/LookStyles.tsx
++++ b/src/components/look/LookStyles.tsx
+@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
+ import css from "./look.css?inline";
+ import show from "./show.css?inline";
+ import gem from "./gem.css?inline";
++import bag from "./bag.css?inline";
+ import white from "./white.css?inline";
+ import { useLook } from "@/lib/look";
+ import { routeKeyFor, type RouteKey } from "@/lib/routeCode";
+@@ -11,8 +12,9 @@ import { endLandingAtFirstPress } from "@/lib/showMotion";
+ /*
+   The stylesheet of the shop's look (lib/look.ts), written into every page,
+   the pre-built ones included, so the first thing drawn is already in it.
+-  "Showpiece" (c) is Atelier's rules plus its own (show.css) and its colour
+-  marks (gem.css). A visit in the former look (?look=now) gets none of it.
++  "Showpiece" (c) is Atelier's rules plus its own (show.css), its colour
++  marks (gem.css) and the white the bag stands on wherever it opens (bag.css).
++  A visit in the former look (?look=now) gets none of it.
+ 
+   Shop All and the product pages stand on white (white.css), every other page
+   on the ivory: that sheet is written only while one of them is open. The old
+@@ -27,7 +29,7 @@ const LookStyles = () => {
+   if (look === "now") return null;
+   return (
+     <>
+-      <style data-nf-look="" dangerouslySetInnerHTML={{ __html: look === "c" ? css + show + gem : css }} />
++      <style data-nf-look="" dangerouslySetInnerHTML={{ __html: look === "c" ? css + show + gem + bag : css }} />
+       {look === "c" && ON_WHITE.includes(routeKeyFor(pathname)) && <style data-nf-white="" dangerouslySetInnerHTML={{ __html: white }} />}
+     </>
+   );
+diff --git a/src/components/look/bag.css b/src/components/look/bag.css
+new file mode 100644
+index 0000000..e4fa272
+--- /dev/null
++++ b/src/components/look/bag.css
+@@ -0,0 +1,34 @@
++/*
++  The bag stands on white, on every page it opens over (the owner, 23 Dec
++  2026: make the cart white too). It is one sheet for the whole shop, so this
++  is written with the look itself and not only on the white pages (white.css).
++
++  .nf-clean.nf-palette is the bag's own mark, and no other part of the shop
++  carries both. The ground is #FFFFFF and the one tint, the block a photograph
++  waits on and a notice stands on, the near-white of the white pages (#F6F5F4).
++  The offers keep their own colours: sage for buying more, blush for the gift.
++*/
++html[data-look="c"] .nf-clean.nf-palette {
++  --background: 0 0% 100%;
++  --card: 0 0% 100%;
++  --popover: 0 0% 100%;
++  --secondary: 30 10% 96%;
++  --muted: 30 10% 96%;
++  --accent: 30 10% 96%;
++  --nc-ivory: #FFFFFF;
++  --nc-linen: #F6F5F4;
++}
++/* The settings in the row of stones are cut out of the ground they stand on. */
++html[data-look="c"] .nf-clean.nf-palette .sp-stack { --sp-ground: #FFFFFF; }
++/* The pieces that go with the bag, and the ground behind each photograph. */
++html[data-look="c"] .nf-clean.nf-palette :is(.sp-goes, .sp-goes__photo, .sp-gift__photo) { background: #FFFFFF; }
++
++/* A laptop lays a film grain and a darkened edge over the ivory pages
++   (components/wow/FilmGrain), and over whatever opens on them: under it this
++   white was a light grey (#F2F2F2). Both fade away while the bag is open, as
++   the page behind it is dimmed, and come back once it has closed. The bag is
++   put straight into the body, so that is all that has to be looked at. */
++html[data-look="c"] .film-grain,
++html[data-look="c"] .film-grain + div { transition: opacity 0.4s ease; }
++html[data-look="c"] body:has(> .nf-clean.nf-palette) .film-grain,
++html[data-look="c"] body:has(> .nf-clean.nf-palette) .film-grain + div { opacity: 0; }
+diff --git a/src/components/look/white.css b/src/components/look/white.css
+index d2cd5e9..17a6b31 100644
+--- a/src/components/look/white.css
++++ b/src/components/look/white.css
+@@ -3,8 +3,10 @@
+   everything else stays the same, only Shop All and the product page go white).
+ 
+   LookStyles writes this sheet while one of those pages is open, after the
+-  look's own, so no other page can take anything from it. The bag and the menu
+-  open over every page of the shop and keep the ivory they have everywhere.
++  look's own, so no other page can take anything from it. The menu opens over
++  every page of the shop and keeps the ivory it has everywhere. The bag opens
++  over every page as well, and a sheet of its own makes it white on all of
++  them (bag.css).
+ 
+   The ground is #FFFFFF. The one tint these pages had, the deeper ivory a
+   photograph waits on or a notice stands on, is a near-white here (#F6F5F4).
+diff --git a/src/components/look/white.test.tsx b/src/components/look/white.test.tsx
+index 1761cd6..a473f91 100644
+--- a/src/components/look/white.test.tsx
++++ b/src/components/look/white.test.tsx
+@@ -7,11 +7,14 @@ import type { Look } from "@/lib/look";
+ 
+ /*
+   Shop All and the product pages stand on white, with no colour on a button and
+-  the tints of the colour chosen kept; every other page of the shop, and the bag and the menu that open over these
+-  two, stay exactly as they were (the owner, 23 Dec 2026).
++  the tints of the colour chosen kept, and the bag is white on every page it
++  opens over; every other page of the shop, and the menu, stay exactly as they
++  were (the owner, 23 Dec 2026).
+ */
+ const shown = vi.hoisted(() => ({ look: "c" as string }));
+ vi.mock("@/lib/look", async (original) => ({ ...(await original<typeof import("@/lib/look")>()), useLook: () => shown.look as Look }));
++/* A sheet imported as text is empty in the test runner: this one stands in for the bag's. */
++vi.mock("./bag.css?inline", () => ({ default: "/* the bag's sheet */" }));
+ 
+ import LookStyles from "./LookStyles";
+ 
+@@ -60,7 +63,7 @@ describe("the white pages", () => {
+ });
+ 
+ describe("the white sheet", () => {
+-  it("leaves the bag and the menu alone: they open over every page and keep the ivory", () => {
++  it("leaves the bag and the menu alone: they open over every page, the menu on the ivory, the bag by a sheet of its own", () => {
+     expect(selectors.length).toBeGreaterThan(15);
+     for (const selector of selectors) {
+       expect(selector).toMatch(/^html\[data-look="c"\]/);
+@@ -96,3 +99,50 @@ describe("the white sheet", () => {
+     expect(rules.join(" ")).not.toMatch(/--tn|--lk-|gold/);
+   });
+ });
++
++describe("the bag's sheet", () => {
++  const bag = read("./bag.css").replace(/\/\*[\s\S]*?\*\//g, "");
++  const rules = bag.split("}").flatMap((rule) => (rule.includes("{") ? [rule.split("{").map((part) => part.trim())] : []));
++
++  it("is written with the look on every page, white or ivory, and with no former look", () => {
++    for (const path of ["/", "/jewellery", "/jewellery/baguette-huggies", "/jewellery/collections/rings", "/baguette-bracelet", "/product/baguette-huggies"]) {
++      expect(at(path).look?.textContent, path).toContain("/* the bag's sheet */");
++      cleanup();
++    }
++    for (const former of ["a", "b"] as const) {
++      expect(at("/", former).look?.textContent, former).not.toContain("the bag's sheet");
++      cleanup();
++    }
++  });
++
++  it("touches the bag alone, by the mark only the bag carries", () => {
++    const paints = rules.filter(([selector]) => !selector.includes(".film-grain"));
++    expect(paints).toHaveLength(3);
++    for (const [selector] of paints) expect(selector).toMatch(/^html\[data-look="c"\] \.nf-clean\.nf-palette(?![\w-])/);
++    expect(read("../CartDrawerNext.tsx").match(/className="nf-palette nf-clean /g)).toHaveLength(1);
++    expect(read("../../pages/admin/Performance.tsx")).not.toMatch(/nf-clean/);
++  });
++
++  it("takes the laptop's grain off the bag only while it is open, and changes no page that is at rest", () => {
++    const [fade, open, ...more] = rules.filter(([selector]) => selector.includes(".film-grain"));
++    expect(more).toHaveLength(0);
++    expect(fade[1]).toBe("transition: opacity 0.4s ease;");
++    expect(open[1]).toBe("opacity: 0;");
++    for (const part of open[0].split(",")) expect(part.trim()).toMatch(/^html\[data-look="c"\] body:has\(> \.nf-clean\.nf-palette\) \.film-grain/);
++    // The grain is the darkened edge's sibling, just before it.
++    expect(read("../wow/FilmGrain.tsx")).toMatch(/className="film-grain [\s\S]*?\/>\s*<div className="absolute inset-0 \[background:radial-gradient/);
++  });
++
++  it("leaves no ivory in the bag: every place the look sets it by hand is answered here", () => {
++    expect(bag).not.toMatch(/#FBF3EC|#F4EBE2|#FFFBF7/i);
++    const show = read("./show.css").replace(/\/\*[\s\S]*?\*\//g, "");
++    const byHand = show.split("}").flatMap((rule) => (/\.sp-(goes|gift|stack|trust|linemark)/.test(rule) && /#FBF3EC|#F4EBE2/i.test(rule) ? [rule.split("{")[0].trim()] : []));
++    expect(byHand.length).toBeGreaterThan(3);
++    for (const selector of byHand) expect(bag, selector).toContain(selector.split(" ").pop()!);
++  });
++
++  it("keeps the offers' own colours and puts none on a button", () => {
++    expect(bag).not.toMatch(/--lk-|nc-btn|data-checkout|data-earns|sp-gift(?!__photo)/);
++    for (const hex of bag.match(/#[0-9A-F]{6}/gi)!) expect(["#FFFFFF", "#F6F5F4"], hex).toContain(hex);
++  });
++});
+-- 
+2.43.0
+

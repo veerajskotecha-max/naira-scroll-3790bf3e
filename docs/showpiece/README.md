@@ -1,204 +1,134 @@
-# Showpiece: a bolder phone look, for review (19 Dec 2026)
+# Showpiece: the shop's look
 
-**Status: preview only. Not approved. Not live. Not on `main`.**
-The owner's rule for this work: "no changes will go live till we approve".
+**Status, 23 Dec 2026: in the shop's live code** (`main`, commit `edd531b`,
+pushed on the owner's word). Shoppers see it once the owner presses Publish in
+Lovable. On the day of the push nairaflore.com still served the former look.
 
-## The owner's ask
+How it is built, and the rules it follows, are in the project's `CLAUDE.md` on
+`main`, under "The Showpiece look". This file is the story, the evidence and
+what is left.
 
-First round (two quiet looks, "Quiet" and "Atelier", were shown):
+## The owner's words, in order
 
 > Check our conversuons guidance and online conversuin store guidance in depth
 > and make pdp 10/10 and shop all page 10/10- make new varstuins and show me so
 > i approve, no changes will go live till we approve we will work daily till it
-> foes 10/10 . For now stidy nishirana and bluranf lages and websute find hiw
-> text us smaller and images bugger minninla buttons elegnrt color coded matched
-> offers bundles and shop all pages and also change fonts for naviagtui meenu
-> make it elegant readable
-
-Their answer to those two looks:
+> foes 10/10
 
 > Work on phone giew and make it crazy 10/10 color matched coded animations
 > everything crazy resesfch award winning featires we can ads
 > Make kt better it doesnt have wow dactoris
 
-My reading (mine, not the owner's words): phone view only; colour matched to
-each piece; real motion; research what award-winning shops do and add what
-fits; the quiet looks were too flat. "bluranf" is Bluorng (bluorng.com).
-"nishirana" is still unidentified: ask for the name or a link.
+> Find better websites didnt like these C also use real inages if stones real
+> colors so it looks real nothing shd loom ai
 
-## What Showpiece is
+> Make all colors like this full and silver gold foesnt look ekegnent make it
+> wlegant and show me final preview
 
-A third preview look, behind the same switch as the first two. A link ending
-in `?look=c` shows it and keeps it for the visit (`sessionStorage` key
-`naira-look`, `html[data-look="c"]`); `?look=now` goes back. Without the word
-the site is exactly today's. `a` is Quiet, `b` is Atelier, `c` is Showpiece.
-The switch is removed and the chosen look becomes the page before any merge.
+> Ship this live what uve worked on for now too and show me any other good
+> varstuons u r making improvement slater
 
-What a shopper meets, in order:
+The last one was taken as a yes to what the review page showed, with the new
+order of pieces it was built on (`eac998a`). It is one yes, for that work. New
+versions are shown first and need their own.
 
-1. **Shop by colour.** A row of colour gems under the title (`ToneRail`), with
-   counts. A piece sits under its metal and under each stone colour it comes
-   in. Colour words only (Green, never Emerald): the stones are cubic zirconia.
-2. **One card per piece** (`ShowCard`). Colours are small gems on the card; a
-   tap changes the photo, price and link. A sold-out colour never leads.
-3. **Swipe a card's photos**, up to three. Extra photos download only after a
-   swipe. The size guide and gift box photos never appear on a card.
-4. **Add stays in the shop.** A small Add on the photo; the photo flies to the
-   bag, the count pops, Android gives one 10 ms tick.
-5. **An offer bar that counts up** (`OfferDock`): what one more piece earns,
-   from the real offers (10% at two, 20% at three, the free chain at ₹4,000).
-6. **The photo grows into the product page** (View Transitions by hand:
-   `document.startViewTransition(() => flushSync(navigate))`, since the router
-   is in declarative mode). Back returns to the same place.
-7. **The product page takes the piece's colour**: a light tint, the lines, the
-   chosen chip. Every button stays black.
-8. The category row slides away on the way down and returns on the way up; the
-   menu arrives line by line.
+## What went out, and what did not
 
-Colour table (`src/lib/tone.ts`, fill / deep / wash):
+Went out: Shop All and the 30 category pages, the card, the product page, the
+bag, the menu, and the new order of pieces (reel pieces and best sellers
+first). The look is shop-wide, so home, Gifting, The Golden Hour, Bold Nocturne
+and the two bracelet ad pages took its header, names, buttons and cards.
 
-| Tone | Fill | Deep | Wash |
-|---|---|---|---|
-| gold | `#C99A4C` | `#7D5E24` | `#F6EAD3` |
-| silver | `#BFC5CC` | `#565D65` | `#ECEEF0` |
-| rose | `#D9A28E` | `#8C5441` | `#F8E6DE` |
-| pearl | `#EADFCF` | `#6E6253` | `#F5EEE3` |
-| clear | `#DDE7EC` | `#52626B` | `#EDF2F4` |
-| green | `#1F7A4D` | `#1A6641` | `#E1EEE6` |
-| red | `#9B1B30` | `#8C182B` | `#F6E2E4` |
-| violet | `#7B4FA0` | `#69428B` | `#EDE4F3` |
-| blue | `#2D4F9E` | `#28468D` | `#E2E8F4` |
-| aqua | `#7FC8D6` | `#236A78` | `#E2F2F5` |
-| pink | `#E79DB0` | `#9C4560` | `#FBE7EC` |
-| black | `#26211F` | `#1A1614` | `#EAE5E1` |
+Did not go out:
+- **Three unfinished ideas**, saved here as `parked-ideas.patch` (branch
+  `shop-look-next`, `3e1a8d1`, on top of `59601d8`): a colour's own photograph
+  across the shop, a full-width card, and the stones to choose from under the
+  price. Never seen in a browser, no tests. Known to need fixing: `ToneBand`
+  must set its prefetch flag inside the 900 ms timer and its `under` photo with
+  `useLayoutEffect`.
+- **Colour swatches between similar pieces**, `similar-links-swatches.patch`
+  (`a9c5124`). Still waits for its own yes.
 
-Motion, real values from the code, all inside
-`prefers-reduced-motion: no-preference`, no library: page and card colour fade
-350 ms; a card arrives 360 ms fade / 420 ms rise; bag count pop 360 ms;
-photo-grow 380 ms `cubic-bezier(0.32, 0.72, 0, 1)`; fly to bag 400 to 600 ms
-by distance; a card's colour line 500 ms (400 ms on the product page); the
-light on a photo 900 ms on a card, 1 s on the product page, once.
+## Going back
 
-## Where the code is
+Going back for everyone is one word: `LIVE` in `src/lib/look.ts`, from "c" to
+"now", then Publish. For one visit, `?look=now` at the end of a link shows the
+former shop. When the owner is settled, "c" becomes the page itself and the
+other looks and the switch go.
 
-Branch `shop-look`, three commits on top of `shop-order` (`eac998a`):
+## Checks on `edd531b`, and results
 
-- `846c1e0` Preview two looks for Shop All, the product page and the menu
-- `8f3d4b7` Preview a third look for phones: each piece's colour and motion
-- `01c6e96` Showpiece: the chosen colour and size read in ink on the piece's colour
+- Tests: 1,577 of 1,578. The one that fails is the known
+  `src/hooks/useReels.test.ts` "uses the signed urls when signing works".
+  Types and lint clean. 304 of 304 pages built.
+- Untouched against the live code before it: `src/contexts`, `shopify.ts`,
+  `promo.ts`, `pixel.ts`, `fastrr.ts`, `giftOffer.ts`, `pairings.ts`,
+  `index.html`, `main.tsx`, `supabase`, `scripts`.
+- Reporting, step by step on both shops: PageView, ViewContent, AddToWishlist
+  and AddToCart go to Meta with the same values. One difference, by design:
+  Clarity's `bag_opened` is counted less often, because an Add on Shop All or a
+  category page no longer opens the bag. Do not read that fall as a loss.
+- Landing on Shop All, phone, 4 Mbps, processor slowed three times, from this
+  machine (so no real network distance): first paint 1.23 s before, 0.89 s now;
+  layout shift 0.19 before, 0.002 now. Product page 0.82 s before, 0.76 s now.
+- A quick flick down Shop All, processor slowed four times: more than a third
+  of the grid bare for 466 ms before, never now.
+- 26 pages at phone size and 16 at computer size, both shops: no new errors, no
+  broken pictures, no sideways scroll.
+- The three old faults are gone: the category row stays under the header (it
+  leaves on the way down and returns on the way up), a plain link opens on the
+  chosen colour's photo, the offer strip is 9.2 : 1 (it was 1.95 : 1).
+- The bag shows about 0.1 s after the finger lands.
 
-`shop-look` was **not pushed** (no permission to push other branches), so it
-is saved here as `showpiece-look.patch`. `shop-order` is on origin as its own
-branch and is itself not approved for `main`.
+Not checked: a real iPhone or Android phone, Instagram's own browser, any
+effect on sales.
 
-Restore:
+## Old faults seen on the way, not fixed
 
-```
-git fetch origin shop-order
-git worktree add -b shop-look ../look origin/shop-order
-cd ../look && git am ../naira-scroll-3790bf3e/docs/showpiece/showpiece-look.patch
-```
+- On a phone the top of the heading sits under the header on Privacy, Terms,
+  Exchange & Return and FAQs. The same before and after this work.
+- Two photos in Shopify: "Silver" of `tubogas-dome-ring` carries a gold photo;
+  "Sky Blue" of `clover-garland-bracelet` shows pink stones.
+- 11 pieces name no metal or stone in their listing, so they show only under
+  All: Bold Dome Huggies, Quatrefoil Éclat Studs, Baguette Halo Drops, Torsade
+  Huggies, Petite Square Huggies, Petite Bow Studs, Molten Panel Bangle, Prism
+  Cluster Studs, Duo Link Necklace, Duo Link Bracelet, Roman Numeral Trio Ring.
 
-Checked on 19 Dec 2026: the patch applied to `eac998a` gives tree
-`5f830aa873dddae3e546e0768dbc81006505fab0`, the same tree as `shop-look`.
+## Six calls, all in as advised, all open to the owner
 
-27 files, 2,560 lines added, 89 removed. New: `src/lib/look.ts`, `tone.ts`,
-`showMotion.ts`, `swatch.ts`, `src/components/look/*` (`LookStyles`,
-`ShowCard`, `ToneRail`, `OfferDock`, `OfferKey`, `TabBar`, `useScrollAway`,
-`look.css`, `show.css`, `lookClasses.ts`), with tests. Changed: `JewelCard`,
-`JewelFilterBar`, `MobileMenu`, `Navbar`, `nav/MegaMenu`, and the pages
-`Jewellery`, `JewelleryCategory`, `JewelDetailNext`.
+1. Add keeps the shopper in the shop. 2. One card for each piece, its colours on
+it (watch add-to-bag on the 23 pieces with colours for two weeks). 3. The row of
+colours. 4. Swiping a card's photos. 5. The first photo is the chosen colour's.
+6. Buttons stay black; the tint can go deeper.
 
-Also saved here, a separate and older item that still waits for a yes:
-`similar-links-swatches.patch`, commit `a9c5124` "Link a design's other
-colours on its product page", parent `331e49e` (on `main`). Never pushed.
-Checked the same way: tree `529939680a53b7f502944574e9c32e8412872ac0`.
+## Stopped, to be offered once
+
+The owner asked for a study of "bluorang , nishorama and mokobara level of
+everything elegance buttons and smoothness" (23 Dec 2026), then pressed Stop.
+Not to be resumed without a word from them. Known so far: bluorng.com sends
+every visitor to a password page (do not try to get round it); Nishorama opens
+at row.nishorama.com; mokobara.com is open.
+
+Also not finished: the write-up of the five American shops studied (Melinda
+Maria, Ring Concierge, David Yurman, Tiffany & Co., Spinelli Kilcollin). What
+they share that the shop lacked: a jewel filling the screen on a strong colour,
+and the stone choice on the first screen. That is what the parked ideas try.
+
+## Still waiting on the owner
+
+- Publish in Lovable, then a look at the live shop.
+- Any of the six calls they want changed; whether it has the wow.
+- The colour swatches between similar pieces (`a9c5124`).
+- Their Fastrr test checkout of ₹4,000 or more for the free chain.
+- Optional offers: a prepaid write-up; a Monday report on prepaid share and
+  returns to origin.
 
 ## The review page
 
-Created as a private page for the owner: "Naira Showpiece look",
-https://claude.ai/artifact/4EKNeWHFjYYAQ65tkv42tP
-
-- Four phone clips (shop by colour, 21 s; swipe, add and the bar, 20 s; a
-  piece opens out of its card, 11 s; the page takes the piece's colour, 12 s),
-  stills of today next to Showpiece, the research behind each feature, six
-  calls, two faults on today's shop, what was and was not checked.
-- **Watched from 19 Dec 2026**, in the session that made it: a comment the
-  owner sends to Claude on the page wakes that session. A plain comment does
-  not, so the page asks for answers in chat. The session holds at most ten
-  such watches; to free one I stopped watching the older "Product page
-  preview" page (25 Nov), whose successor "Renewed product page" is still
-  watched.
-- Its source is `review-page/index.html`. The four clips and eleven images
-  live in the page itself and stay there when the page is updated without
-  them. To change it from a later session: read the page first, then publish
-  the same file to that link.
-
-## Six calls for the owner (with my advice)
-
-1. **Add stays in the shop** (today Add opens the bag). Keep.
-2. **One card per piece, colours as gems** (today each colour is its own
-   card). Keep for now; if it goes live, watch add-to-bag on the 23 pieces
-   that come in colours for two weeks. Easy to undo.
-3. **A colour row under the title.** Keep. Nine colours show; Rose gold and
-   Aqua have two pieces each and stay hidden under three. 11 pieces carry no
-   metal or stone in the shop's data and appear only under All: Bold Dome
-   Huggies, Quatrefoil Éclat Studs, Baguette Halo Drops, Torsade Huggies,
-   Petite Square Huggies, Petite Bow Studs, Molten Panel Bangle, Prism Cluster
-   Studs, Duo Link Necklace, Duo Link Bracelet, Roman Numeral Trio Ring.
-   Adding a metal or stone to those listings in Shopify would file them (a
-   Shopify write: only with the owner's word).
-4. **Swipe the photos on a card.** Keep. 19 of the first 30 cards can be
-   swiped.
-5. **The first photo always matches the chosen colour.** Keep, and fix the
-   mix-up on today's shop either way (below).
-6. **How loud the colour is.** Buttons stay black. The tint can go deeper
-   across the top of the product page and inside the bag if it still feels
-   quiet.
-
-## Two faults on today's live shop (reported, not fixed)
-
-1. **The category row on Shop All never sticks.** `src/index.css` sets
-   `overflow-x: hidden` on `html, body`, which makes the body the box a sticky
-   row measures against. The product page already swaps this for
-   `overflow-x: clip` (`html.nf-next`). Showpiece does the same for itself in
-   `show.css`. The fix for today's shop is that same swap on the shop pages.
-2. **A plain link can open the wrong colour's photo.** In
-   `JewelDetailNext.tsx` the first photo follows the chosen colour only when
-   the link or a tap picked one (`picked && ...`); a link with no `?colour=`
-   shows the listing's own first photo while the first colour in stock is
-   selected. Seen: Baguette Eternity Band shows Ruby with Amethyst selected;
-   Baguette Tennis Bracelet shows Ruby with Crystal selected; Mesh Band Ring
-   shows Gold with Silver selected. Cards on Shop All name the colour in
-   their link, so the risk sits in shared links and search results.
-
-## Checks on the final code (`01c6e96`), and results
-
-- `npx vitest run --maxWorkers=2`: 1,429 of 1,430 pass. The one failure is the
-  known `src/hooks/useReels.test.ts` "uses the signed urls when signing
-  works"; this work does not touch `useReels`.
-- `npx tsc --noEmit -p tsconfig.app.json`: clean. `eslint` on the changed
-  files: clean.
-- `npm run build`: 304 of 304 routes pre-rendered (`public/sitemap.xml`
-  restored afterwards).
-- Phone-size browser runs at 390 and 360 wide (Shop All, a category page, a
-  colour page, the menu, the product page): no sideways scroll, no script
-  errors; the sticky row goes away and comes back; back returns to the same
-  place; with Reduce Motion nothing moves and everything works; a card's
-  extra photos: 0 fetched before a swipe, 2 after.
-- New card buttons are at least 44px.
-- Chosen chip contrast (found unreadable while making the page, fixed in
-  `01c6e96`): chosen text 14.47 to 15.45 : 1, the "Pre-order" note 5.82 to
-  7.42 : 1, chip edge against ivory 5.47 to 8.39 : 1, across violet, green,
-  red, gold and silver.
-- Catalogue colour counts, 19 Dec 2026: 222 pieces. Gold 179, Silver 41, Rose
-  gold 2, Pearl 19, Green 15, Red 10, Pink 8, Violet 12, Blue 6, Aqua 2,
-  Black 4. 77 pieces sit under more than one colour. 23 have a colour option.
-- Every run used a made-up bag (`kit/sp.cjs`). Nothing was written to
-  Shopify; no checkout or WhatsApp link was opened.
-
-**Not checked:** a real iPhone or Android phone; Instagram's and Facebook's
-in-app browsers; any effect on sales.
+"Naira Showpiece look", private to the owner:
+https://claude.ai/artifact/4EKNeWHFjYYAQ65tkv42tP. Its source is
+`review-page/index.html`; the clips and pictures live in the page itself. Read
+the live page before changing it, and change words with small edits.
 
 ## The research (pages re-read on 19 Dec 2026)
 
@@ -244,54 +174,21 @@ animation libraries.
 
 ## The kit (`kit/`)
 
-Scripts for the phone-size browser checks and the recordings. They expect the
-preview running at `http://127.0.0.1:8098`
-(`npx vite --port 8098 --strictPort --host 127.0.0.1` in the `shop-look`
-worktree), Playwright, and `ffmpeg` for the clips.
+Scripts for the browser checks and the recordings. Every one goes through
+`sp.cjs`: cart calls are answered by a made-up cart, Fastrr, Shiprocket and
+reporting hosts are refused, Supabase is read-only. The paths inside the `.sh`
+files are those of the session that made them.
 
-- `sp.cjs`: the guard every script uses. Cart calls are answered locally by a
-  made-up cart (`gid://shopify/Cart/PREVIEW-ONLY-NOT-A-REAL-CART`); Fastrr,
-  Shiprocket and reporting hosts are refused; Supabase is read-only.
-- `phone2x.cjs`: recording at double sharpness. Playwright's recorder takes
-  one pixel per CSS pixel and pads anything larger with grey, so the context
-  is 780 by 1688 at scale 1, the page's viewport tag is rewritten to
-  `width=390` (the layout stays 390 wide, drawn at twice the size), and
-  Shopify image widths are doubled.
-- `rec.cjs <shop|add|piece|colour>`: the four clips, with a dot where the
-  screen is touched; writes 720 by 1558 H.264.
-- `c2.cjs`, `c3.cjs`, `c4.cjs`: the phone-size runs listed above.
-- `chips.cjs`: chosen-chip contrast. `tones.cjs`: catalogue colour counts.
-- `stills.cjs`, `still-pdp.cjs`: the stills of today's shop and Showpiece.
-- `pagecheck.cjs`, `clipcheck.cjs`: checks of the review page itself.
-
-## One idea that needs the owner's word
-
-Put Showpiece on the live site behind the hidden link (`?look=c`), so the
-owner can try it on their own phone while shoppers keep today's shop. If they
-say yes:
-
-1. Rebase the three look commits onto current `origin/main`, without the shop
-   order unless that is approved too.
-2. Make `LookStyles` load its stylesheets on demand (today they are imported
-   with `?inline`, so their text rides in the main bundle).
-3. With the switch off, compare today's pages against live to confirm they
-   are the same.
-4. Push to `main`; the owner presses Publish in Lovable.
-
-## Not built yet
-
-A size sheet that slides up from the bottom (add a ring without leaving the
-shop); the lower half of Shop All (its Shop by category block still has 9 to
-10px text); the bag in the new look; a louder tint if the owner asks.
-
-## Waiting on the owner
-
-- Their answers to the six calls, and whether Showpiece has the wow they want.
-- The hidden-link test above.
-- Whether to fix the two faults on today's shop now.
-- The shop order by top sellers (`shop-order`, `eac998a`) to `main`.
-- The colour swatches between similar pieces (`a9c5124`).
-- The name or a link for "nishirana".
-- From earlier: their Fastrr test checkout of ₹4,000 or more for the free
-  chain; optional offers of a prepaid write-up, a weekly Monday report on
-  prepaid share and returns to origin, and a live check after they Publish.
+- `full.sh`: tests in two halves beside types and lint, then the page build.
+- `distserve.cjs <dist> <port>`: serves a build as the live site would.
+- `film.cjs`, `sheet.py`: a landing filmed on a slow phone, and its frames laid
+  out. `fling.cjs`, `empty.py`: a quick flick, and how long the grid was bare.
+- `flows.cjs <new> <before>`: the behaviour check (sticky row, first photo, Add
+  on every kind of page, menu, search, wishlist, the former look).
+  `firstbag.cjs`: finger to bag. `events.cjs`: what is reported, step by step.
+- `pages.cjs`, `tops.py`: every kind of page on both shops, and first screens.
+- `same.cjs`: two builds compared pixel by pixel. `swatch.cjs`: the stone cuts.
+- `rec3.cjs`: the four clips. `page.cjs`: the review page itself.
+- Older, from the first rounds: `rec.cjs`, `c2` to `c4`, `crit.cjs`,
+  `railcheck.cjs`, `chips.cjs`, `tones.cjs`, `stills.cjs`, `phone2x.cjs`,
+  `pagecheck.cjs`, `clipcheck.cjs`, `gems/`.

@@ -6,8 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Look } from "@/lib/look";
 
 /*
-  Shop All and the product pages stand on white, with no colour on a button;
-  every other page of the shop, and the bag and the menu that open over these
+  Shop All and the product pages stand on white, with no colour on a button and
+  the tints of the colour chosen kept; every other page of the shop, and the bag and the menu that open over these
   two, stay exactly as they were (the owner, 23 Dec 2026).
 */
 const shown = vi.hoisted(() => ({ look: "c" as string }));
@@ -65,14 +65,24 @@ describe("the white sheet", () => {
     for (const selector of selectors) {
       expect(selector).toMatch(/^html\[data-look="c"\]/);
       expect(selector).not.toMatch(/#nav-menu|data-bag|sp-goes|sp-gift/);
-      // .nf-palette is the bag's own mark. (The one rule without the exception is for a part only the product page has.)
-      if (selector.includes(".nf-clean") && !selector.includes("[data-sp-info]")) expect(selector).toContain(".nf-clean:not(.nf-palette)");
+      // .nf-palette is the bag's own mark.
+      if (selector.includes(".nf-clean")) expect(selector).toContain(".nf-clean:not(.nf-palette)");
     }
     expect(read("../CartDrawerNext.tsx")).toMatch(/className="nf-palette nf-clean /);
   });
 
   it("is found by Shop All, which carries its mark", () => {
     expect(read("../../pages/Jewellery.tsx").match(/<div data-shop-page className="relative bg-nf-ivory/g)).toHaveLength(1);
+  });
+
+  it("keeps the tints of the colour chosen: its soft ground, its frame in the colour choice, its line over the pinned buttons", () => {
+    const look = read("./show.css");
+    expect(look).toMatch(/\[data-sp-info\] \{ background: linear-gradient\(to bottom, var\(--tn-wash\)/);
+    expect(look).toMatch(/\.nc-chip\[aria-checked="true"\] \{ border-color: var\(--tn-deep\); background: var\(--tn-wash\)/);
+    expect(look).toMatch(/\.rn-bar \{ box-shadow: inset 0 2px 0 var\(--tn-line\)/);
+    expect(css).not.toMatch(/data-sp-info|\.rn-bar/);
+    // A size is a plain choice: framed in ink. A colour has its stone or metal in it (.gm).
+    for (const selector of selectors.filter((one) => one.includes(".nc-chip"))) expect(selector).toContain('[aria-checked="true"]:not(:has(.gm))');
   });
 
   it("puts no colour on a button: ink, white and greys only", () => {

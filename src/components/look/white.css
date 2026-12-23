@@ -8,7 +8,10 @@
 
   The ground is #FFFFFF. The one tint these pages had, the deeper ivory a
   photograph waits on or a notice stands on, is a near-white here (#F6F5F4).
-  Words, lines, the pieces' own colours and the offers' colours are untouched.
+  Words, lines, the pieces' own colours and the offers' colours are untouched,
+  and so are the tints of the colour chosen (the owner, the same day: keep the
+  tints for the colours): the soft ground its name and price stand on, its own
+  frame and fill in the colour choice, and its line over the pinned buttons.
 */
 html[data-look="c"] [data-shop-page],
 html[data-look="c"] .nf-clean:not(.nf-palette) {
@@ -49,9 +52,6 @@ html[data-look="c"] .sp-dock__open span { background: #FFFFFF; }
 html[data-look="c"] [data-shop-page] :is([data-quiet-zone], .bg-\[\#FBF3EC\], .bg-\[\#FFFBF7\]) { background-color: #FFFFFF; }
 html[data-look="c"] [data-shop-page] .bg-\[\#F4EBE2\] { background-color: #F6F5F4; }
 
-/* The name and price stood on a soft ground of the piece's colour that faded
-   into the ivory. On white they stand on white. */
-html[data-look="c"] .nf-clean [data-sp-info] { background: none; }
 html[data-look="c"] .nf-clean:not(.nf-palette) .sp-stack { --sp-ground: #FFFFFF; }
 
 /* A photograph opened to the full screen (ui/image-lightbox). */
@@ -68,8 +68,8 @@ html[data-look="c"] .film-grain + div { display: none; }
 /* ---------- buttons ----------
    On these pages no button carries a colour (the owner, the same day): each is
    white or clear with ink words and an ink line, and the one that adds to the
-   bag is ink. The stones and metals to choose from are still photographs of
-   themselves. */
+   bag is ink. The colours to choose from are not buttons in this sense: each is
+   a photograph of its stone or metal, tinted with it once chosen. */
 
 /* "All", at the head of the colour row, was four stones in one square. It is
    the word in a plain square: a hairline round it, and the ink line every
@@ -88,8 +88,7 @@ html[data-look="c"] :is([data-shop-page], .nf-clean:not(.nf-palette)) .sp-add[da
 /* "Explore", on a category, while it is pressed or pointed at. */
 html[data-look="c"] [data-shop-page] .group:hover .group-hover\:bg-\[\#B0843A\] { border-color: #1A1614; background-color: #1A1614; color: #FFFFFF; }
 
-/* The product page: the colour or size chosen is framed in ink, on white, and
-   the buttons pinned at the foot stand under a hairline. */
-html[data-look="c"] .nf-clean:not(.nf-palette) .nc-chip[aria-checked="true"] { border-color: #1A1614; background: #FFFFFF; box-shadow: inset 0 0 0 1px #1A1614; }
-html[data-look="c"] .nf-clean:not(.nf-palette) .nc-chip[aria-checked="true"] .nc-chip__note { color: var(--nc-muted); }
-html[data-look="c"] .nf-clean:not(.nf-palette) .rn-bar { box-shadow: inset 0 1px 0 rgba(26, 22, 20, 0.14); }
+/* The product page: the size chosen is framed in ink, on white. A colour (a
+   choice with its stone or metal in it) keeps the tint of that colour. */
+html[data-look="c"] .nf-clean:not(.nf-palette) .nc-chip[aria-checked="true"]:not(:has(.gm)) { border-color: #1A1614; background: #FFFFFF; box-shadow: inset 0 0 0 1px #1A1614; }
+html[data-look="c"] .nf-clean:not(.nf-palette) .nc-chip[aria-checked="true"]:not(:has(.gm)) .nc-chip__note { color: var(--nc-muted); }

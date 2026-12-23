@@ -9,6 +9,7 @@ import { cardCover } from "@/lib/cardCover";
 import { colourCards, pieceHref } from "@/lib/colourCards";
 import { PACKAGING, SIZE_GUIDE } from "@/lib/galleryAlt";
 import { CARD_PHOTO, flyToBag, openWithMorph, tick } from "@/lib/showMotion";
+import { stoneCrop, swatchFor } from "@/lib/stonePhoto";
 import { TONES, markFill, materialOf, toneOf, toneOfValue, toneVars, type ToneKey } from "@/lib/tone";
 import { cartLineFor, choiceNeeded, oneTapVariant } from "@/lib/variants";
 import { preloadRouteFor } from "@/pageCode";
@@ -294,7 +295,6 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
                 </div>
               ))}
             </div>
-            <span aria-hidden="true" className="sp-glint" />
             {tagText && (
               <span className="pointer-events-none absolute left-2 top-2 bg-nf-ivory/95 px-1.5 indent-[0.1em] text-[11px] leading-5 tracking-[0.1em] text-nf-ink/85" style={jost}>
                 {tagText.toUpperCase()}
@@ -365,8 +365,10 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
         </p>
         {colours.length > 1 && (
           /* The first mark stands on the words' own left edge: the row is
-             drawn back by the space a mark's button keeps round it. */
-          <div className={`-mb-2 -mt-1.5 flex items-center ${marks.length > 3 ? "-ml-[9px]" : "-ml-[11px]"}`} role="group" aria-label={`${piece.name}: ${shown.colour?.option.toLowerCase() ?? "colour"}`}>
+             drawn back by the space a mark's button keeps round it. The colour's
+             word is there whole or not at all: where it does not fit it drops to
+             a second line, and only one line is on show. */
+          <div className={`-mb-2 -mt-1.5 flex max-h-11 flex-wrap content-start items-center overflow-hidden ${marks.length > 3 ? "-ml-1.5" : "-ml-2"}`} role="group" aria-label={`${piece.name}: ${shown.colour?.option.toLowerCase() ?? "colour"}`}>
             {marks.map((i) => {
               const value = colours[i].colour!.value;
               return (
@@ -378,7 +380,7 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
                   aria-label={`${piece.name} in ${words[i]}`}
                   className={`sp-gem flex h-11 flex-none items-center justify-center ${marks.length > 3 ? "w-8" : "w-9"}`}
                 >
-                  <Gem kind={materialOf(toneOfValue(value))} fill={markFill(value)} size={14} on={i === pick} />
+                  <Gem kind={materialOf(toneOfValue(value))} fill={markFill(value)} photo={stoneCrop(colours[i].image) ?? swatchFor(value)} on={i === pick} />
                 </button>
               );
             })}
@@ -394,7 +396,7 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
                 +{unseen}
               </Link>
             ) : (
-              <span key={words[pick]} className="sp-gemname ml-0.5 min-w-0 truncate text-[12px] leading-4 text-[#625D59]" style={jost}>
+              <span key={words[pick]} className="sp-gemname ml-0.5 flex-none whitespace-nowrap text-[12px] leading-4 text-[#625D59]" style={jost}>
                 {words[pick]}
               </span>
             )}

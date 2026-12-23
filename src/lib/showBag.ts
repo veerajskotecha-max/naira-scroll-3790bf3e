@@ -4,6 +4,7 @@ import { colourOption, variantPhoto } from "@/lib/colourCards";
 import { DEEP_STOCK, isPreorder, kindOf, matchScore } from "@/lib/pairings";
 import { QUANTITY_OFFERS, TOP_QUANTITY_OFFER } from "@/lib/promo";
 import { CHAIN_GIFT } from "@/lib/giftOffer";
+import { pieceMark } from "@/lib/stonePhoto";
 import { TONES, markFill, materialOf, toneKeyOf, toneOfValue, type Tone, type ToneMaterial } from "@/lib/tone";
 import { choiceNeeded, chosenOf, oneTapVariant } from "@/lib/variants";
 
@@ -12,22 +13,25 @@ import { choiceNeeded, chosenOf, oneTapVariant } from "@/lib/variants";
   stones on a piece's page need to know, and nothing that prices anything:
   every rupee still comes from promo.ts and giftOffer.ts.
 
-    - the mark a bag line is drawn with (its own stone, band or pearl);
+    - the mark a bag line is shown with (a photograph of its own stone or metal);
     - the row of settings the offer is drawn on;
     - the pieces offered beside the bag, at any size of bag.
 
   The live bag's own picker (lib/pairings `bagAddOns`) is left as it is.
 */
 
-/** One mark in the row: what it is made of, its colour, and that colour's family. */
-export type StackMark = { kind: ToneMaterial; fill: string; tone: Tone };
+/** One mark in the row: what it is made of, its colour, that colour's family,
+    and the photograph it is shown as (lib/stonePhoto: the piece's own stone or
+    metal, cut close; undefined only for a colour with no swatch on file). */
+export type StackMark = { kind: ToneMaterial; fill: string; tone: Tone; photo?: string };
 
 type Line = { id: string; name: string; quantity: number; selectedOptions?: Array<{ name: string; value: string }> };
 
 /* The colour a line was bought in: the piece's own colour choice when the
    catalogue is here, else any choice of the line's that names a colour (a
-   size or a month never does). */
-const colourOfLine = (line: Line, piece?: JewelPiece): string | undefined => {
+   size or a month never does). A line that names none ("Size: US 6") carries
+   no swatch: a swatch says which colour, and sits beside the word for it. */
+export const colourOfLine = (line: Line, piece?: JewelPiece): string | undefined => {
   const chosen = chosenOf(line) as Record<string, string>;
   const option = piece ? colourOption(piece) : undefined;
   if (option && chosen[option.name]) return chosen[option.name];
@@ -49,7 +53,7 @@ export const lineMark = (line: Line, piece?: JewelPiece): StackMark => {
   /* A coloured stone keeps its listing's own shade (a light amethyst is not
      an amethyst); everything else is the look's one colour for it. */
   const fill = value && toneOfValue(value) === key && kind === "stone" ? markFill(value) : TONES[key].fill;
-  return { kind, fill, tone: TONES[key] };
+  return { kind, fill, tone: TONES[key], photo: pieceMark(piece, value, key) };
 };
 
 /** How many settings the row has for pieces: one for each piece up to the richest step. */

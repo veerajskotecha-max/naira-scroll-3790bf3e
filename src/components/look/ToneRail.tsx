@@ -1,13 +1,14 @@
 import type { CSSProperties } from "react";
 import type { JewelPiece } from "@/data/jewellery";
 import { materialOf, toneCounts, type ToneKey } from "@/lib/tone";
+import { tonePhoto } from "@/lib/stonePhoto";
 import Gem from "./Gem";
 
 /*
   PREVIEW ONLY (look "c", lib/look.ts). "Shop by colour": the metals and the
-  stone colours the pieces on show really come in, each drawn as what it is
-  (a band of the metal, a pearl, a cut stone: look/Gem) with how many pieces
-  it holds. A tap files the grid under that colour and the
+  stone colours the pieces on show really come in, each shown as a photograph
+  of itself (lib/stonePhoto: one of the shop's own pieces, cut close) with how
+  many pieces it holds. A tap files the grid under that colour and the
   page's own accents take it; a second tap, or "All", lets it go.
 
   Counted from the catalogue as it is (lib/tone.ts); a colour with fewer than
@@ -24,7 +25,7 @@ const ToneRail = ({ pieces, value, onChange, className = "" }: Props) => {
   return (
     <div className={`sp-rail ${className}`.trim()} role="group" aria-label="Shop by colour">
       <button type="button" aria-pressed={value === null} onClick={() => onChange(null)} style={{ ["--i" as string]: 0 }}>
-        <Gem kind="all" on={value === null} />
+        <Gem kind="all" size={32} on={value === null} />
         <span>All</span>
       </button>
       {tones.map(({ tone, count }, i) => (
@@ -36,7 +37,7 @@ const ToneRail = ({ pieces, value, onChange, className = "" }: Props) => {
           onClick={() => onChange(value === tone.key ? null : tone.key)}
           style={{ ["--i" as string]: i + 1 } as CSSProperties}
         >
-          <Gem kind={materialOf(tone.key)} fill={tone.fill} on={value === tone.key} />
+          <Gem kind={materialOf(tone.key)} fill={tone.fill} photo={tonePhoto(tone.key)} size={32} on={value === tone.key} />
           <span>
             {tone.label}
             <small>{count}</small>

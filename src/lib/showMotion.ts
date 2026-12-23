@@ -2,8 +2,10 @@ import { flushSync } from "react-dom";
 
 /*
   PREVIEW ONLY (look "c", lib/look.ts). The few pieces of motion that need a
-  line of script: the photograph that travels to the bag, the sparkle when an
-  offer is earned, and the photograph that grows from a card into its page.
+  line of script: the photograph that travels to the bag, and the photograph
+  that grows from a card into its page. (An earned offer once threw sparks,
+  and the bag once answered with a ring: both were drawn effects, and the
+  look now keeps to photographs and plain movement.)
 
   Every one of them is skipped when the shopper asks for less motion, and
   when the browser cannot do it: the page then simply changes, as today.
@@ -78,59 +80,10 @@ export const flyToBag = (photo: HTMLImageElement | null, colour = "#C99A4C") => 
   const land = () => {
     outer.remove();
     bag.animate([{ transform: "scale(1)" }, { transform: "scale(1.24)" }, { transform: "scale(1)" }], { duration: 360, easing: SPRING });
-    ring(to.left + to.width / 2, to.top + to.height / 2, colour);
     tick();
   };
   flight.onfinish = land;
   flight.oncancel = () => outer.remove();
-};
-
-/* A bezel, the cut of the colour marks, that opens out from a point and fades. */
-const ring = (x: number, y: number, colour: string) => {
-  const el = document.createElement("i");
-  el.className = "sp-ring";
-  el.setAttribute("aria-hidden", "true");
-  el.style.cssText = `left:${x}px;top:${y}px;color:${colour};`;
-  document.body.appendChild(el);
-  const pulse = el.animate(
-    [
-      { transform: "translate(-50%, -50%) scale(0.5)", opacity: 0.9 },
-      { transform: "translate(-50%, -50%) scale(1.9)", opacity: 0 },
-    ],
-    { duration: 520, easing: EASE },
-  );
-  pulse.onfinish = pulse.oncancel = () => el.remove();
-};
-
-/**
- * A few points of light leave a point and fade: played once, when the bag
- * earns an offer it did not have a moment ago.
- */
-export const sparkle = (host: Element | null, colours: string[]) => {
-  if (calm() || !host || typeof (host as HTMLElement).animate !== "function") return;
-  const box = host.getBoundingClientRect();
-  const x = box.left + box.width / 2;
-  const y = box.top + box.height / 2;
-  const count = 10;
-  for (let i = 0; i < count; i += 1) {
-    const el = document.createElement("i");
-    el.className = "sp-spark";
-    el.setAttribute("aria-hidden", "true");
-    const angle = (Math.PI * 2 * i) / count - Math.PI / 2 + (i % 2 ? 0.22 : -0.12);
-    const reach = 26 + (i % 3) * 13;
-    const size = 7 + (i % 3) * 3;
-    el.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;background:${colours[i % colours.length]};`;
-    document.body.appendChild(el);
-    const fly = el.animate(
-      [
-        { transform: "translate(-50%, -50%) rotate(0deg) scale(0.2)", opacity: 1 },
-        { transform: `translate(calc(-50% + ${Math.cos(angle) * reach}px), calc(-50% + ${Math.sin(angle) * reach - 6}px)) rotate(70deg) scale(1)`, opacity: 1, offset: 0.55 },
-        { transform: `translate(calc(-50% + ${Math.cos(angle) * reach * 1.25}px), calc(-50% + ${Math.sin(angle) * reach * 1.25 + 8}px)) rotate(120deg) scale(0)`, opacity: 0 },
-      ],
-      { duration: 560 + (i % 4) * 40, easing: "cubic-bezier(0.1, 0.7, 0.3, 1)" },
-    );
-    fly.onfinish = fly.oncancel = () => el.remove();
-  }
 };
 
 type Transition = { finished: Promise<void> };

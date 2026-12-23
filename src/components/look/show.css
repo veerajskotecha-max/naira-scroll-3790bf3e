@@ -37,9 +37,6 @@ html[data-look="c"] {
   --tn-deep: #7D5E24;
   --tn-wash: #F6EAD3;
   --tn-on: #1A1614;
-  /* A point of light: what an earned offer throws off, and the mark between
-     the lines of the strip above the header. */
-  --sp-star: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
 }
 
 /* The page clips what runs off its sides without becoming a scroll box of its
@@ -56,7 +53,6 @@ html[data-look="c"] {
 @keyframes sp-pop { 0% { transform: scale(0.86); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
 @keyframes sp-set { 0% { transform: scale(0.4); } 60% { transform: scale(1.5); } 100% { transform: scale(1); } }
 @keyframes sp-spin { to { transform: rotate(360deg); } }
-@keyframes sp-glint { from { transform: translateX(-160%) skewX(-18deg); } to { transform: translateX(420%) skewX(-18deg); } }
 @keyframes sp-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes sp-photo-in { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
 @keyframes sp-menu-in { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
@@ -68,7 +64,7 @@ html[data-look="c"] {
    The colours are set on the elements themselves, hence the !important. */
 html[data-look="c"] [data-announcement] .animate-marquee > span { color: #1A1614 !important; font-family: var(--nf-font-label); font-weight: 500; letter-spacing: 0.16em; }
 html[data-look="c"] .nf-next [data-announcement] .animate-marquee > span { font-size: 11px; }
-html[data-look="c"] [data-announcement] .animate-marquee > span > span { display: inline-block; width: 7px; height: 7px; font-size: 0; vertical-align: 1px; clip-path: var(--sp-star); background: #1A1614; opacity: 0.72; }
+html[data-look="c"] [data-announcement] .animate-marquee > span > span { display: inline-block; width: 3px; height: 3px; font-size: 0; vertical-align: 3px; background: #1A1614; opacity: 0.6; }
 /* The header stands on the page's own ivory, solid, so no photograph smears
    behind it; its icons are the brand's ink, drawn in one weight of line. */
 html[data-look="c"] header > nav { background-color: #FBF3EC !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: #1A1614; }
@@ -91,9 +87,9 @@ html[data-look="c"] #nav-menu { background-color: #FBF3EC !important; color: #1A
 /* What is in the bag, and what is saved: counted in the look's own cut, in
    the header and at the foot of the menu. */
 html[data-look="c"] header > nav button[aria-label="Open cart"] > span,
-html[data-look="c"] #nav-menu button[aria-label^="Open cart"] > span { width: 16px; height: 16px; border-radius: 0 !important; clip-path: var(--gm-cut-fine); background-color: #1A1614 !important; color: #FBF3EC !important; font: 500 10px/1 var(--nf-font-label); font-variant-numeric: tabular-nums; }
+html[data-look="c"] #nav-menu button[aria-label^="Open cart"] > span { width: 16px; height: 16px; border-radius: 0 !important; background-color: #1A1614 !important; color: #FBF3EC !important; font: 500 10px/1 var(--nf-font-label); font-variant-numeric: tabular-nums; }
 html[data-look="c"] header > nav button[aria-label="Open wishlist"] > span,
-html[data-look="c"] #nav-menu button[aria-label^="Open wishlist"] > span { width: 6px; height: 6px; border-radius: 0; clip-path: var(--gm-cut-tiny); background-color: #1A1614 !important; }
+html[data-look="c"] #nav-menu button[aria-label^="Open wishlist"] > span { width: 6px; height: 6px; border-radius: 0; background-color: #1A1614 !important; }
 html[data-look="c"] header > nav button[aria-label="Open cart"] > span { top: 5px; right: 4px; }
 html[data-look="c"] header > nav button[aria-label="Open wishlist"] > span { top: 8px; right: 7px; }
 
@@ -110,8 +106,6 @@ html[data-look="c"] .sp-slide { position: relative; width: 100%; height: 100%; }
 html[data-look="c"] .sp-strip { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 html[data-look="c"] .sp-strip::-webkit-scrollbar { display: none; }
 html[data-look="c"] .sp-strip > .sp-slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
-html[data-look="c"] .sp-glint { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-html[data-look="c"] .sp-glint::before { content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%; opacity: 0; background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.6) 50%, rgba(255, 255, 255, 0) 100%); }
 
 html[data-look="c"] .sp-add { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 30px; min-width: 64px; padding: 0 9px; background: rgba(251, 243, 236, 0.95); color: #1A1614; font-size: 12px; letter-spacing: 0.08em; transition: background-color 0.28s ease, color 0.28s ease; }
 html[data-look="c"] .sp-add[data-phase="added"] { background: var(--tn); color: var(--tn-on); }
@@ -129,8 +123,6 @@ html[data-look="c"] .sp-photo__img[data-swap][data-in] { opacity: 1; }
   html[data-look="c"] .sp-card[data-seen] { opacity: 1; transform: none; }
   html[data-look="c"] .sp-line { transform: scaleX(0); transition: transform 0.5s var(--sp-ease) calc(var(--sp-d, 0ms) + 140ms), background-color 0.35s ease; }
   html[data-look="c"] .sp-card[data-seen] .sp-line { transform: scaleX(1); }
-  /* The jewel catches the light once, as its card arrives. */
-  html[data-look="c"] .sp-card[data-seen] .sp-glint::before { opacity: 1; animation: sp-glint 0.9s var(--sp-ease) calc(var(--sp-d, 0ms) + 200ms) 1 both; }
   html[data-look="c"] .sp-photo .sp-photo__img { transition: transform 0.5s var(--sp-out); }
   html[data-look="c"] .sp-photo:active .sp-photo__img { transform: scale(0.975); }
   html[data-look="c"] .sp-photo__img[data-swap][data-in] { animation: sp-photo-in 0.42s var(--sp-out) both; }
@@ -139,7 +131,7 @@ html[data-look="c"] .sp-photo__img[data-swap][data-in] { opacity: 1; }
   html[data-look="c"] .sp-add[data-phase="adding"] svg { animation: sp-spin 0.7s linear infinite; }
   html[data-look="c"] .sp-add[data-phase="added"] { animation: sp-pop 0.42s var(--sp-spring); }
   html[data-look="c"] .sp-heart[data-pop] svg { animation: sp-pop 0.45s var(--sp-spring); }
-  html[data-look="c"] .sp-gem:active .gm > i { transform: scale(0.84); }
+  html[data-look="c"] .sp-gem:active .gm { transform: scale(0.9); }
   html[data-look="c"] .sp-gemname,
   html[data-look="c"] .sp-price { animation: sp-fade 0.32s ease both; }
 }
@@ -149,9 +141,6 @@ html[data-look="c"] .sp-photo__img[data-swap][data-in] { opacity: 1; }
 
 /* What leaves a card for the bag, and what an earned offer throws off. */
 .sp-fly { position: fixed; z-index: 130; pointer-events: none; will-change: transform; }
-/* The ring is a bezel, the cut of the colour marks, in the piece's colour. */
-.sp-ring { position: fixed; z-index: 131; width: 30px; height: 30px; pointer-events: none; color: #C99A4C; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23000'%3E%3Cpath d='M6.55.5h14.9l6.05 6.05v14.9l-6.05 6.05H6.55L.5 21.45V6.55z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23000'%3E%3Cpath d='M6.55.5h14.9l6.05 6.05v14.9l-6.05 6.05H6.55L.5 21.45V6.55z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
-.sp-spark { position: fixed; z-index: 131; pointer-events: none; clip-path: var(--sp-star); }
 
 /* ---------- Shop All: the colour rail ---------- */
 /* Seven colours and part of an eighth to a phone's width. Each is an even
@@ -186,14 +175,8 @@ html[data-look="c"] .sp-sticky[data-away] { transform: translateY(-104%); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html[data-look="c"] .sp-rail button:active .gm > i { transform: scale(0.84); }
+  html[data-look="c"] .sp-rail button:active .gm { transform: scale(0.92); }
   html[data-look="c"] .sp-rail button { animation: sp-rise 0.5s var(--sp-out) backwards; animation-delay: calc(var(--i, 0) * 34ms + 60ms); }
-  /* Once the row is in, light passes along it, done in about a second: each
-     mark lifts in turn, a stone tilting to the light, a band or a pearl
-     nodding to it. It is on the mark's own box, which a tap never restyles,
-     so choosing a colour cannot play it again. */
-  html[data-look="c"] .sp-rail .gm { animation: gm-wink 0.4s var(--sp-out) calc(var(--i, 0) * 45ms + 480ms) 1 backwards, gm-light 0.36s linear calc(var(--i, 0) * 45ms + 480ms) 1; }
-  html[data-look="c"] .sp-rail .gm:is([data-kind="metal"], [data-kind="pearl"]) { animation: gm-nod 0.5s var(--sp-out) calc(var(--i, 0) * 45ms + 480ms) 1 backwards; }
   html[data-look="c"] .sp-tabbar { transition: transform 0.42s var(--sp-ease), background-color 0.4s ease; }
   html[data-look="c"] .sp-sticky { transition: transform 0.34s var(--sp-ease); }
   html[data-look="c"] .sp-head > * { animation: sp-rise 0.55s var(--sp-out) backwards; }
@@ -214,9 +197,9 @@ html[data-look="c"] .sp-dock__track > span { position: absolute; inset: 0; backg
    not show through. Earned, its stone is set in it. Empty and set cannot be
    taken for each other, whatever the colour. */
 html[data-look="c"] .sp-dock__track > i,
-html[data-look="c"] .nf-clean .rn-milestones__track > i { --g: var(--lk-more-deep); position: absolute; top: -6px; width: 14px; height: 14px; margin-left: -7px; border: 0; transform: none; clip-path: var(--gm-cut-fine); background: var(--g); }
+html[data-look="c"] .nf-clean .rn-milestones__track > i { --g: var(--lk-more-deep); position: absolute; top: -6px; width: 14px; height: 14px; margin-left: -7px; border: 0; transform: none; background: var(--g); }
 html[data-look="c"] .sp-dock__track > i::before,
-html[data-look="c"] .nf-clean .rn-milestones__track > i::before { content: ""; position: absolute; inset: 1px; clip-path: var(--gm-cut-fine-in); background: var(--sp-ground, #FBF3EC); }
+html[data-look="c"] .nf-clean .rn-milestones__track > i::before { content: ""; position: absolute; inset: 1px; background: var(--sp-ground, #FBF3EC); }
 /* (The gift's line is its blush taken 30% toward ink, #D98C73 to #A06957, so
    it holds on ivory as the sage does.) */
 html[data-look="c"] .sp-dock__track > i[data-gift],
@@ -299,15 +282,28 @@ html[data-look="c"] .nf-clean .nc-star[aria-label^="3 "] { width: 36px; }
 html[data-look="c"] .nf-clean .nc-star[aria-label^="4 "] { width: 48px; }
 html[data-look="c"] .nf-clean .nc-star[aria-label^="5 "] { width: 60px; }
 html[data-look="c"] .nf-clean .nc-segs > span[data-on] { background: var(--tn-deep); transform-origin: left center; }
-html[data-look="c"] .nf-clean .rn-tag::before { content: ""; width: 8px; height: 8px; clip-path: var(--gm-cut-tiny); background: var(--gm-tiny), var(--tn-line); }
+html[data-look="c"] .nf-clean .rn-tag::before { content: ""; width: 8px; height: 8px; background: var(--tn-line); }
 /* (Its letters are spaced, and the space after the last one would push the
    word left of centre: that much is taken off the right.) */
 html[data-look="c"] .nf-clean .rn-tag:not(.rn-tag--video) { padding-right: calc(9px - 0.18em); }
 html[data-look="c"] .nf-clean .rn-tag--video::before { content: none; }
+/* A colour's chip: its stone on the left, the full height of the words; on the
+   right its name, and "Pre-order" under the name, never under the stone. (The
+   name has no element of its own: its span steps aside, and the grid places
+   the words themselves.) */
 html[data-look="c"] .nf-clean .sp-chipmark { margin: -2px 9px 0 0; }
+html[data-look="c"] .nf-clean .nc-chip:has(.sp-chipmark) { display: inline-grid; grid-template-columns: auto auto; column-gap: 10px; align-content: center; align-items: center; justify-content: center; justify-items: start; text-align: left; }
+html[data-look="c"] .nf-clean .nc-chip:has(.sp-chipmark) > span:first-child { display: contents; }
+html[data-look="c"] .nf-clean .nc-chip:has(.sp-chipmark) .sp-chipmark { margin: 0; }
+html[data-look="c"] .nf-clean .nc-chip:has(.sp-chipmark):has(.nc-chip__note) .sp-chipmark { grid-row: 1 / span 2; }
+html[data-look="c"] .nf-clean .nc-chip:has(.sp-chipmark) .nc-chip__note { grid-column: 2; }
+/* On the narrowest phones "Royal Blue" still takes one line. */
+@media (max-width: 374px) {
+  html[data-look="c"] .nf-clean.rn-page .nc-chips[data-cols] .nc-chip:has(.sp-chipmark) { column-gap: 7px; padding-inline: 3px; }
+}
 /* The two offer panels are headed by their stone, not a plain square. */
 html[data-look="c"] .nf-clean .rn-panel[data-offer-ladder] .rn-panel__head .nc-label::before,
-html[data-look="c"] .nf-clean .rn-panel--bundle [data-bundle-label]::before { width: 8px; height: 8px; vertical-align: 0; clip-path: var(--gm-cut-tiny); background: var(--gm-tiny), var(--lk-more-deep); }
+html[data-look="c"] .nf-clean .rn-panel--bundle [data-bundle-label]::before { width: 8px; height: 8px; vertical-align: 0; background: var(--lk-more-deep); }
 /* The choice made: the piece's colour as the ground, so the words on it are
    ink again (today's chosen chip is ivory words on ink). */
 html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] { border-color: var(--tn-deep); background: var(--tn-wash); color: var(--nc-ink); box-shadow: inset 0 0 0 1px var(--tn-deep); }
@@ -328,13 +324,8 @@ html[data-look="c"] [data-sp-photo] { view-transition-name: sp-piece; }
   html[data-look="c"] .nf-clean .nc-segs > span[data-on] { animation: sp-draw 0.4s var(--sp-ease) both; }
   html[data-look="c"] .nf-clean .nc-chip { transition: border-color 0.25s ease, background-color 0.35s ease, transform 0.18s var(--sp-out); }
   html[data-look="c"] .nf-clean .nc-chip:active { transform: scale(0.96); }
-  html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] .gm[data-kind="stone"] > i { animation: gm-pop 0.38s var(--sp-spring), gm-facets 0.36s linear 0.04s; }
-  html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] .gm[data-kind="stone"] > i::after { animation: gm-flash 0.36s ease-out 0.04s; }
-  html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] .gm:is([data-kind="metal"], [data-kind="pearl"]) > i { animation: gm-settle 0.42s var(--sp-out); }
   html[data-look="c"] .nf-clean .nc-btn { transition: transform 0.18s var(--sp-out), opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
   html[data-look="c"] .nf-clean .nc-btn:active:not(:disabled) { transform: scale(0.975); }
-  /* The first photograph catches the light once, as the page opens. */
-  html[data-look="c"] .nf-clean .rn-frame:has([data-sp-photo])::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 30%; pointer-events: none; background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0) 100%); animation: sp-glint 1s var(--sp-ease) 0.42s 1 both; }
   /* The name, the price and the choices arrive in order under the photo. */
   html[data-look="c"] .nf-clean [data-sp-info] > div > *:nth-child(-n + 7) { animation: sp-rise 0.4s var(--sp-out) backwards; }
   html[data-look="c"] .nf-clean [data-sp-info] > div > *:nth-child(1) { animation-delay: 60ms; }
@@ -379,8 +370,8 @@ html[data-look="c"] .sp-stack__run { left: calc(var(--cut) * 100%); width: calc(
    Open, it is a fine line of its offer's colour (sage for buying more, a deep
    blush for the gift); a piece waiting in it brings its own colour (--o). */
 html[data-look="c"] .sp-stack__set { position: absolute; top: 0; left: calc(var(--x) * 100%); display: grid; place-items: center; width: 20px; height: 20px; margin-left: -10px; background: var(--sp-ground); }
-html[data-look="c"] .sp-stack__set::before { content: ""; position: absolute; inset: 0; clip-path: var(--gm-cut); background: var(--o, var(--lk-more-deep)); }
-html[data-look="c"] .sp-stack__set::after { content: ""; position: absolute; inset: 1px; clip-path: var(--gm-cut-in); background: var(--sp-ground); }
+html[data-look="c"] .sp-stack__set::before { content: ""; position: absolute; inset: 0; background: var(--o, var(--lk-more-deep)); }
+html[data-look="c"] .sp-stack__set::after { content: ""; position: absolute; inset: 1px; background: var(--sp-ground); }
 html[data-look="c"] .sp-stack__set[data-gift] { --o: #A06957; }
 html[data-look="c"] .sp-stack__set[data-state="set"]::before,
 html[data-look="c"] .sp-stack__set[data-state="set"]::after { content: none; }
@@ -407,7 +398,7 @@ html[data-look="c"] .sp-stack[data-muted] .sp-stack__steps b { font-weight: 400;
    the box it used to sit in is gone. */
 html[data-look="c"] .nf-clean .sp-offer { padding-top: 16px; border-top: 1px solid var(--nc-rule); }
 html[data-look="c"] .nf-clean .sp-offer__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 20px; margin-bottom: 14px; }
-html[data-look="c"] .nf-clean .sp-offer__head .nc-label::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; clip-path: var(--gm-cut-tiny); background: var(--gm-tiny), var(--lk-more-deep); }
+html[data-look="c"] .nf-clean .sp-offer__head .nc-label::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--lk-more-deep); }
 html[data-look="c"] .nf-clean .sp-offer__line { margin-top: 12px; text-wrap: balance; }
 /* The four promises under the buttons, without their grid of rules: four
    quiet lines, two by two, then the ways to pay. */
@@ -482,9 +473,8 @@ html[data-look="c"] .nf-clean [data-bag-foot] [data-checkout] { font-size: 15px;
   /* The piece on this page asks for its setting twice, then waits. */
   html[data-look="c"] .sp-stack__set[data-state="wait"] > .gm { animation: sp-wait 1.7s ease-in-out 0.7s 2; }
   html[data-look="c"] .nf-clean .sp-gift__meter::after { transition: transform 0.7s var(--sp-ease); }
-  /* Earned: "Free" lands, and light passes once across the chain. */
+  /* Earned: "Free" lands. */
   html[data-look="c"] .nf-clean .sp-gift[data-gift-card="earned"] .sp-gift__price b { animation: sp-pop 0.45s var(--sp-spring) 0.2s backwards; }
-  html[data-look="c"] .nf-clean .sp-gift[data-gift-card="earned"] .sp-gift__photo::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 40%; pointer-events: none; background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0) 100%); animation: sp-glint 0.9s var(--sp-ease) 0.3s 1 both; }
   html[data-look="c"] .nf-clean .sp-goes__card { animation: sp-rise 0.4s var(--sp-out) backwards; }
   html[data-look="c"] .nf-clean .sp-goes__card:nth-child(2) { animation-delay: 60ms; }
   html[data-look="c"] .nf-clean .sp-goes__card:nth-child(3) { animation-delay: 120ms; }

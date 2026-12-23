@@ -34,7 +34,7 @@ import { WHATSAPP_NUMBER, type JewelPiece, type JewelVariant } from "@/data/jewe
 import { GST_LABEL } from "@/lib/gst";
 import { CHAIN_GIFT, qualifiesForChain } from "@/lib/giftOffer";
 import { useLook } from "@/lib/look";
-import { bagSuggestions, lineMark, offeredAs, stackUnits } from "@/lib/showBag";
+import { bagSuggestions, colourOfLine, lineMark, offeredAs, stackUnits } from "@/lib/showBag";
 import { cardCover } from "@/lib/cardCover";
 import Gem from "@/components/look/Gem";
 import ShowStack from "@/components/look/ShowStack";
@@ -455,8 +455,8 @@ const CartDrawerNext = () => {
                       onLeave={leave}
                       options={lineOptions(item)}
                       mark={
-                        show && lineOptions(item)
-                          ? (({ kind, fill }) => <Gem kind={kind} fill={fill} size={8} className="sp-linemark" />)(lineMark(item, catalogueByHandle.get(item.id)))
+                        show && colourOfLine(item, catalogueByHandle.get(item.id))
+                          ? (({ kind, fill, photo }) => <Gem kind={kind} fill={fill} photo={photo} size={12} className="sp-linemark" />)(lineMark(item, catalogueByHandle.get(item.id)))
                           : undefined
                       }
                       total={formatPrice(paid)}

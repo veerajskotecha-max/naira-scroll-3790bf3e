@@ -3,6 +3,7 @@ import type { JewelPiece } from "@/data/jewellery";
 import { CHAIN_GIFT } from "./giftOffer";
 import { QUANTITY_OFFERS } from "./promo";
 import { STACK_SETTINGS, bagSuggestions, chainShort, lineMark, offerAtSetting, offeredAs, stackLines, stackUnits } from "./showBag";
+import { STONE_CROPS } from "./stoneCrops";
 import { TONES, markFill } from "./tone";
 
 /* PREVIEW ONLY (look "c", lib/look.ts): what the Showpiece bag and the row of
@@ -46,27 +47,28 @@ const pearl = piece("baroque-shell-bracelet", "Baroque Shell Bracelet", "Bracele
 describe("lineMark: the mark a bag line is drawn with", () => {
   it("a coloured stone is a stone in the shade it was bought in", () => {
     const mark = lineMark(line("baguette-huggies", "Baguette Huggies", 1, [{ name: "Stone", value: "Emerald" }]), huggies);
-    expect(mark).toEqual({ kind: "stone", fill: markFill("Emerald"), tone: TONES.green });
+    expect(mark).toEqual({ kind: "stone", fill: markFill("Emerald"), tone: TONES.green, photo: "/look/stones/green.jpg" });
   });
 
   it("a clear stone leaves the metal to speak", () => {
     const mark = lineMark(line("baguette-huggies", "Baguette Huggies", 1, [{ name: "Stone", value: "Crystal" }]), huggies);
-    expect(mark).toEqual({ kind: "metal", fill: TONES.gold.fill, tone: TONES.gold });
+    /* The page around it is the metal's; the photograph is the clear stone itself. */
+    expect(mark).toEqual({ kind: "metal", fill: TONES.gold.fill, tone: TONES.gold, photo: "/look/stones/clear.jpg" });
   });
 
   it("a metal choice is a band of that metal", () => {
     const mark = lineMark(line("mesh-band-ring", "Mesh Band Ring", 1, [{ name: "Metal", value: "Silver" }]), mesh);
-    expect(mark).toEqual({ kind: "metal", fill: TONES.silver.fill, tone: TONES.silver });
+    expect(mark).toEqual({ kind: "metal", fill: TONES.silver.fill, tone: TONES.silver, photo: "/look/stones/silver.jpg" });
   });
 
   it("a pearl piece is a pearl", () => {
-    expect(lineMark(line("baroque-shell-bracelet", "Baroque Shell Bracelet"), pearl)).toEqual({ kind: "pearl", fill: TONES.pearl.fill, tone: TONES.pearl });
+    expect(lineMark(line("baroque-shell-bracelet", "Baroque Shell Bracelet"), pearl)).toEqual({ kind: "pearl", fill: TONES.pearl.fill, tone: TONES.pearl, photo: "/look/stones/pearl.jpg" });
   });
 
   it("reads the line's own words before the catalogue arrives", () => {
     expect(lineMark(line("woven-gold-hoops", "Woven Gold Hoops")).tone).toBe(TONES.gold);
     const band = lineMark(line("baguette-eternity-band", "Baguette Eternity Band", 1, [{ name: "Size", value: "US 6" }, { name: "Stone colour", value: "Amethyst" }]));
-    expect(band).toEqual({ kind: "stone", fill: markFill("Amethyst"), tone: TONES.violet });
+    expect(band).toEqual({ kind: "stone", fill: markFill("Amethyst"), tone: TONES.violet, photo: "/look/stones/violet.jpg" });
   });
 
   it("a size or a month is never read as a colour", () => {
@@ -75,7 +77,26 @@ describe("lineMark: the mark a bag line is drawn with", () => {
   });
 
   it("is the brand's gold when the shop says nothing of the colour", () => {
-    expect(lineMark(line("kiss-knot-bangle", "Kiss Knot Bangle"))).toEqual({ kind: "metal", fill: TONES.gold.fill, tone: TONES.gold });
+    expect(lineMark(line("kiss-knot-bangle", "Kiss Knot Bangle"))).toEqual({ kind: "metal", fill: TONES.gold.fill, tone: TONES.gold, photo: "/look/stones/gold.jpg" });
+  });
+
+  it("is shown as the piece's own photograph, cut close on its stone, when there is a square for it", () => {
+    const [file] = Object.keys(STONE_CROPS);
+    const own = `https://cdn.shopify.com/s/files/1/0000/files/${file}?v=9`;
+    const stones = piece("baguette-huggies", "Baguette Huggies", "Earrings", 1199, {
+      image: own,
+      options: [{ name: "Stone", values: ["Emerald", "Ruby"] }],
+      variants: [
+        { id: "Emerald", title: "Emerald", availableForSale: true, price: 1199, options: { Stone: "Emerald" }, image: own },
+        { id: "Ruby", title: "Ruby", availableForSale: true, price: 1199, options: { Stone: "Ruby" }, image: cdn("huggies-ruby") },
+      ],
+    });
+    const chosen = lineMark(line("baguette-huggies", "Baguette Huggies", 1, [{ name: "Stone", value: "Emerald" }]), stones).photo;
+    expect(chosen).toContain(`${file}?v=9`);
+    expect(chosen).toContain("crop=region");
+    /* A piece sold one way: any photo of its own with a square. */
+    const plain = piece("emerald-line-bracelet", "Emerald Line Bracelet", "Bracelets", 1499, { image: cdn("no-square"), gallery: [cdn("no-square"), own] });
+    expect(lineMark(line("emerald-line-bracelet", "Emerald Line Bracelet"), plain).photo).toContain("crop=region");
   });
 });
 
@@ -154,14 +175,14 @@ describe("offeredAs: a suggestion is offered in one colour, and is that colour t
     expect(offered.variant?.id).toBe("Crystal");
     expect(offered).toMatchObject({ colour: "Crystal", image: cdn("huggies-crystal"), price: 1199, to: "/jewellery/baguette-huggies?colour=crystal" });
     /* A clear stone leaves the metal to speak. */
-    expect(offered.mark).toEqual({ kind: "metal", fill: TONES.gold.fill, tone: TONES.gold });
+    expect(offered.mark).toEqual({ kind: "metal", fill: TONES.gold.fill, tone: TONES.gold, photo: "/look/stones/clear.jpg" });
   });
 
   it("in the colour already chosen in the bag, when it can be bought in it", () => {
     const offered = offeredAs(huggies, { Stone: "Emerald", Size: "US 6" });
     expect(offered.variant?.id).toBe("Emerald");
     expect(offered).toMatchObject({ colour: "Emerald", image: cdn("huggies-emerald"), price: 1299, to: "/jewellery/baguette-huggies?colour=emerald" });
-    expect(offered.mark).toEqual({ kind: "stone", fill: markFill("Emerald"), tone: TONES.green });
+    expect(offered.mark).toEqual({ kind: "stone", fill: markFill("Emerald"), tone: TONES.green, photo: "/look/stones/green.jpg" });
   });
 
   it("never in a colour that cannot be bought", () => {

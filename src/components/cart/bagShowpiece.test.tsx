@@ -102,7 +102,14 @@ describe("the Showpiece bag: the offer as a row of stones", () => {
     expect(text('[data-stack="bag"] [role="status"]')).toMatch(/^20% off your bag, the best price\. ₹\d[\d,]* more for the free chain$/);
   });
 
-  it("a line with choices carries its own mark before them", () => {
+  it("a line that names only a size carries no swatch: a swatch sits beside a colour's word", () => {
+    open([{ ...hoops, selectedOptions: [{ name: "Size", value: "US 6" }] }]);
+    const options = [...document.querySelectorAll("[data-bag-list] p")].find((p) => p.textContent?.includes("US 6"));
+    expect(options).toBeTruthy();
+    expect(options?.querySelector(".gm")).toBeNull();
+  });
+
+  it("a line with a colour carries its own mark before it", () => {
     open([band]);
     const options = [...document.querySelectorAll("[data-bag-list] p")].find((p) => p.textContent?.includes("Amethyst"));
     expect(options?.querySelector(".gm.sp-linemark")).not.toBeNull();

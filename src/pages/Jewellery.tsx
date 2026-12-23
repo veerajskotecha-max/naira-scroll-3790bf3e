@@ -32,6 +32,7 @@ import OfferDock from "@/components/look/OfferDock";
 import TabBar from "@/components/look/TabBar";
 import ToneRail from "@/components/look/ToneRail";
 import Gem from "@/components/look/Gem";
+import { tonePhoto } from "@/lib/stonePhoto";
 import { LOOK_GRID, LOOK_WRAP } from "@/components/look/lookClasses";
 import { TONES, isToneKey, materialOf, toneKeys, toneVars, type ToneKey } from "@/lib/tone";
 import { useScrollAway } from "@/components/look/useScrollAway";
@@ -457,7 +458,7 @@ const Jewellery = () => {
                   className="sp-tone-on min-h-[44px] shrink-0 text-[13px] font-medium text-nf-ink"
                   style={jost}
                 >
-                  <Gem kind={materialOf(tone)} fill={TONES[tone].fill} size={14} />
+                  <Gem kind={materialOf(tone)} fill={TONES[tone].fill} photo={tonePhoto(tone)} size={18} />
                   {TONES[tone].label}
                   <X aria-hidden="true" size={13} strokeWidth={1.8} className="text-nf-ink/60" />
                 </button>

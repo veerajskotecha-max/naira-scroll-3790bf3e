@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { percent, rupees } from "@/components/clean";
 import { useCart } from "@/contexts/CartContext";
 import { CHAIN_GIFT, milestonePosition, offerMilestoneProgress, offerMilestoneStates } from "@/lib/giftOffer";
 import { PROMO_EVENT, discountedSubtotal, getPromoCode, ladderHeadline, resolveCartDiscount } from "@/lib/promo";
-import { sparkle } from "@/lib/showMotion";
 
 /*
   PREVIEW ONLY (look "c", lib/look.ts). The offer dock: once a piece is in
@@ -24,9 +23,8 @@ import { sparkle } from "@/lib/showMotion";
   thing within reach) over the bag's total, so the bar keeps one height as
   the bag grows.
 
-  Each step is a setting on the bar's line: empty until it is earned, then
-  set with its stone. A step earned a moment ago is marked once, with a few
-  small sparks.
+  Each step is a small square on the bar's line: empty until it is earned,
+  then filled.
 */
 const OfferDock = () => {
   const { totalItems, subtotal, isDrawerOpen, setDrawerOpen } = useCart();
@@ -69,29 +67,12 @@ const OfferDock = () => {
       : progress;
   const open = totalItems > 0 && !isDrawerOpen;
 
-  /* The diamonds fly from the step just earned, never on arrival at the page. */
-  const trackRef = useRef<HTMLDivElement>(null);
-  const before = useRef<boolean[] | null>(null);
-  useEffect(() => {
-    const was = before.current;
-    before.current = reached;
-    if (!was || !open) return;
-    const fresh = reached.findIndex((now, i) => now && !was[i]);
-    if (fresh < 0) return;
-    const gift = fresh === reached.length - 1;
-    const mark = trackRef.current?.querySelectorAll("i")[fresh] ?? null;
-    const later = window.setTimeout(() => sparkle(mark, gift ? ["#FFBDA8", "#D98C73", "#C99A4C"] : ["#5F8279", "#99B4AF", "#C99A4C"]), 520);
-    return () => window.clearTimeout(later);
-    // The steps as one word: a new array each render must not replay it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reached.join(), open]);
-
   return (
     <>
       {/* Room at the foot of the page, so the dock never covers its last line. */}
       {totalItems > 0 && <div aria-hidden="true" className="h-[92px]" />}
       <div className="sp-dock" data-open={open ? "" : undefined} data-offer-dock="" aria-hidden={!open}>
-        <div ref={trackRef} className="sp-dock__track" aria-hidden="true" style={{ ["--p" as string]: fill } as CSSProperties}>
+        <div className="sp-dock__track" aria-hidden="true" style={{ ["--p" as string]: fill } as CSSProperties}>
           <span />
           {reached.map((done, i) => (
             <i

@@ -1,14 +1,11 @@
-import { act, cleanup, render } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import { rupees } from "@/components/clean";
 import { QUANTITY_OFFERS, pieceAtRung } from "@/lib/promo";
 import type { StackMark } from "@/lib/showBag";
 import { TONES } from "@/lib/tone";
 
 /* PREVIEW ONLY (look "c", lib/look.ts): the offer as a row of settings. */
-const motion = vi.hoisted(() => ({ sparkle: vi.fn() }));
-vi.mock("@/lib/showMotion", () => ({ sparkle: motion.sparkle }));
-
 import ShowStack from "./ShowStack";
 
 const gold: StackMark = { kind: "metal", fill: TONES.gold.fill, tone: TONES.gold };
@@ -23,14 +20,7 @@ const steps = () =>
     state: li.getAttribute("data-state"),
   }));
 
-beforeEach(() => {
-  vi.clearAllMocks();
-  vi.useFakeTimers();
-});
-afterEach(() => {
-  cleanup();
-  vi.useRealTimers();
-});
+afterEach(cleanup);
 
 describe("the row of stones in the bag", () => {
   it("one piece: its stone is set, the 10% step is the one ahead, and the gift says how far", () => {
@@ -103,25 +93,38 @@ describe("the row of stones on a piece's page", () => {
   });
 });
 
-describe("a step earned a moment ago", () => {
-  it("throws sparks in its piece's colours, and never on arrival", () => {
-    const { rerender } = render(<ShowStack place="bag" units={[gold]} totalItems={1} goodsTotal={899} chain={false} rate={0} />);
-    act(() => void vi.advanceTimersByTime(1000));
-    expect(motion.sparkle).not.toHaveBeenCalled();
-    rerender(<ShowStack place="bag" units={[gold, green]} totalItems={2} goodsTotal={2968} chain={false} rate={0.1} />);
-    act(() => void vi.advanceTimersByTime(1000));
-    expect(motion.sparkle).toHaveBeenCalledTimes(1);
-    const [host, colours] = motion.sparkle.mock.calls[0];
-    expect(host).toBe(document.querySelectorAll("[data-setting]")[1]);
-    expect(colours).toEqual([TONES.green.fill, TONES.green.deep, "#C99A4C"]);
+describe("the marks are photographs", () => {
+  const photo = "https://cdn.shopify.com/s/files/1/0000/files/emerald.jpg?v=1&crop=region";
+
+  it("a piece's setting shows the photograph of its own stone", () => {
+    render(<ShowStack place="bag" units={[{ ...green, photo }]} totalItems={1} goodsTotal={899} chain={false} rate={0} />);
+    const img = document.querySelector<HTMLImageElement>('[data-setting][data-state="set"] .gm img');
+    expect(img?.getAttribute("src")).toBe(photo);
+    expect(img?.getAttribute("alt")).toBe("");
   });
 
-  it("the gift, when the bag's total reaches it, in the gift's blush", () => {
-    const { rerender } = render(<ShowStack place="bag" units={[gold, green, violet]} totalItems={3} goodsTotal={3478} chain={false} rate={0.2} />);
-    rerender(<ShowStack place="bag" units={[gold, green, violet]} totalItems={4} goodsTotal={4277} chain rate={0.2} />);
-    act(() => void vi.advanceTimersByTime(1000));
-    expect(motion.sparkle).toHaveBeenCalledTimes(1);
-    expect(motion.sparkle.mock.calls[0][0]).toBe(document.querySelector("[data-setting][data-gift]"));
-    expect(motion.sparkle.mock.calls[0][1]).toEqual(["#FFBDA8", "#D98C73", "#C99A4C"]);
+  it("a piece with no photograph is a plain square of its colour", () => {
+    render(<ShowStack place="bag" units={[green]} totalItems={1} goodsTotal={899} chain={false} rate={0} />);
+    const mark = document.querySelector<HTMLElement>('[data-setting][data-state="set"] .gm');
+    expect(mark?.querySelector("img")).toBeNull();
+    expect(mark?.style.getPropertyValue("--g")).toBe(TONES.green.fill);
+  });
+
+  it("a photograph that does not load gives way to the plain square", () => {
+    render(<ShowStack place="bag" units={[{ ...green, photo }]} totalItems={1} goodsTotal={899} chain={false} rate={0} />);
+    fireEvent.error(document.querySelector('[data-setting][data-state="set"] .gm img')!);
+    const mark = document.querySelector<HTMLElement>('[data-setting][data-state="set"] .gm');
+    expect(mark?.querySelector("img")).toBeNull();
+    expect(mark?.hasAttribute("data-photo")).toBe(false);
+  });
+
+  it("the gift's setting, once earned, holds the chain's gold", () => {
+    render(<ShowStack place="bag" units={[gold, green, violet]} totalItems={4} goodsTotal={4277} chain rate={0.2} />);
+    expect(document.querySelector('[data-setting][data-gift] .gm img')?.getAttribute("src")).toBe("/look/stones/gold.jpg");
+  });
+
+  it("the piece that waits on a page is its own photograph too", () => {
+    render(<ShowStack place="page" units={[]} totalItems={0} goodsTotal={0} chain={false} rate={0} ghost={{ ...violet, photo }} price={899} />);
+    expect(document.querySelector('[data-setting][data-state="wait"] .gm img')?.getAttribute("src")).toBe(photo);
   });
 });

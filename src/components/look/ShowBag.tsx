@@ -119,7 +119,7 @@ export const ShowGoesWith = ({ cards, adding, disabled, onAdd, onLeave }: GoesWi
               <div className="sp-goes__say">
                 <p className="sp-goes__why">{why(card)}</p>
                 <Link to={to} onClick={onLeave} className="sp-goes__name">
-                  {mark && <Gem kind={mark.kind} fill={mark.fill} size={8} />}
+                  {mark && <Gem kind={mark.kind} fill={mark.fill} photo={mark.photo} size={12} />}
                   {piece.name}
                   {colour && <span className="nc-sr">, {colour}</span>}
                 </Link>

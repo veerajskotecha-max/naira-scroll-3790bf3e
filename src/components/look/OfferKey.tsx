@@ -11,8 +11,7 @@ import Gem from "./Gem";
   Every number is the shop's own (promo.ts, giftOffer.ts).
 */
 const OfferKey = ({ className = "" }: { className?: string }) => {
-  /* In "Showpiece" each offer's mark is a small cut stone of its colour, the
-     same stone that is set on the offer line once the offer is earned. */
+  /* In "Showpiece" each offer's mark is a plain square of its colour. */
   const stones = useLook() === "c";
   return (
     <p className={`lk-offerkey ${className}`.trim()}>

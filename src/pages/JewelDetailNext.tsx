@@ -51,6 +51,7 @@ import { markFill, materialOf, toneOf, toneOfValue, toneVars } from "@/lib/tone"
 import Gem from "@/components/look/Gem";
 import ShowOffer from "@/components/look/ShowOffer";
 import { lineMark } from "@/lib/showBag";
+import { colourMark } from "@/lib/stonePhoto";
 import { cardPhotoFor, cardPhotoIn } from "@/lib/showMotion";
 import { swatchOf } from "@/lib/swatch";
 import { useBackToClose } from "@/hooks/useBackToClose";
@@ -1241,7 +1242,10 @@ const JewelDetailNext = () => {
                             className="nc-chip"
                           >
                             <span>
-                              {swatch && (look === "c" ? <Gem kind={materialOf(toneOfValue(value))} fill={markFill(value)} size={14} className="sp-chipmark" /> : <span aria-hidden="true" className="nc-swatch" style={{ background: swatch }} />)}
+                              {look === "c"
+                                ? /* Every colour has its stone, the plainly named ones ("Royal Blue") too. */
+                                  !isSize && (swatch || toneOfValue(value)) && <Gem kind={materialOf(toneOfValue(value))} fill={markFill(value)} photo={colourMark(piece, value)} size={24} className="sp-chipmark" />
+                                : swatch && <span aria-hidden="true" className="nc-swatch" style={{ background: swatch }} />}
                               {value}
                             </span>
                             {!buyable[value] && <span className="nc-chip__note">Pre-order</span>}
@@ -1572,7 +1576,7 @@ const JewelDetailNext = () => {
               /* PREVIEW ONLY (look "c"): the colour and size the bar is about
                  to add, said under the price with the colour's own mark. */
               <span className="sp-barpick" data-bar-pick>
-                <Gem kind={materialOf(toneOfValue(barColour))} fill={markFill(barColour)} size={8} />
+                <Gem kind={materialOf(toneOfValue(barColour))} fill={markFill(barColour)} photo={colourMark(piece, barColour)} size={14} />
                 {[barColour, !isPreorder && sizeInStock].filter(Boolean).join(" · ")}
               </span>
             ) : isRing && !isPreorder && sizeInStock ? (

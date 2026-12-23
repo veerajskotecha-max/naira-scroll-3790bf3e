@@ -8,7 +8,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 */
 const bag = { totalItems: 0, subtotal: 0, isDrawerOpen: false, setDrawerOpen: vi.fn() };
 vi.mock("@/contexts/CartContext", () => ({ useCart: () => bag }));
-vi.mock("@/lib/showMotion", () => ({ sparkle: vi.fn() }));
 
 import OfferDock from "./OfferDock";
 

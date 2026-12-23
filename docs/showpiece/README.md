@@ -4,6 +4,9 @@
 pushed on the owner's word). Shoppers see it once the owner presses Publish in
 Lovable. On the day of the push nairaflore.com still served the former look.
 
+**Waiting for a yes:** the product pages, the bag and the offers tidied, in
+`tidy/` (23 Dec 2026).
+
 How it is built, and the rules it follows, are in the project's `CLAUDE.md` on
 `main`, under "The Showpiece look". This file is the story, the evidence and
 what is left.

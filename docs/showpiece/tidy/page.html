@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Naira tidied pages</title>
+<meta name="claude:search" content="Before and after screens of a jewellery shop's product page, bag and offers. One switch turns every phone picture between today's shop and the tidied preview; on a computer the two stand side by side. Short notes say what changed and what did not. A design review page, a visual comparison.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap">
+<style>
+:root,:root[data-theme]{color-scheme:light;--ink:#1A1614;--mut:#625D59;--line:#DCD4CE;--soft:#F1EFEC;--sage:#E7EEEA;--deep:#4A6B63}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Jost,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,11vw,60px);line-height:1}
+h2{font-size:clamp(30px,8vw,40px);line-height:1.06}
+p{margin:0;max-width:60ch}
+.in{max-width:1180px;margin:0 auto;padding:0 20px}
+header{padding:34px 0 26px}
+header p{margin-top:14px;font-size:18px}
+section.pair{padding:0 0 44px}
+.words{padding-bottom:18px}
+.words p{margin-top:10px}
+.stage{background:var(--soft);padding:20px 0}
+.frames{display:grid;max-width:390px;margin:0 auto}
+figure{margin:0;grid-area:1/1}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+figcaption{padding-top:8px;font-size:15px;color:var(--mut)}
+main[data-show=after] .was,main[data-show=before] .now{visibility:hidden}
+.frames{cursor:pointer}
+.bar{position:sticky;bottom:0;z-index:2;background:#fff;border-top:1px solid var(--line);padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar div{display:grid;grid-template-columns:1fr 1fr;max-width:390px;margin:0 auto;border:1px solid var(--ink)}
+button{height:48px;border:0;border-radius:0;background:#fff;color:var(--ink);font:500 16px Jost,"Segoe UI",sans-serif;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+button:focus-visible{outline:2px solid var(--deep);outline-offset:3px}
+.wide .frames{max-width:none}
+.wide .stage{padding:20px}
+.end{background:var(--sage);padding:40px 0 48px}
+.end ul{list-style:none;margin:18px 0 0;padding:0;max-width:66ch}
+.end li{padding:13px 0;border-top:1px solid #C9D6D0}
+.end b{font-weight:500}
+@media(min-width:900px){
+header{padding:52px 0 34px}
+section.pair .in.lay{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:56px;align-items:start}
+.words{position:sticky;top:32px;padding:0}
+.stage{padding:28px}
+.frames,.wide .frames{grid-template-columns:1fr 1fr;gap:24px;max-width:none;cursor:default}
+.was,.now{grid-area:auto}
+main[data-show] .was,main[data-show] .now{visibility:visible}
+.bar{display:none}
+section.pair.wide .in.lay{display:block}.wide .words{position:static;padding-bottom:20px}
+section.pair{padding-bottom:64px}
+}
+@media(prefers-reduced-motion:no-preference){button{transition:background .16s ease-out,color .16s ease-out}}
+</style>
+</head>
+<body>
+<main data-show="after" id="main">
+<header><div class="in">
+<h1>Your shop, tidied</h1>
+<p>Product pages, bag and offers. This is a preview: nothing is live, and your home page has not changed.</p>
+</div></header>
+<div id="pairs"></div>
+<div class="bar"><div role="group" aria-label="Which shop the pictures show"><button type="button" id="b" aria-pressed="false">Today</button><button type="button" id="a" aria-pressed="true">Tidied</button></div></div>
+</main>
+<div class="end"><div class="in">
+<h2>What has not changed</h2>
+<ul>
+<li><b>Your home page.</b> I compared it with today's shop, part by part: the same.</li>
+<li><b>Prices, offers and codes.</b> Every bag I tried comes to the same total as today.</li>
+<li><b>What the shop reports to Meta.</b> The same, step by step.</li>
+<li><b>The rating and the ways to pay.</b> They stay right above Checkout, as you asked. To keep the bag short, the 5% for paying online is said on the product page and at checkout, not in the bag.</li>
+<li><b>Your bracelet ad pages,</b> except one sentence on the square bracelet page. It said the 5% for paying online does not add to Buy 2 and Buy 3. Your real orders show that it does, so it now says so.</li>
+</ul>
+</div></div>
+<script>
+{
+const P=[
+{n:'top',h:'The page opens clean',p:'The photo starts right under the header, with a small way back on its corner. The buttons at the bottom no longer cut the description in half.',alt:'the first screen of the Baguette Eternity Band page'},
+{n:'under',h:'All the offers in one place',p:'Buy 2 and Buy 3 on one line, with the price of each piece. The free chain has its own row and photo. Paying online has one too: your checkout already takes 5% off, but the product page never said so.',alt:'the offers under the buttons of the Baguette Eternity Band page'},
+{n:'bag-one',h:'No empty middle in the bag',p:'The pieces that go with the bag used to share one narrow strip that slid sideways. Now each has a full row: photo, name, what it adds to the total, one button.',alt:'the bag with one piece'},
+{n:'bag-three',h:'The saving in plain words',p:'The top line says what the bag has earned. The chain says how far there is to go. The total is said once, with the saving beside it, and no longer again in the button.',alt:'the bag with three pieces'},
+{n:'bag-gift',h:'The free chain, earned',p:'The chain keeps the same place from the first piece to the last, and says Free once it is earned.',alt:'the bag with the free chain earned'},
+{n:'strip',h:'The strip after an Add',p:'On Shop All the strip now says it the way the bag does, with the same marks.',alt:'Shop All after two pieces are added'},
+{n:'top-w',w:1,h:'On a computer',p:'Even boxes for the sizes, a wider Buy now, and every edge on the right in line.',alt:'the Baguette Eternity Band page on a computer'},
+{n:'bag-w',w:1,h:'The bag on a computer',p:'The same bag, with the same rows.',alt:'the bag with three pieces on a computer'}];
+document.getElementById('pairs').innerHTML=P.map((x,i)=>{const f=(t,c,l)=>`<figure class="${c}"><img src="img/${x.n}-${t}.jpg" width="${x.w?1440:390}" height="${x.w?900:800}" alt="${l}: ${x.alt}" ${i?'loading="lazy"':''} decoding="async"><figcaption>${l}</figcaption></figure>`;return `<section class="pair${x.w?' wide':''}"><div class="in lay"><div class="words"><h2>${x.h}</h2><p>${x.p}</p></div><div class="stage"><div class="frames">${f('before','was','Today')}${f('after','now','Tidied')}</div></div></div></section>`}).join('');
+const m=document.getElementById('main'),A=document.getElementById('a'),B=document.getElementById('b');
+const show=(v)=>{m.dataset.show=v;A.setAttribute('aria-pressed',v==='after');B.setAttribute('aria-pressed',v==='before')};
+A.addEventListener('click',()=>show('after'));B.addEventListener('click',()=>show('before'));
+document.getElementById('pairs').addEventListener('click',(e)=>{if(e.target.closest('.frames')&&innerWidth<900)show(m.dataset.show==='after'?'before':'after')});
+}
+</script>
+</body>
+</html>

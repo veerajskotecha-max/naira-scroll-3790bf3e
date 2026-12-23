@@ -150,6 +150,10 @@ html[data-look="c"] .sp-photo__img[data-swap][data-in] { opacity: 1; }
    to the screen's edge and fades out there; the room at its end lets the last
    colour come clear of the fade. (Where a width cannot be rounded it is
    simply not rounded.) */
+/* The two offers keep to one line whichever font is on screen, so the page
+   below does not move when the shop's own arrives. */
+@media (min-width: 360px) { html[data-look="c"] .lk-offerkey { flex-wrap: nowrap; overflow: hidden; } }
+@media (min-width: 360px) and (max-width: 374px) { html[data-look="c"] .lk-offerkey { font-size: 10.5px; column-gap: 10px; } }
 html[data-look="c"] .sp-rail { display: flex; gap: 2px; margin-inline: -4px 0; padding-inline-end: 16px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); }
 html[data-look="c"] .sp-rail::-webkit-scrollbar { display: none; }
 html[data-look="c"] .sp-rail button { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; width: calc((100vw - 50px) / 7); width: clamp(44px, round(down, calc((100vw - 50px) / 7), 2px), 58px); min-width: 44px; max-width: 58px; min-height: 66px; padding: 12px 0 0; font: 400 12px/14px var(--nf-font-label); color: rgba(26, 22, 20, 0.76); -webkit-tap-highlight-color: transparent; }
@@ -376,7 +380,7 @@ html[data-look="c"] .sp-stack__set[data-gift] { --o: #A06957; }
 html[data-look="c"] .sp-stack__set[data-state="set"]::before,
 html[data-look="c"] .sp-stack__set[data-state="set"]::after { content: none; }
 html[data-look="c"] .sp-stack__set > .gm { position: relative; z-index: 1; }
-html[data-look="c"] .sp-stack__set[data-state="wait"] > .gm { opacity: 0.62; }
+/* The piece on this page waits in the first setting at full colour, framed; once it is in the bag its stone fills the square. */
 html[data-look="c"] .sp-stack[data-muted] .sp-stack__set { --o: rgba(26, 22, 20, 0.3); }
 /* Each step's words stand under its setting: what it earns, then how. */
 html[data-look="c"] .sp-stack__steps { position: relative; height: 30px; margin: 6px 10px 0; padding: 0; list-style: none; }
@@ -464,7 +468,7 @@ html[data-look="c"] .nf-clean .sp-trust > p { display: inline-flex; align-items:
 html[data-look="c"] .nf-clean .sp-trust > p > span:not(.nc-sr) { display: inline-flex; align-items: center; gap: 6px; }
 html[data-look="c"] .nf-clean [data-bag-foot] [data-checkout] { font-size: 15px; letter-spacing: 0.03em; text-transform: none; }
 
-@keyframes sp-wait { 0%, 100% { opacity: 0.62; transform: scale(1); } 50% { opacity: 1; transform: scale(1.16); } }
+@keyframes sp-wait { 0%, 100% { transform: none; } 50% { transform: scale(0.8); } }
 @media (prefers-reduced-motion: no-preference) {
   html[data-look="c"] .sp-stack__fill,
   html[data-look="c"] .sp-stack__run { transition: transform 0.7s var(--sp-ease); }

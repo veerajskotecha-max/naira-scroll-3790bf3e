@@ -425,7 +425,8 @@ const Jewellery = () => {
                 Demi-Fine Jewellery
               </h1>
               <p className="shrink-0 text-[12px] leading-5 text-nf-ink/70" style={{ ...jost, fontVariantNumeric: "tabular-nums" }}>
-                {new Set(pieces.map((p) => p.handle)).size} pieces
+                {/* Said once the whole catalogue is here: the page opens on 21 bundled pieces. */}
+                {isLive ? `${new Set(pieces.map((p) => p.handle)).size} pieces` : null}
               </p>
             </div>
             {look === "c" ? (
@@ -442,7 +443,7 @@ const Jewellery = () => {
           </div>
 
           {/* PREVIEW ONLY (look "c"): the colours the pieces come in, to shop by. */}
-          {look === "c" && <ToneRail pieces={inCategory} value={tone} onChange={selectTone} className={`${lookWrap} mt-1`} />}
+          {look === "c" && <ToneRail pieces={inCategory} value={tone} onChange={selectTone} counted={isLive} className={`${lookWrap} mt-1`} />}
 
           <div
             ref={gridRef}

@@ -1,0 +1,34 @@
+/*
+  The bag stands on white, on every page it opens over (the owner, 23 Dec
+  2026: make the cart white too). It is one sheet for the whole shop, so this
+  is written with the look itself and not only on the white pages (white.css).
+
+  .nf-clean.nf-palette is the bag's own mark, and no other part of the shop
+  carries both. The ground is #FFFFFF and the one tint, the block a photograph
+  waits on and a notice stands on, the near-white of the white pages (#F6F5F4).
+  The offers keep their own colours: sage for buying more, blush for the gift.
+*/
+html[data-look="c"] .nf-clean.nf-palette {
+  --background: 0 0% 100%;
+  --card: 0 0% 100%;
+  --popover: 0 0% 100%;
+  --secondary: 30 10% 96%;
+  --muted: 30 10% 96%;
+  --accent: 30 10% 96%;
+  --nc-ivory: #FFFFFF;
+  --nc-linen: #F6F5F4;
+}
+/* The settings in the row of stones are cut out of the ground they stand on. */
+html[data-look="c"] .nf-clean.nf-palette .sp-stack { --sp-ground: #FFFFFF; }
+/* The pieces that go with the bag, and the ground behind each photograph. */
+html[data-look="c"] .nf-clean.nf-palette :is(.sp-goes, .sp-goes__photo, .sp-gift__photo) { background: #FFFFFF; }
+
+/* A laptop lays a film grain and a darkened edge over the ivory pages
+   (components/wow/FilmGrain), and over whatever opens on them: under it this
+   white was a light grey (#F2F2F2). Both fade away while the bag is open, as
+   the page behind it is dimmed, and come back once it has closed. The bag is
+   put straight into the body, so that is all that has to be looked at. */
+html[data-look="c"] .film-grain,
+html[data-look="c"] .film-grain + div { transition: opacity 0.4s ease; }
+html[data-look="c"] body:has(> .nf-clean.nf-palette) .film-grain,
+html[data-look="c"] body:has(> .nf-clean.nf-palette) .film-grain + div { opacity: 0; }

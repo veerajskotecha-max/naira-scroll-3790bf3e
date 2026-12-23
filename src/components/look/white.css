@@ -3,8 +3,10 @@
   everything else stays the same, only Shop All and the product page go white).
 
   LookStyles writes this sheet while one of those pages is open, after the
-  look's own, so no other page can take anything from it. The bag and the menu
-  open over every page of the shop and keep the ivory they have everywhere.
+  look's own, so no other page can take anything from it. The menu opens over
+  every page of the shop and keeps the ivory it has everywhere. The bag opens
+  over every page as well, and a sheet of its own makes it white on all of
+  them (bag.css).
 
   The ground is #FFFFFF. The one tint these pages had, the deeper ivory a
   photograph waits on or a notice stands on, is a near-white here (#F6F5F4).

@@ -7,11 +7,14 @@ import type { Look } from "@/lib/look";
 
 /*
   Shop All and the product pages stand on white, with no colour on a button and
-  the tints of the colour chosen kept; every other page of the shop, and the bag and the menu that open over these
-  two, stay exactly as they were (the owner, 23 Dec 2026).
+  the tints of the colour chosen kept, and the bag is white on every page it
+  opens over; every other page of the shop, and the menu, stay exactly as they
+  were (the owner, 23 Dec 2026).
 */
 const shown = vi.hoisted(() => ({ look: "c" as string }));
 vi.mock("@/lib/look", async (original) => ({ ...(await original<typeof import("@/lib/look")>()), useLook: () => shown.look as Look }));
+/* A sheet imported as text is empty in the test runner: this one stands in for the bag's. */
+vi.mock("./bag.css?inline", () => ({ default: "/* the bag's sheet */" }));
 
 import LookStyles from "./LookStyles";
 
@@ -60,7 +63,7 @@ describe("the white pages", () => {
 });
 
 describe("the white sheet", () => {
-  it("leaves the bag and the menu alone: they open over every page and keep the ivory", () => {
+  it("leaves the bag and the menu alone: they open over every page, the menu on the ivory, the bag by a sheet of its own", () => {
     expect(selectors.length).toBeGreaterThan(15);
     for (const selector of selectors) {
       expect(selector).toMatch(/^html\[data-look="c"\]/);
@@ -94,5 +97,52 @@ describe("the white sheet", () => {
     const rules = buttons.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[^\n]*\*\//, "").match(/\{[^}]*\}/g)!;
     for (const hex of rules.join(" ").match(/#[0-9A-F]{6}/gi)!) expect(greys(hex), hex).toBe(true);
     expect(rules.join(" ")).not.toMatch(/--tn|--lk-|gold/);
+  });
+});
+
+describe("the bag's sheet", () => {
+  const bag = read("./bag.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = bag.split("}").flatMap((rule) => (rule.includes("{") ? [rule.split("{").map((part) => part.trim())] : []));
+
+  it("is written with the look on every page, white or ivory, and with no former look", () => {
+    for (const path of ["/", "/jewellery", "/jewellery/baguette-huggies", "/jewellery/collections/rings", "/baguette-bracelet", "/product/baguette-huggies"]) {
+      expect(at(path).look?.textContent, path).toContain("/* the bag's sheet */");
+      cleanup();
+    }
+    for (const former of ["a", "b"] as const) {
+      expect(at("/", former).look?.textContent, former).not.toContain("the bag's sheet");
+      cleanup();
+    }
+  });
+
+  it("touches the bag alone, by the mark only the bag carries", () => {
+    const paints = rules.filter(([selector]) => !selector.includes(".film-grain"));
+    expect(paints).toHaveLength(3);
+    for (const [selector] of paints) expect(selector).toMatch(/^html\[data-look="c"\] \.nf-clean\.nf-palette(?![\w-])/);
+    expect(read("../CartDrawerNext.tsx").match(/className="nf-palette nf-clean /g)).toHaveLength(1);
+    expect(read("../../pages/admin/Performance.tsx")).not.toMatch(/nf-clean/);
+  });
+
+  it("takes the laptop's grain off the bag only while it is open, and changes no page that is at rest", () => {
+    const [fade, open, ...more] = rules.filter(([selector]) => selector.includes(".film-grain"));
+    expect(more).toHaveLength(0);
+    expect(fade[1]).toBe("transition: opacity 0.4s ease;");
+    expect(open[1]).toBe("opacity: 0;");
+    for (const part of open[0].split(",")) expect(part.trim()).toMatch(/^html\[data-look="c"\] body:has\(> \.nf-clean\.nf-palette\) \.film-grain/);
+    // The grain is the darkened edge's sibling, just before it.
+    expect(read("../wow/FilmGrain.tsx")).toMatch(/className="film-grain [\s\S]*?\/>\s*<div className="absolute inset-0 \[background:radial-gradient/);
+  });
+
+  it("leaves no ivory in the bag: every place the look sets it by hand is answered here", () => {
+    expect(bag).not.toMatch(/#FBF3EC|#F4EBE2|#FFFBF7/i);
+    const show = read("./show.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const byHand = show.split("}").flatMap((rule) => (/\.sp-(goes|gift|stack|trust|linemark)/.test(rule) && /#FBF3EC|#F4EBE2/i.test(rule) ? [rule.split("{")[0].trim()] : []));
+    expect(byHand.length).toBeGreaterThan(3);
+    for (const selector of byHand) expect(bag, selector).toContain(selector.split(" ").pop()!);
+  });
+
+  it("keeps the offers' own colours and puts none on a button", () => {
+    expect(bag).not.toMatch(/--lk-|nc-btn|data-checkout|data-earns|sp-gift(?!__photo)/);
+    for (const hex of bag.match(/#[0-9A-F]{6}/gi)!) expect(["#FFFFFF", "#F6F5F4"], hex).toContain(hex);
   });
 });

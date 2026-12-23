@@ -1,8 +1,8 @@
 # The bag on white (23 Dec 2026)
 
-The owner's words: "Make cart white too". Built and checked, **not in the live code yet**: it waits for the owner's yes.
+The owner's words: "Make cart white too", then "Ship it live". **In the live code** (`main`) since 10:17 UTC, commit `725806e`. Shoppers see it once Publish is pressed in Lovable.
 
-- `white-bag.patch` is the whole change, one commit on top of `5d7e437` (what is live). Apply with `git am`.
+- `white-bag.patch` is the whole change, one commit on top of `5d7e437`.
 - It adds one small sheet, `src/components/look/bag.css`, written with the shop's look on every page, because the bag opens over every page. Only the bag answers to it (`.nf-clean.nf-palette`).
 - Ground `#FFFFFF`, second ground `#F6F5F4`. The offers keep their colours (sage, blush), the buttons stay ink and white. The menu, the home page, the category pages and the landing pages keep the ivory.
 - On a laptop the film grain lay over the bag and turned white into `#F2F2F2`. It now fades away while the bag is open and comes back once it has closed.

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 /*
-  PREVIEW ONLY (look "c", lib/look.ts). True while the shopper is travelling
+  Look "c", "Showpiece" (lib/look.ts). True while the shopper is travelling
   down the page, false as soon as they turn back up or are near its top. The
   category row uses it to slip under the header and leave the screen to the
   photographs. One passive listener, read once a frame.

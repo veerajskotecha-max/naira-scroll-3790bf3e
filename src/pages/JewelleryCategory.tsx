@@ -19,8 +19,10 @@ import { leadsFor } from "@/data/shopLeads";
 import { isSerif, titleCase, useLook } from "@/lib/look";
 import OfferKey from "@/components/look/OfferKey";
 import OfferDock from "@/components/look/OfferDock";
+import SavedShopData from "@/components/look/SavedShopData";
 import { useScrollAway } from "@/components/look/useScrollAway";
-import { toneKeyOf, type ToneKey } from "@/lib/tone";
+import { toneKeyOf } from "@/lib/tone";
+import { readSavedShop, type SavedCard } from "@/lib/savedShop";
 
 const velista = { fontFamily: "var(--font-cormorant), 'Velista', Georgia, serif" } as const;
 const editorial = { fontFamily: "'Cormorant Garamond', Georgia, serif" } as const;
@@ -42,7 +44,7 @@ const JewelleryCategory = () => {
      short for the scroll it came back to, and the shopper was dropped higher
      up and then carried down as the grid grew. Each landing is its own mount
      (CollectionRoute keys it by slug), so a new landing starts at 30. */
-  const { key: entryKey } = useLocation();
+  const { key: entryKey, pathname } = useLocation();
   const navigationType = useNavigationType();
   const storeKey = `nf-collection-shown:${entryKey}`;
   const [visibleCount, setVisibleCount] = useState(() => {
@@ -70,28 +72,39 @@ const JewelleryCategory = () => {
     () => orderForShop(inCategory, leadsFor(landing?.category), visits),
     [inCategory, landing, visits]
   );
-  /* PREVIEW ONLY (look "c", lib/look.ts): one card for each piece, its colours
+  /* Look "c", "Showpiece" (lib/look.ts): one card for each piece, its colours
      chosen on the card. A piece keeps the place its first colour earned here
-     and opens on that colour, so the Rose Gold page still opens on rose gold. */
-  const showCards = useMemo(() => {
+     and opens on that colour, so the Rose Gold page still opens on rose gold.
+     The page a shopper lands on opens on the cards and the count it was saved
+     with, until Shopify answers (lib/savedShop). */
+  const saved = !isLive && look === "c" ? readSavedShop(pathname) : null;
+  const showCards = useMemo<SavedCard[] | null>(() => {
     if (look !== "c") return null;
+    if (saved) return saved.cards;
     const whole = new Map(jewellery.map((p) => [p.handle, p]));
     const seen = new Set<string>();
-    const cards: { piece: (typeof pieces)[number]; prefer: ToneKey | null }[] = [];
+    const cards: SavedCard[] = [];
     for (const card of pieces) {
       if (seen.has(card.handle)) continue;
       seen.add(card.handle);
-      cards.push({ piece: whole.get(card.handle) ?? card, prefer: card.colour ? toneKeyOf(card) : null });
+      cards.push({
+        piece: whole.get(card.handle) ?? card,
+        prefer: card.colour ? toneKeyOf(card) : null,
+        ...(isLive && popularHandles.has(card.handle) ? { bestseller: true } : {}),
+      });
     }
     return cards;
-  }, [look, pieces, jewellery]);
+  }, [look, saved, pieces, jewellery, isLive, popularHandles]);
   const rowAway = useScrollAway(look === "c");
   /* The count and the structured data name each product once, whatever its colours. */
   const products = useMemo(() => pieces.filter((p, i) => pieces.findIndex((q) => q.handle === p.handle) === i), [pieces]);
+  const count = saved ? saved.total : products.length;
   const fromPrice = useMemo(
-    () => (pieces.length ? Math.min(...pieces.map((p) => p.price)) : 0),
-    [pieces]
+    () => saved?.from ?? (pieces.length ? Math.min(...pieces.map((p) => p.price)) : 0),
+    [saved, pieces]
   );
+  /* While Shopify has yet to answer, the rest of a saved page is still to come. */
+  const unshown = (saved && isLoading ? saved.total : (showCards ?? pieces).length) - visibleCount;
   /* Judged only once Shopify has answered: the bundled first paint knows 21
      pieces, and Charm Bracelets, Solitaire Rings and Rose Gold hold none of
      them. A landing Shopify leaves empty (Evil Eye) is a soft 404 whose copy
@@ -166,7 +179,7 @@ const JewelleryCategory = () => {
 
             <header className={look === "now" ? "pb-7 pt-6 md:pb-9 md:pt-8" : "pb-4 pt-1 md:pb-7 md:pt-5"}>
               <p className={look === "now" ? "text-[10px] tracking-[0.4em] text-[#9A7634]" : "text-[11px] tracking-[0.18em] text-[#876629]"} style={jost}>{landing.kicker}</p>
-              {/* PREVIEW ONLY (lib/look.ts): the two looks set the name smaller. */}
+              {/* The looks of lib/look.ts set the name smaller than the former page. */}
               <h1
                 className={
                   look === "now"
@@ -188,9 +201,9 @@ const JewelleryCategory = () => {
                 </p>
               )}
 
-              {pieces.length > 0 && (
+              {count > 0 && (
                 <p className={look === "now" ? "mt-3 text-[10px] tracking-[0.24em] text-[#1A1614]/50" : "mt-1.5 text-[12px] leading-[18px] text-[#1A1614]/70"} style={{ ...jost, fontVariantNumeric: "tabular-nums" }}>
-                  {products.length} {look === "now" ? (products.length === 1 ? "PIECE" : "PIECES") : products.length === 1 ? "piece" : "pieces"}
+                  {count} {look === "now" ? (count === 1 ? "PIECE" : "PIECES") : count === 1 ? "piece" : "pieces"}
                   {fromPrice ? ` · ${look === "now" ? "FROM" : "from"} ₹${fromPrice.toLocaleString("en-IN")}` : ""}
                 </p>
               )}
@@ -277,8 +290,8 @@ const JewelleryCategory = () => {
           >
             {showCards
               ? /* The new card comes into view by itself (look/ShowCard). */
-                showCards.slice(0, visibleCount).map(({ piece, prefer }, i) => (
-                  <JewelCard key={piece.handle} piece={piece} index={i} bestseller={isLive && popularHandles.has(piece.handle)} prefer={prefer} />
+                showCards.slice(0, visibleCount).map(({ piece, prefer, bestseller }, i) => (
+                  <JewelCard key={piece.handle} piece={piece} index={i} bestseller={bestseller} prefer={prefer} />
                 ))
               : pieces.slice(0, visibleCount).map((piece, i) => (
                   <Reveal key={cardKey(piece)} delay={Math.min(i, 5) * 60}>
@@ -286,15 +299,15 @@ const JewelleryCategory = () => {
                   </Reveal>
                 ))}
           </section>
-          {pieces.length === 0 && !isLoading && (
+          {count === 0 && !isLoading && (
             <div data-empty-collection className="py-12 text-center">
               <p className="text-nf-ink/65">Nothing in this collection right now. New pieces join Naira Petite regularly.</p>
               <Button asChild variant="outline" className="mt-5"><Link to="/jewellery">View all jewellery</Link></Button>
             </div>
           )}
-          {visibleCount < (showCards ?? pieces).length && (
+          {unshown > 0 && (
             <div className="flex justify-center pt-8">
-              <Button variant="outline" onClick={() => setVisibleCount((count) => count + 30)}>Show more ({(showCards ?? pieces).length - visibleCount})</Button>
+              <Button variant="outline" onClick={() => setVisibleCount((shown) => shown + 30)}>Show more ({unshown})</Button>
             </div>
           )}
 
@@ -383,6 +396,9 @@ const JewelleryCategory = () => {
         </div>
         <Footer />
         {look === "c" && <OfferDock />}
+        <SavedShopData
+          shop={() => (isLive && showCards?.length ? { page: pathname, total: count, from: fromPrice, cards: showCards.slice(0, visibleCount) } : null)}
+        />
       </div>
     </>
   );

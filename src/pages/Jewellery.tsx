@@ -9,6 +9,7 @@ import RingAtelierBackdrop from "@/components/jewellery/RingAtelierBackdrop";
 import JewelleryCategories from "@/components/jewellery/JewelleryCategories";
 import JewelFilterBar, {
   applyJewelFilters,
+  emptyFilters,
   SORT_OPTIONS,
   PRICE_BANDS,
   parsePriceBound,
@@ -29,13 +30,16 @@ import { stockedLandings } from "@/lib/jewelleryCollections";
 import { isSerif, useLook } from "@/lib/look";
 import OfferKey from "@/components/look/OfferKey";
 import OfferDock from "@/components/look/OfferDock";
+import SavedShopData from "@/components/look/SavedShopData";
 import TabBar from "@/components/look/TabBar";
 import ToneRail from "@/components/look/ToneRail";
 import Gem from "@/components/look/Gem";
 import { tonePhoto } from "@/lib/stonePhoto";
 import { LOOK_GRID, LOOK_WRAP } from "@/components/look/lookClasses";
-import { TONES, isToneKey, materialOf, toneKeys, toneVars, type ToneKey } from "@/lib/tone";
+import { TONES, isToneKey, materialOf, toneCounts, toneKeys, toneVars, type ToneKey } from "@/lib/tone";
+import { readSavedShop } from "@/lib/savedShop";
 import { useScrollAway } from "@/components/look/useScrollAway";
+import { useStill } from "@/lib/showMotion";
 
 
 const hubFaqs = [
@@ -83,6 +87,11 @@ const bandKey = (f: JewelFilters) =>
    Rendering all 57 tiles up front pulled megabytes of images nobody scrolled to. */
 const PAGE_SIZE = 30;
 
+/* What is chosen on the page, in one line. With nothing chosen it is every
+   piece in the shop's own order, which is how the page is saved. */
+const signature = (category: string, filters: JewelFilters, tone: ToneKey | null) => `${category}|${JSON.stringify(filters)}|${tone ?? ""}`;
+const NOTHING_CHOSEN = signature("All", emptyFilters, null);
+
 const Jewellery = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigationType = useNavigationType();
@@ -95,8 +104,9 @@ const Jewellery = () => {
   const look = useLook();
   const lookWrap = look === "now" ? "" : LOOK_WRAP[look];
   const lookTabOn = "after:absolute after:inset-x-0 after:bottom-0 after:h-[1.5px] after:bg-nf-ink";
-  /* PREVIEW ONLY (look "c"): the category row leaves going down, returns going up. */
+  /* Look "c": the category row leaves going down, returns going up. */
   const rowAway = useScrollAway(look === "c");
+  const still = useStill();
   const didScrollToGrid = useRef(false);
 
   /* Deep links such as /jewellery?category=Rings (the home category cards)
@@ -124,7 +134,7 @@ const Jewellery = () => {
     else params.set("category", next);
     setSearchParams(params, { replace: true });
   };
-  const { jewellery, isLive } = useLiveJewellery();
+  const { jewellery, isLive, isLoading } = useLiveJewellery();
   /* A collection with nothing in it is not offered (see stockedLandings),
      judged once Shopify answers: the bundled first paint knows 21 pieces. */
   const collectionLinks = useMemo(
@@ -174,14 +184,14 @@ const Jewellery = () => {
   };
 
   /* Each metal or stone of a piece is its own card (see colourCards). The
-     "Showpiece" preview keeps a piece's colours on one card, as gems to tap
+     "Showpiece" look keeps a piece's colours on one card, as gems to tap
      (look/ShowCard), so there the pieces are not split. */
   const inCategory = useMemo(() => {
     const shown = active === "All" ? jewellery : jewellery.filter((p) => p.category === active);
     return look === "c" ? shown : colourCards(shown);
   }, [active, jewellery, look]);
 
-  /* PREVIEW ONLY (look "c"): the colour being shopped (look/ToneRail), kept in
+  /* Look "c": the colour being shopped (look/ToneRail), kept in
      the link like every other filter. */
   const toneParam = searchParams.get("tone");
   const tone: ToneKey | null = look === "c" && isToneKey(toneParam) ? toneParam : null;
@@ -193,15 +203,27 @@ const Jewellery = () => {
   };
   const visits = usePieceVisits();
   /* The Bestseller badge marks what sold most (data/salesRank), not what was viewed most. */
-  /* PREVIEW ONLY (look "c"): the three that sold most, so the plate marks a few
+  /* Look "c": the three that sold most, so the plate marks a few
      cards, not most of the first screen. */
   const popularHandles = useMemo(() => bestsellerHandles(jewellery, SALES_SCORES, look === "c" ? 3 : undefined), [jewellery, look]);
+  /* The page a shopper lands on opens on the cards and counts it was saved
+     with, until Shopify answers (lib/savedShop). */
+  const { key: entryKey, pathname } = useLocation();
+  const filterSig = signature(active, activeFilters, tone);
+  const asSaved = look === "c" && filterSig === NOTHING_CHOSEN;
+  const saved = !isLive && asSaved ? readSavedShop(pathname) : null;
   const pieces = useMemo(() => {
+    if (saved) return saved.cards.map((card) => card.piece);
     const priced = applyJewelFilters(inCategory, activeFilters);
     const filtered = tone ? priced.filter((p) => toneKeys(p).includes(tone)) : priced;
     if (activeFilters.sort !== "featured") return placeSoldOut(filtered);
     return orderForShop(filtered, leadsFor(active), visits);
-  }, [inCategory, activeFilters, visits, active, tone]);
+  }, [saved, inCategory, activeFilters, visits, active, tone]);
+  /* Said once it is known: the whole catalogue is here, or the page was saved
+     with it. Before that the page has 21 bundled pieces. */
+  const count = isLive ? new Set(pieces.map((p) => p.handle)).size : saved ? saved.total : null;
+  const isBestseller = (handle: string) =>
+    saved ? saved.cards.some((card) => card.bestseller && card.piece.handle === handle) : isLive && popularHandles.has(handle);
 
   /* Decorative backdrop on larger screens only. */
   const [showBackdrop, setShowBackdrop] = useState(false);
@@ -216,14 +238,12 @@ const Jewellery = () => {
   /* Paged grid. The count is remembered per history entry so Back from a
      product lands on the same expanded grid; resetting it on return shrank
      the page under the restored scroll and threw the shopper up or down. */
-  const { key: entryKey } = useLocation();
   const storeKey = `nf-jewel-shown:${entryKey}`;
   const [visibleCount, setVisibleCount] = useState(() => {
     let saved = 0;
     try { saved = Number(sessionStorage.getItem(storeKey)); } catch { /* private mode */ }
     return navigationType === "POP" && saved > PAGE_SIZE ? saved : PAGE_SIZE;
   });
-  const filterSig = `${active}|${JSON.stringify(activeFilters)}|${tone ?? ""}`;
   const lastSig = useRef(filterSig);
   useEffect(() => {
     if (lastSig.current === filterSig) return;
@@ -242,6 +262,8 @@ const Jewellery = () => {
     if (returningCount > visibleCount) setVisibleCount(returningCount);
   }, [returningCount, visibleCount]);
   const visiblePieces = useMemo(() => pieces.slice(0, returningCount), [pieces, returningCount]);
+  /* While Shopify has yet to answer, the rest of a saved page is still to come. */
+  const unshown = (saved && isLoading ? saved.total : pieces.length) - visibleCount;
 
   /* Pinned trio, shown above the filters so the very first screen has a
      piece, a price and a way to buy. Sold-out pieces stay — the card
@@ -410,13 +432,13 @@ const Jewellery = () => {
         </>
         ) : (
         <>
-          {/* PREVIEW ONLY (lib/look.ts). The page's head in the two looks under
-              review: the name, one line of what the pieces are and how they
-              arrive, the categories as plain words, and the grid. The first
-              row of photographs is on the first screen of a phone; today it
-              starts 734px down. The "most loved" row is not repeated here:
-              since the order follows sales, those pieces are the first cards. */}
-          <div className={`${lookWrap} pt-4 md:pt-7 ${look === "c" ? "sp-head" : ""}`}>
+          {/* The page's head in the looks of lib/look.ts: the name, one line of
+              what the pieces are and how they arrive, the categories as plain
+              words, and the grid. The first row of photographs is on the first
+              screen of a phone; in the former look it started 734px down. The
+              "most loved" row is not repeated here: since the order follows
+              sales, those pieces are the first cards. */}
+          <div className={`${lookWrap} pt-4 md:pt-7 ${look === "c" ? "sp-head" : ""}`} data-still={still}>
             <div className="flex items-baseline justify-between gap-4">
               <h1
                 className={isSerif(look) ? `text-[27px] font-medium md:text-[40px] ${look === "c" ? "leading-[30px] md:leading-[44px]" : "leading-[1.1]"}` : "text-[17px] font-medium leading-6 md:text-[20px]"}
@@ -425,8 +447,7 @@ const Jewellery = () => {
                 Demi-Fine Jewellery
               </h1>
               <p className="shrink-0 text-[12px] leading-5 text-nf-ink/70" style={{ ...jost, fontVariantNumeric: "tabular-nums" }}>
-                {/* Said once the whole catalogue is here: the page opens on 21 bundled pieces. */}
-                {isLive ? `${new Set(pieces.map((p) => p.handle)).size} pieces` : null}
+                {count === null ? null : `${count} pieces`}
               </p>
             </div>
             {look === "c" ? (
@@ -442,8 +463,8 @@ const Jewellery = () => {
             )}
           </div>
 
-          {/* PREVIEW ONLY (look "c"): the colours the pieces come in, to shop by. */}
-          {look === "c" && <ToneRail pieces={inCategory} value={tone} onChange={selectTone} counted={isLive} className={`${lookWrap} mt-1`} />}
+          {/* Look "c": the colours the pieces come in, to shop by. */}
+          {look === "c" && <ToneRail pieces={inCategory} value={tone} onChange={selectTone} counted={isLive} saved={saved?.tones} className={`${lookWrap} mt-1`} />}
 
           <div
             ref={gridRef}
@@ -543,17 +564,17 @@ const Jewellery = () => {
               className={look === "now" ? "mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 pt-10 sm:gap-6 sm:px-6 lg:grid-cols-3 lg:gap-8" : LOOK_GRID[look]}
             >
               {visiblePieces.map((piece, i) => (
-                <JewelCard key={cardKey(piece)} piece={piece} index={i} bestseller={isLive && popularHandles.has(piece.handle)} prefer={tone} />
+                <JewelCard key={cardKey(piece)} piece={piece} index={i} bestseller={isBestseller(piece.handle)} prefer={tone} />
               ))}
             </div>
-            {visibleCount < pieces.length && (
+            {unshown > 0 && (
               <div className="mx-auto flex max-w-6xl justify-center px-4 pt-8 sm:px-6">
                 <button
                   onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
                   className={`press-scale border border-nf-ink px-8 min-h-[48px] text-nf-ink transition-colors duration-200 hover:bg-nf-ink hover:text-nf-ivory ${look === "now" ? "text-[10.5px] tracking-nf-28" : "text-[12px] tracking-[0.16em]"}`}
                   style={jost}
                 >
-                  SHOW MORE ({pieces.length - visibleCount})
+                  SHOW MORE ({unshown})
                 </button>
               </div>
             )}
@@ -609,8 +630,20 @@ const Jewellery = () => {
         </main>
 
         <Footer />
-        {/* PREVIEW ONLY (look "c"): what the bag has earned, at the foot of the shop. */}
+        {/* Look "c": what the bag has earned, at the foot of the shop. */}
         {look === "c" && <OfferDock />}
+        <SavedShopData
+          shop={() =>
+            isLive && asSaved
+              ? {
+                  page: pathname,
+                  total: pieces.length,
+                  tones: Object.fromEntries(toneCounts(inCategory).map(({ tone: colour, count: held }) => [colour.key, held])),
+                  cards: visiblePieces.map((piece) => ({ piece, ...(popularHandles.has(piece.handle) ? { bestseller: true } : {}) })),
+                }
+              : null
+          }
+        />
       </div>
     </>
   );

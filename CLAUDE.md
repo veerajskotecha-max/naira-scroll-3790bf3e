@@ -365,10 +365,75 @@ serve only the old `CartDrawer.tsx`; both use the same geometry.
 `bagTopRung.test.tsx` (it was `bagBuy4.test.tsx`) pins the bag at two to five
 pieces, to the rupee.
 
+## The Showpiece look (the shop since 23 Dec 2026)
+
+The owner chose it from a review page and said "Ship this live" on 23 Dec
+2026. It is a look laid over the same shop: which piece, price, discount,
+order line or event is worked out did not change (`src/contexts/*`,
+`shopify.ts`, `promo.ts`, `pixel.ts`, `index.html` and `main.tsx` were not
+touched). It replaces what the other sections say about how the shop pages,
+the card, the product page, the bag and the menu LOOK; their mechanics hold.
+
+- **One switch, `src/lib/look.ts`.** `LIVE` is the look every shopper sees,
+  now "c". `?look=now` shows the former shop for that visit, to compare.
+  Going back for everyone is that one word. "a" and "b" were shown before it
+  and not chosen. Every place that differs asks `useLook()`. Once the owner is
+  settled, c becomes the page itself, and the other looks and the switch go.
+  Tests of the card and the bag run in both looks: `vi.mock("@/lib/look")`
+  with a hoisted value, as in `cart/bagSheet.test.tsx`.
+- **Its files are `src/components/look/`.** `look.css` (the serif, the type,
+  the offer colours), `show.css` (Showpiece) and `gem.css` (the colour marks),
+  every rule under `html[data-look]`. `LookStyles` writes them into every
+  page, so a pre-built page is in the look from its first paint.
+- **Colour means something.** Gold is a saving on a price, sage is buying more
+  (`--lk-more*`), blush is the gift (`--lk-gift*`), and a piece's page and card
+  take the piece's own colour (`lib/tone.ts`, read from its options, name and
+  tags, never guessed from a photo). The words are colours, never gemstones:
+  "Green", not "Emerald". The stones are cubic zirconia.
+- **A colour's mark is a photograph, never a drawing**, and ONE stone fills it
+  edge to edge: no prong, no gap, no weave (the owner, 23 Dec 2026: real
+  images of stones in their real colours, nothing that looks AI). `lib/stoneCrops.ts` holds the square to cut from a
+  piece's own photo, `public/look/stones/` one general swatch per colour (gold
+  and silver are the polished face of the same ring in each metal),
+  `lib/stonePhoto.ts` picks between them, `Gem` draws it. A new piece whose
+  photo has no square simply gets its colour's general swatch.
+- **The card (`ShowCard`, drawn by `JewelCard`)** is one per piece: its colours
+  are marks under the price, and a tap changes the photo, the price and what
+  Add takes. A one-colour piece swipes to its next two photos. On Shop All and
+  the category pages Add does NOT open the bag: the photo flies to the header's
+  bag and the offer bar at the foot (`OfferDock`) says what the bag has earned.
+  A page without that bar (home, Gifting, the edits) opens the bag, as before.
+- **Shop All** adds the row of colours (`ToneRail`, `?tone=green` in the link),
+  marks three pieces "Bestseller" rather than ten, and leaves out the "Most
+  loved" row, whose pieces are already its first cards.
+- **The product page**: the first photo is always the colour chosen, colours
+  are chosen by their marks, and the offer is a row of stones (`ShowOffer`,
+  `ShowStack`) in place of `PdpOfferTracker`'s panel.
+- **The bag**: the same row of stones filled with the pieces in it, the free
+  chain as a thing with a photograph, up to three pieces that go with the bag
+  (`lib/showBag` `bagSuggestions`; the live `bagAddOns` is unchanged), and the
+  total inside the Checkout button. Nothing new is priced: every rupee is
+  still `promo.ts` and `giftOffer.ts`.
+- **The page a shopper lands on stands still** (`lib/showMotion` `isLanding`,
+  `useStill`, `data-still`). Every page is pre-built, and the app draws it
+  again a second or two later: anything with an entrance left the screen at
+  that moment and came back. Movement begins with the shopper: cards further
+  down arrive as they are reached, and the first press ends the landing. Give
+  any new entrance the same treatment, and film it on a build, not in `dev`.
+- **A saved shop page carries its own first cards** (`lib/savedShop`,
+  `<script id="nf-shop">`, written by the build alone). The app knew only the
+  21 bundled pieces until Shopify answered, so Shop All showed right, wrong,
+  right in its first three seconds (layout shift 0.25). It now opens on the
+  cards, order and counts it was saved with, and Shopify's answer replaces
+  them. `savedShopPage.test.tsx` holds the app's first drawing to the saved
+  page, card for card. A new figure on those pages that waits for `isLive`
+  must be saved too, or it will blink.
+
 ## The product page and the bag since 25 Nov 2026 (the "renewed" version)
 
 The owner approved it from a preview on 25 Nov 2026 ("Push it live") and it was
-merged into `main` that day. It replaces what the sections below say about how
+merged into `main` that day. The Showpiece look (above) has been laid over it
+since 23 Dec 2026. It replaces what the sections below say about how
 the bag and the product page LOOK. What they say about discounts, variants,
 pairings, the one-PDP rule and measurement still holds: none of that code
 changed (`src/contexts/*`, `shopify.ts`, `promo.ts`, `pixel.ts`, `index.html`,
@@ -682,7 +747,7 @@ so the page matches the ads.
   Earrings, Necklaces), then follow units sold, then page views
   (`lib/shopOrder` `orderForShop`). Sold-out pieces go to the end by
   themselves. A shopper's own sort always wins. The "Most loved" row is
-  `MOST_LOVED`. To move a piece, edit the lists; don't match on names (a
+  `MOST_LOVED` (only the former look draws it). To move a piece, edit the lists; don't match on names (a
   "prism" name match once sent every Prism piece to the top of Earrings).
 - The owner's rule (19 Dec 2026): reel pieces and best sellers lead, the
   newest piece they name stays in front, and best sellers with deep stock
@@ -691,7 +756,7 @@ so the page matches the ads.
   the last 30, `SALES_AS_OF`). It goes stale: its header has the two
   ShopifyQL queries to refresh it. The "Bestseller" badge and the PDP's
   "Popular" tag are the ten in-stock pieces that sold most, from the same
-  file.
+  file; Shop All marks only the first three of them.
 
 ## There is ONE jewellery PDP, and /products hops to it
 

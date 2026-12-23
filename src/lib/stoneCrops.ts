@@ -1,5 +1,5 @@
 /*
-  PREVIEW ONLY (look "c", lib/look.ts). Where a piece's stone is in its own
+  Look "c", "Showpiece" (lib/look.ts). Where a piece's stone is in its own
   photograph, so a colour's mark can be that photograph, cut close: the file's
   name, then the square to cut, in the photo's own pixels [left, top, side].
 

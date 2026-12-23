@@ -3,10 +3,11 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 /*
-  PREVIEW ONLY (look "c", lib/look.ts): the new card keeps every rule the
+  Look "c", "Showpiece" (lib/look.ts): the new card keeps every rule the
   shop's card was given (see JewelCard.look.test.tsx), and adds its own: one
-  card for a piece in several colours, an Add that stays in the grid, and
-  photographs that are asked for only once a shopper swipes.
+  card for a piece in several colours, an Add that stays in the grid where the
+  offer bar answers it, and photographs that are asked for only once a shopper
+  swipes.
 */
 const addItem = vi.fn();
 const setDrawerOpen = vi.fn();
@@ -67,10 +68,12 @@ const huggies = {
   variants: [way("Ruby", 1199, false), way("Crystal", 1199), way("Emerald", 1299)],
 } as unknown as JewelPiece;
 
-const show = (piece: JewelPiece, props: Partial<Parameters<typeof ShowCard>[0]> = {}) =>
+/* `bar`: the offer bar the shop pages keep at their foot (look/OfferDock). */
+const show = (piece: JewelPiece, props: Partial<Parameters<typeof ShowCard>[0]> = {}, bar = false) =>
   render(
     <MemoryRouter>
       <ShowCard piece={piece} index={0} {...props} />
+      {bar && <div data-offer-dock="" />}
     </MemoryRouter>,
   );
 const hrefs = (container: HTMLElement) => [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
@@ -92,12 +95,24 @@ describe("ShowCard, look c", () => {
 
   it("adds a piece that needs no choice in one tap, and leaves the bag closed over the shop", async () => {
     addItem.mockResolvedValue("https://example.test/checkout");
-    show(hoops);
+    show(hoops, {}, true);
     fireEvent.click(screen.getByRole("button", { name: "Add Woven Gold Hoops to bag" }));
     expect(addItem).toHaveBeenCalledTimes(1);
     expect(await screen.findByText("ADDED")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Woven Gold Hoops is in your bag. Add another" })).toBeInTheDocument();
     expect(setDrawerOpen).not.toHaveBeenCalled();
+  });
+
+  /* Home, Gifting and the edits have no offer bar: with the bag left closed an
+     Add there only changed the number in the header, and nothing on the page
+     led on to the bag. */
+  it("opens the bag at the tap on a page without the offer bar", async () => {
+    addItem.mockResolvedValue("https://example.test/checkout");
+    show(hoops);
+    fireEvent.click(screen.getByRole("button", { name: "Add Woven Gold Hoops to bag" }));
+    expect(setDrawerOpen).toHaveBeenCalledTimes(1);
+    expect(setDrawerOpen).toHaveBeenCalledWith(true);
+    expect(await screen.findByText("ADDED")).toBeInTheDocument();
   });
 
   it("does not say Added when the bag could not take the piece", async () => {

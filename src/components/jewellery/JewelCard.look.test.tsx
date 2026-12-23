@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 /*
-  PREVIEW ONLY (lib/look.ts): the two cards under review keep every rule the
+  The cards of ?look=a and ?look=b (lib/look.ts) keep every rule the
   shop's card was given. /jewellery carries most of the site's rage clicks, so
   a quieter card may not become a vaguer one.
 */

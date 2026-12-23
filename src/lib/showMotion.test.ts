@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { CARD_PHOTO, cardPhotoFor, cardPhotoIn, openWithMorph } from "./showMotion";
+import { CARD_PHOTO, cardPhotoFor, cardPhotoIn, endLandingAtFirstPress, isLanding, openWithMorph } from "./showMotion";
 
-/* PREVIEW ONLY (look "c"): the photograph a shop card hands to the page it opens. */
+/* Look "c": the photograph a shop card hands to the page it opens. */
 const shop = (file: string, query = "v=1") => `https://cdn.shopify.com/s/files/1/0680/files/${file}?${query}`;
 
 describe("the photograph a card hands to its page", () => {
@@ -33,5 +33,15 @@ describe("opening a piece", () => {
     const go = vi.fn();
     openWithMorph(document.createElement("img"), go, Promise.resolve());
     expect(go).toHaveBeenCalledTimes(1);
+  });
+});
+
+/* The page a shopper lands on stands still (look/landing.test.tsx). One with
+   nothing pre-built in it is drawn by the app alone, and may make its entrance. */
+describe("a page that was not pre-built", () => {
+  it("is no landing", () => {
+    expect(document.getElementById("root")).toBeNull();
+    expect(isLanding()).toBe(false);
+    expect(() => endLandingAtFirstPress()()).not.toThrow();
   });
 });

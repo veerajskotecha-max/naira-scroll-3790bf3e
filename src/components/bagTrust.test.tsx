@@ -30,6 +30,10 @@ vi.mock("@/hooks/useLiveJewellery", () => ({ useLiveJewellery: () => ({ jeweller
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("@/integrations/supabase/lazy", () => ({ getSupabase: vi.fn() }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
+/* The shop is in the Showpiece look (lib/look.ts). A test that describes the
+   bag as it was before 23 Dec 2026, kept behind ?look=now, asks for it. */
+const look = vi.hoisted(() => ({ value: "c" as "c" | "now" }));
+vi.mock("@/lib/look", async (original) => ({ ...(await original<typeof import("@/lib/look")>()), useLook: () => look.value }));
 
 const OpenBag = () => {
   const { setDrawerOpen } = useCart();
@@ -62,7 +66,10 @@ const openBag = async () => {
   await act(async () => {});
 };
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  look.value = "c";
+});
 afterEach(cleanup);
 
 describe("the bag's trust block", () => {
@@ -73,12 +80,23 @@ describe("the bag's trust block", () => {
     expect(block.nextElementSibling).toBe(document.querySelector("[data-checkout]"));
   });
 
-  /* UPI is said in the line above the button, first of the three ways to
-     pay; no payment disc or logo is drawn anywhere in the bag. */
-  /* 25 Nov 2026, the renewed layer: the ways to pay are their own marks
-     again, once, in the trust block above the button; the button itself
-     stays a plain word. */
+  /* The ways to pay are their own marks, once, on one row with the rating; the
+     button says Checkout and the total, and carries no mark of its own. */
   it("shows the ways to pay as marks above the button, and none on the button", async () => {
+    await openBag();
+    expect(document.querySelectorAll("[data-upi-badges]")).toHaveLength(1);
+    const pay = document.querySelector("[data-bag-trust] [data-pay-line]") as HTMLElement;
+    expect(pay.querySelector(".nc-sr")?.textContent).toBe("Pay by UPI, Visa, Mastercard or cash on delivery.");
+    expect(pay.querySelector("[data-mark='visa']")).not.toBeNull();
+    expect(pay.querySelector("[data-mark='mastercard']")).not.toBeNull();
+    const button = document.querySelector("[data-checkout]") as HTMLElement;
+    expect(button.textContent).toBe("Checkout₹1,499");
+    expect(button.querySelector("svg, img")).toBeNull();
+  });
+
+  /* 25 Nov 2026, the renewed layer, in the bag kept behind ?look=now. */
+  it("the former bag: the same marks with each way's word, and a button that is one plain word", async () => {
+    look.value = "now";
     await openBag();
     expect(document.querySelectorAll("[data-upi-badges]")).toHaveLength(1);
     const pay = document.querySelector("[data-bag-trust] [data-pay-line]") as HTMLElement;

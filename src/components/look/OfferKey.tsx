@@ -5,7 +5,7 @@ import { useLook } from "@/lib/look";
 import Gem from "./Gem";
 
 /*
-  PREVIEW ONLY (lib/look.ts). The shop's two standing offers in one quiet line
+  The shop's two standing offers (all the looks of lib/look.ts) in one quiet line
   above the grid, each with the colour it keeps everywhere else in the look:
   sage for buying more, blush for the gift (gold stays the saving on a price).
   Every number is the shop's own (promo.ts, giftOffer.ts).

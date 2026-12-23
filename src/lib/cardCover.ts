@@ -1,7 +1,9 @@
 import type { JewelPiece } from "@/data/jewellery";
 import { CARD_COVER_FILES } from "@/data/cardCovers";
+import { PACKAGING, SIZE_GUIDE } from "@/lib/galleryAlt";
 
-const fileOf = (url: string) => url.split("?")[0].split("/").pop() ?? "";
+const pathOf = (url: string) => url.split("?")[0];
+const fileOf = (url: string) => pathOf(url).split("/").pop() ?? "";
 
 /**
  * The single photo a piece shows on any card, anywhere on the site: just the
@@ -39,3 +41,14 @@ export const cardCover = (piece: JewelPiece): string => {
   if (isWorn(piece.image) && clean) return clean;
   return piece.image;
 };
+
+/* The photographs the shop card can be swiped to after its cover: the
+   listing's own next ones, whatever is not the size guide or the gift box. */
+const MORE_PHOTOS = 2;
+export const morePhotos = (piece: JewelPiece, cover: string): string[] =>
+  (piece.gallery ?? [])
+    .filter((url) => {
+      const said = `${url} ${piece.galleryAlt?.[pathOf(url)] ?? ""}`;
+      return pathOf(url) !== pathOf(cover) && url !== piece.sizeGuide && !SIZE_GUIDE.test(said) && !PACKAGING.test(said) && !/[-_]box\b/i.test(url);
+    })
+    .slice(0, MORE_PHOTOS);

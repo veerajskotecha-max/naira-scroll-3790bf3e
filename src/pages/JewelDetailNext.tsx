@@ -52,7 +52,7 @@ import Gem from "@/components/look/Gem";
 import ShowOffer from "@/components/look/ShowOffer";
 import { lineMark } from "@/lib/showBag";
 import { colourMark } from "@/lib/stonePhoto";
-import { cardPhotoFor, cardPhotoIn } from "@/lib/showMotion";
+import { cardPhotoFor, cardPhotoIn, useStill } from "@/lib/showMotion";
 import { swatchOf } from "@/lib/swatch";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { coatingOf, hasZirconeStone, presentJewellery, stoneOf } from "@/lib/jewelleryPresentation";
@@ -431,9 +431,10 @@ const JewelDetailNext = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [piece?.handle, variantKey, colourParam, variantLink]);
   const variant = piece ? findVariant(piece, chosen) : undefined;
-  /* PREVIEW ONLY (look "c", lib/look.ts): the colour of the piece as it is
+  /* Look "c", "Showpiece" (lib/look.ts): the colour of the piece as it is
      chosen here, for the page's small marks to take (look/show.css). */
   const look = useLook();
+  const still = useStill();
   const tone = look === "c" && piece ? toneOf(piece, chosen[colourOption(piece)?.name ?? ""]) : null;
   /* Handed to the page's root from here, before it is first drawn, so the
      root's own line stays exactly as the page's rules expect it. */
@@ -603,12 +604,12 @@ const JewelDetailNext = () => {
     };
   }, [handle]);
 
-  /* PREVIEW ONLY (look "c"): the first photograph is always the colour the
+  /* Look "c": the first photograph is always the colour the
      page has chosen. Today a plain link opens on the listing's own first
      photograph while the colour chosen is the first one in stock, so a red
      band can sit above "Amethyst"; here the two always agree. */
   const leadImage = (picked || tone) && piece ? variantPhoto(piece, variant) : undefined;
-  /* PREVIEW ONLY (look "c"): a piece in one colour, opened from a shop card,
+  /* Look "c": a piece in one colour, opened from a shop card,
      starts on the photograph that was tapped (the one that grows into the
      page). A piece in several colours starts on its colour's, as above. */
   const tappedImage = useMemo(() => {
@@ -623,7 +624,7 @@ const JewelDetailNext = () => {
     const path = (url: string) => url.split("?")[0];
     return [firstImage, ...base.filter((url) => path(url) !== path(firstImage))];
   }, [piece, firstImage]);
-  /* PREVIEW ONLY (look "c"): the photograph the shop card was showing sits
+  /* Look "c": the photograph the shop card was showing sits
      behind the first one here until its sharper copy arrives, so the picture
      that grew out of the card is never an empty frame (lib/showMotion). */
   const cardPhoto = tone ? cardPhotoFor(arrivedWith, images[0]) : undefined;
@@ -904,7 +905,7 @@ const JewelDetailNext = () => {
                 loading={i === 0 ? "eager" : "lazy"}
                 fetchPriority={i === 0 ? "high" : "auto"}
                 decoding={i === 0 ? "sync" : "async"}
-                /* PREVIEW ONLY (look "c"): the photograph a shop card grows into. */
+                /* Look "c": the photograph a shop card grows into. */
                 data-sp-photo={tone && i === 0 ? "" : undefined}
                 style={i === 0 && cardPhoto ? { background: `center / cover no-repeat url("${cardPhoto.replace(/"/g, "%22")}")` } : undefined}
               />
@@ -938,7 +939,7 @@ const JewelDetailNext = () => {
       {slideCount > 1 && (
         <div className="nc-segs" aria-hidden="true">
           {Array.from({ length: slideCount }, (_, i) => (
-            <span key={i} data-on={i === selectedImage ? "" : undefined} />
+            <span key={i} data-on={i === selectedImage ? "" : undefined} data-still={i === 0 ? still : undefined} />
           ))}
         </div>
       )}
@@ -1024,7 +1025,7 @@ const JewelDetailNext = () => {
   /* The size that ships, named in the promise under the buttons ("US 6 in
      stock"): the note that used to say so above them said stock twice. */
   const sizeInStock = sizeName ? `${isRing ? "US" : "Size"} ${chosen[sizeName] ?? ""}`.trim() : noteSize;
-  /* PREVIEW ONLY (look "c"): the colour chosen, for the phone's buy bar. */
+  /* Look "c": the colour chosen, for the phone's buy bar. */
   const barColour = look === "c" ? chosen[colourOption(piece)?.name ?? ""] : undefined;
   /* A piece sold as a set says so wherever it is named beside others. */
   const soldAsSet = specs.some((spec) => /^set$/i.test(spec.label));
@@ -1130,7 +1131,7 @@ const JewelDetailNext = () => {
               them, sized to the screen so the lower row is never cut off. */}
           <div className="hidden md:block lg:sticky lg:top-[140px] lg:h-[calc(100vh-156px)] lg:self-start">{DesktopGallery}</div>
 
-          <div className="w-full px-4 pt-3.5 md:px-0 md:pt-6 lg:pl-10 lg:pt-0 xl:pl-12 min-[1440px]:pl-16" data-sp-info={tone ? "" : undefined}>
+          <div className="w-full px-4 pt-3.5 md:px-0 md:pt-6 lg:pl-10 lg:pt-0 xl:pl-12 min-[1440px]:pl-16" data-sp-info={tone ? "" : undefined} data-still={still}>
           <div className="lg:max-w-[600px]">
             {/* Category, the way back to the collection; and the shop's own
                 rating (lib/trust), the way down to the reviews. */}
@@ -1377,7 +1378,7 @@ const JewelDetailNext = () => {
                 so it is offered nothing it cannot get. */}
             {!soldOut &&
               (look === "c" ? (
-                /* PREVIEW ONLY (look "c"): the same steps as a row of stones,
+                /* Look "c": the same steps as a row of stones,
                    with no box round them (look/ShowOffer). */
                 <ShowOffer
                   handle={piece.handle}
@@ -1573,7 +1574,7 @@ const JewelDetailNext = () => {
             <span className="nc-sr">Price </span>
             <b>{shown.priceLabel}</b>
             {barColour ? (
-              /* PREVIEW ONLY (look "c"): the colour and size the bar is about
+              /* Look "c": the colour and size the bar is about
                  to add, said under the price with the colour's own mark. */
               <span className="sp-barpick" data-bar-pick>
                 <Gem kind={materialOf(toneOfValue(barColour))} fill={markFill(barColour)} photo={colourMark(piece, barColour)} size={14} />

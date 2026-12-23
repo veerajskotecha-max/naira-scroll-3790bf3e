@@ -1,11 +1,12 @@
+import { useState } from "react";
 import { flushSync } from "react-dom";
 
 /*
-  PREVIEW ONLY (look "c", lib/look.ts). The few pieces of motion that need a
-  line of script: the photograph that travels to the bag, and the photograph
-  that grows from a card into its page. (An earned offer once threw sparks,
-  and the bag once answered with a ring: both were drawn effects, and the
-  look now keeps to photographs and plain movement.)
+  The few pieces of motion that need a line of script: the photograph that
+  travels to the bag, the photograph that grows from a card into its page, and
+  the stillness of the page a shopper lands on. (An earned offer once threw
+  sparks, and the bag once answered with a ring: both were drawn effects, and
+  the look now keeps to photographs and plain movement.)
 
   Every one of them is skipped when the shopper asks for less motion, and
   when the browser cannot do it: the page then simply changes, as today.
@@ -21,6 +22,45 @@ export const calm = () => {
   } catch {
     return true;
   }
+};
+
+/*
+  The page a shopper lands on is there before this code is: every page is
+  pre-built (scripts/prerender.ts), and the app draws the same page again in
+  its place (main.tsx). Anything that makes an entrance would leave the screen
+  at that moment and come back, a second or two into the visit. So until the
+  shopper first presses something, whatever is drawn is simply there, and
+  movement begins with what they do.
+
+  The pre-built file is written with motion turned down, so it carries the
+  same marks and stands still from its first paint.
+*/
+let landing = (() => {
+  try {
+    return calm() || Boolean(document.getElementById("root")?.hasChildNodes());
+  } catch {
+    return false;
+  }
+})();
+
+/** True while what is drawn should simply be there, with no entrance. */
+export const isLanding = () => landing;
+
+/**
+ * Whether this element was drawn on the page the shopper landed on. It is
+ * settled as the element is first drawn and never changes after, so nothing
+ * that stood still starts to move later. Set as `data-still` (show.css).
+ */
+export const useStill = () => useState<"" | undefined>(() => (landing ? "" : undefined))[0];
+
+/** The first press ends the landing. Asked for once the app is on screen. */
+export const endLandingAtFirstPress = () => {
+  if (!landing) return () => {};
+  const end = () => {
+    landing = false;
+  };
+  window.addEventListener("click", end, { capture: true, once: true });
+  return () => window.removeEventListener("click", end, { capture: true });
 };
 
 /** A short tap in the hand on phones that offer one (Android); nothing elsewhere. */

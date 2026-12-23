@@ -4,7 +4,7 @@ import { colourOption } from "@/lib/colourCards";
 import { swatchOf } from "@/lib/swatch";
 
 /*
-  PREVIEW ONLY (look "c", lib/look.ts). The colour a piece is, so the page
+  Look "c", "Showpiece" (lib/look.ts). The colour a piece is, so the page
   around it can take that colour: its line in the grid, the chips, the offer
   steps on its own page.
 

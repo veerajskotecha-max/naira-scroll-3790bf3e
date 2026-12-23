@@ -137,8 +137,8 @@ describe("redesigned product page", () => {
      the buttons and their reassurance (so Add to cart stays on a tall
      phone's first screen) and before the dropdowns. Once, priced from the
      chosen variant; a piece sold out altogether is reserved on WhatsApp,
-     outside the bag, and is offered nothing. 20 Dec 2026, preview only
-     (look "c"): the same offer as a row of stones (look/ShowOffer), in the
+     outside the bag, and is offered nothing. 23 Dec 2026, in the shop's
+     look ("c"): the same offer as a row of stones (look/ShowOffer), in the
      same place, under the same guard and from the same price. */
   it("puts the buy-more offer in a panel under the buttons and reassurance, before the dropdowns", () => {
     const offer = code.indexOf("<PdpOfferTracker");
@@ -148,7 +148,7 @@ describe("redesigned product page", () => {
     expect(code.match(/<PdpOfferTracker/g)).toHaveLength(1);
     expect(code).toMatch(/<PdpOfferTracker price=\{shown\.price\} preorder=\{sizePreorder \|\| variantSoldOut\} \/>/);
     expect(code).not.toMatch(/PdpOfferLadder/);
-    /* One guard for both, and the preview's row only in its own look. */
+    /* One guard for both, and the row of stones only in its own look. */
     const guard = code.lastIndexOf("{!soldOut &&", offer);
     const preview = code.indexOf("<ShowOffer");
     expect(code.match(/<ShowOffer/g)).toHaveLength(1);

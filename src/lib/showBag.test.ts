@@ -6,7 +6,7 @@ import { STACK_SETTINGS, bagSuggestions, chainShort, lineMark, offerAtSetting, o
 import { STONE_CROPS } from "./stoneCrops";
 import { TONES, markFill } from "./tone";
 
-/* PREVIEW ONLY (look "c", lib/look.ts): what the Showpiece bag and the row of
+/* Look "c", "Showpiece" (lib/look.ts): what the Showpiece bag and the row of
    stones are drawn from. Nothing here prices anything. */
 const GOLD = ["18k Gold Tone Plated"];
 const piece = (handle: string, name: string, category: JewelPiece["category"], price: number, extra: Partial<JewelPiece> = {}): JewelPiece => ({

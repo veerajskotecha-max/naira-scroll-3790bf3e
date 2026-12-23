@@ -5,7 +5,7 @@ import { OFFER_OPEN_LINE } from "@/components/pdp/renew";
 import type { StackMark } from "@/lib/showBag";
 import { TONES } from "@/lib/tone";
 
-/* PREVIEW ONLY (look "c", lib/look.ts): the offer on a piece's page, as the
+/* Look "c", "Showpiece" (lib/look.ts): the offer on a piece's page, as the
    bag's own row of stones with no box round it. The cart is a stand-in. */
 const cart = vi.hoisted(() => ({ state: { items: [] as unknown[], totalItems: 0, subtotal: 0 }, setDrawerOpen: vi.fn() }));
 vi.mock("@/contexts/CartContext", () => ({ useCart: () => ({ ...cart.state, setDrawerOpen: cart.setDrawerOpen }) }));

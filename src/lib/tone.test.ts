@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { JewelPiece } from "@/data/jewellery";
 import { TONES, TONE_ORDER, isToneKey, markFill, toneCounts, toneKeyOf, toneKeys, toneOf, toneOfValue, toneVars, valueForTone } from "./tone";
 
-/* PREVIEW ONLY (look "c", lib/look.ts): the colour a piece is, read from what
+/* Look "c", "Showpiece" (lib/look.ts): the colour a piece is, read from what
    the shop says about it and never from a photograph. */
 const piece = (p: Partial<JewelPiece> & Pick<JewelPiece, "name">): JewelPiece => ({
   handle: p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),

@@ -12,6 +12,8 @@ vi.mock("@/lib/shopperPerformance", () => ({ reportShopperPerformance: () => und
 vi.mock("@/components/Footer", () => ({ default: () => null }));
 vi.mock("@/components/jewellery/RingAtelierBackdrop", () => ({ default: () => null }));
 vi.mock("@/components/jewellery/JewelCard", () => ({ default: ({ piece }: { piece: JewelPiece }) => <a href={`/jewellery/${piece.handle}`}>{piece.name}</a> }));
+/* The offer bar at the page's foot reads the bag (look/OfferDock). */
+vi.mock("@/contexts/CartContext", () => ({ useCart: () => ({ items: [], totalItems: 0, subtotal: 0, setDrawerOpen: () => undefined }) }));
 vi.mock("@/components/wow/Reveal", () => ({
   default: ({ as: Tag = "div", children, className }: { as?: "div" | "section"; children: ReactNode; className?: string }) => <Tag className={className}>{children}</Tag>,
 }));

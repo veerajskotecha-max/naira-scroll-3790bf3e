@@ -151,10 +151,10 @@ const CartDrawerNext = () => {
   } = useCart();
   /* The bag's faces are asked for before its first opening. */
   useBagFaces();
-  /* PREVIEW ONLY (look "c", lib/look.ts): the Showpiece bag draws the offer
+  /* Look "c", "Showpiece" (lib/look.ts): the Showpiece bag draws the offer
      as a row of stones, shows the gift with its photograph, offers pieces at
      any size of bag and keeps a shorter foot (look/ShowStack, look/ShowBag).
-     Every figure is still the one worked out below; today's bag is untouched. */
+     Every figure is still the one worked out below, as in the former bag. */
   const show = useLook() === "c";
   const { jewellery, isLoading: catalogueLoading } = useLiveJewellery(isDrawerOpen);
   const catalogueByHandle = useMemo(() => new Map(jewellery.map((piece) => [piece.handle, piece])), [jewellery]);
@@ -348,7 +348,7 @@ const CartDrawerNext = () => {
     [lines, lineCount, jewellery, chainEarned],
   );
   const addOnEffectNow = addOn ? addOnEffect({ subtotal: lineSubtotal, totalItems: lineCount, promoCode }, addOn.price) : null;
-  /* PREVIEW ONLY (look "c"): up to three pieces beside the bag, each in one
+  /* Look "c": up to three pieces beside the bag, each in one
      colour (the colour chosen for the piece added last, when it comes in it)
      and with what it would do to this bag by the bag's own arithmetic. */
   const goesWith = useMemo(() => {

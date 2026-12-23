@@ -7,7 +7,7 @@ import { STACK_SETTINGS, chainShort, offerAtSetting, stackLines, type StackMark 
 import { tonePhoto } from "@/lib/stonePhoto";
 
 /*
-  PREVIEW ONLY (look "c", lib/look.ts). The offer as a row of settings, in the
+  Look "c", "Showpiece" (lib/look.ts). The offer as a row of settings, in the
   bag and on a piece's page:
 
       ◆━━━━━━━━━◆━━━━━━━━━◇┄┄┄┄┄┄┄┄┄◇

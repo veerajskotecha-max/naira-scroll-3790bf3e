@@ -12,7 +12,7 @@ import { shopifyImage } from "@/lib/shopifyImage";
 import { clientsLabel, SHOP_RATING } from "@/lib/trust";
 
 /*
-  PREVIEW ONLY (look "c", lib/look.ts). The Showpiece bag's own parts. The bag
+  Look "c", "Showpiece" (lib/look.ts). The Showpiece bag's own parts. The bag
   itself (components/CartDrawerNext) is the live one: it works out every
   figure with the checkout's resolver and hands them here to be shown.
 

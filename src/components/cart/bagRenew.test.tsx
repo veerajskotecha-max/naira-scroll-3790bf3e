@@ -38,6 +38,10 @@ vi.mock("@/lib/clarity", () => ({ clarityEvent: clarity.event, setClarityTag: vi
 const live = vi.hoisted(() => ({ value: { jewellery: [] as unknown[], isLoading: false } }));
 vi.mock("@/hooks/useLiveJewellery", () => ({ useLiveJewellery: () => live.value }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
+/* The shop is in the Showpiece look (lib/look.ts). A test that describes the
+   bag as it was before 23 Dec 2026, kept behind ?look=now, asks for it. */
+const look = vi.hoisted(() => ({ value: "c" as "c" | "now" }));
+vi.mock("@/lib/look", async (original) => ({ ...(await original<typeof import("@/lib/look")>()), useLook: () => look.value }));
 
 import CartDrawerNext from "../CartDrawerNext";
 
@@ -60,11 +64,17 @@ const text = (selector: string) => document.querySelector(selector)?.textContent
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
+  look.value = "c";
   live.value = { jewellery: catalogue, isLoading: false };
 });
 afterEach(cleanup);
 
-describe("the bag's suggestion: one piece that goes with it", () => {
+/* The bag now offers a row of pieces (look/ShowBag, bagShowpiece.test.tsx). */
+describe("the former bag's suggestion (?look=now): one piece that goes with it", () => {
+  beforeEach(() => {
+    look.value = "now";
+  });
+
   it("offers the chain beside the hoops, at the foot of the list, with what it adds to this bag", () => {
     open([hoops]);
     const row = document.querySelector("[data-bag-list] [data-bag-addon]") as HTMLElement;

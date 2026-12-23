@@ -138,11 +138,11 @@ const JewelCard = ({ piece, index = 0, bestseller = false, prefer = null }: { pi
   /* The timed "greet turn" and the hover image swap were removed: a still
      grid reads as considered, a flickering one as unstable. */
 
-  /* PREVIEW ONLY (lib/look.ts): "Showpiece" has a card of its own, with the
-     piece's colours as gems and the motion of an Add (look/ShowCard). */
+  /* "Showpiece", the shop's look (lib/look.ts), has a card of its own, with the
+     piece's colours as swatches and the motion of an Add (look/ShowCard). */
   if (look === "c") return <ShowCard piece={piece} index={index} bestseller={bestseller} prefer={prefer} />;
 
-  /* PREVIEW ONLY (lib/look.ts): the two cards under review. Both give the
+  /* The two looks shown before it and not chosen (?look=a, ?look=b). Both give the
      photograph the card: no shadow, no frame, no badge stack, the saving said
      once in the price line, and one quiet way into the bag.
        a, "Quiet":   photos edge to edge, name and price in small Jost at the

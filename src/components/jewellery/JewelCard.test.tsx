@@ -11,11 +11,17 @@ vi.mock("@/contexts/WishlistContext", () => ({
   useWishlist: () => ({ toggleItem, isWishlisted: () => false }),
 }));
 vi.mock("@/components/jewellery/JewelQuickView", () => ({ default: () => null }));
+/* The shop is in the Showpiece look (lib/look.ts); ?look=now keeps the former card. */
+const look = vi.hoisted(() => ({ value: "c" as "c" | "now" }));
+vi.mock("@/lib/look", async (original) => ({ ...(await original<typeof import("@/lib/look")>()), useLook: () => look.value }));
 
 import JewelCard from "./JewelCard";
 import type { JewelPiece } from "@/data/jewellery";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  look.value = "c";
+});
 
 const piece = {
   handle: "star-point-band",
@@ -36,11 +42,21 @@ const card = () =>
   );
 
 describe("JewelCard", () => {
-  it("never adds a sold-out adjustable ring to the bag", () => {
+  const soldOut = () => {
     addItem.mockClear();
-    render(<MemoryRouter><JewelCard piece={{ ...piece, handle: "droplet-open-ring", availableForSale: false }} /></MemoryRouter>);
-    const action = screen.getByRole("button", { name: "SOLD OUT" });
-    fireEvent.click(action);
+    return render(<MemoryRouter><JewelCard piece={{ ...piece, handle: "droplet-open-ring", availableForSale: false }} /></MemoryRouter>);
+  };
+  it("never adds a sold-out adjustable ring to the bag: it says so on the photograph and offers no Add", () => {
+    const { container } = soldOut();
+    expect(container.textContent).toContain("SOLD OUT");
+    expect(screen.queryByRole("button", { name: /add .*to bag/i })).toBeNull();
+    for (const button of screen.getAllByRole("button")) fireEvent.click(button);
+    expect(addItem).not.toHaveBeenCalled();
+  });
+  it("the former card: its SOLD OUT button adds nothing", () => {
+    look.value = "now";
+    soldOut();
+    fireEvent.click(screen.getByRole("button", { name: "SOLD OUT" }));
     expect(addItem).not.toHaveBeenCalled();
   });
   /*

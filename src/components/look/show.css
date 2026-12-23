@@ -1,7 +1,7 @@
 /*
-  PREVIEW ONLY (lib/look.ts): look c, "Showpiece", on the branch shop-look.
-  Written into a page only while ?look=c is being previewed, after look.css
-  (every Atelier rule there is Showpiece's too). Nothing here is live.
+  Look c, "Showpiece" (lib/look.ts): the shop's look since 23 Dec 2026.
+  Written into every page by look/LookStyles, after look.css (every Atelier
+  rule there is Showpiece's too).
 
   What it adds, phone first:
     - each piece's own colour (lib/tone.ts) through the page: --tn the colour,
@@ -41,7 +41,7 @@ html[data-look="c"] {
 
 /* The page clips what runs off its sides without becoming a scroll box of its
    own. With `overflow-x: hidden` on html and body (index.css) the category row
-   that is meant to stay under the header never sticks, on today's page too:
+   that is meant to stay under the header never sticks (it never did before):
    `hidden` makes the body the box a sticky row measures against. */
 @supports (overflow: clip) {
   html[data-look="c"],
@@ -119,7 +119,7 @@ html[data-look="c"] .sp-photo__img[data-swap] { opacity: 0; }
 html[data-look="c"] .sp-photo__img[data-swap][data-in] { opacity: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
-  html[data-look="c"] .sp-card { opacity: 0; transform: translateY(14px); transition: opacity 0.36s var(--sp-out) var(--sp-d, 0ms), transform 0.42s var(--sp-out) var(--sp-d, 0ms), --tn 0.35s ease, --tn-line 0.35s ease, --tn-deep 0.35s ease, --tn-wash 0.35s ease; }
+  html[data-look="c"] .sp-card { opacity: 0.3; transform: translateY(14px); transition: opacity 0.36s var(--sp-out) var(--sp-d, 0ms), transform 0.42s var(--sp-out) var(--sp-d, 0ms), --tn 0.35s ease, --tn-line 0.35s ease, --tn-deep 0.35s ease, --tn-wash 0.35s ease; }
   html[data-look="c"] .sp-card[data-seen] { opacity: 1; transform: none; }
   html[data-look="c"] .sp-line { transform: scaleX(0); transition: transform 0.5s var(--sp-ease) calc(var(--sp-d, 0ms) + 140ms), background-color 0.35s ease; }
   html[data-look="c"] .sp-card[data-seen] .sp-line { transform: scaleX(1); }
@@ -173,7 +173,7 @@ html[data-look="c"] .sp-tone-on { display: inline-flex; align-items: center; gap
 /* Going down the grid the row slips under the header, out of the way of the
    photographs; the first move back up brings it down again. */
 html[data-look="c"] .sp-sticky[data-away] { transform: translateY(-104%); }
-/* On a phone the look's strip and header come to 111px, not today's 107. */
+/* On a phone the look's strip and header come to 111px, not the former 107. */
 @media (max-width: 767px) {
   html[data-look="c"] .sp-sticky { top: 111px; }
 }
@@ -309,7 +309,7 @@ html[data-look="c"] .nf-clean .nc-chip:has(.sp-chipmark) .nc-chip__note { grid-c
 html[data-look="c"] .nf-clean .rn-panel[data-offer-ladder] .rn-panel__head .nc-label::before,
 html[data-look="c"] .nf-clean .rn-panel--bundle [data-bundle-label]::before { width: 8px; height: 8px; vertical-align: 0; background: var(--lk-more-deep); }
 /* The choice made: the piece's colour as the ground, so the words on it are
-   ink again (today's chosen chip is ivory words on ink). */
+   ink again (without the look the chosen chip is ivory words on ink). */
 html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] { border-color: var(--tn-deep); background: var(--tn-wash); color: var(--nc-ink); box-shadow: inset 0 0 0 1px var(--tn-deep); }
 html[data-look="c"] .nf-clean .nc-chip[aria-checked="true"] .nc-chip__note { color: var(--tn-deep); opacity: 1; }
 /* "Pre-order" under a colour is a quiet note, not a second label shouting in
@@ -498,3 +498,13 @@ html[data-look="c"] .nf-clean [data-bag-foot] [data-checkout] { font-size: 15px;
     }
   }
 }
+
+/* What was drawn on the page a shopper lands on is simply there (lib/showMotion
+   `useStill`). It was on the screen before the app was, and an entrance would
+   take it off the screen to bring it back. */
+html[data-look="c"] .sp-head[data-still] > *,
+html[data-look="c"] .sp-rail[data-still] button,
+html[data-look="c"] .sp-price[data-still],
+html[data-look="c"] .sp-gemname[data-still],
+html[data-look="c"] .nf-clean .nc-segs > span[data-still],
+html[data-look="c"] .nf-clean [data-sp-info][data-still] > div > * { animation: none !important; }

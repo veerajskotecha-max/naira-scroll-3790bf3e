@@ -1,6 +1,6 @@
 /*
-  PREVIEW ONLY (lib/look.ts). The widths the two looks share between the
-  shop pages, so a category page and Shop All line up.
+  The widths each look (lib/look.ts) shares between the shop pages, so a
+  category page and Shop All line up.
     a, "Quiet":   photographs edge to edge, a hairline between them.
     b, "Atelier": a little air round each photograph.
     c, "Showpiece": Quiet's edge-to-edge grid, a little more room between rows.

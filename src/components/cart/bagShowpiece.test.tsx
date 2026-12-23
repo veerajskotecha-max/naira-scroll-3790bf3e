@@ -4,11 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { JewelPiece } from "@/data/jewellery";
 
 /*
-  PREVIEW ONLY (look "c", lib/look.ts): the Showpiece bag. The offer is a row
-  of stones, the free chain is shown with its photograph before and after it
-  is earned, pieces are offered at any size of bag, and the foot is shorter.
-  Every figure is the live bag's own. Today's bag (the last block) is as it
-  was. The cart is a stand-in; nothing reaches Shopify.
+  The Showpiece bag (lib/look.ts), every shopper's since 23 Dec 2026. The
+  offer is a row of stones, the free chain is shown with its photograph before
+  and after it is earned, pieces are offered at any size of bag, and the foot
+  is shorter. Every figure is worked out as it was before. The former bag (the
+  last block) is kept behind ?look=now. The cart is a stand-in; nothing
+  reaches Shopify.
 */
 type Line = { id: string; variantId: string; name: string; price: number; priceLabel: string; currencyCode: string; image: string; quantity: number; lineId: string | null; selectedOptions?: Array<{ name: string; value: string }> };
 const line = (id: string, name: string, price: number, more: Partial<Line> = {}): Line => ({
@@ -54,7 +55,8 @@ const cart = vi.hoisted(() => ({
 }));
 vi.mock("@/contexts/CartContext", () => ({ useCart: () => ({ ...cart.calls, ...cart.state }) }));
 vi.mock("@/lib/pixel", () => ({ trackPixel: vi.fn(), shopifyNumericId: (id?: string) => id?.split("/").pop(), productParams: (p: unknown) => p }));
-vi.mock("@/lib/clarity", () => ({ clarityEvent: vi.fn(), setClarityTag: vi.fn() }));
+const clarity = vi.hoisted(() => ({ event: vi.fn() }));
+vi.mock("@/lib/clarity", () => ({ clarityEvent: clarity.event, setClarityTag: vi.fn() }));
 const live = vi.hoisted(() => ({ value: { jewellery: [] as unknown[], isLoading: false } }));
 vi.mock("@/hooks/useLiveJewellery", () => ({ useLiveJewellery: () => live.value }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
@@ -199,13 +201,31 @@ describe("the Showpiece bag: the pieces that go with it", () => {
     expect(card.querySelector("img")?.getAttribute("src")).toMatch(/huggies-emerald/);
   });
 
-  it("one tap adds the piece, with the bag's own add", async () => {
+  it("one tap adds the piece, with the bag's own add, and notes it for the session record", async () => {
     open([hoops]);
     await act(async () => {
       fireEvent.click(one('[data-goes="prism-riviere-bracelet"] button') as HTMLElement);
     });
     expect(cart.calls.addItem).toHaveBeenCalledTimes(1);
-    expect((cart.calls.addItem.mock.calls as unknown[][])[0][0]).toMatchObject({ id: "prism-riviere-bracelet" });
+    expect((cart.calls.addItem.mock.calls as unknown[][])[0][0]).toMatchObject({ id: "prism-riviere-bracelet", price: 2399 });
+    expect(clarity.event).toHaveBeenCalledWith("bag_pair_added");
+  });
+
+  it("wait while the bag is busy", () => {
+    open([hoops], { isLoading: true });
+    const adds = [...document.querySelectorAll<HTMLButtonElement>("[data-goes] button")];
+    expect(adds.length).toBeGreaterThan(0);
+    for (const add of adds) expect(add.disabled).toBe(true);
+  });
+
+  it("are not there when the catalogue has none that go, nor in an empty bag", () => {
+    live.value = { jewellery: [catalogue[1]], isLoading: false };
+    open([hoops]);
+    expect(one("[data-goes-with], [data-bag-addon]")).toBeNull();
+    cleanup();
+    live.value = { jewellery: catalogue, isLoading: false };
+    open([]);
+    expect(one("[data-goes-with], [data-bag-addon]")).toBeNull();
   });
 
   it("scroll with the list, unpinned, once nothing here earns anything more", () => {
@@ -234,7 +254,7 @@ describe("the Showpiece bag: the foot", () => {
   });
 });
 
-describe("today's bag is as it was", () => {
+describe("the former bag (?look=now) is as it was", () => {
   beforeEach(() => {
     look.value = "now";
   });

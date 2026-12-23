@@ -9,7 +9,7 @@ import { discountedSubtotal, pdpOfferStatus, resolveCartDiscount } from "@/lib/p
 import { stackUnits, type StackMark } from "@/lib/showBag";
 
 /*
-  PREVIEW ONLY (look "c", lib/look.ts). The offer on a piece's page, in place
+  Look "c", "Showpiece" (lib/look.ts). The offer on a piece's page, in place
   of the boxed panel (pdp/PdpOfferTracker): the same row of settings the bag
   draws (look/ShowStack), with no box round it. The pieces already in the bag
   are set in it in their own colours; the piece on this page waits in the

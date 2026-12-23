@@ -110,7 +110,7 @@ const JewelFilterBar = ({
   pieces: JewelPiece[];
   value: JewelFilters;
   onChange: (next: JewelFilters) => void;
-  /** PREVIEW ONLY (lib/look.ts): the bar drawn as two plain words, in the
+  /** The looks of lib/look.ts: the bar drawn as two plain words, in the
       width its page gives it. */
   quiet?: string;
 }) => {

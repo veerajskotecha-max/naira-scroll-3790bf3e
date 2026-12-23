@@ -9,7 +9,7 @@ import { TONES, markFill, materialOf, toneKeyOf, toneOfValue, type Tone, type To
 import { choiceNeeded, chosenOf, oneTapVariant } from "@/lib/variants";
 
 /*
-  PREVIEW ONLY (look "c", lib/look.ts). What the Showpiece bag and the row of
+  Look "c", "Showpiece" (lib/look.ts). What the Showpiece bag and the row of
   stones on a piece's page need to know, and nothing that prices anything:
   every rupee still comes from promo.ts and giftOffer.ts.
 

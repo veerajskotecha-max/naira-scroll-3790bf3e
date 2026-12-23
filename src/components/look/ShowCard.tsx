@@ -1,14 +1,13 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type HTMLAttributes, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Check, Heart, Plus } from "lucide-react";
 import type { JewelPiece } from "@/data/jewellery";
 import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { discountPercent } from "@/components/jewellery/JewelPriceTag";
-import { cardCover } from "@/lib/cardCover";
+import { cardCover, morePhotos } from "@/lib/cardCover";
 import { colourCards, pieceHref } from "@/lib/colourCards";
-import { PACKAGING, SIZE_GUIDE } from "@/lib/galleryAlt";
-import { CARD_PHOTO, flyToBag, openWithMorph, tick } from "@/lib/showMotion";
+import { CARD_PHOTO, calm, flyToBag, openWithMorph, tick, useStill } from "@/lib/showMotion";
 import { stoneCrop, swatchFor } from "@/lib/stonePhoto";
 import { TONES, markFill, materialOf, toneOf, toneOfValue, toneVars, type ToneKey } from "@/lib/tone";
 import { cartLineFor, choiceNeeded, oneTapVariant } from "@/lib/variants";
@@ -16,7 +15,7 @@ import { preloadRouteFor } from "@/pageCode";
 import Gem from "./Gem";
 
 /*
-  PREVIEW ONLY (look "c", "Showpiece", lib/look.ts). The shop card on a phone:
+  The shop card ("Showpiece", lib/look.ts), drawn for a phone first:
 
     - one card per piece. A piece sold in several metals or stones shows them
       as small marks under its price (look/Gem: a band, a pearl, a cut stone)
@@ -43,18 +42,6 @@ const cdn = (url: string, w: number) => {
 };
 const srcSet = (url: string) => [300, 400, 500, 700, 900].map((w) => `${cdn(url, w)} ${w}w`).join(", ");
 
-const pathOf = (url: string) => url.split("?")[0];
-/* The photographs a card can be swiped to after its cover: the listing's own
-   next ones, whatever is not the size guide or the gift box. */
-const MORE_PHOTOS = 2;
-const morePhotos = (piece: JewelPiece, cover: string) =>
-  (piece.gallery ?? [])
-    .filter((url) => {
-      const said = `${url} ${piece.galleryAlt?.[pathOf(url)] ?? ""}`;
-      return pathOf(url) !== pathOf(cover) && url !== piece.sizeGuide && !SIZE_GUIDE.test(said) && !PACKAGING.test(said) && !/[-_]box\b/i.test(url);
-    })
-    .slice(0, MORE_PHOTOS);
-
 /* The product page's code, asked for once when the shop has gone quiet, so
    the first piece a shopper opens is there at the tap (and its photograph can
    grow into it). Left alone for a shopper who has asked to save data. */
@@ -72,8 +59,15 @@ const askForPage = () => {
 const jost = { fontFamily: "var(--nf-font-label)" } as const;
 const editorial = { fontFamily: "var(--nf-font-editorial)" } as const;
 
-/* One watcher for every card on the page: a card comes in as it is reached. */
-const reached = new WeakMap<Element, () => void>();
+/* One watcher for every card on the page: a card comes in as it is reached
+   (`data-seen`, show.css). On the page a shopper lands on every card starts
+   there, as the pre-built page had it (`data-still`, lib/showMotion); the ones
+   still below the screen are then put back to wait for their turn. The mark is
+   set on the element itself, so a card arriving redraws nothing. A card that
+   waits is pale, never gone: a quick flick on a slow phone gets there before
+   this does. */
+const SEEN = "data-seen";
+const waiting = new WeakMap<Element, () => void>();
 let watcher: IntersectionObserver | null = null;
 const watch = (el: Element, onReached: () => void) => {
   if (typeof IntersectionObserver === "undefined") {
@@ -83,33 +77,42 @@ const watch = (el: Element, onReached: () => void) => {
   watcher ??= new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        reached.get(entry.target)?.();
-        reached.delete(entry.target);
-        watcher?.unobserve(entry.target);
+        if (entry.isIntersecting) {
+          waiting.get(entry.target)?.();
+          waiting.delete(entry.target);
+          watcher?.unobserve(entry.target);
+        } else if (entry.boundingClientRect.top >= window.innerHeight && !calm()) entry.target.removeAttribute(SEEN);
       }
     },
-    { rootMargin: "0px 0px -4% 0px", threshold: 0.06 },
+    { threshold: 0.06 },
   );
-  reached.set(el, onReached);
+  waiting.set(el, onReached);
   watcher.observe(el);
   return () => {
-    reached.delete(el);
+    waiting.delete(el);
     watcher?.unobserve(el);
   };
 };
 
+/* A word that changes with the colour chosen fades in as it changes. Give it
+   the word as its key. */
+const Fade = (props: HTMLAttributes<HTMLSpanElement>) => <span {...props} data-still={useStill()} />;
+
 const MOST_MARKS = 4;
+
+/* The shop pages have the offer bar at their foot (look/OfferDock): it
+   answers an Add, and the shopper stays in the grid. */
+const barHere = () => document.querySelector("[data-offer-dock]") !== null;
 
 type Props = { piece: JewelPiece; index?: number; bestseller?: boolean; prefer?: ToneKey | null };
 
 const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props) => {
   const navigate = useNavigate();
-  const { addItem, isLoading: cartLoading } = useCart();
+  const { addItem, setDrawerOpen, isLoading: cartLoading } = useCart();
   const { toggleItem, isWishlisted } = useWishlist();
   const cardRef = useRef<HTMLElement>(null);
   const photoRef = useRef<HTMLImageElement>(null);
-  const [seen, setSeen] = useState(false);
+  const still = useStill();
   const [phase, setPhase] = useState<"idle" | "adding" | "added">("idle");
   const [tapped, setTapped] = useState<number | null>(null);
   const [under, setUnder] = useState<string | null>(null);
@@ -186,7 +189,7 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
     const el = cardRef.current;
     if (!el) return;
     return watch(el, () => {
-      setSeen(true);
+      el.setAttribute(SEEN, "");
       askForPage();
     });
   }, []);
@@ -207,6 +210,11 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
   const add = async () => {
     if (phase === "adding") return;
     setPhase("adding");
+    /* A page with no offer bar (home, Gifting, an edit) opens the bag at the
+       tap, as its cards always have: nothing else there would say what the bag
+       holds, or lead to it. */
+    const stay = barHere();
+    if (!stay) setDrawerOpen(true);
     let url: string | null = null;
     try {
       url = await addItem(cartLineFor(shown, oneTapVariant(shown, shown.colour ? { [shown.colour.option]: shown.colour.value } : {})));
@@ -214,7 +222,7 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
       /* A failed add is said by the bag's own message; the chip goes back. */
       setPhase(url ? "added" : "idle");
     }
-    if (url) flyToBag(showing(), tone.fill);
+    if (url && stay) flyToBag(showing(), tone.fill);
   };
 
   const save = (event: MouseEvent) => {
@@ -239,7 +247,8 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
       ref={cardRef}
       className="sp-card jewel-shop-card flex h-full flex-col"
       data-look-card="c"
-      data-seen={seen ? "" : undefined}
+      /* How it starts; the watcher above sets it from here on. */
+      data-seen={still}
       data-tone={tone.key}
       style={{ ...toneVars(tone), ["--sp-d" as string]: `${(index % 2) * 70}ms` }}
     >
@@ -353,9 +362,9 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
           </Link>
         </h3>
         <p className="flex flex-wrap items-baseline gap-x-1.5 pt-0.5" style={{ ...jost, fontVariantNumeric: "tabular-nums" }}>
-          <span key={shown.priceLabel} className="sp-price text-[14px] font-medium leading-5 text-nf-ink lg:text-[15px]">
+          <Fade key={shown.priceLabel} className="sp-price text-[14px] font-medium leading-5 text-nf-ink lg:text-[15px]">
             {shown.priceLabel}
-          </span>
+          </Fade>
           {off > 0 && (
             <>
               <span className="text-[12px] leading-5 text-[#625D59] line-through">{shown.compareAtLabel}</span>
@@ -396,9 +405,9 @@ const ShowCard = ({ piece, index = 0, bestseller = false, prefer = null }: Props
                 +{unseen}
               </Link>
             ) : (
-              <span key={words[pick]} className="sp-gemname ml-0.5 flex-none whitespace-nowrap text-[12px] leading-4 text-[#625D59]" style={jost}>
+              <Fade key={words[pick]} className="sp-gemname ml-0.5 flex-none whitespace-nowrap text-[12px] leading-4 text-[#625D59]" style={jost}>
                 {words[pick]}
-              </span>
+              </Fade>
             )}
           </div>
         )}

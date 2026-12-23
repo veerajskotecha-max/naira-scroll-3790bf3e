@@ -2,7 +2,7 @@ import { render, cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 /*
-  PREVIEW ONLY (look "c", lib/look.ts): the offer dock at the foot of the shop.
+  Look "c", "Showpiece" (lib/look.ts): the offer dock at the foot of the shop.
   Whatever the bag holds it says two things on two lines over the bag's total,
   so the bar keeps one height, and its numbers are the bag's own.
 */

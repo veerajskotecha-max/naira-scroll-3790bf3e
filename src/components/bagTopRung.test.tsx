@@ -36,6 +36,10 @@ vi.mock("@/hooks/useLiveJewellery", () => ({ useLiveJewellery: () => ({ jeweller
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("@/integrations/supabase/lazy", () => ({ getSupabase: vi.fn() }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
+/* The shop is in the Showpiece look (lib/look.ts). A test that describes the
+   bag as it was before 23 Dec 2026, kept behind ?look=now, asks for it. */
+const look = vi.hoisted(() => ({ value: "c" as "c" | "now" }));
+vi.mock("@/lib/look", async (original) => ({ ...(await original<typeof import("@/lib/look")>()), useLook: () => look.value }));
 
 const PRICES = [1499, 2399, 1799, 1299, 999];
 const item = (price: number, i: number) => ({
@@ -78,13 +82,67 @@ const openBagWith = async (prices: number[]) => {
 };
 
 const text = (selector: string) => document.querySelector(selector)?.textContent ?? "";
-/* The rungs of the bag's offer strip that carry a mark, by their piece count. */
+/* The rungs of the former bag's offer strip that carry a mark, by their piece count. */
 const rungs = (mark: string) => [...document.querySelectorAll(`[data-ladder] [data-rung]${mark}`)].map((r) => r.getAttribute("data-rung"));
+/* The row of stones (look/ShowStack): what each setting holds, the gift's last,
+   and what each step under it says. */
+const settings = () => [...document.querySelectorAll('[data-stack="bag"] [data-setting]')].map((set) => set.getAttribute("data-state"));
+const steps = () => [...document.querySelectorAll('[data-stack="bag"] .sp-stack__steps > li')].map((li) => `${li.querySelector("b")?.firstChild?.textContent}: ${li.getAttribute("data-state")}`);
+const lineTotals = () => [...document.querySelectorAll("[data-line-total]")].map((t) => Number(t.textContent?.replace(/[₹,]/g, "")));
 
 describe("the bag at the top of the offer: three pieces or more, extra 20%", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    look.value = "c";
+  });
+  afterEach(cleanup);
+
+  /* The bag every shopper has: the same rupees, the offer as a row of stones. */
+  it("shows an extra 20% off at four pieces, to the rupee, with every step earned and no fourth", async () => {
+    await openBagWith(PRICES.slice(0, 4));
+    expect(text("[data-total]")).toBe("₹5,597");
+    expect(text("[data-checkout]")).toBe("Checkout₹5,597");
+    const lines = [...document.querySelectorAll("[data-line-price]")].map((p) => p.textContent);
+    expect(lines).toHaveLength(4);
+    lines.forEach((line) => expect(line).toMatch(/20% off$/));
+    expect(lineTotals().reduce((a, b) => a + b, 0)).toBe(5597);
+    /* Three settings for the pieces, one for the gift: ₹5,597 has earned it. */
+    expect(settings()).toEqual(["set", "set", "set", "set"]);
+    expect(steps()).toEqual(["10% off: earned", "20% off: earned", "Free chain: earned"]);
+    expect(document.body.textContent).not.toMatch(/Buy 4|30%|fourth piece/i);
+    expect(text('[data-stack="bag"]')).not.toMatch(/sitewide sale|live today|sale is live|ends today|black friday|up to/i);
+  });
+
+  it("keeps 20% at five pieces, and shows it at three", async () => {
+    await openBagWith(PRICES);
+    expect(text("[data-total]")).toBe("₹6,396");
+    expect(steps()).toEqual(["10% off: earned", "20% off: earned", "Free chain: earned"]);
+    cleanup();
+    localStorage.clear();
+    /* ₹5,697 at 20% is ₹4,557.60, so ₹4,558: over ₹4,000, so the chain is earned too. */
+    await openBagWith(PRICES.slice(0, 3));
+    expect(text("[data-total]")).toBe("₹4,558");
+    expect(settings()).toEqual(["set", "set", "set", "set"]);
+    expect(document.querySelector("[data-gift-line]")?.textContent).toMatch(/Toggle Link Chain/);
+  });
+
+  it("shows an extra 10% at two pieces, with 20% the one step ahead and the chain's distance said", async () => {
+    await openBagWith(PRICES.slice(0, 2));
+    /* ₹3,898 at 10% is ₹3,508.20, so ₹3,508: ₹492 short of the chain. */
+    expect(text("[data-total]")).toBe("₹3,508");
+    expect(settings()).toEqual(["set", "set", "open", "open"]);
+    expect(steps()).toEqual(["10% off: earned", "20% off: next", "Free chain: later"]);
+    expect(text('[data-stack="bag"] .sp-stack__steps > li[data-gift]')).toMatch(/₹492 to go$/);
+    expect(document.querySelector("[data-gift-line]")).toBeNull();
+  });
+});
+
+describe("the former bag at the top of the offer (?look=now)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    look.value = "now";
   });
   afterEach(cleanup);
 

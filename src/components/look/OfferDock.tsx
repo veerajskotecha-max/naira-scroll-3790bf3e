@@ -5,7 +5,7 @@ import { CHAIN_GIFT, milestonePosition, offerMilestoneProgress, offerMilestoneSt
 import { PROMO_EVENT, discountedSubtotal, getPromoCode, ladderHeadline, resolveCartDiscount } from "@/lib/promo";
 
 /*
-  PREVIEW ONLY (look "c", lib/look.ts). The offer dock: once a piece is in
+  Look "c", "Showpiece" (lib/look.ts). The offer dock: once a piece is in
   the bag, a slim bar at the foot of the shop says what the bag has earned and
   what the next piece would earn, so Add can leave the shopper in the grid
   (the bag no longer opens over it; "View bag" is one tap away here).

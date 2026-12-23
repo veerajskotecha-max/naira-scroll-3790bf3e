@@ -1,7 +1,7 @@
 /*
-  PREVIEW ONLY (lib/look.ts): the looks under the owner's review, on the
-  branch shop-look. Written into a page only while ?look=a, ?look=b or ?look=c
-  is being previewed. Nothing here is live.
+  The rules the three looks of lib/look.ts have in common, written into the
+  page by look/LookStyles. "Showpiece" (c) is the shop's look since 23 Dec
+  2026; a and b are seen only by a visit whose link asks for them.
 
     a, "Quiet":   one face (Jost), small type, photographs edge to edge.
     b, "Atelier": the serif (Cormorant Garamond) for names and the menu, a

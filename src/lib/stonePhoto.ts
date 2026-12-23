@@ -4,7 +4,7 @@ import { STONE_CROPS } from "@/lib/stoneCrops";
 import { toneOfValue, type ToneKey } from "@/lib/tone";
 
 /*
-  PREVIEW ONLY (look "c", lib/look.ts). A colour's mark is a photograph, never
+  Look "c", "Showpiece" (lib/look.ts). A colour's mark is a photograph, never
   a drawing, and ONE stone fills it edge to edge. Three sources, in this order:
 
     1. the colour's own photo, where a stone in it is large enough to fill the

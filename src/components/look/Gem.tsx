@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from "react";
 import type { ToneMaterial } from "@/lib/tone";
 
 /*
-  PREVIEW ONLY (look "c", lib/look.ts). One colour mark (gem.css): a small
+  Look "c", "Showpiece" (lib/look.ts). One colour mark (gem.css): a small
   square photograph of the real stone or metal, cut from the piece's own
   product photo (lib/stonePhoto.ts). Nothing is drawn. Where there is no
   photograph, or it does not load, the mark is a plain square of the colour.

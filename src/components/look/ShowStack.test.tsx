@@ -5,7 +5,7 @@ import { QUANTITY_OFFERS, pieceAtRung } from "@/lib/promo";
 import type { StackMark } from "@/lib/showBag";
 import { TONES } from "@/lib/tone";
 
-/* PREVIEW ONLY (look "c", lib/look.ts): the offer as a row of settings. */
+/* Look "c", "Showpiece" (lib/look.ts): the offer as a row of settings. */
 import ShowStack from "./ShowStack";
 
 const gold: StackMark = { kind: "metal", fill: TONES.gold.fill, tone: TONES.gold };

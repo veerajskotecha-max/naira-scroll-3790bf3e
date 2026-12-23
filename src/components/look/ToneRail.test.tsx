@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { JewelPiece } from "@/data/jewellery";
 import ToneRail from "./ToneRail";
 
-/* PREVIEW ONLY (look "c", lib/look.ts): the row of colours over Shop All. */
+/* Look "c", "Showpiece" (lib/look.ts): the row of colours over Shop All. */
 const piece = (handle: string, name: string, materials: string): JewelPiece =>
   ({ handle, name, category: "Bracelets", sku: "", number: "1", price: 999, priceLabel: "₹999", image: "", gallery: [], description: "", materials, tags: [materials], options: [], variants: [] }) as unknown as JewelPiece;
 const many = (n: number, name: string, materials: string) => Array.from({ length: n }, (_, i) => piece(`${name}-${materials}-${i}`.toLowerCase().replace(/\s+/g, "-"), `${name} ${i}`, materials));

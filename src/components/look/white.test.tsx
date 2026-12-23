@@ -1,0 +1,88 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { cleanup, render } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Look } from "@/lib/look";
+
+/*
+  Shop All and the product pages stand on white, with no colour on a button;
+  every other page of the shop, and the bag and the menu that open over these
+  two, stay exactly as they were (the owner, 23 Dec 2026).
+*/
+const shown = vi.hoisted(() => ({ look: "c" as string }));
+vi.mock("@/lib/look", async (original) => ({ ...(await original<typeof import("@/lib/look")>()), useLook: () => shown.look as Look }));
+
+import LookStyles from "./LookStyles";
+
+const at = (path: string, look: Look = "c") => {
+  shown.look = look;
+  const { container } = render(
+    <MemoryRouter initialEntries={[path]}>
+      <LookStyles />
+    </MemoryRouter>,
+  );
+  return { white: container.querySelector("style[data-nf-white]"), look: container.querySelector("style[data-nf-look]") };
+};
+const read = (path: string) => readFileSync(resolve(__dirname, path), "utf8");
+const css = read("./white.css").replace(/\/\*[\s\S]*?\*\//g, "");
+const selectors = css.split("}").flatMap((rule) => (rule.includes("{") ? [rule.split("{")[0].trim()] : []));
+
+afterEach(cleanup);
+
+describe("the white pages", () => {
+  it("are Shop All and the product pages, by every address that leads to one", () => {
+    for (const path of ["/jewellery", "/jewellery/baguette-huggies", "/jewelry/baguette-huggies", "/preview/jewellery/baguette-huggies", "/product/baguette-huggies", "/products/baguette-huggies"])
+      expect(at(path).white, path).not.toBeNull();
+  });
+
+  it("are no other page of the shop", () => {
+    for (const path of ["/", "/jewellery/collections/rings", "/collections/rings", "/baguette-bracelet", "/square-bracelet", "/bold-nocturne-set", "/the-golden-hour", "/customize", "/gifting", "/journal", "/contact", "/faqs", "/account", "/nowhere"]) {
+      const page = at(path);
+      expect(page.white, path).toBeNull();
+      expect(page.look, path).not.toBeNull();
+    }
+  });
+
+  it("belong to the shop's own look: the former ones are as they were", () => {
+    for (const look of ["now", "a", "b"] as const) expect(at("/jewellery", look).white, look).toBeNull();
+  });
+
+  it("write their sheet after the look's, so it is the one that counts", () => {
+    shown.look = "c";
+    const { container } = render(
+      <MemoryRouter initialEntries={["/jewellery"]}>
+        <LookStyles />
+      </MemoryRouter>,
+    );
+    expect([...container.querySelectorAll("style")].map((style) => style.getAttributeNames()[0])).toEqual(["data-nf-look", "data-nf-white"]);
+  });
+});
+
+describe("the white sheet", () => {
+  it("leaves the bag and the menu alone: they open over every page and keep the ivory", () => {
+    expect(selectors.length).toBeGreaterThan(15);
+    for (const selector of selectors) {
+      expect(selector).toMatch(/^html\[data-look="c"\]/);
+      expect(selector).not.toMatch(/#nav-menu|data-bag|sp-goes|sp-gift/);
+      // .nf-palette is the bag's own mark. (The one rule without the exception is for a part only the product page has.)
+      if (selector.includes(".nf-clean") && !selector.includes("[data-sp-info]")) expect(selector).toContain(".nf-clean:not(.nf-palette)");
+    }
+    expect(read("../CartDrawerNext.tsx")).toMatch(/className="nf-palette nf-clean /);
+  });
+
+  it("is found by Shop All, which carries its mark", () => {
+    expect(read("../../pages/Jewellery.tsx").match(/<div data-shop-page className="relative bg-nf-ivory/g)).toHaveLength(1);
+  });
+
+  it("puts no colour on a button: ink, white and greys only", () => {
+    const [, buttons] = read("./white.css").split("---------- buttons ----------");
+    const greys = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      return Math.max(r, g, b) - Math.min(r, g, b) <= 6;
+    };
+    const rules = buttons.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[^\n]*\*\//, "").match(/\{[^}]*\}/g)!;
+    for (const hex of rules.join(" ").match(/#[0-9A-F]{6}/gi)!) expect(greys(hex), hex).toBe(true);
+    expect(rules.join(" ")).not.toMatch(/--tn|--lk-|gold/);
+  });
+});

@@ -307,7 +307,8 @@ const Jewellery = () => {
           },
         ]}
       />
-      <div className="relative bg-nf-ivory pt-[107px] text-nf-ink md:pt-[114px] lg:pt-[132px]" style={tone ? toneVars(TONES[tone]) : undefined}>
+      {/* data-shop-page: the shop's look sets this page on white (look/white.css). */}
+      <div data-shop-page className="relative bg-nf-ivory pt-[107px] text-nf-ink md:pt-[114px] lg:pt-[132px]" style={tone ? toneVars(TONES[tone]) : undefined}>
         {/* The page's one main landmark; the footer stays outside it. */}
         <main>
         {look === "now" ? (

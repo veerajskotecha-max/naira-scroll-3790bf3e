@@ -1,0 +1,95 @@
+/*
+  White, for Shop All and the product pages only (the owner, 23 Dec 2026:
+  everything else stays the same, only Shop All and the product page go white).
+
+  LookStyles writes this sheet while one of those pages is open, after the
+  look's own, so no other page can take anything from it. The bag and the menu
+  open over every page of the shop and keep the ivory they have everywhere.
+
+  The ground is #FFFFFF. The one tint these pages had, the deeper ivory a
+  photograph waits on or a notice stands on, is a near-white here (#F6F5F4).
+  Words, lines, the pieces' own colours and the offers' colours are untouched.
+*/
+html[data-look="c"] [data-shop-page],
+html[data-look="c"] .nf-clean:not(.nf-palette) {
+  --nf-ivory: #FFFFFF;
+  --nf-ivory-rgb: 255 255 255;
+  --nf-ivory-deep: #F6F5F4;
+  --nf-ivory-deep-rgb: 246 245 244;
+  --nf-surface: #FFFFFF;
+  --nf-surface-raised: #F6F5F4;
+  --nc-ivory: #FFFFFF;
+  --nc-linen: #F6F5F4;
+  --sp-ground: #FFFFFF;
+}
+/* The page behind the product page, and what opens over it from the shared
+   parts (a reviewer's photograph, a message): .nf-palette, the bag's own copy
+   of these, is left alone. */
+html[data-look="c"].nf-next {
+  --background: 0 0% 100%;
+  --card: 0 0% 100%;
+  --popover: 0 0% 100%;
+  --secondary: 30 10% 96%;
+  --muted: 30 10% 96%;
+  --accent: 30 10% 96%;
+}
+
+/* The header stands on the page's own ground, here as everywhere. */
+html[data-look="c"] header > nav { background-color: #FFFFFF !important; }
+
+/* The plates that sit on a photograph, solid so that none turns grey over a
+   dark one, and the offer strip at the foot. */
+html[data-look="c"] :is([data-shop-page], .nf-clean:not(.nf-palette)) :is(.sp-add, .sp-heart__plate, .bg-nf-ivory\/95) { background: #FFFFFF; }
+html[data-look="c"] .sp-dock { background: #FFFFFF; }
+html[data-look="c"] .sp-dock__open { color: #FFFFFF; }
+html[data-look="c"] .sp-dock__open span { background: #FFFFFF; }
+
+/* The foot of Shop All: "Shop by category" and the band the gift box stands
+   on. The home page has both as well, and keeps them on the ivory. */
+html[data-look="c"] [data-shop-page] :is([data-quiet-zone], .bg-\[\#FBF3EC\], .bg-\[\#FFFBF7\]) { background-color: #FFFFFF; }
+html[data-look="c"] [data-shop-page] .bg-\[\#F4EBE2\] { background-color: #F6F5F4; }
+
+/* The name and price stood on a soft ground of the piece's colour that faded
+   into the ivory. On white they stand on white. */
+html[data-look="c"] .nf-clean [data-sp-info] { background: none; }
+html[data-look="c"] .nf-clean:not(.nf-palette) .sp-stack { --sp-ground: #FFFFFF; }
+
+/* A photograph opened to the full screen (ui/image-lightbox). */
+html[data-look="c"] .fixed.inset-0.bg-\[\#FBF3EC\] { background-color: #FFFFFF; }
+html[data-look="c"] .bg-\[\#FBF3EC\]\/90:not(:hover) { background-color: #FFFFFF; }
+html[data-look="c"] .bg-\[\#FBF3EC\]\/90:focus-visible { --tw-ring-color: #1A1614; }
+
+/* A laptop lays a film grain and a darkened edge over every page
+   (components/wow/FilmGrain); over white it reads as grey. The product page
+   already leaves it off (pdp/renew.css), and so do these. */
+html[data-look="c"] .film-grain,
+html[data-look="c"] .film-grain + div { display: none; }
+
+/* ---------- buttons ----------
+   On these pages no button carries a colour (the owner, the same day): each is
+   white or clear with ink words and an ink line, and the one that adds to the
+   bag is ink. The stones and metals to choose from are still photographs of
+   themselves. */
+
+/* "All", at the head of the colour row, was four stones in one square. It is
+   the word in a plain square: a hairline round it, and the ink line every
+   choice in the row takes once it is the choice made. */
+html[data-look="c"] [data-shop-page] .sp-rail .gm[data-kind="all"] { background: #FFFFFF; }
+html[data-look="c"] [data-shop-page] .sp-rail .gm[data-kind="all"][data-on]::before { content: none; }
+html[data-look="c"] [data-shop-page] .sp-rail .gm[data-kind="all"] + span { position: relative; z-index: 1; top: -33px; }
+
+/* The category and the price in use are underlined in ink. */
+html[data-look="c"] [data-shop-page] .sp-tabbar,
+html[data-look="c"] [data-shop-page] .sp-tabs button[aria-pressed="true"]::after { background: #1A1614; }
+/* The filter's slider and tick box. */
+html[data-look="c"] [data-shop-page] input { accent-color: #1A1614; }
+/* "Added", on a card. */
+html[data-look="c"] :is([data-shop-page], .nf-clean:not(.nf-palette)) .sp-add[data-phase="added"] { background: #1A1614; color: #FFFFFF; }
+/* "Explore", on a category, while it is pressed or pointed at. */
+html[data-look="c"] [data-shop-page] .group:hover .group-hover\:bg-\[\#B0843A\] { border-color: #1A1614; background-color: #1A1614; color: #FFFFFF; }
+
+/* The product page: the colour or size chosen is framed in ink, on white, and
+   the buttons pinned at the foot stand under a hairline. */
+html[data-look="c"] .nf-clean:not(.nf-palette) .nc-chip[aria-checked="true"] { border-color: #1A1614; background: #FFFFFF; box-shadow: inset 0 0 0 1px #1A1614; }
+html[data-look="c"] .nf-clean:not(.nf-palette) .nc-chip[aria-checked="true"] .nc-chip__note { color: var(--nc-muted); }
+html[data-look="c"] .nf-clean:not(.nf-palette) .rn-bar { box-shadow: inset 0 1px 0 rgba(26, 22, 20, 0.14); }

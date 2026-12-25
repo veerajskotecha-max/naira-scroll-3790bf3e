@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Naira trial shop</title>
+<meta name="claude:search" content="A working trial of a new product page, bag and offers for the Naira jewellery shop, made to be used on a phone. Each jewel stands large on the deep colour of its own stone; touching a stone floods the page with its colour, scrolling goes through the stone to the piece being worn, and two more pieces can be tried on with it. The bag is a stack of colours with the offers in it. Also: product page redesign, colour field.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1C2A4E">
+<link rel="preload" as="image" href="./p/navy-jewel.webp" fetchpriority="high">
+<style>
+@font-face { font-family: "Velista"; src: url("./fonts/Velista.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Jost"; font-weight: 400; src: url("./fonts/Jost-400.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Jost"; font-weight: 500; src: url("./fonts/Jost-500.woff2") format("woff2"); font-display: block; }
+:root { --page: #1C2A4E; }
+html { background: var(--page); }
+body { margin: 0; }
+.cl-mark canvas { display: none; }
+.cl .trial-note { margin: 0; padding: 26px 16px 34px; font: 400 14px/20px Jost, sans-serif; }
+.cl.trial-list { position: fixed; inset: 0; z-index: 70; overflow: hidden auto; overscroll-behavior: contain; background: #1A1614; animation: trial-in 200ms ease both; }
+.cl .trial-list__head { position: sticky; top: 0; }
+.trial-list li { background: var(--field); color: var(--on); animation: trial-up 460ms cubic-bezier(.2, .8, .2, 1) both; }
+.trial-list li button { position: relative; display: flex; align-items: center; width: 100%; height: max(96px, 14.2vh); overflow: hidden; text-align: left; }
+.trial-list li button > span:first-child { position: relative; z-index: 1; padding-left: 14px; }
+.trial-list li b { display: block; font-size: min(58px, 14.6vw); font-weight: 400; line-height: .92; white-space: nowrap; }
+.trial-list li .trial-list__long { font-size: min(43px, 11vw); }
+.trial-list li small { display: block; margin-top: 5px; font-size: 14px; line-height: 18px; }
+.trial-list__photo { position: absolute; right: 0; top: 0; bottom: 0; width: 38%; }
+.cl.trial-list li button:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+.trial-cover { position: fixed; inset: 0; z-index: -1; display: grid; justify-items: center; align-content: center; gap: 0; width: 100%; margin: 0; padding: 0 28px; border: 0; background: var(--field); color: var(--on); font: 400 16px/23px Jost, sans-serif; text-align: center; cursor: pointer; appearance: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* Over everything until it is touched (the page's empty box would take the touch), under the page as the page opens. */
+.trial-shut .trial-cover { z-index: 1; }
+.trial-shut { overflow: hidden; }
+.trial-cover img { width: auto; height: min(30vh, 230px); max-width: 78vw; object-fit: contain; }
+.trial-cover b { margin: 26px 0 14px; font: 400 min(56px, 13.4vw)/1 Velista, Jost, serif; text-transform: uppercase; font-variant-ligatures: none; white-space: nowrap; }
+.trial-cover span { max-width: 27ch; }
+.trial-cover small { max-width: 34ch; margin-top: 22px; font-size: 14px; line-height: 20px; opacity: .85; }
+/* Nothing plays before it can be seen. */
+.trial-shut .cl * { animation-play-state: paused !important; }
+@keyframes trial-in { from { opacity: 0; } }
+@keyframes trial-up { from { opacity: 0; transform: translateY(26px); } }
+@media (prefers-reduced-motion: reduce) { .cl.trial-list, .trial-list li { animation: none; } }
+/* On a computer the trial is shown as a phone: one column, in the middle, the piece's colour all round it. */
+@media (min-width: 700px) {
+  .cl { max-width: 440px; margin: 0 auto; }
+  .cl .cl-dock, .cl .cl-head, .cl .cl-bag, .cl .cl-view, .cl.trial-list { left: calc(50% - 220px); right: calc(50% - 220px); }
+  .cl .cl-big { max-width: 100%; }
+}
+</style>
+<script>
+/* A framed page may refuse changes to its history; the trial then works without a Back of its own. */
+["pushState", "replaceState"].forEach(function (k) { var f = history[k].bind(history); history[k] = function () { try { f.apply(null, arguments); } catch (e) {} }; });
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="./src/main.tsx"></script>
+</body>
+</html>

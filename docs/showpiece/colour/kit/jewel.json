@@ -1,0 +1,222 @@
+{
+"navy": {
+"src": "p/navy-jewel.webp",
+"ar": 1.0,
+"box": [
+0.0,
+0.2787,
+0.8758,
+0.7842
+],
+"kb": 91
+},
+"rouge": {
+"src": "p/rouge-jewel.webp",
+"ar": 1.0,
+"box": [
+0.0,
+0.2787,
+0.8758,
+0.7842
+],
+"kb": 95
+},
+"bold-dome-huggies": {
+"src": "p/bold-dome-huggies-jewel.webp",
+"ar": 1.0,
+"box": [
+0.1995,
+0.0831,
+0.7888,
+0.8967
+],
+"kb": 58
+},
+"petite-bow-studs": {
+"src": "p/petite-bow-studs-jewel.webp",
+"ar": 1.0,
+"box": [
+0.0877,
+0.1002,
+0.9348,
+0.8432
+],
+"kb": 167
+},
+"lilac-papillon-ring": {
+"src": "p/lilac-papillon-ring-jewel.webp",
+"ar": 1.0,
+"box": [
+0.1258,
+0.1731,
+0.8797,
+0.8711
+],
+"kb": 209
+},
+"emerald-carre-bracelet": {
+"src": "p/emerald-carre-bracelet-jewel.webp",
+"ar": 1.0,
+"box": [
+0.0,
+0.0,
+1.0,
+0.9169
+],
+"kb": 108
+},
+"kiss-knot-bangle": {
+"src": "p/kiss-knot-bangle-jewel.webp",
+"ar": 1.0,
+"box": [
+0.0,
+0.1328,
+1.0,
+0.7089
+],
+"kb": 117
+},
+"emerald-deco-hoops": {
+"src": "p/emerald-deco-hoops-jewel.webp",
+"ar": 1.0,
+"box": [
+0.2189,
+0.3175,
+0.8191,
+0.653
+],
+"kb": 74
+},
+"prism-pear-drop-hoops": {
+"src": "p/prism-pear-drop-hoops-jewel.webp",
+"ar": 1.0,
+"box": [
+0.3346,
+0.0411,
+0.8424,
+0.9286
+],
+"kb": 77
+},
+"monochrome-enamel-hoops": {
+"src": "p/monochrome-enamel-hoops-jewel.webp",
+"ar": 1.0,
+"box": [
+0.2811,
+0.1638,
+0.7539,
+0.8121
+],
+"kb": 60
+},
+"bold-nocturne-drops": {
+"src": "p/bold-nocturne-drops-jewel.webp",
+"ar": 1.0,
+"box": [
+0.1553,
+0.368,
+0.823,
+0.8043
+],
+"kb": 78
+},
+"heart-solitaire-huggies": {
+"src": "p/heart-solitaire-huggies-jewel.webp",
+"ar": 1.0,
+"box": [
+0.1863,
+0.2345,
+0.8012,
+0.7663
+],
+"kb": 88
+},
+"pink": {
+"src": "p/pink-jewel.webp",
+"ar": 1.0,
+"box": [
+0.0,
+0.2787,
+0.8758,
+0.7842
+],
+"kb": 91
+},
+"amethyst": {
+"src": "p/amethyst-jewel.webp",
+"ar": 1.0,
+"box": [
+0.0,
+0.2787,
+0.8758,
+0.7842
+],
+"kb": 94
+},
+"noir": {
+"src": "p/noir-jewel.webp",
+"ar": 1.0,
+"box": [
+0.0,
+0.2787,
+0.8758,
+0.7842
+],
+"kb": 90
+},
+"crystal": {
+"src": "p/crystal-jewel.webp",
+"ar": 1.0,
+"box": [
+0.0,
+0.2787,
+0.8758,
+0.7842
+],
+"kb": 93
+},
+"silver": {
+"src": "p/silver-jewel.webp",
+"ar": 1.0,
+"box": [
+0.0,
+0.2787,
+0.8758,
+0.7842
+],
+"kb": 83
+},
+"two-tone-heart-snake-chain": {
+"src": "p/two-tone-heart-snake-chain-jewel.webp",
+"ar": 1.2422,
+"box": [
+0.0,
+0.39,
+1.0,
+0.6294
+],
+"kb": 100
+},
+"molten-panel-bracelet": {
+"src": "p/molten-panel-bracelet-jewel.webp",
+"ar": 1.2422,
+"box": [
+0.2989,
+0.1544,
+0.7174,
+0.7163
+],
+"kb": 65
+},
+"pearl-legacy-necklace": {
+"src": "p/pearl-legacy-necklace-jewel.webp",
+"ar": 1.0,
+"box": [
+0.2974,
+0.0365,
+1.0,
+0.9161
+],
+"kb": 90
+}
+}

@@ -1,0 +1,44 @@
+/* node set/extra.cjs <out folder> <w>x<h> <handle> [port] : the photographs full screen and whole, the menu, the bag with one piece, and a pincode typed on the page */
+const { chromium } = require("playwright");
+const fs = require("fs");
+const [out, size, handle, port = "4811"] = process.argv.slice(2);
+const [w, h] = size.split("x").map(Number);
+(async () => {
+  fs.mkdirSync(out, { recursive: true });
+  const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true });
+  const p = await c.newPage();
+  const bad = [];
+  p.on("pageerror", (e) => bad.push(e.message));
+  const shot = (n) => p.screenshot({ path: `${out}/${n}.jpg`, type: "jpeg", quality: 88 });
+  const open = async () => {
+    await p.goto("about:blank");
+    await p.goto(`http://127.0.0.1:${port}/#${handle}`);
+    await p.waitForSelector(".cl-stage[data-awake]");
+    await p.waitForTimeout(2300);
+  };
+  const tap = async (x, y) => { await p.touchscreen.tap(x, y); };
+  await open();
+  await shot("01-first-screen");
+  await tap(w * 0.55, h * 0.36);
+  await p.waitForSelector(".cl-view");
+  await p.waitForTimeout(900);
+  await shot("60-photo-one");
+  await tap(w * 0.5, h * 0.5);
+  await p.waitForTimeout(700);
+  await shot("61-photo-two");
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(500);
+  await p.click(".cl-head button[aria-label='Menu'], .cl-head button >> nth=0");
+  await p.waitForTimeout(1200);
+  await shot("70-menu");
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(500);
+  await p.evaluate(() => document.querySelector(".cl-pin").scrollIntoView({ block: "center" }));
+  await p.waitForTimeout(500);
+  await p.locator(".cl-pin input").first().fill("411001");
+  await p.waitForTimeout(700);
+  await shot("50-pincode-on-the-page");
+  await b.close();
+  console.log(bad.length ? "BAD " + bad.join(" | ") : handle + " no errors");
+})();

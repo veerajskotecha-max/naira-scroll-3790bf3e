@@ -1,0 +1,546 @@
+{
+"navy": {
+"src": "p/navy-on.webp",
+"ar": 1.2422,
+"kb": 78,
+"gem": {
+"src": "p/navy-gem.webp",
+"box": [
+0.2853,
+0.6579,
+0.5155,
+0.8293
+]
+},
+"duo": "p/navy-duo.webp",
+"dkb": 33
+},
+"bold-dome-huggies": {
+"src": "p/bold-dome-huggies-on.webp",
+"ar": 1.0,
+"kb": 62,
+"gem": {
+"src": "p/bold-dome-huggies-gem.webp",
+"box": [
+0.5655,
+0.3095,
+0.6414,
+0.4224
+]
+},
+"duo": "p/bold-dome-huggies-duo.webp",
+"dkb": 21
+},
+"prism-pear-drop-hoops": {
+"src": "p/prism-pear-drop-hoops-on.webp",
+"ar": 1.2422,
+"kb": 101,
+"gem": {
+"src": "p/prism-pear-drop-hoops-gem.webp",
+"box": [
+0.4078,
+0.1908,
+0.4388,
+0.2942
+]
+},
+"duo": "p/prism-pear-drop-hoops-duo.webp",
+"dkb": 46
+},
+"monochrome-enamel-hoops": {
+"src": "p/monochrome-enamel-hoops-on.webp",
+"ar": 1.2414,
+"kb": 86,
+"gem": {
+"src": "p/monochrome-enamel-hoops-gem.webp",
+"box": [
+0.6655,
+0.1875,
+0.7457,
+0.2771
+]
+},
+"duo": "p/monochrome-enamel-hoops-duo.webp",
+"dkb": 38
+},
+"rouge": {
+"src": "p/rouge-on.webp",
+"ar": 1.2422,
+"kb": 78,
+"gem": {
+"src": "p/rouge-gem.webp",
+"box": [
+0.2853,
+0.6579,
+0.5147,
+0.8293
+]
+},
+"duo": "p/rouge-duo.webp",
+"dkb": 33
+},
+"pink": {
+"src": "p/pink-on.webp",
+"ar": 1.2422,
+"kb": 76,
+"gem": {
+"src": "p/pink-gem.webp",
+"box": [
+0.2853,
+0.6579,
+0.5147,
+0.83
+]
+},
+"duo": "p/pink-duo.webp",
+"dkb": 32
+},
+"amethyst": {
+"src": "p/amethyst-on.webp",
+"ar": 1.2422,
+"kb": 78,
+"gem": {
+"src": "p/amethyst-gem.webp",
+"box": [
+0.2853,
+0.6579,
+0.5147,
+0.8293
+]
+},
+"duo": "p/amethyst-duo.webp",
+"dkb": 33
+},
+"noir": {
+"src": "p/noir-on.webp",
+"ar": 1.2422,
+"kb": 77,
+"gem": {
+"src": "p/noir-gem.webp",
+"box": [
+0.2853,
+0.6579,
+0.5147,
+0.8293
+]
+},
+"duo": "p/noir-duo.webp",
+"dkb": 34
+},
+"crystal": {
+"src": "p/crystal-on.webp",
+"ar": 1.2422,
+"kb": 78,
+"gem": {
+"src": "p/crystal-gem.webp",
+"box": [
+0.2853,
+0.6579,
+0.5147,
+0.8293
+]
+},
+"duo": "p/crystal-duo.webp",
+"dkb": 32
+},
+"silver": {
+"src": "p/silver-on.webp",
+"ar": 1.2422,
+"kb": 103,
+"gem": {
+"src": "p/silver-gem.webp",
+"box": [
+0.2853,
+0.6565,
+0.5147,
+0.8286
+]
+},
+"duo": "p/silver-duo.webp",
+"dkb": 41
+},
+"emerald-halo-c-hoops": {
+"src": "p/emerald-halo-c-hoops-on.webp",
+"ar": 1.2422,
+"kb": 129,
+"gem": {
+"src": "p/emerald-halo-c-hoops-gem.webp",
+"box": [
+0.6052,
+0.2124,
+0.6578,
+0.3303
+]
+},
+"duo": "p/emerald-halo-c-hoops-duo.webp",
+"dkb": 47
+},
+"petite-bow-studs": {
+"src": "p/petite-bow-studs-on.webp",
+"ar": 1.2422,
+"kb": 142,
+"gem": {
+"src": "p/petite-bow-studs-gem.webp",
+"box": [
+0.5879,
+0.17,
+0.6905,
+0.238
+]
+},
+"duo": "p/petite-bow-studs-duo.webp",
+"dkb": 52
+},
+"bold-nocturne-drops": {
+"src": "p/bold-nocturne-drops-on.webp",
+"ar": 1.2422,
+"kb": 128,
+"gem": {
+"src": "p/bold-nocturne-drops-gem.webp",
+"box": [
+0.5845,
+0.2117,
+0.6681,
+0.3727
+]
+},
+"duo": "p/bold-nocturne-drops-duo.webp",
+"dkb": 43
+},
+"pearl-double-halo-studs": {
+"src": "p/pearl-double-halo-studs-on.webp",
+"ar": 1.2422,
+"kb": 89,
+"gem": {
+"src": "p/pearl-double-halo-studs-gem.webp",
+"box": [
+0.5569,
+0.1846,
+0.6603,
+0.2693
+]
+},
+"duo": "p/pearl-double-halo-studs-duo.webp",
+"dkb": 32
+},
+"heart-solitaire-huggies": {
+"src": "p/heart-solitaire-huggies-on.webp",
+"ar": 1.2422,
+"kb": 115,
+"gem": {
+"src": "p/heart-solitaire-huggies-gem.webp",
+"box": [
+0.3353,
+0.2214,
+0.3853,
+0.3345
+]
+},
+"duo": "p/heart-solitaire-huggies-duo.webp",
+"dkb": 44
+},
+"emerald-deco-hoops": {
+"src": "p/emerald-deco-hoops-on.webp",
+"ar": 1.0,
+"kb": 70,
+"gem": {
+"src": "p/emerald-deco-hoops-gem.webp",
+"box": [
+0.406,
+0.2888,
+0.5052,
+0.4267
+]
+},
+"duo": "p/emerald-deco-hoops-duo.webp",
+"dkb": 23
+},
+"serpentine-whisper-chain": {
+"src": "p/serpentine-whisper-chain-on.webp",
+"ar": 1.2414,
+"kb": 149,
+"gem": {
+"src": "p/serpentine-whisper-chain-gem.webp",
+"box": [
+0.3034,
+0.3604,
+0.7957,
+0.7181
+]
+},
+"duo": "p/serpentine-whisper-chain-duo.webp",
+"dkb": 60
+},
+"clover-garland-necklace": {
+"src": "p/clover-garland-necklace-on.webp",
+"ar": 1.2414,
+"kb": 159,
+"gem": {
+"src": "p/clover-garland-necklace-gem.webp",
+"box": [
+0.3009,
+0.3479,
+0.8095,
+0.6792
+]
+},
+"duo": "p/clover-garland-necklace-duo.webp",
+"dkb": 57
+},
+"pearl-legacy-necklace": {
+"src": "p/pearl-legacy-necklace-on.webp",
+"ar": 1.0,
+"kb": 106,
+"gem": {
+"src": "p/pearl-legacy-necklace-gem.webp",
+"box": [
+0.3147,
+0.3328,
+0.7336,
+0.6853
+]
+},
+"duo": "p/pearl-legacy-necklace-duo.webp",
+"dkb": 41
+},
+"baguette-tennis-necklace": {
+"src": "p/baguette-tennis-necklace-on.webp",
+"ar": 1.0,
+"kb": 85,
+"gem": {
+"src": "p/baguette-tennis-necklace-gem.webp",
+"box": [
+0.3129,
+0.2181,
+0.7578,
+0.4552
+]
+},
+"duo": "p/baguette-tennis-necklace-duo.webp",
+"dkb": 28
+},
+"v-bar-teardrop-necklace": {
+"src": "p/v-bar-teardrop-necklace-on.webp",
+"ar": 1.2422,
+"kb": 151,
+"gem": {
+"src": "p/v-bar-teardrop-necklace-gem.webp",
+"box": [
+0.2741,
+0.3019,
+0.7474,
+0.6211
+]
+},
+"duo": "p/v-bar-teardrop-necklace-duo.webp",
+"dkb": 39
+},
+"duo-link-necklace": {
+"src": "p/duo-link-necklace-on.webp",
+"ar": 1.2422,
+"kb": 179,
+"gem": {
+"src": "p/duo-link-necklace-gem.webp",
+"box": [
+0.2922,
+0.3393,
+0.781,
+0.601
+]
+},
+"duo": "p/duo-link-necklace-duo.webp",
+"dkb": 58
+},
+"prism-pear-drop-necklace": {
+"src": "p/prism-pear-drop-necklace-on.webp",
+"ar": 1.2422,
+"kb": 143,
+"gem": {
+"src": "p/prism-pear-drop-necklace-gem.webp",
+"box": [
+0.2672,
+0.3019,
+0.7388,
+0.6815
+]
+},
+"duo": "p/prism-pear-drop-necklace-duo.webp",
+"dkb": 49
+},
+"pearl-crescent-pendant": {
+"src": "p/pearl-crescent-pendant-on.webp",
+"ar": 1.2422,
+"kb": 145,
+"gem": {
+"src": "p/pearl-crescent-pendant-gem.webp",
+"box": [
+0.3509,
+0.3449,
+0.8043,
+0.7016
+]
+},
+"duo": "p/pearl-crescent-pendant-duo.webp",
+"dkb": 45
+},
+"two-tone-heart-snake-chain": {
+"src": "p/two-tone-heart-snake-chain-on.webp",
+"ar": 1.2422,
+"kb": 130,
+"gem": {
+"src": "p/two-tone-heart-snake-chain-gem.webp",
+"box": [
+0.2595,
+0.3727,
+0.7466,
+0.6155
+]
+},
+"duo": "p/two-tone-heart-snake-chain-duo.webp",
+"dkb": 43
+},
+"bow-pear-drop-necklace": {
+"src": "p/bow-pear-drop-necklace-on.webp",
+"ar": 1.2422,
+"kb": 162,
+"gem": {
+"src": "p/bow-pear-drop-necklace-gem.webp",
+"box": [
+0.2707,
+0.3546,
+0.7474,
+0.6822
+]
+},
+"duo": "p/bow-pear-drop-necklace-duo.webp",
+"dkb": 45
+},
+"prism-riviere-bracelet": {
+"src": "p/prism-riviere-bracelet-on.webp",
+"ar": 1.3393,
+"kb": 128,
+"gem": {
+"src": "p/prism-riviere-bracelet-gem.webp",
+"box": [
+0.4375,
+0.5808,
+0.7734,
+0.79
+]
+},
+"duo": "p/prism-riviere-bracelet-duo.webp",
+"dkb": 78
+},
+"molten-panel-bracelet": {
+"src": "p/molten-panel-bracelet-on.webp",
+"ar": 1.0,
+"kb": 102,
+"gem": {
+"src": "p/molten-panel-bracelet-gem.webp",
+"box": [
+0.3336,
+0.4517,
+0.5983,
+0.7
+]
+},
+"duo": "p/molten-panel-bracelet-duo.webp",
+"dkb": 36
+},
+"lilac-papillon-ring": {
+"src": "p/lilac-papillon-ring-on.webp",
+"ar": 1.0,
+"kb": 75,
+"gem": {
+"src": "p/lilac-papillon-ring-gem.webp",
+"box": [
+0.4319,
+0.4448,
+0.5371,
+0.5517
+]
+},
+"duo": "p/lilac-papillon-ring-duo.webp",
+"dkb": 23
+},
+"triple-coil-wrap-bangle": {
+"src": "p/triple-coil-wrap-bangle-on.webp",
+"ar": 1.2457,
+"kb": 59,
+"gem": {
+"src": "p/triple-coil-wrap-bangle-gem.webp",
+"box": [
+0.4009,
+0.3626,
+0.5172,
+0.4505
+]
+},
+"duo": "p/triple-coil-wrap-bangle-duo.webp",
+"dkb": 30
+},
+"emerald-carre-bracelet": {
+"src": "p/emerald-carre-bracelet-on.webp",
+"ar": 1.2422,
+"kb": 128,
+"gem": {
+"src": "p/emerald-carre-bracelet-gem.webp",
+"box": [
+0.4578,
+0.5226,
+0.7336,
+0.6822
+]
+},
+"duo": "p/emerald-carre-bracelet-duo.webp",
+"dkb": 46
+},
+"kiss-knot-bangle": {
+"src": "p/kiss-knot-bangle-on.webp",
+"ar": 1.2422,
+"kb": 99,
+"gem": {
+"src": "p/kiss-knot-bangle-gem.webp",
+"box": [
+0.3957,
+0.533,
+0.6862,
+0.6933
+]
+},
+"duo": "p/kiss-knot-bangle-duo.webp",
+"dkb": 34
+},
+"chevron-whisper-ring": {
+"src": "p/chevron-whisper-ring-on.webp",
+"ar": 1.3393,
+"kb": 127,
+"gem": {
+"src": "p/chevron-whisper-ring-gem.webp",
+"box": [
+0.5078,
+0.5425,
+0.6016,
+0.61
+]
+},
+"duo": "p/chevron-whisper-ring-duo.webp",
+"dkb": 62
+},
+"pearl-ribbon-ring": {
+"src": "p/pearl-ribbon-ring-on.webp",
+"ar": 1.0,
+"kb": 87,
+"gem": {
+"src": "p/pearl-ribbon-ring-gem.webp",
+"box": [
+0.5413,
+0.2913,
+0.673,
+0.4185
+]
+},
+"duo": "p/pearl-ribbon-ring-duo.webp",
+"dkb": 49
+}
+}

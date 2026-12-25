@@ -1,0 +1,248 @@
+{
+"navy": {
+"src": "p/navy-whole.webp",
+"ar": 0.524,
+"px": 874,
+"span": 0.679,
+"kb": 54
+},
+"rouge": {
+"src": "p/rouge-whole.webp",
+"ar": 0.524,
+"px": 874,
+"span": 0.679,
+"kb": 55
+},
+"pink": {
+"src": "p/pink-whole.webp",
+"ar": 0.524,
+"px": 874,
+"span": 0.679,
+"kb": 52
+},
+"amethyst": {
+"src": "p/amethyst-whole.webp",
+"ar": 0.524,
+"px": 874,
+"span": 0.679,
+"kb": 55
+},
+"noir": {
+"src": "p/noir-whole.webp",
+"ar": 0.524,
+"px": 874,
+"span": 0.679,
+"kb": 54
+},
+"crystal": {
+"src": "p/crystal-whole.webp",
+"ar": 0.524,
+"px": 874,
+"span": 0.679,
+"kb": 56
+},
+"silver": {
+"src": "p/silver-whole.webp",
+"ar": 0.524,
+"px": 874,
+"span": 0.679,
+"kb": 51
+},
+"bold-dome-huggies": {
+"src": "p/bold-dome-huggies-whole.webp",
+"ar": 0.5857,
+"px": 811,
+"span": 0.63,
+"kb": 44
+},
+"emerald-halo-c-hoops": {
+"src": "p/emerald-halo-c-hoops-whole.webp",
+"ar": 0.76,
+"px": 725,
+"span": 0.563,
+"kb": 74
+},
+"petite-bow-studs": {
+"src": "p/petite-bow-studs-whole.webp",
+"ar": 0.3341,
+"px": 880,
+"span": 0.776,
+"kb": 82
+},
+"prism-pear-drop-hoops": {
+"src": "p/prism-pear-drop-hoops-whole.webp",
+"ar": 1.9392,
+"px": 378,
+"span": 0.293,
+"kb": 40
+},
+"pearl-double-halo-studs": {
+"src": "p/pearl-double-halo-studs-whole.webp",
+"ar": 0.5387,
+"px": 581,
+"span": 0.451,
+"kb": 42
+},
+"emerald-deco-hoops": {
+"src": "p/emerald-deco-hoops-whole.webp",
+"ar": 0.8304,
+"px": 619,
+"span": 0.481,
+"kb": 59
+},
+"clover-garland-necklace": {
+"src": "p/clover-garland-necklace-whole.webp",
+"ar": 1.6093,
+"px": 535,
+"span": 0.459,
+"kb": 71,
+"run": "up"
+},
+"pearl-legacy-necklace": {
+"src": "p/pearl-legacy-necklace-whole.webp",
+"ar": 1.2453,
+"px": 697,
+"span": 0.442,
+"kb": 46,
+"run": "up"
+},
+"baguette-tennis-necklace": {
+"src": "p/baguette-tennis-necklace-whole.webp",
+"ar": 1.3559,
+"px": 649,
+"span": 0.679,
+"kb": 72,
+"run": "down"
+},
+"v-bar-teardrop-necklace": {
+"src": "p/v-bar-teardrop-necklace-whole.webp",
+"ar": 1.2161,
+"px": 722,
+"span": 0.647,
+"kb": 51,
+"run": "up"
+},
+"duo-link-necklace": {
+"src": "p/duo-link-necklace-whole.webp",
+"ar": 1.039,
+"px": 847,
+"span": 0.704,
+"kb": 89
+},
+"prism-pear-drop-necklace": {
+"src": "p/prism-pear-drop-necklace-whole.webp",
+"ar": 0.9943,
+"px": 697,
+"span": 0.541,
+"kb": 23,
+"run": "up"
+},
+"pearl-crescent-pendant": {
+"src": "p/pearl-crescent-pendant-whole.webp",
+"ar": 1.3124,
+"px": 637,
+"span": 0.575,
+"kb": 68,
+"run": "up"
+},
+"two-tone-heart-snake-chain": {
+"src": "p/two-tone-heart-snake-chain-whole.webp",
+"ar": 0.5193,
+"px": 880,
+"span": 0.753,
+"kb": 46,
+"run": "up"
+},
+"bow-pear-drop-necklace": {
+"src": "p/bow-pear-drop-necklace-whole.webp",
+"ar": 0.917,
+"px": 880,
+"span": 0.78,
+"kb": 49,
+"run": "up"
+},
+"prism-riviere-bracelet": {
+"src": "p/prism-riviere-bracelet-whole.webp",
+"ar": 0.5966,
+"px": 880,
+"span": 0.674,
+"kb": 78
+},
+"lilac-papillon-ring": {
+"src": "p/lilac-papillon-ring-whole.webp",
+"ar": 0.891,
+"px": 725,
+"span": 0.563,
+"kb": 87
+},
+"triple-coil-wrap-bangle": {
+"src": "p/triple-coil-wrap-bangle-whole.webp",
+"ar": 0.733,
+"px": 880,
+"span": 0.769,
+"kb": 91
+},
+"emerald-carre-bracelet": {
+"src": "p/emerald-carre-bracelet-whole.webp",
+"ar": 0.3898,
+"px": 880,
+"span": 0.746,
+"kb": 55
+},
+"kiss-knot-bangle": {
+"src": "p/kiss-knot-bangle-whole.webp",
+"ar": 0.4443,
+"px": 880,
+"span": 0.732,
+"kb": 57
+},
+"chevron-whisper-ring": {
+"src": "p/chevron-whisper-ring-whole.webp",
+"ar": 1.1724,
+"px": 377,
+"span": 0.421,
+"kb": 29
+},
+"pearl-ribbon-ring": {
+"src": "p/pearl-ribbon-ring-whole.webp",
+"ar": 0.9308,
+"px": 535,
+"span": 0.597,
+"kb": 28
+},
+"monochrome-enamel-hoops": {
+"src": "p/monochrome-enamel-hoops-whole.webp",
+"ar": 0.7158,
+"px": 461,
+"span": 0.358,
+"kb": 24
+},
+"bold-nocturne-drops": {
+"src": "p/bold-nocturne-drops-whole.webp",
+"ar": 0.558,
+"px": 681,
+"span": 0.529,
+"kb": 44
+},
+"heart-solitaire-huggies": {
+"src": "p/heart-solitaire-huggies-whole.webp",
+"ar": 1.3526,
+"px": 312,
+"span": 0.242,
+"kb": 21
+},
+"molten-panel-bracelet": {
+"src": "p/molten-panel-bracelet-whole.webp",
+"ar": 1.6698,
+"px": 527,
+"span": 0.419,
+"kb": 70
+},
+"serpentine-whisper-chain": {
+"src": "p/serpentine-whisper-chain-whole.webp",
+"ar": 0.7364,
+"px": 880,
+"span": 0.668,
+"kb": 76
+}
+}

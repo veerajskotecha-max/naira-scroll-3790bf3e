@@ -1,0 +1,42 @@
+/* node set/bags2.cjs <out.jpg> <w>x<h> [port] : the bag with one, two, three pieces from three pages, and the page behind it with a pincode typed */
+const { chromium } = require("playwright");
+const { execFileSync } = require("child_process");
+const [out, size, port = "4813"] = process.argv.slice(2);
+const [w, h] = size.split("x").map(Number);
+const PAGES = ["kiss-knot-bangle", "petite-bow-studs", "pearl-legacy-necklace"];
+(async () => {
+  const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const bad = [], shots = [];
+  await Promise.all(PAGES.map(async (n, k) => {
+    const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true });
+    const p = await c.newPage();
+    p.on("pageerror", (e) => bad.push(n + ": " + e.message));
+    const shot = async (m) => { const f = `${out}-${k}${m}.png`; await p.screenshot({ path: f }); shots.push(f); };
+    await p.goto(`http://127.0.0.1:${port}/#${n}`);
+    await p.waitForSelector(".cl-stage[data-awake]");
+    await p.waitForTimeout(900);
+    const press = async (sel) => { const el = await p.waitForSelector(sel); const r = await el.boundingBox(); await p.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); };
+    await press(".cl-buy");
+    await p.waitForSelector(".cl-bag");
+    await p.waitForTimeout(1700);
+    await shot(0);
+    await p.evaluate(() => { const s = document.querySelector(".cl-bag__scroll"); s.scrollTo(0, 1e5); });
+    await p.waitForTimeout(300);
+    await shot(1);
+    await press(".cl-ideas button");
+    await p.waitForTimeout(1500);
+    await shot(2);
+    await p.evaluate(() => { const s = document.querySelector(".cl-bag__scroll"); s.scrollTo(0, 1e5); });
+    await p.waitForTimeout(300);
+    await press(".cl-ideas button");
+    await p.waitForTimeout(1600);
+    await shot(3);
+    const wide = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+    if (wide[0] > wide[1]) bad.push(n + " wide " + wide);
+    await c.close();
+  }));
+  await b.close();
+  shots.sort();
+  execFileSync("python3", ["grid20.py", ...(() => { const fs = require("fs"); const d = out + "-d"; fs.mkdirSync(d, { recursive: true }); shots.forEach((f) => fs.renameSync(f, `${d}/${f.split("-").pop()}`)); return [d, "6", "0.66", out]; })()], { stdio: "inherit" });
+  console.log(bad.length ? "BAD " + bad.join(" | ") : "no errors");
+})();

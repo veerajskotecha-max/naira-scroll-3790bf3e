@@ -1,0 +1,46 @@
+/* The set in every state it can be in: node set.cjs <w>x<h> <out.jpg folder> */
+const { chromium } = require('playwright');
+const fs = require('fs');
+(async () => {
+  const [size = '390x844', out = 'set'] = process.argv.slice(2);
+  const [w, h] = size.split('x').map(Number);
+  fs.mkdirSync(out, { recursive: true });
+  const b = await chromium.launch();
+  const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const p = await c.newPage();
+  p.on('pageerror', (e) => console.log('ERR', e.message));
+  await p.goto(`http://127.0.0.1:${process.env.PORT || 4814}/`);
+  await p.waitForSelector('.ca-jewel[data-in]');
+  const rows = p.locator('.ca-wear li:has(input), .ca-wear label:has(input), .ca-wear [role="checkbox"]');
+  let n = 0;
+  const shot = async (name) => {
+    await p.locator('.ca-wear .ca-buy').evaluate((e) => scrollTo(0, scrollY + e.getBoundingClientRect().bottom - innerHeight + 24));
+    await p.waitForTimeout(450);
+    await p.screenshot({ path: `${out}/${++n}-${name}.png` });
+    console.log(name.padEnd(12), (await p.locator('.ca-wear .ca-sum').innerText()).replace(/\s+/g, ' '), '|', await p.locator('.ca-wear .ca-buy').innerText(), (await p.locator('.ca-wear .ca-buy').isDisabled()) ? '(off)' : '');
+  };
+  console.log(await rows.count(), 'lines to tick');
+  await shot('three');
+  await rows.nth(0).click();
+  await shot('two');
+  await rows.nth(1).click();
+  await shot('one');
+  await rows.nth(2).click();
+  await shot('none');
+  await rows.nth(0).click();
+  await rows.nth(1).click();
+  await rows.nth(2).click();
+  await p.locator('.ca-wear .ca-buy').click();
+  await p.waitForTimeout(900);
+  await p.locator('.ca-bag .ca-x').click();
+  await p.waitForTimeout(500);
+  await shot('all-in-bag');
+  await p.locator('.ca-wear .ca-buy').click();
+  await p.waitForTimeout(700);
+  await p.locator('.ca-bag__rows .ca-link', { hasText: 'Remove' }).first().click();
+  await p.waitForTimeout(600);
+  await p.locator('.ca-bag .ca-x').click();
+  await p.waitForTimeout(500);
+  await shot('two-in-bag');
+  await b.close();
+})();

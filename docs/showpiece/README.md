@@ -4,8 +4,11 @@
 pushed on the owner's word). Shoppers see it once the owner presses Publish in
 Lovable. On the day of the push nairaflore.com still served the former look.
 
-**Waiting for a yes:** the product pages, the bag and the offers tidied, in
-`tidy/` (23 Dec 2026).
+**Waiting for a yes:** the calm white product page, offers and bag, in `calm/`
+(26 Dec 2026). A trial on a private page; nothing of it is in the live code.
+
+**Turned down by the owner:** the tidied pages in `tidy/` ("this is basic") and
+the coloured trial in `colour/` ("getting too gaudy"). Do not offer them again.
 
 How it is built, and the rules it follows, are in the project's `CLAUDE.md` on
 `main`, under "The Showpiece look". This file is the story, the evidence and

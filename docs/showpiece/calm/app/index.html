@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Naira trial shop</title>
+<meta name="claude:search" content="A working trial of a calm, white product page and bag for the Naira jewellery shop, made to be used on a phone. The real stones are the only colour: a thumb drawn along the bracelet turns them to the next colour one by one. Below it she wears the piece, it lies on a ruler at its real size, and two more pieces can be chosen to wear with it, with the extra 10 and 20 per cent offers added up. Also: product page redesign, white and calm.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preload" as="image" href="./p/navy-jewel.webp" fetchpriority="high">
+<style>
+@font-face { font-family: "Velista"; src: url("./fonts/Velista.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Jost"; font-weight: 400; src: url("./fonts/Jost-400.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Jost"; font-weight: 500; src: url("./fonts/Jost-500.woff2") format("woff2"); font-display: block; }
+html { background: #fff; }
+body { margin: 0; }
+.ca .trial-note { padding: 34px 20px 96px; text-align: center; text-wrap: balance; }
+</style>
+<script>
+/* A framed page may refuse changes to its history; the trial then works without a Back of its own. */
+["pushState", "replaceState"].forEach(function (k) { var f = history[k].bind(history); history[k] = function () { try { f.apply(null, arguments); } catch (e) {} }; });
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="./src/main.tsx"></script>
+</body>
+</html>

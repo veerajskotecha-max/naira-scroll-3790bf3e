@@ -12,6 +12,7 @@ import type { JewelCategory } from "@/data/jewellery";
 import { useLiveJewellery } from "@/hooks/useLiveJewellery";
 import { resolveEdit } from "@/data/adsEdit";
 import { SITE_URL } from "@/data/seoContent";
+import { cleanTag } from "@/lib/shopFilters";
 import { useSearchParams } from "react-router-dom";
 
 const velista = { fontFamily: "var(--font-cormorant), 'Velista', Georgia, serif" } as const;
@@ -53,7 +54,7 @@ const GoldenHourEdit = () => {
     setSearchParams(params, { replace: true });
   };
 
-  const { jewellery } = useLiveJewellery();
+  const { jewellery, isLive } = useLiveJewellery();
   const curated = useMemo(() => resolveEdit(jewellery), [jewellery]);
 
   // Private toggle, only on this page: the curated edit, or the whole catalogue.
@@ -86,7 +87,7 @@ const GoldenHourEdit = () => {
       sort: (SORT_OPTIONS.find((o) => o.key === sortParam)?.key ?? "featured") as JewelFilters["sort"],
       maxPrice: max ? Number(max) : null,
       inStockOnly: searchParams.get("stock") === "in",
-      tag: searchParams.get("tag"),
+      tag: cleanTag(searchParams.get("tag")),
     };
   }, [searchParams]);
 
@@ -186,6 +187,7 @@ const GoldenHourEdit = () => {
           pieces={inCategory}
           value={activeFilters}
           onChange={setFilters}
+          counted={isLive}
         />
 
         {/* grid */}

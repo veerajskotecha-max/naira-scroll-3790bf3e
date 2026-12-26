@@ -51,7 +51,6 @@ export const baguetteBraceletSnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -99,7 +98,6 @@ export const baguetteBraceletSnapshot: JewelPiece[] = [
     "care": "Keep it dry and away from perfume and harsh chemicals. Wipe with a soft dry cloth and store it flat in its pouch.",
     "materials": "Rhodium coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -149,7 +147,6 @@ export const baguetteBraceletSnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -198,7 +195,6 @@ export const baguetteBraceletSnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -247,7 +243,6 @@ export const baguetteBraceletSnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -296,7 +291,6 @@ export const baguetteBraceletSnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -345,7 +339,6 @@ export const baguetteBraceletSnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",

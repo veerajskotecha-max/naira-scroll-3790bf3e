@@ -1869,8 +1869,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "Earrings",
-      "Edition One",
-      "KAVNAR",
       "pre-order"
     ]
   },
@@ -1912,8 +1910,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "Earrings",
-      "Edition One",
-      "KAVNAR",
       "pre-order"
     ]
   },
@@ -1955,8 +1951,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD rhodium coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "Earrings",
-      "Edition One",
-      "KAVNAR",
       "pre-order"
     ],
     "compareAtPrice": 1579
@@ -1997,8 +1991,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "Earrings",
-      "Edition One",
-      "KAVNAR",
       "pre-order"
     ]
   },
@@ -2039,8 +2031,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "Earrings",
-      "Edition One",
-      "KAVNAR",
       "pre-order"
     ]
   },
@@ -2080,8 +2070,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "Earrings",
-      "Edition One",
-      "KAVNAR",
       "pre-order"
     ],
     "compareAtPrice": 1289
@@ -2124,8 +2112,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "Earrings",
-      "Edition One",
-      "KAVNAR",
       "pre-order"
     ]
   },
@@ -2167,8 +2153,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD rhodium coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "Earrings",
-      "Edition One",
-      "KAVNAR",
       "pre-order"
     ]
   },
@@ -2211,8 +2195,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "Bracelet",
-      "Edition One",
-      "KAVNAR",
       "pre-order"
     ]
   },
@@ -2252,8 +2234,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "Bracelet",
-      "Edition One",
-      "KAVNAR",
       "pre-order"
     ]
   },
@@ -2298,8 +2278,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD rhodium coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "Earrings",
-      "Edition One",
-      "KAVNAR",
       "pre-order"
     ]
   },
@@ -2345,8 +2323,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD rhodium coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "Earrings",
-      "Edition One",
-      "KAVNAR",
       "pre-order"
     ]
   },
@@ -2388,8 +2364,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "care": "Keep it dry and away from perfume and harsh chemicals. Wipe with a soft dry cloth and store it in its pouch so pieces do not scratch each other.",
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
-      "Edition One",
-      "KAVNAR",
       "pre-order",
       "Ring"
     ]
@@ -2441,7 +2415,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Bracelet",
       "Cuff",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Rhodium Silver Tone Plated",
@@ -2525,7 +2498,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Cubic Zirconia",
       "Cuff",
       "Demi Fine",
-      "Edition Two",
       "Naira Petite",
       "Two Tone"
     ]
@@ -2576,7 +2548,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Rhodium Silver Tone Plated",
@@ -2663,7 +2634,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Cubic Zirconia",
       "Cuff",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Tarnish Free",
@@ -2722,7 +2692,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Tarnish Free",
@@ -2815,7 +2784,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "18k Gold Tone Plated",
       "Adjustable",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Rhodium Silver Tone Plated",
@@ -2901,7 +2869,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Rhodium Silver Tone Plated",
@@ -2982,7 +2949,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
-      "Edition Two",
       "Naira Petite"
     ]
   },
@@ -3030,7 +2996,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Bangle",
       "Bracelet",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Rhodium Silver Tone Plated",
@@ -3113,7 +3078,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Cubic Zirconia",
       "Demi Fine",
       "Earrings",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Tarnish Free",
@@ -3159,7 +3123,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · surgical stainless steel · waterproof, anti-tarnish",
     "tags": [
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Necklace",
@@ -3210,7 +3173,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "tags": [
       "Bracelet",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Tarnish Free",
@@ -3262,7 +3224,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "18k Gold Tone Plated",
       "Cubic Zirconia",
       "Demi Fine",
-      "Edition Two",
       "Eternity",
       "Hypoallergenic",
       "Naira Petite",
@@ -3476,7 +3437,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "18k Gold Tone Plated",
       "Demi Fine",
       "Earrings",
-      "Edition Two",
       "Hoops",
       "Naira Petite",
       "Pearl"
@@ -3521,7 +3481,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Cubic Zirconia",
       "Demi Fine",
       "Earrings",
-      "Edition Two",
       "Hoops",
       "Naira Petite",
       "Rhodium Silver Tone Plated"
@@ -3572,7 +3531,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "18k Gold Tone Plated",
       "Cubic Zirconia",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Necklace",
@@ -3672,7 +3630,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Cubic Zirconia",
       "Demi Fine",
       "Earrings",
-      "Edition Two",
       "Huggies",
       "Hypoallergenic",
       "Naira Petite",
@@ -3778,7 +3735,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Cubic Zirconia",
       "Demi Fine",
       "Earrings",
-      "Edition Two",
       "Hoops",
       "Naira Petite",
       "Rhodium Silver Tone Plated"
@@ -3831,11 +3787,8 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Birthstone",
       "Cubic Zirconia",
       "Demi Fine",
-      "Edition Two",
-      "Gift",
       "Naira Petite",
       "Necklace"
     ],
@@ -4030,7 +3983,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "tags": [
       "18k Gold Tone Plated",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Rhodium Silver Tone Plated",
@@ -4200,7 +4152,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Tarnish Free",
@@ -4251,7 +4202,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Cubic Zirconia",
       "Demi Fine",
       "Earrings",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Rhodium Silver Tone Plated",
@@ -4336,7 +4286,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Bracelet",
       "Cuff",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Rhodium Silver Tone Plated",
@@ -4421,7 +4370,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "tags": [
       "Cubic Zirconia",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Ring",
@@ -4531,7 +4479,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "18k Gold Tone Plated",
       "Cubic Zirconia",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Rhodium Silver Tone Plated",
@@ -4696,7 +4643,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "18k Gold Tone Plated",
       "Cubic Zirconia",
       "Demi Fine",
-      "Edition Two",
       "Eternity",
       "Hypoallergenic",
       "Naira Petite",
@@ -4802,7 +4748,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "18k Gold Tone Plated",
       "Cubic Zirconia",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Rhodium Silver Tone Plated",
@@ -4968,7 +4913,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "tags": [
       "18k Gold Tone Plated",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Rhodium Silver Tone Plated",
@@ -5138,7 +5082,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Choker",
       "Cubic Zirconia",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Necklace",
@@ -5184,7 +5127,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "tags": [
       "18k Gold Tone Plated",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Rhodium Silver Tone Plated",
@@ -5350,7 +5292,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Cubic Zirconia",
       "Demi Fine",
       "Earrings",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Tarnish Free",
@@ -5401,7 +5342,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Cubic Zirconia",
       "Cuff",
       "Demi Fine",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Tarnish Free",
@@ -5453,7 +5393,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Demi Fine",
       "Ear Cuff",
       "Earrings",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Tarnish Free",
@@ -5501,7 +5440,6 @@ export const jewellerySnapshot: JewelPiece[] = [
       "Demi Fine",
       "Ear Cuff",
       "Earrings",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Tarnish Free",
@@ -5548,7 +5486,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -5595,7 +5532,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -5640,7 +5576,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -5695,7 +5630,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -5803,7 +5737,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "care": "Keep it dry and away from perfume and harsh chemicals. Wipe with a soft dry cloth and store it flat in its pouch.",
     "materials": "PVD rhodium coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -5895,7 +5828,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -5943,7 +5875,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Cubic Zirconia",
       "Demi Fine",
       "Naira Petite",
@@ -5988,7 +5919,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Cubic Zirconia",
       "Demi Fine",
       "Earrings",
@@ -6034,7 +5964,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -6080,7 +6009,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -6124,7 +6052,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Cubic Zirconia",
       "Demi Fine",
       "Naira Petite",
@@ -6173,7 +6100,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Cubic Zirconia",
       "Demi Fine",
       "Earrings",
@@ -6217,7 +6143,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Cubic Zirconia",
       "Demi Fine",
       "Naira Petite",
@@ -6263,7 +6188,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Demi Fine",
       "Naira Petite"
@@ -6309,7 +6233,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · surgical stainless steel · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Demi Fine",
       "Ear Cuff",
       "Earrings",
@@ -6353,7 +6276,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Adjustable",
       "Cubic Zirconia",
       "Demi Fine",
@@ -6397,7 +6319,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Adjustable",
       "Cubic Zirconia",
       "Demi Fine",
@@ -6440,7 +6361,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Adjustable",
       "Cubic Zirconia",
       "Demi Fine",
@@ -6486,7 +6406,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Demi Fine",
       "Naira Petite",
       "Necklace",
@@ -6530,7 +6449,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Adjustable",
       "Cubic Zirconia",
       "Demi Fine",
@@ -6577,7 +6495,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Cubic Zirconia",
       "Demi Fine",
       "Naira Petite",
@@ -6622,7 +6539,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Cubic Zirconia",
       "Demi Fine",
       "Earrings",
@@ -6667,7 +6583,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -6714,7 +6629,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -6760,7 +6674,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -6807,7 +6720,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -6850,7 +6762,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Cubic Zirconia",
       "Demi Fine",
       "Earrings",
@@ -6896,7 +6807,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Cubic Zirconia",
       "Demi Fine",
       "Earrings",
@@ -6944,7 +6854,6 @@ export const jewellerySnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Demi Fine",
       "Naira Petite"

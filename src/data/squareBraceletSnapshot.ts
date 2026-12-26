@@ -54,7 +54,6 @@ export const squareBraceletSnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -103,7 +102,6 @@ export const squareBraceletSnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -155,7 +153,6 @@ export const squareBraceletSnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -208,7 +205,6 @@ export const squareBraceletSnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -258,7 +254,6 @@ export const squareBraceletSnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -308,7 +303,6 @@ export const squareBraceletSnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -358,7 +352,6 @@ export const squareBraceletSnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -408,7 +401,6 @@ export const squareBraceletSnapshot: JewelPiece[] = [
     "materials": "PVD 18K gold coated · brilliant-cut zircone · surgical stainless steel · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -458,7 +450,6 @@ export const squareBraceletSnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -509,7 +500,6 @@ export const squareBraceletSnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -559,7 +549,6 @@ export const squareBraceletSnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -607,7 +596,6 @@ export const squareBraceletSnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",
@@ -657,7 +645,6 @@ export const squareBraceletSnapshot: JewelPiece[] = [
     "materials": "18K gold tone plated · brilliant-cut zircone · anti-tarnish",
     "tags": [
       "18k Gold Tone Plated",
-      "Aditya",
       "Bracelet",
       "Cubic Zirconia",
       "Demi Fine",

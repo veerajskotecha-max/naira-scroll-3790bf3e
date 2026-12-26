@@ -1,6 +1,7 @@
 import type { JewelPiece } from "@/data/jewellery";
 import { BAGUETTE_COLOURS } from "@/data/baguetteBracelet";
 import { shopifyImage } from "@/lib/shopifyImage";
+import { withShopperTags } from "@/lib/shopperTags";
 
 /*
   The Baguette Bracelet's landing page, worked out apart from its components:
@@ -163,4 +164,4 @@ export const stackNudge = (count: number, rateNow: number, rateNext: number, bag
  * listing without its run-together description, which the page never draws
  * (it draws the blurb, the tip, the details and the care lines parsed from it).
  */
-export const leanPiece = ({ description: _description, ...piece }: JewelPiece): JewelPiece => piece;
+export const leanPiece = ({ description: _description, ...piece }: JewelPiece): JewelPiece => withShopperTags(piece);

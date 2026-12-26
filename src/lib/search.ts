@@ -1,4 +1,5 @@
 import type { JewelCategory, JewelPiece } from "@/data/jewellery";
+import { shopperTags } from "@/lib/shopperTags";
 
 /*
   Shop search over the jewellery catalogue.
@@ -116,7 +117,7 @@ export const searchPieces = (pieces: JewelPiece[], query: string): JewelPiece[] 
     const category = words(piece.category);
     const extra = words(
       [
-        ...(piece.tags ?? []),
+        ...shopperTags(piece.tags),
         piece.colour?.value ?? "",
         ...(piece.options ?? []).flatMap((o) => o.values),
         piece.materials ?? "",

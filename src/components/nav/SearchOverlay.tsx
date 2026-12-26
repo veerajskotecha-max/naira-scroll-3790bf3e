@@ -5,6 +5,7 @@ import { Search, X } from "lucide-react";
 import { useLiveJewellery } from "@/hooks/useLiveJewellery";
 import { parseQuery, searchPieces, shopPageFor } from "@/lib/search";
 import { cardCover } from "@/lib/cardCover";
+import { coatingOf } from "@/lib/jewelleryPresentation";
 import { useModalFocus } from "@/hooks/useModalFocus";
 
 const jost = { fontFamily: "var(--nf-font-label)" } as const;
@@ -111,7 +112,7 @@ const SearchOverlay = ({
     const jewels: Hit[] = pieces.map((p) => ({
       key: `j-${p.handle}`,
       title: p.name,
-      caption: `${p.category} · ${(p.tags ?? []).slice(0, 2).join(", ")}`,
+      caption: `${p.category} · ${coatingOf(p)}`,
       price: p.priceLabel,
       image: cardCover(p),
       to: `/jewellery/${p.handle}`,

@@ -59,6 +59,7 @@ import { coatingOf, hasZirconeStone, presentJewellery, stoneOf } from "@/lib/jew
 import { reportShopperPerformance } from "@/lib/shopperPerformance";
 import { QUANTITY_OFFERS } from "@/lib/promo";
 import { clipText, fitTitle } from "@/lib/clipText";
+import { withShopperTags } from "@/lib/shopperTags";
 import { GST_LABEL } from "@/lib/gst";
 import { SHOP_RATING, clientsLabel } from "@/lib/trust";
 
@@ -1092,7 +1093,7 @@ const JewelDetailNext = () => {
       <script
         type="application/json"
         id="nf-piece"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify({ piece, rating: null }).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify({ piece: withShopperTags(piece), rating: null }).replace(/</g, "\\u003c") }}
       />
 
       {/* The page's one main landmark; the footer and the phone buy bar stay outside it. */}

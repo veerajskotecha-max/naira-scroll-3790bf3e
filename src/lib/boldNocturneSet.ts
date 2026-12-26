@@ -4,12 +4,13 @@ import { liveCatalogue } from "@/hooks/useLiveJewellery";
 import type { ShopifyProductNode } from "@/lib/shopify";
 import { placeSoldOut } from "@/lib/shopOrder";
 import { discountedSubtotal, QUANTITY_OFFERS, resolveCartDiscount } from "@/lib/promo";
+import { withShopperTags } from "@/lib/shopperTags";
 
 /**
  * A piece as the page carries it between the build and the browser: without
  * its run-together description, which a card never draws.
  */
-export const leanPiece = ({ description: _description, ...piece }: JewelPiece): JewelPiece => piece;
+export const leanPiece = ({ description: _description, ...piece }: JewelPiece): JewelPiece => withShopperTags(piece);
 
 /**
  * The set from Shopify's answers, in the set's order. A listing Shopify no

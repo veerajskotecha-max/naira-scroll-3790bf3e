@@ -57,7 +57,6 @@ export const boldNocturneSetSnapshot: JewelPiece[] = [
       "Cubic Zirconia",
       "Demi Fine",
       "Earrings",
-      "Edition Two",
       "Hypoallergenic",
       "Naira Petite",
       "Tarnish Free",

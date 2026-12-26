@@ -79,8 +79,9 @@ describe("redesigned product page", () => {
     expect(link).toMatch(/\{clientsLabel\} clients/);
     expect(link).toMatch(/aria-label=\{`Rated \$\{SHOP_RATING\} out of 5\. Trusted by \$\{clientsLabel\} clients\. Jump to reviews\.`\}/);
     expect(code).not.toMatch(/reviewSummary|reviewWall|rating\.count/);
-    /* The embedded piece keeps its shape; the rating it carried is gone. */
-    expect(code).toMatch(/JSON\.stringify\(\{ piece, rating: null \}\)/);
+    /* The embedded piece keeps its shape; the rating it carried is gone, and
+       so are the tags that are the shop's own filing (lib/shopperTags). */
+    expect(code).toMatch(/JSON\.stringify\(\{ piece: withShopperTags\(piece\), rating: null \}\)/);
   });
 
   it("chooses ring size with buttons", () => {

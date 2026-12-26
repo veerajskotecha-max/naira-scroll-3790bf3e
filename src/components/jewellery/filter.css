@@ -1,0 +1,58 @@
+/*
+  The shop's filter panel (JewelFilterBar): words, not boxes. A word chosen is
+  heavier and underlined in ink, as the category in use is in the row above.
+*/
+.nf-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 13px;
+  color: rgb(var(--nf-ink-rgb) / 0.8);
+  transition: color 200ms ease;
+}
+.nf-word > b { position: relative; font-weight: 400; }
+/* The word always takes the room of its heavier self, so choosing one never
+   moves the words after it to another line. */
+.nf-word > b::after { content: attr(data-word); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 500; }
+.nf-word[aria-pressed="true"] { color: var(--nf-ink); }
+.nf-word[aria-pressed="true"] > b { font-weight: 500; }
+.nf-word[aria-pressed="true"] > b::before { content: ""; position: absolute; inset-inline: 0; bottom: -4px; height: 1.5px; background: currentColor; }
+.nf-word:disabled { color: rgb(var(--nf-ink-rgb) / 0.35); cursor: default; }
+@media (hover: hover) { .nf-word:not(:disabled):hover { color: var(--nf-ink); } }
+
+.nf-count { display: inline-block; font-size: 12px; font-variant-numeric: tabular-nums; color: rgb(var(--nf-ink-rgb) / 0.65); }
+.nf-word:disabled .nf-count, input:disabled ~ * .nf-count { color: inherit; }
+
+/* The price: a hairline, inked up to the limit, and a square to hold. */
+.nf-range {
+  --line: rgb(var(--nf-ink-rgb) / 0.2);
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--nf-ink) var(--to, 100%), var(--line) var(--to, 100%)) center / 100% 1.5px no-repeat;
+}
+.nf-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--nf-ink);
+  border-radius: 0;
+  background: var(--nf-ivory);
+}
+.nf-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--nf-ink);
+  border-radius: 0;
+  background: var(--nf-ivory);
+}
+.nf-range::-moz-range-track { background: none; }
+.nf-range:focus-visible { outline: none; }
+.nf-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--nf-ink); outline-offset: 2px; }
+.nf-range:focus-visible::-moz-range-thumb { outline: 2px solid var(--nf-ink); outline-offset: 2px; }

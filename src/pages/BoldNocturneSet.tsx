@@ -18,6 +18,7 @@ import { NOCTURNE_EMBED_ID, useBoldNocturneSet } from "@/hooks/useBoldNocturneSe
 import { useLiveJewellery } from "@/hooks/useLiveJewellery";
 import { leanPiece, offerLine, paramsForView, rupees, setTotal, viewOf, withCatalogue, type SetView } from "@/lib/boldNocturneSet";
 import { cardKey, colourCards } from "@/lib/colourCards";
+import { cleanTag } from "@/lib/shopFilters";
 import { placeSoldOut } from "@/lib/shopOrder";
 import { shopifyOgImage } from "@/lib/shopifyImage";
 
@@ -110,7 +111,7 @@ const BoldNocturneSet = () => {
       maxPrice: parsePriceBound(searchParams.get("under")),
       minPrice: parsePriceBound(searchParams.get("over")),
       inStockOnly: searchParams.get("stock") === "in",
-      tag: searchParams.get("tag"),
+      tag: cleanTag(searchParams.get("tag")),
     };
   }, [searchParams]);
 
@@ -285,7 +286,7 @@ const BoldNocturneSet = () => {
                 </div>
               </div>
 
-              <JewelFilterBar pieces={inCategory} value={activeFilters} onChange={setFilters} />
+              <JewelFilterBar pieces={inCategory} value={activeFilters} onChange={setFilters} counted={catalogueLive} />
 
               <h2 className="sr-only">{view === "bestsellers" ? "Our bestsellers" : "All pieces"}</h2>
               {pieces.length === 0 ? (

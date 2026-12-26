@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
-import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Check, ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import type { JewelPiece } from "@/data/jewellery";
-import { matchesOccasion } from "@/lib/jewelleryCollections";
+import { SHOP_WORDS, fitsWords, tagOf, wordsIn, type ShopWord, type WordGroup } from "@/lib/shopFilters";
+import "./filter.css";
 
 const jost = { fontFamily: "var(--nf-font-label)" } as const;
 
@@ -22,6 +23,7 @@ export interface JewelFilters {
   /** Lower bound, set by the one-tap price bands on the shop page. */
   minPrice?: number | null;
   inStockOnly: boolean;
+  /** The words chosen, as the link carries them: "Studs,Hearts" (lib/shopFilters). */
   tag: string | null;
 }
 
@@ -42,23 +44,6 @@ export const parsePriceBound = (value: string | null): number | null => {
   return Number.isFinite(amount) && amount >= 0 ? amount : null;
 };
 
-/** Style/occasion chips built from whatever Shopify tags the catalogue carries. */
-// eslint-disable-next-line react-refresh/only-export-components -- the filter model lives with the bar that edits it
-export const collectTags = (pieces: JewelPiece[]) => {
-  const counts = new Map<string, number>();
-  pieces.forEach((p) =>
-    (p.tags ?? []).forEach((raw) => {
-      const t = raw.trim();
-      if (!t) return;
-      counts.set(t, (counts.get(t) ?? 0) + 1);
-    })
-  );
-  return [...counts.entries()]
-    .filter(([, n]) => n > 1)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 10);
-};
-
 /** Applies the sort + filter set to a list of pieces. Pure, so it is safe to memoise. */
 // eslint-disable-next-line react-refresh/only-export-components -- the filter model lives with the bar that edits it
 export const applyJewelFilters = (
@@ -71,7 +56,8 @@ export const applyJewelFilters = (
   const { maxPrice, minPrice, tag } = f;
   if (maxPrice != null) out = out.filter((p) => p.price <= maxPrice);
   if (minPrice != null) out = out.filter((p) => p.price >= minPrice);
-  if (tag) out = out.filter((p) => matchesOccasion(p, tag));
+  const words = wordsIn(tag);
+  if (words.length) out = out.filter((p) => fitsWords(p, words));
 
   switch (f.sort) {
     case "price-asc":
@@ -101,11 +87,64 @@ export const applyJewelFilters = (
 
 const rank = (p: JewelPiece) => (p.tag === "BESTSELLER" ? 2 : p.tag === "NEW" ? 1 : 0);
 
+const rupees = (amount: number) => `₹${Math.floor(amount).toLocaleString("en-IN")}`;
+
+/** The price limits as a shopper reads them. */
+const priceSaid = (min: number | null | undefined, max: number | null) => {
+  const band = PRICE_BANDS.find((b) => (b.min ?? null) === (min ?? null) && (b.max ?? null) === (max ?? null));
+  if (band) return band.label.replace("UNDER", "Under");
+  if (min != null && max != null) return `${rupees(min)}–${rupees(max).slice(1)}`;
+  return max != null ? `Up to ${rupees(max)}` : `From ${rupees(min ?? 0)}`;
+};
+
+/* A piece sold in two metals can stand in the list as two cards: it is one piece. */
+const piecesIn = (cards: JewelPiece[]) => new Set(cards.map((card) => card.handle)).size;
+
+const GROUPS: Array<{ group: WordGroup; title: string }> = [
+  { group: "occasion", title: "Occasion" },
+  { group: "style", title: "Style" },
+  { group: "motif", title: "Motif" },
+];
+
+/** A word is offered once this many pieces of the tab fit it. */
+const FEWEST = 2;
+
+const TITLE = "text-[12px] leading-5 text-nf-ink/65";
+
+/* A number keeps the room of the largest it can be, so nothing after it moves
+   when it shrinks. */
+const Count = ({ now, most, className = "" }: { now: number; most: number; className?: string }) => (
+  <span className={`nf-count ${className}`.trim()} style={{ minWidth: `${String(most).length}ch` }}>{now}</span>
+);
+
+const Tick = ({ on, onChange, label, count, most = 0 }: { on: boolean; onChange: (on: boolean) => void; label: string; count?: number; most?: number }) => (
+  <label className={`relative inline-flex min-h-[44px] items-center gap-2.5 text-[13px] ${count === 0 && !on ? "text-nf-ink/35" : "text-nf-ink"}`}>
+    <input
+      type="checkbox"
+      checked={on}
+      disabled={count === 0 && !on}
+      onChange={(e) => onChange(e.target.checked)}
+      className="peer absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none opacity-0 disabled:cursor-default"
+    />
+    <span
+      aria-hidden="true"
+      className="grid h-[18px] w-[18px] shrink-0 place-items-center border border-nf-ink/45 text-transparent transition-colors duration-150 peer-checked:border-nf-ink peer-checked:text-nf-ink peer-disabled:border-nf-ink/20 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-nf-ink"
+    >
+      <Check size={13} strokeWidth={2.2} />
+    </span>
+    <span>
+      {label}
+      {count == null ? null : <Count now={count} most={most} className="ml-1.5" />}
+    </span>
+  </label>
+);
+
 const JewelFilterBar = ({
   pieces,
   value,
   onChange,
   quiet,
+  counted = true,
 }: {
   pieces: JewelPiece[];
   value: JewelFilters;
@@ -113,24 +152,52 @@ const JewelFilterBar = ({
   /** The looks of lib/look.ts: the bar drawn as two plain words, in the
       width its page gives it. */
   quiet?: string;
+  /** The whole catalogue is here, so the pieces can be counted. */
+  counted?: boolean;
 }) => {
   const [open, setOpen] = useState(false);
-  const tags = useMemo(() => collectTags(pieces), [pieces]);
+  const bar = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+  const chosen = useMemo(() => wordsIn(value.tag), [value.tag]);
   const prices = pieces.map((p) => p.price);
   const ceiling = prices.length ? Math.max(...prices) : 0;
   const floor = prices.length ? Math.min(...prices) : 0;
-  const activeCount =
-    (value.maxPrice != null || value.minPrice != null ? 1 : 0) + (value.inStockOnly ? 1 : 0) + (value.tag ? 1 : 0);
+  const priced = value.maxPrice != null || value.minPrice != null;
+  const activeCount = (priced ? 1 : 0) + (value.inStockOnly ? 1 : 0) + chosen.length;
 
   const set = (patch: Partial<JewelFilters>) => onChange({ ...value, ...patch });
+  const toggle = (word: ShopWord) => set({ tag: tagOf(chosen.includes(word) ? chosen.filter((w) => w !== word) : [...chosen, word]) });
+  const clear = () => onChange({ ...emptyFilters, sort: value.sort });
+
+  /* What each word would show with everything else that is chosen, so a number
+     is never a promise the next tap breaks. A word with nothing left under it
+     stays where it is, and cannot be pressed. */
+  const { offered, found } = useMemo(() => {
+    if (!open) return { offered: [], found: 0 };
+    const still = (words: ShopWord[]) => piecesIn(applyJewelFilters(pieces, { ...value, tag: tagOf(words) }, { keepSoldOutInPlace: true }));
+    return {
+      offered: SHOP_WORDS.map((word) => ({ word, most: piecesIn(pieces.filter(word.fits)) }))
+        .filter(({ word, most }) => chosen.includes(word) || (word.group !== "occasion" && most >= FEWEST))
+        .map(({ word, most }) => ({ word, most, count: still([...chosen.filter((w) => w.group !== word.group), word]) })),
+      found: still(chosen),
+    };
+  }, [open, pieces, value, chosen]);
+
+  /* The panel is taller than what it leaves of the page: closed, the first
+     row of what was found is on screen, not the third. */
+  const show = () => {
+    setOpen(false);
+    window.requestAnimationFrame(() => bar.current?.scrollIntoView?.({ block: "nearest" }));
+  };
 
   return (
-    <div className={quiet ?? "mx-auto max-w-6xl px-4 sm:px-6"}>
+    <div ref={bar} className={`scroll-mt-[164px] ${quiet ?? "mx-auto max-w-6xl px-4 sm:px-6"}`}>
       <div className={quiet ? "flex items-center justify-between gap-3" : "flex items-center justify-between gap-3 border-t border-nf-ink/10 pt-3"}>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
           className={
             quiet
               ? `inline-flex min-h-[44px] items-center gap-2 text-[12.5px] transition-colors ${activeCount ? "font-medium text-nf-ink" : "text-nf-ink/75 hover:text-nf-ink"}`
@@ -175,13 +242,75 @@ const JewelFilterBar = ({
         </label>
       </div>
 
+      {/* What is chosen, while the panel is shut: each word lets itself go. */}
+      {!open && activeCount > 0 && (
+        <div role="group" aria-label="Chosen filters" className="flex flex-wrap items-center gap-x-5 pb-1.5" style={jost}>
+          {[
+            ...(priced ? [{ key: "price", label: priceSaid(value.minPrice, value.maxPrice), drop: () => set({ minPrice: null, maxPrice: null }) }] : []),
+            ...(value.inStockOnly ? [{ key: "stock", label: "In stock", drop: () => set({ inStockOnly: false }) }] : []),
+            ...chosen.map((word) => ({ key: word.key, label: word.label, drop: () => toggle(word) })),
+          ].map(({ key, label, drop }) => (
+            <button
+              key={key}
+              type="button"
+              onClick={drop}
+              aria-label={`Remove ${label}`}
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] text-nf-ink"
+            >
+              {label}
+              <X aria-hidden="true" size={12} strokeWidth={1.8} className="text-nf-ink/60" />
+            </button>
+          ))}
+          {activeCount > 1 && (
+            <button type="button" onClick={clear} className="inline-flex min-h-[44px] items-center text-[13px] text-nf-ink/70 underline underline-offset-4 hover:text-nf-ink">
+              Clear all
+            </button>
+          )}
+        </div>
+      )}
+
       {open && (
-        <div className="mt-3 border border-nf-ink/12 bg-nf-ivory p-4 sm:p-5">
-          <div className="grid gap-5 sm:grid-cols-2">
+        <div
+          id={panelId}
+          className="mb-5 mt-1 border-t border-nf-ink/10 pt-4 animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none"
+          style={jost}
+        >
+          <div className="grid gap-x-12 gap-y-3 sm:grid-cols-2">
+            {GROUPS.map(({ group, title }) => {
+              const words = offered.filter(({ word }) => word.group === group);
+              if (!words.length) return null;
+              return (
+                <div key={group} role="group" aria-label={title}>
+                  <p aria-hidden="true" className={TITLE}>{title}</p>
+                  <div className="flex flex-wrap gap-x-5">
+                    {words.map(({ word, count, most }) => {
+                      const on = chosen.includes(word);
+                      return (
+                        <button
+                          key={word.key}
+                          type="button"
+                          aria-pressed={on}
+                          disabled={counted && !count && !on}
+                          onClick={() => toggle(word)}
+                          className="nf-word"
+                        >
+                          <b data-word={word.label}>{word.label}</b>
+                          {counted && <Count now={count} most={most} />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+
             {ceiling > floor && (
               <div>
-                <p className="text-[9.5px] tracking-nf-24 text-nf-ink/50" style={jost}>
-                  PRICE, UP TO
+                <p className={`${TITLE} flex justify-between gap-4`}>
+                  <span>Price</span>
+                  <span className="text-[13px] text-nf-ink [font-variant-numeric:tabular-nums]">
+                    {priced ? priceSaid(value.minPrice, value.maxPrice) : `Up to ${rupees(ceiling)}`}
+                  </span>
                 </p>
                 <input
                   type="range"
@@ -193,67 +322,38 @@ const JewelFilterBar = ({
                     const v = Number(e.target.value);
                     set({ minPrice: null, maxPrice: v >= ceiling ? null : v });
                   }}
-                  className="mt-3 w-full accent-[var(--nf-accent)]"
+                  className="nf-range"
+                  style={{ "--to": `${(100 * (Math.min(value.maxPrice ?? ceiling, ceiling) - floor)) / (ceiling - floor)}%` } as CSSProperties}
                   aria-label="Maximum price"
+                  aria-valuetext={priced ? priceSaid(value.minPrice, value.maxPrice) : `Up to ${rupees(ceiling)}`}
                 />
-                <p className="mt-1 text-[12px] text-nf-ink/70" style={{ ...jost, fontVariantNumeric: "tabular-nums" }}>
-                  ₹{(value.maxPrice ?? ceiling).toLocaleString("en-IN")}
-                </p>
               </div>
             )}
 
-            <div>
-              <p className="text-[9.5px] tracking-nf-24 text-nf-ink/50" style={jost}>
-                AVAILABILITY
-              </p>
-              <label className="mt-3 inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-[12px] text-nf-ink/75">
-                <input
-                  type="checkbox"
-                  checked={value.inStockOnly}
-                  onChange={(e) => set({ inStockOnly: e.target.checked })}
-                  className="h-4 w-4 accent-[var(--nf-accent)]"
-                />
-                <span style={jost}>In stock only</span>
-              </label>
+            <div className="flex flex-wrap items-center gap-x-8">
+              <Tick on={value.inStockOnly} onChange={(on) => set({ inStockOnly: on })} label="In stock only" />
+              {offered
+                .filter(({ word }) => word.group === "wear")
+                .map(({ word, count, most }) => (
+                  <Tick key={word.key} on={chosen.includes(word)} onChange={() => toggle(word)} label={word.label} count={counted ? count : undefined} most={most} />
+                ))}
             </div>
-
-            {tags.length > 0 && (
-              <div className="sm:col-span-2">
-                <p className="text-[9.5px] tracking-nf-24 text-nf-ink/50" style={jost}>
-                  STYLE &amp; OCCASION
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {tags.map(([t, n]) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => set({ tag: value.tag === t ? null : t })}
-                      aria-pressed={value.tag === t}
-                      className={`min-h-[44px] border px-3.5 text-[9.5px] tracking-nf-16 transition-colors ${
-                        value.tag === t
-                          ? "border-nf-ink bg-nf-ink text-nf-ivory"
-                          : "border-nf-ink/20 text-nf-ink/65 hover:border-nf-ink/60"
-                      }`}
-                      style={jost}
-                    >
-                      {t.toUpperCase()} <span className="opacity-50">{n}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
-          {activeCount > 0 && (
+          <div className="mt-4 flex items-center gap-6">
             <button
               type="button"
-              onClick={() => onChange({ ...emptyFilters, sort: value.sort })}
-              className="mt-5 inline-flex min-h-[44px] items-center gap-1.5 text-[10px] tracking-nf-18 text-nf-ink/55 underline underline-offset-4 hover:text-nf-ink"
-              style={jost}
+              onClick={show}
+              className="press-scale min-h-[48px] flex-1 border border-nf-ink px-6 text-[12px] tracking-nf-16 text-nf-ink transition-colors duration-200 hover:bg-nf-ink hover:text-nf-ivory sm:flex-none sm:px-10"
             >
-              <X size={12} strokeWidth={1.6} /> CLEAR FILTERS
+              {!counted ? "SHOW PIECES" : !found ? "NO PIECES MATCH" : `SHOW ${found} ${found === 1 ? "PIECE" : "PIECES"}`}
             </button>
-          )}
+            {activeCount > 0 && (
+              <button type="button" onClick={clear} className="inline-flex min-h-[44px] items-center text-[13px] text-nf-ink/70 underline underline-offset-4 hover:text-nf-ink">
+                Clear all
+              </button>
+            )}
+          </div>
         </div>
       )}
     </div>

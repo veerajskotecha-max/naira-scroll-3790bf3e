@@ -2,6 +2,7 @@ import type { JewelPiece } from "@/data/jewellery";
 import { cardCover, morePhotos } from "@/lib/cardCover";
 import { colourPhotos } from "@/lib/colourCards";
 import type { ToneKey } from "@/lib/tone";
+import { withShopperTags } from "@/lib/shopperTags";
 
 /*
   A shop page (Shop All, a category) is pre-built with the whole catalogue in
@@ -41,13 +42,14 @@ export const SAVED_SHOP_ID = "nf-shop";
 
 /**
  * A piece as its card draws it: without the words only its own page says, and
- * with only the photographs a card can show. It weighs a tenth of the piece.
+ * with only the photographs a card can show, and only the tags that are words
+ * about it (lib/shopperTags). It weighs a tenth of the piece.
  */
 export const cardPiece = (piece: JewelPiece): JewelPiece => {
   const { description: _description, stylingTip: _tip, details: _details, care: _care, galleryAlt: _alt, sizeGuide: _guide, gallery, ...rest } = piece;
   const cover = cardCover(piece);
   const shown = new Set([cover, ...colourPhotos(piece).values(), ...morePhotos(piece, cover)]);
-  return { ...rest, blurb: "", materials: "", cover, gallery: gallery?.filter((url) => shown.has(url)) };
+  return withShopperTags({ ...rest, blurb: "", materials: "", cover, gallery: gallery?.filter((url) => shown.has(url)) });
 };
 
 /** What a page writes into its saved copy (look/SavedShopData). */

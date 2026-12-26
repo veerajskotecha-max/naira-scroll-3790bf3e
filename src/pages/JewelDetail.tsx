@@ -35,6 +35,7 @@ import { useCart } from "@/contexts/CartContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { deliveryRangeFromNow } from "@/lib/serviceability";
 import { clipText, fitTitle } from "@/lib/clipText";
+import { withShopperTags } from "@/lib/shopperTags";
 import { jewellery as staticJewellery, jewelleryEnquiryUrl, preorderWhatsAppUrl, WHATSAPP_NUMBER, PREORDER_NOTE, type JewelPiece } from "@/data/jewellery";
 import { GST_LABEL } from "@/lib/gst";
 
@@ -674,7 +675,7 @@ const JewelDetail = () => {
       <script
         type="application/json"
         id="nf-piece"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify({ piece, rating }).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify({ piece: withShopperTags(piece), rating }).replace(/</g, "\\u003c") }}
       />
       <JsonLd
         data={{

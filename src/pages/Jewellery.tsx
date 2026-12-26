@@ -27,6 +27,7 @@ import { cardCover } from "@/lib/cardCover";
 import { cardKey, colourCards } from "@/lib/colourCards";
 import { returnVisibleCount } from "@/lib/listingReturn";
 import { stockedLandings } from "@/lib/jewelleryCollections";
+import { cleanTag } from "@/lib/shopFilters";
 import { isSerif, useLook } from "@/lib/look";
 import OfferKey from "@/components/look/OfferKey";
 import OfferDock from "@/components/look/OfferDock";
@@ -153,7 +154,7 @@ const Jewellery = () => {
       maxPrice: parsePriceBound(max),
       minPrice: parsePriceBound(min),
       inStockOnly: searchParams.get("stock") === "in",
-      tag: searchParams.get("tag"),
+      tag: cleanTag(searchParams.get("tag")),
     };
   }, [searchParams]);
 
@@ -201,6 +202,7 @@ const Jewellery = () => {
     else params.delete("tone");
     setSearchParams(params, { replace: true });
   };
+  const inTone = useMemo(() => (tone ? inCategory.filter((p) => toneKeys(p).includes(tone)) : inCategory), [inCategory, tone]);
   const visits = usePieceVisits();
   /* The Bestseller badge marks what sold most (data/salesRank), not what was viewed most. */
   /* Look "c": the three that sold most, so the plate marks a few
@@ -214,11 +216,10 @@ const Jewellery = () => {
   const saved = !isLive && asSaved ? readSavedShop(pathname) : null;
   const pieces = useMemo(() => {
     if (saved) return saved.cards.map((card) => card.piece);
-    const priced = applyJewelFilters(inCategory, activeFilters);
-    const filtered = tone ? priced.filter((p) => toneKeys(p).includes(tone)) : priced;
+    const filtered = applyJewelFilters(inTone, activeFilters);
     if (activeFilters.sort !== "featured") return placeSoldOut(filtered);
     return orderForShop(filtered, leadsFor(active), visits);
-  }, [saved, inCategory, activeFilters, visits, active, tone]);
+  }, [saved, inTone, activeFilters, visits, active]);
   /* Said once it is known: the whole catalogue is here, or the page was saved
      with it. Before that the page has 21 bundled pieces. */
   const count = isLive ? new Set(pieces.map((p) => p.handle)).size : saved ? saved.total : null;
@@ -426,9 +427,10 @@ const Jewellery = () => {
 
         {/* sort + filters */}
         <JewelFilterBar
-          pieces={inCategory}
+          pieces={inTone}
           value={activeFilters}
           onChange={setFilters}
+          counted={isLive}
         />
         </>
         ) : (
@@ -522,7 +524,7 @@ const Jewellery = () => {
             </div>
           </div>
 
-          <JewelFilterBar pieces={inCategory} value={activeFilters} onChange={setFilters} quiet={lookWrap} />
+          <JewelFilterBar pieces={inTone} value={activeFilters} onChange={setFilters} quiet={lookWrap} counted={isLive} />
           {look !== "c" && <OfferKey className={`${lookWrap} pb-3`} />}
         </>
         )}

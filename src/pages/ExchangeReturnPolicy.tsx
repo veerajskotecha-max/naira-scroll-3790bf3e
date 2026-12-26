@@ -9,7 +9,7 @@ const sections = [
     content: (
       <>
         <ul>
-          <li>All custom-designed pieces are made to your unique specifications and are therefore <strong>non-returnable and non-exchangeable</strong>.</li>
+          <li>All custom-designed pieces are made to your unique specifications and are therefore <strong className="font-medium text-[#1A1614]">non-returnable and non-exchangeable</strong>.</li>
           <li>Since each garment is crafted exclusively for you, we cannot accept returns, exchanges, or offer refunds on made-to-measure pieces.</li>
         </ul>
       </>
@@ -20,7 +20,7 @@ const sections = [
     title: "Standard (Ready-to-Ship) Orders",
     content: (
       <>
-        <p>If you receive a standard product with a manufacturing defect (such as damaged embroidery, incorrect stitching, fabric flaws, or staining), you may request a return <strong>within 7 days of delivery</strong>.</p>
+        <p>If you receive a standard product with a manufacturing defect (such as damaged embroidery, incorrect stitching, fabric flaws, or staining), you may request a return <strong className="font-medium text-[#1A1614]">within 7 days of delivery</strong>.</p>
         <p>To initiate a return, contact us via WhatsApp with:</p>
         <ul>
           <li>Order number</li>
@@ -92,7 +92,7 @@ const ExchangeReturnPolicy = () => {
 
       {/* Anchor navigation */}
       <nav
-        className="w-full flex justify-center gap-6 md:gap-10 py-2"
+        className="w-full flex flex-wrap justify-center gap-x-4 md:gap-x-10 py-2 px-4"
         style={{ borderBottom: "1px solid hsl(0 0% 88%)" }}
       >
         {sections.map((s) => (

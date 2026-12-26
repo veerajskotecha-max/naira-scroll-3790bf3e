@@ -168,7 +168,7 @@ const sections = [
       <>
         <p>If you have any questions regarding this Privacy Policy or your personal data, please contact us at:</p>
         <p style={{ marginTop: "12px" }}>
-          <strong>Email:</strong>{" "}
+          <strong className="font-medium text-[#1A1614]">Email:</strong>{" "}
           <a
             href="mailto:shopatnaira@gmail.com"
             className="underline underline-offset-4 transition-opacity duration-200 hover:opacity-70"

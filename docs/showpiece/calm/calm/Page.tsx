@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useBackToClose } from "@/hooks/useBackToClose";
+import { SHOP_RATING } from "@/lib/trust";
 import Bag, { type Gift } from "./Bag";
-import { fetchInTurn, linesOf, lower, Price } from "./bits";
+import { chosenOf, fetchInTurn, firstPicks, heldOf, holds, linesOf, lower, plainly, Price, ready as asIs } from "./bits";
+import Choose, { lacks, Marks, Quick, type Picks } from "./Choose";
 import { calm } from "./film";
 import Fit, { Fits, type Others } from "./Fit";
 import Head from "./Head";
@@ -9,8 +11,9 @@ import Jewel, { type JewelHandle } from "./Jewel";
 import Photos from "./Photos";
 import Slides, { type SlidesHandle } from "./Slides";
 import Stones from "./Stones";
-import { Boxed, Foot, Grid, Her, Know, Real, Said, Stays } from "./Story";
+import { Boxed, Foot, Her, Know, Real, Said, Stays } from "./Story";
 import { percent, rateAt, rupees } from "./sums";
+import { Tiles } from "./Tile";
 import { PLACES, type Asks, type Cart, type Piece, type Place, type Words } from "./types";
 import Wear, { wearable, type Look, type Pools, type Trio } from "./Wear";
 import "./calm.css";
@@ -24,7 +27,7 @@ const saving = () => (navigator as Navigator & { connection?: { saveData?: boole
   it; whether it stays as it is; what there is to look up; the box it comes in;
   what customers say; the next pieces; and who is behind the shop.
 */
-const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more, othersOf, box, children, onColour, onOpen, onMenu, onCheckout, checkoutNote }: {
+const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more, othersOf, box, children, onColour, onOpen, onMenu, onHome, onCheckout, checkoutNote }: {
   piece: Piece;
   /** The piece and its other colours. */
   family: Piece[];
@@ -47,10 +50,16 @@ const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more,
   onColour: (piece: Piece) => void;
   onOpen: (piece: Piece) => void;
   onMenu: () => void;
+  onHome: () => void;
   onCheckout?: () => void;
   checkoutNote?: ReactNode;
 }) => {
   const page = piece.family ?? piece.handle;
+  /* The stones that turn under a thumb are cut out alike; the other colours change as a whole. */
+  const turns = family.length > 1 && family.every((p) => p.jewel?.gaps);
+  const [picks, setPicks] = useState<Picks>(() => firstPicks(piece));
+  const [asked, setAsked] = useState(false);
+  const [how, setHow] = useState(false);
   const [look, setLook] = useState<Look>(bare);
   const [bag, setBag] = useState(false);
   const [fit, setFit] = useState<Piece | null>(null);
@@ -62,16 +71,20 @@ const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more,
   const addAll = useRef<HTMLButtonElement>(null);
   const wear = useRef<HTMLDivElement>(null);
   const real = useRef<HTMLDivElement>(null);
+  const alike = useRef<HTMLElement>(null);
   /* What she tried on belongs to the page it was on. */
   useLayoutEffect(() => {
     setLook(bare());
     setReady(false);
-  }, [page]);
+    setPicks(firstPicks(piece));
+    setAsked(false);
+    setHow(false);
+  }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
   /* Once the first photo is there the next ones come, one after the other, so a tap finds them ready. */
   useEffect(() => {
     if (!ready || saving()) return;
     let on = true;
-    const t = window.setTimeout(() => void fetchInTurn([family.length > 1 ? undefined : piece.whole.src, piece.her.near, ...family.flatMap((p) => [p.jewel?.src]), ...family.map((p) => p.her.near)], () => on), 400);
+    const t = window.setTimeout(() => void fetchInTurn([turns ? undefined : piece.whole.src, piece.her.near, ...family.flatMap((p) => [p.jewel?.src]), ...family.map((p) => p.her.near)], () => on), 400);
     return () => {
       on = false;
       clearTimeout(t);
@@ -91,13 +104,30 @@ const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more,
     return () => io.disconnect();
   }, [page]);
 
-  const held = useMemo(() => new Set(cart.lines.map((l) => l.piece.handle)), [cart.lines]);
-  const pools = useMemo<Pools>(() => Object.fromEntries(PLACES.filter((p) => p !== piece.place).map((p) => [p, (all[p] ?? []).filter(wearable)])), [all, piece.place]);
+  /* While the stones turn, the first screen speaks of the colour that most of them have. */
+  const [most, setMost] = useState(piece);
+  const own = turns && family.includes(most) ? most : piece;
+  const now = useMemo(() => chosenOf(own, picks), [own, picks]);
+  /* In the colour or metal she has chosen, where there is a photograph of it. */
+  const inIt = useMemo<Piece>(() => {
+    const seen = piece.choice?.map((c, i) => c.of.find((o) => o.say === picks[i])).find((o) => o?.whole);
+    /* Photographed only from the front, where all one sees is a bar of stones: then one of its other colours shows its shape. */
+    const also = seen && seen.whole!.ar > 2.6 ? piece.choice!.flatMap((c) => c.of).find((o) => o.whole && o.whole.ar < 2) : undefined;
+    /* With its sizes under it there is less room, so it may be smaller. */
+    const sizes = piece.choice?.some((c) => c.name === "Size");
+    const own = also ? { ...piece, turned: { whole: also.whole!, say: also.say }, jewel: { ...piece.jewel!, stand: { ...piece.jewel!.stand!, w: [0.1, piece.jewel!.stand!.w[1]] as [number, number], k: piece.jewel!.stand!.k * 0.88 } } } : piece;
+    return !seen || seen.whole!.src === piece.whole.src ? own : { ...own, whole: seen.whole!, real: undefined, jewel: { ...piece.jewel!, src: seen.whole!.src, ar: 1.25, whole: true, stand: { w: [also ? 0.4 : sizes ? 0.55 : 0.78, 1.04], k: also ? 1.04 : sizes ? 1 : 0.9, ax: 0.5, x: 0.5, mid: sizes && !also ? 0.56 : 0.625 } } };
+  }, [piece, picks]);
+  const [told, setTold] = useState(false);
+  const [quick, setQuick] = useState<Piece | null>(null);
+  const askQuick = useCallback((on: boolean) => !on && setQuick(null), []);
+  const { requestClose: closeQuick, closeThen: leaveQuick } = useBackToClose("caQuick", !!quick, askQuick);
+  const held = useMemo(() => heldOf(cart.lines), [cart.lines]);
+  const pools = useMemo<Pools>(() => Object.fromEntries(PLACES.filter((p) => p !== piece.place).map((p) => [p, (all[p] ?? []).filter((q) => (!wearable(piece) || wearable(q)) && !q.out && !q.pre && !q.choice).slice(0, 8)])), [all, piece]);
   const trio = useMemo(() => {
-    if (!wearable(piece)) return null;
-    const t = Object.fromEntries(PLACES.map((p) => [p, p === piece.place ? piece : pools[p]?.find((q) => q.handle === look[p].handle) ?? pools[p]?.[0]])) as Trio;
+    const t = Object.fromEntries(PLACES.map((p) => [p, p === piece.place ? now : pools[p]?.find((q) => q.handle === look[p].handle) ?? pools[p]?.[0]])) as Trio;
     return PLACES.every((p) => t[p]) ? t : null;
-  }, [piece, pools, look]);
+  }, [piece, now, pools, look]);
   const onLook = useCallback((place: Place, to: Look[Place]) => setLook((was) => ({ ...was, [place]: to })), []);
 
   /* The phone's own Back closes what lies over the page, not the page. */
@@ -113,65 +143,108 @@ const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more,
     cart.add(pieces);
     setBag(true);
   };
-  /* While the stones turn, the first screen speaks of the colour that most of them have. */
-  const [most, setMost] = useState(piece);
-  const now = family.includes(most) ? most : piece;
   const mine = held.has(now.handle);
-  const buyIt = () => (mine ? setBag(true) : add([now]));
+  const not = lacks(piece, picks);
+  const buyIt = () => {
+    if (mine) return setBag(true);
+    if (!not) return add([now]);
+    setAsked(true);
+    buy.current?.scrollIntoView({ block: "center", behavior: calm() ? ("instant" as ScrollBehavior) : "smooth" });
+  };
+  const gone = piece.out ? "Ask for it on WhatsApp" : null;
+  const buying = piece.pre ? "Pre-order" : mine ? "View your bag" : not ?? "Add to bag";
+  /* The photograph shows another one than was chosen. */
+  const unseen = piece.choice?.flatMap((c, i) => c.of.filter((o) => c.name !== "Size" && o.say === picks[i] && !o.whole && c.of.some((x) => x.whole)))[0];
+  /* A ring whose size is to be chosen says that where the sizes stand. */
+  const ring = piece.choice?.findIndex((c) => c.name === "Size") ?? -1;
+  const tone = piece.choice?.flatMap((c, i) => c.of.filter((o) => o.say === picks[i])).find((o) => o.tone)?.tone;
+  /* It comes in gold or in silver: then it is coated with one of them. */
+  const coat = now.metal?.replace(/((?:18K )?gold) or rhodium/i, (_, gold) => (/^Silver/.test(now.chosen ?? picks[0] ?? "") ? "rhodium" : gold)).replace(/^r/, "R");
   const { name, metal } = linesOf(now);
   /* The review she has just read a sentence of, beside the metal, comes last down here. */
-  const heard = useMemo(() => [...said].sort((a, b) => Number(!!piece.quote && a.text.includes(piece.quote.text)) - Number(!!piece.quote && b.text.includes(piece.quote.text))), [said, piece.quote]);
+  /* What was written about the same kind of piece comes first. */
+  const heard = useMemo(() => {
+    const kind = { ear: /earring|hoops|studs/i, neck: /pendant|necklace|chain/i, hand: /ring$|bracelet/i }[piece.place];
+    const near = piece.place === "hand" ? (piece.check || /bracelet|bangle|cuff/i.test(piece.name) ? /bracelet/i : /\bring\b/i) : kind;
+    const last = (r: Words) => !!piece.quote && r.text.includes(piece.quote.text);
+    return [...said].sort((a, b) => Number(last(a)) - Number(last(b)) || Number(near.test(b.on)) - Number(near.test(a.on)));
+  }, [said, piece]);
   const count = cart.lines.reduce((n, l) => n + l.quantity, 0);
   const goTo = (el: HTMLElement | null) => el?.firstElementChild?.scrollIntoView({ behavior: calm() ? ("instant" as ScrollBehavior) : "smooth" });
 
   return (
     <div className="ca">
-      <Head count={count} onBag={() => setBag(true)} onMenu={onMenu} onHome={() => window.scrollTo({ top: 0, behavior: calm() ? ("instant" as ScrollBehavior) : "smooth" })} />
+      <Head count={count} stay={count > 0} onBag={() => setBag(true)} onMenu={onMenu} onHome={onHome} />
       <main>
         <section className="ca-first" aria-label={piece.name}>
-          {family.length > 1 ? (
+          {turns ? (
             <Jewel key={page} ref={jewel} piece={piece} family={family} onColour={onColour} onLean={setMost} onTap={() => photo("close")} onReal={() => goTo(real.current)} onIn={() => setReady(true)} />
           ) : (
-            <Slides key={page} ref={slides} piece={piece} onTap={photo} onIn={() => setReady(true)} />
+            <Slides key={page} ref={slides} piece={inIt} onTap={photo} onIn={() => setReady(true)} />
           )}
           <div className="ca-first__foot">
-            {family.length > 1 && <Stones family={family} piece={now} onShow={(p) => jewel.current?.show(p)} onColour={onColour} />}
+            {turns && <Stones family={family} piece={own} onShow={(p) => jewel.current?.show(p)} onColour={onColour} />}
             <h1 className="ca-h">
               {name}
               {metal && <span className="ca-sr">, {metal}</span>}
             </h1>
             <p className="ca-price">
               <Price piece={now} />
-              {(now.pair || now.tone) && <small>{now.pair ? "the pair" : lower(now.tone)}</small>}
+              {(now.chosen || now.pair || now.tone || (!turns && now.colour)) && <small>{now.chosen ? plainly(piece, now.chosen, tone) : (now.pair ? "the pair" : now.tone ? lower(now.tone) : now.colour)}</small>}
             </p>
+            {!turns && family.length > 1 && <Marks label="Colour" of={family.map((p) => ({ say: p.colour ?? p.name, mark: p.mark, out: p.out, p }))} now={piece.colour} onPick={({ p }) => onColour(p)} />}
+            {piece.choice && <Choose piece={piece} picks={picks} missing={asked} how={how} onHow={() => setHow(true)} onPick={(p) => (setPicks(p), setAsked(false))} />}
             <p className="ca-small">
-              {now.metal},{" "}
-              {now.check ? (
+              {piece.out ? "Sold out for now" : piece.pre ? "Ships within 2 weeks" : unseen ? `The photograph shows it in another colour than ${unseen.say.toLowerCase()}` : coat}
+              {!unseen && ring < 0 && (now.check || now.measure || now.fits) && ", "}
+              {unseen || ring >= 0 ? null : now.check ? (
                 <Fits piece={now} small onFit={() => setFit(now)} />
-              ) : (
-                <button type="button" className="ca-link" onClick={() => slides.current?.real()}>
+              ) : !(now.measure ?? now.fits) ? null : (
+                <button type="button" className="ca-link" onClick={() => (piece.real?.cm ? slides.current?.real() : goTo(real.current))}>
                   {lower(now.measure ?? now.fits)}
                 </button>
               )}
             </p>
-            <button ref={buy} type="button" className="ca-buy" onClick={buyIt}>
-              {mine ? "View your bag" : "Add to bag"}
-            </button>
-            <button type="button" className="ca-first__more" onClick={() => goTo(wear.current)}>
-              Free delivery · Cash on delivery · Extra {percent(rateAt(3))} off any 3
-            </button>
+            {gone ? (
+              <a ref={buy as unknown as React.Ref<HTMLAnchorElement>} className="ca-buy ca-buy--ask" href={asks.href} target="_blank" rel="noopener noreferrer">
+                {gone}
+              </a>
+            ) : (
+              <button ref={buy} type="button" className="ca-buy" data-gone={(!mine && not?.endsWith("sold out")) || undefined} onClick={piece.pre ? () => setTold(true) : buyIt}>
+                {buying}
+              </button>
+            )}
+            {told && (
+              <p className="ca-small" role="status">
+                {checkoutNote}
+              </p>
+            )}
+            {piece.pre ? (
+              <p className="ca-first__more">Free delivery · Finished by hand for you</p>
+            ) : (
+              <button type="button" className="ca-first__more" onClick={() => goTo(piece.out ? alike.current : wear.current)}>
+                {piece.out ? "See pieces like it" : (
+                  <>
+                    <span>★ {SHOP_RATING}/5 shop rating · Free delivery · Cash on delivery</span>
+                    <span>
+                      Extra {percent(rateAt(2))} off any 2, {percent(rateAt(3))} off any 3
+                    </span>
+                  </>
+                )}
+              </button>
+            )}
           </div>
         </section>
-        <Her piece={piece} onPhoto={() => photo("worn")} />
+        <Her piece={piece} chosen={now.chosen} onPhoto={() => photo("worn")} />
         <div ref={real}>{piece.real && <Real piece={piece} asks={asks} onFit={piece.check && (() => setFit(piece))} />}</div>
-        <div ref={wear}>{trio && <Wear ref={addAll} piece={piece} trio={trio} pools={pools} look={look} bag={cart.lines} onLook={onLook} onAdd={add} onBag={() => setBag(true)} />}</div>
+        <div ref={wear}>{trio && !piece.out && !piece.pre && <Wear ref={addAll} piece={own} trio={trio} pools={pools} look={look} bag={cart.lines} lack={not} onLook={onLook} onAdd={(ps) => (not && ps.includes(now) ? buyIt() : add(ps))} onBag={() => setBag(true)} />}</div>
         {piece.stays && <Stays stays={piece.stays} quote={piece.quote} asks={asks} />}
         <Know key={page} piece={piece} asks={asks} />
         {box && <Boxed src={box} />}
         <Said key={`said-${page}`} said={heard} />
-        <section className="ca-more" aria-label="More pieces">
+        <section ref={alike} className="ca-more" aria-label="More pieces">
           <h2 className="ca-h">More pieces</h2>
-          <Grid pieces={more} onOpen={onOpen} />
+          <Tiles pieces={more} held={held} onOpen={onOpen} onAdd={(p) => { const one = asIs(p); if (holds(held, p)) setBag(true); else if (one) add([one]); else setQuick(p); }} />
         </section>
         <Foot asks={asks} />
         {children}
@@ -181,13 +254,20 @@ const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more,
           <b>{name}</b>
           <span className="ca-price">
             {rupees(now.price)}
-            {now.tone && <small>{lower(now.tone)}</small>}
+            {(now.chosen || now.tone) && <small>{now.chosen ?? lower(now.tone)}</small>}
           </span>
         </p>
-        <button type="button" className="ca-buy" onClick={buyIt}>
-          {mine ? "View bag" : "Add to bag"}
-        </button>
+        {gone ? (
+          <a className="ca-buy ca-buy--ask" href={asks.href} target="_blank" rel="noopener noreferrer">
+            WhatsApp us
+          </a>
+        ) : (
+          <button type="button" className="ca-buy" onClick={piece.pre ? () => (setTold(true), buy.current?.scrollIntoView({ block: "center" })) : buyIt}>
+            {piece.pre ? "Pre-order" : mine ? "View bag" : not === "Choose your size" ? "Choose size" : not ?? "Add to bag"}
+          </button>
+        )}
       </div>
+      <Quick open={quick} onClose={closeQuick} onAdd={(p) => leaveQuick(() => add([p]))} />
       <Photos shown={shown} piece={piece} onClose={closePhotos} />
       <Bag open={bag} onClose={closeBag} cart={cart} ideas={ideas} first={more} chain={chain} onFit={setFit} onOpen={(p) => closeThen(() => onOpen(p))} onCheckout={onCheckout && (() => void releaseEntry().then(onCheckout))} note={checkoutNote} />
       <Fit open={fit} asks={asks} othersOf={othersOf} onClose={closeFit} onOpen={(p) => leaveFit(() => (bag ? closeThen(() => onOpen(p)) : onOpen(p)))} />

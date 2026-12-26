@@ -59,7 +59,9 @@ const topAt = (line: Hand["line"], x: number) => {
 type Best = { s: number; x0: number; jx: number; jy: number; turn: number; worth: number };
 
 /** Where the three stand in a box of W by H. Nothing when they do not go together there. `eye`: the camera stays where it is, so that only the piece that is changed moves. */
-export const dress = (bust: Bust, ar: number, lobe: Lobe, arm: Hand, W: number, H: number, eye?: Eye): Sitting | null => {
+export const dress = (bust: Bust, ar: number, drop: Lobe, arm: Hand, W: number, H: number, eye?: Eye): Sitting | null => {
+  const { face = 1 } = bust;
+  const lobe = { ...drop, w: drop.w * face, low: drop.low * face, high: drop.high * face };
   const tall = bust.w * ar;
   const side = bust.side;
   /* One of her hands is in the photo: then the arm is the other one. */

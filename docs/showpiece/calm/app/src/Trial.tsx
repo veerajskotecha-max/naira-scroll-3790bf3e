@@ -1,26 +1,47 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Cross } from "@/components/calm/bits";
+import { KINDS, plain, type Card, type Kind, type View } from "@/components/calm/All";
+import Menu from "@/components/calm/Menu";
 import Page from "@/components/calm/Page";
-import { Grid } from "@/components/calm/Story";
+import Shop from "@/components/calm/Shop";
+import { entryOf } from "@/components/calm/find";
 import { evenWas } from "@/components/calm/sums";
 import { PLACES, type Cart, type Line, type Piece } from "@/components/calm/types";
-import { useOver } from "@/components/calm/useOver";
 import type { Pools } from "@/components/calm/Wear";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import data from "./calm.json";
+import rest from "./more.json";
 import wrote from "./reviews.json";
+import shop from "./shop.json";
 
 /*
   The trial: the real components on a made-up bag. Nothing here talks to the
   shop; the bag is forgotten when the page is closed.
 */
-const all = evenWas(data as unknown as Piece[]);
+const first = new Map((data as unknown as Piece[]).map((p) => [p.handle, p]));
+/* What a piece with a page of its own from before does not have yet (its place in the shop, what there is to choose) is added to it; one that was only worn with others keeps its cut-out on her. */
+const all = evenWas(
+  (rest as unknown as Piece[]).map((p) => {
+    const was = first.get(p.handle);
+    if (!was) return p;
+    return was.jewel ? { ...was, ...p, her: { ...was.her, ...p.her } } : { ...p, whole: was.whole, her: { ...was.her, near: p.her.near, tall: p.her.tall, in: p.her.in }, with: p.with ?? was.with };
+  }),
+);
 const by = new Map(all.map((p) => [p.handle, p]));
 const pick = (handles: string[] = []) => handles.map((h) => by.get(h)).filter((p): p is Piece => !!p);
 const chain = { name: "Toggle Link Chain", photo: "p/chain-thumb.webp" };
-const FIRST = "navy-baguette-bracelet";
+const cards: Card[] = shop.cards.map((c) => ({ ...c, of: c.of.map((h) => by.get(h)!) }));
+/* Best sellers first, for a bag that has nothing in it to go by. */
+const best = cards.map((c) => c.of[0]).filter((p) => !p.out && !p.pre && !p.choice);
+/* Every piece with the words it can be found by: its kind, its colours, what a shopper calls it. */
+const label = new Map([...shop.words.map((w) => [w.key, w.label]), ...shop.marks.map((m) => [m.key, m.say])] as [string, string][]);
+const list = cards.flatMap((c) => c.of.map((p, i) => entryOf(p, [c.kind, p.colour ?? "", p.made ?? "", ...c.each[i].map((t) => label.get(t) ?? ""), ...c.words.filter((w) => !/^p\d/.test(w)).map((w) => label.get(w) ?? ""), ...(p.choice ?? []).flatMap((x) => (x.name === "Size" ? [] : x.of.map((o) => o.say)))])));
+/* One piece for each kind in the menu. */
+const faces = pick(["cushion-halo-ring", "woven-gold-hoops", "bold-nocturne-chain", "prism-riviere-bracelet", "baguette-eternity-band"]).map((p) => p.tile?.piece);
+const wide = pick(["clover-garland-necklace", "emerald-carre-bracelet", "pearl-legacy-necklace", "prism-riviere-bracelet", "baguette-tennis-necklace", "baguette-eternity-band", "kiss-knot-bangle", "emerald-halo-c-hoops", "duo-link-necklace", "cushion-halo-ring", "rouge-riviere-bracelet", "pear-fringe-wave-necklace"]);
 /* The shop's own number and first line, as in its bag. */
 const asksOf = (p: Piece) => ({ href: `https://wa.me/919561557935?text=${encodeURIComponent(`Hello Naira Flore, I have a question about the ${p.name}.`)}`, number: "+91 95615 57935" });
+
+const ASKS = { href: `https://wa.me/919561557935?text=${encodeURIComponent("Hello Naira Flore, I have a question.")}`, number: "+91 95615 57935" };
 
 /* What was written about the same kind of piece comes first. */
 const kind: Record<string, (p: Piece) => boolean> = {
@@ -43,71 +64,41 @@ const useTrialCart = (): Cart => {
       }),
     [],
   );
+  const set = useCallback((handle: string, quantity: number) => setLines((was) => was.map((l) => (l.piece.handle === handle ? { ...l, quantity } : l))), []);
   const remove = useCallback((handle: string) => setLines((was) => was.filter((l) => l.piece.handle !== handle)), []);
-  return useMemo(() => ({ lines, add, remove }), [lines, add, remove]);
+  return useMemo(() => ({ lines, add, set, remove }), [lines, add, set, remove]);
 };
 
-/* A real address for every piece, so the phone's back button works in the trial too. */
-const here = () => {
-  const h = location.hash.replace(/^#/, "");
-  return by.get(h)?.jewel ? h : FIRST;
-};
-
-/* The pieces that can be opened, in place of the shop's menu. */
-const pages = all.filter((p) => p.jewel && (!p.family || p.handle === FIRST));
-const List = ({ open, now, onPick, onClose }: { open: boolean; now: string; onPick: (p: Piece) => void; onClose: () => void }) => {
-  const box = useRef<HTMLDivElement>(null);
-  const [there, setThere] = useState(false);
-  useEffect(() => {
-    if (open) return setThere(true);
-    const t = window.setTimeout(() => setThere(false), 260);
-    return () => clearTimeout(t);
-  }, [open]);
-  useOver(there && open, box, onClose);
-  if (!there) return null;
-  return (
-    <div className="ca">
-      <div ref={box} tabIndex={-1} className="ca-over" data-going={!open || undefined} role="dialog" aria-modal="true" aria-label="Pieces in this trial" onClick={(e) => e.target === e.currentTarget && onClose()}>
-        <div className="ca-sheet ca-bag">
-          <header>
-            <h2 className="ca-h">In this trial</h2>
-            <button type="button" className="ca-x" onClick={onClose} aria-label="Close">
-              <Cross />
-            </button>
-          </header>
-          <div className="ca-bag__scroll">
-            <Grid pieces={pages} now={now} onOpen={onPick} />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+/* A real address for every piece and every kind, so the phone's back button works in the trial too. */
+type Spot = { handle?: string; kind: Kind };
+const here = (): Spot => {
+  const h = decodeURIComponent(location.hash.replace(/^#/, ""));
+  return by.has(h) ? { handle: h, kind: "All" } : { kind: KINDS.find((k) => k.toLowerCase() === h) ?? "All" };
 };
 
 const Trial = () => {
   const cart = useTrialCart();
-  const [handle, setHandle] = useState(here);
-  const [list, setList] = useState(false);
-  const { requestClose: shutList, closeThen } = useBackToClose("caList", list, setList);
-  const piece = by.get(handle)!;
-  const page = piece.family ?? piece.handle;
-  const family = useMemo(() => (piece.family ? all.filter((p) => p.family === piece.family) : [piece]), [page]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pools = useMemo<Pools>(() => Object.fromEntries(PLACES.filter((p) => p !== piece.place).map((p) => [p, pick(piece.with?.[p])])), [piece]);
+  const [at, setAt] = useState(here);
+  const [menu, setMenu] = useState(false);
+  const [view, setView] = useState<View>(plain);
+  const { requestClose: shutMenu, closeThen } = useBackToClose("caList", menu, setMenu);
+  const piece = at.handle ? by.get(at.handle)! : null;
+  const page = piece ? piece.family ?? piece.handle : at.kind;
+  const family = useMemo(() => (piece?.family ? all.filter((p) => p.family === piece.family) : piece ? [piece] : []), [page]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pools = useMemo<Pools>(() => Object.fromEntries(PLACES.filter((p) => p !== piece?.place).map((p) => [p, pick(piece?.with?.[p])])), [piece]);
   /* For the bag: what goes with this piece, or else with the last one put in; places she has nothing for yet first. */
   const ideas = useMemo(() => {
-    const last = cart.lines.some((l) => l.piece === piece) ? piece : [...cart.lines].reverse().find((l) => l.piece.with)?.piece ?? piece;
+    const last = (piece && cart.lines.some((l) => (l.piece.of ?? l.piece.handle) === piece.handle) ? piece : [...cart.lines].reverse().find((l) => l.piece.with)?.piece) ?? piece;
     const full = new Set(cart.lines.map((l) => l.piece.place));
-    const of = PLACES.map((p) => pick(last.with?.[p]));
+    const of = PLACES.map((p) => pick(last?.with?.[p]));
     const mixed = Array.from({ length: 8 }, (_, i) => of.map((l) => l[i])).flat().filter(Boolean);
-    return [...new Set([...mixed.filter((p) => !full.has(p.place)), ...mixed, ...all.filter((p) => p.jewel)])];
+    return [...new Set([...mixed.filter((p) => !full.has(p.place)), ...mixed, ...best])].filter((p) => !p.out && !p.pre && !p.choice);
   }, [cart.lines, piece]);
   const more = useMemo(() => {
-    /* One for each place in turn, those she has nothing for on this page first. */
-    const others = pages.filter((p) => (p.family ?? p.handle) !== page);
-    const turns = [...PLACES.filter((p) => p !== piece.place), piece.place].map((at) => others.filter((p) => p.place === at));
-    return Array.from({ length: 5 }, (_, i) => turns.map((l) => l[i])).flat().filter(Boolean).slice(0, 6);
+    const like = pick(piece?.like).filter((p) => (p.family ?? p.handle) !== page && !p.out);
+    return [...new Set([...like, ...best.filter((p) => p.place === piece?.place && (p.family ?? p.handle) !== page)])].slice(0, 6);
   }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
-  const said = useMemo(() => saidOf(piece), [page]); // eslint-disable-line react-hooks/exhaustive-deps
+  const said = useMemo(() => (piece ? saidOf(piece) : []), [page]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Back returns to the very spot she left. */
   const spot = useRef(0);
@@ -116,7 +107,7 @@ const Trial = () => {
     history.scrollRestoration = "manual";
     const on = (e: PopStateEvent) => {
       spot.current = (e.state as { y?: number } | null)?.y ?? 0;
-      setHandle(here());
+      setAt(here());
     };
     addEventListener("popstate", on);
     return () => removeEventListener("popstate", on);
@@ -127,53 +118,68 @@ const Trial = () => {
     window.scrollTo(0, spot.current);
     spot.current = 0;
   }, [page]);
+  const nowAt = useRef(at);
+  nowAt.current = at;
+  const go = useCallback((to: string) => {
+    history.replaceState({ ...(history.state ?? {}), y: window.scrollY }, "");
+    history.pushState(null, "", `#${to}`);
+    spot.current = 0;
+    setAt(here());
+  }, []);
   const colour = useCallback((p: Piece) => {
     history.replaceState(history.state, "", `#${p.handle}`);
-    setHandle(p.handle);
+    setAt(here());
   }, []);
-  const nowAt = useRef(piece);
-  nowAt.current = piece;
   const open = useCallback(
     (p: Piece) => {
-      if (!p.jewel) return;
-      const at = nowAt.current;
+      const to = by.get(p.of ?? p.handle)!;
       closeThen(() => {
         /* It is the page she is on, or another colour of it: then it only goes to its top. */
-        if ((p.family ?? p.handle) === (at.family ?? at.handle)) {
-          if (p !== at) colour(p);
+        const was = nowAt.current.handle ? by.get(nowAt.current.handle)! : null;
+        if (was && (to.family ?? to.handle) === (was.family ?? was.handle)) {
+          if (to !== was) colour(to);
           return window.scrollTo(0, 0);
         }
-        history.replaceState({ ...(history.state ?? {}), y: window.scrollY }, "");
-        history.pushState(null, "", `#${p.handle}`);
-        spot.current = 0;
-        setHandle(p.handle);
+        go(to.handle);
       });
     },
-    [closeThen, colour],
+    [closeThen, colour, go],
   );
+  const kind = useCallback(
+    (k: Kind) => {
+      const was = nowAt.current;
+      if (!was.handle && was.kind === k) return window.scrollTo(0, 0);
+      setView((v) => ({ ...plain, on: v.on, sort: v.sort, stock: v.stock }));
+      if (was.handle) return go(k.toLowerCase());
+      /* Back leads from every kind to the whole shop, and not through all the kinds she has looked at. */
+      const from = (history.state as { all?: boolean } | null)?.all;
+      if (was.kind === "All") {
+        history.replaceState({ ...(history.state ?? {}), y: window.scrollY }, "");
+        history.pushState({ all: true }, "", `#${k.toLowerCase()}`);
+      } else if (k === "All" && from) return history.back();
+      else history.replaceState({ all: from }, "", `#${k.toLowerCase()}`);
+      spot.current = 0;
+      setAt(here());
+    },
+    [go],
+  );
+  const note = "This is a trial, so nothing is ordered. In the shop, the payment page opens here.";
+  const foot = <p className="ca-small trial-note">A trial. Nothing here is live and nothing can be ordered.</p>;
 
   return (
     <>
-      <Page
-        piece={piece}
-        family={family}
-        pools={pools}
-        ideas={ideas}
-        chain={chain}
-        cart={cart}
-        asks={asksOf(piece)}
-        said={said}
-        more={more}
-        othersOf={othersOf}
-        box="p/gift-box.webp"
-        onColour={colour}
-        onOpen={open}
-        onMenu={() => setList(true)}
-        checkoutNote="This is a trial, so nothing is ordered. In the shop, the payment page opens here."
-      >
-        <p className="ca-small trial-note">A private trial. Nothing here is live and nothing can be ordered.</p>
-      </Page>
-      <List open={list} now={page} onClose={shutList} onPick={open} />
+      {piece ? (
+        <Page key={page} piece={piece} family={family} pools={pools} ideas={ideas} chain={chain} cart={cart} asks={asksOf(piece)} said={said} more={more} othersOf={othersOf} box="p/gift-box.webp" onColour={colour} onOpen={open} onMenu={() => setMenu(true)} onHome={() => kind("All")} checkoutNote={note}>
+          {foot}
+        </Page>
+      ) : (
+        <Shop cards={cards} words={shop.words} marks={shop.marks} wide={wide} kind={at.kind} view={view} cart={cart} ideas={ideas} chain={chain} asks={ASKS} othersOf={othersOf} onKind={kind} onView={setView} onOpen={open} onMenu={() => setMenu(true)} checkoutNote={note}>
+          {foot}
+        </Shop>
+      )}
+      <div className="ca">
+        <Menu open={menu} of={KINDS} faces={faces} list={list} onOpen={open} now={piece ? undefined : at.kind} asks={piece ? asksOf(piece) : ASKS} onClose={shutMenu} onPick={(k) => closeThen(() => kind(k as Kind))} />
+      </div>
     </>
   );
 };

@@ -20,7 +20,9 @@ export const useOver = (here: boolean, box: RefObject<HTMLElement>, onClose: () 
     const el = box.current;
     if (!here || !el) return;
     const back = document.activeElement as HTMLElement | null;
-    const others = [...(el.parentElement?.children ?? [])].filter((c) => c !== el && !c.hasAttribute("inert"));
+    const others: Element[] = [];
+    for (let at: Element = el; at.parentElement && at !== document.body; at = at.parentElement)
+      others.push(...[...at.parentElement.children].filter((c) => c !== at && !c.hasAttribute("inert") && !/^(SCRIPT|STYLE)$/.test(c.tagName)));
     others.forEach((c) => c.setAttribute("inert", ""));
     const root = document.documentElement;
     const was = root.style.overflow;

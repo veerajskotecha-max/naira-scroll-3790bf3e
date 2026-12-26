@@ -2,18 +2,22 @@ import { useId, useRef, useState, type ReactNode } from "react";
 import { PREPAID_RATE } from "@/lib/prepaid";
 import { formatDeliveryDate } from "@/lib/serviceability";
 import { clientsLabel, SHOP_RATING } from "@/lib/trust";
-import { Arrow, Cut, linesOf, Pic, Ruler, Sign, Stars, unparted } from "./bits";
+import { Arrow, Pic, Ruler, Sign, Stars, unparted } from "./bits";
 import { calm } from "./film";
 import Pin, { dayFor, usePin } from "./Pin";
-import { percent, rupees } from "./sums";
+import { percent } from "./sums";
 import type { Asks, Piece, Words } from "./types";
 
 /** She wears it: the photograph from close by, as wide as the page. A tap opens the whole of it. */
-export const Her = ({ piece, onPhoto }: { piece: Piece; onPhoto: () => void }) => (
+/** She wears it. If it is another colour than was chosen, that is said. */
+export const Her = ({ piece, chosen, onPhoto }: { piece: Piece; chosen?: string; onPhoto: () => void }) => (
   <section className="ca-her" aria-label="She wears it">
-    <button type="button" onClick={onPhoto} aria-label={`${piece.name}, worn. Open the photographs`}>
-      <Pic key={piece.her.near} src={piece.her.near} style={{ aspectRatio: `1 / ${piece.her.tall}` }} />
-    </button>
+    {piece.her.near && (
+      <button type="button" onClick={onPhoto} aria-label={`${piece.name}, worn. Open the photographs`}>
+        <Pic key={piece.her.near} src={piece.her.near} style={{ aspectRatio: `1 / ${piece.her.tall}` }} />
+      </button>
+    )}
+    {piece.her.in && chosen && !chosen.split(", ").some((c) => piece.her.in!.split(" and ").includes(c)) && <p className="ca-her__in">She wears it in {piece.her.in.toLowerCase()}</p>}
     <p className="ca-mid">{piece.blurb}</p>
     {piece.tip && <p className="ca-more-of-it">{piece.tip}</p>}
   </section>
@@ -30,12 +34,36 @@ const Each = ({ say }: { say: string[] }) => (
   </>
 );
 
+const LONG = [35, 40, 45, 50, 55];
+/** How long a necklace is, on a line of its own; as far as its extender goes the line is thin. */
+const Lengths = ({ long: [cm, more] }: { long: [number, number] }) => {
+  const [from, to] = [Math.min(33, cm - 3), Math.max(57, cm + more + 3)];
+  const at = (n: number) => `${((n - from) / (to - from)) * 100}%`;
+  return (
+    <div className="ca-long" aria-hidden="true">
+      <i style={{ left: at(cm), width: more ? `${(more / (to - from)) * 100}%` : 0 }} />
+      <b style={{ left: at(cm) }}>{cm} cm</b>
+      <ol>
+        {LONG.filter((n) => n > from && n < to).map((n) => (
+          <li key={n} style={{ left: at(n) }}>
+            {n}
+          </li>
+        ))}
+      </ol>
+      <p>
+        <span style={{ left: at(40) }}>round the throat</span>
+        <span style={{ left: at(50) }}>below the collarbone</span>
+      </p>
+    </div>
+  );
+};
+
 /** The piece on a ruler, with what there is to know about its parts, and its size in words. */
 export const Real = ({ piece, asks, onFit }: { piece: Piece; asks: Asks; onFit?: () => void }) => (
   <section className="ca-real" aria-label="Its real size">
-    <h2 className="ca-h">In its real size</h2>
-    <p className="ca-small">Close to life size on most phones</p>
-    <Ruler piece={piece} pins />
+    <h2 className="ca-h">{piece.real!.cm ? "In its real size" : piece.long ? "How long it is" : "Its size"}</h2>
+    {!!piece.real!.cm && <p className="ca-small">Close to life size on most phones</p>}
+    {piece.real!.cm ? <Ruler piece={piece} pins /> : piece.long && <Lengths long={piece.long} />}
     <p className="ca-mid">
       <Each say={piece.real!.say} />
     </p>
@@ -47,7 +75,7 @@ export const Real = ({ piece, asks, onFit }: { piece: Piece; asks: Asks; onFit?:
         : a wrong size cannot be exchanged
       </p>
     )}
-    {piece.sized && <p className="ca-small">Lay a ring that fits you on a ruler and compare: a wrong size cannot be exchanged</p>}
+    {(piece.sized || piece.choice?.some((c) => c.name === "Size")) && <p className="ca-small">Lay a ring that fits you on a ruler and compare: a wrong size cannot be exchanged</p>}
     {piece.also && (
       <p className="ca-small">
         {piece.also}{" "}
@@ -61,9 +89,9 @@ export const Real = ({ piece, asks, onFit }: { piece: Piece; asks: Asks; onFit?:
 
 /** What everybody asks about coated metal, answered in the open, under the metal itself; and what a customer says of it after wearing it. */
 export const Stays = ({ stays: { ask, photo, say, more }, quote, asks }: { stays: NonNullable<Piece["stays"]>; quote?: Piece["quote"]; asks: Asks }) => (
-  <section className="ca-stays" aria-label={ask}>
+  <section className="ca-stays" data-plain={!photo || undefined} aria-label={ask}>
     <h2 className="ca-h">{ask}</h2>
-    <Pic key={photo} src={photo} loading="lazy" />
+    {photo && <Pic key={photo} src={photo} loading="lazy" />}
     <p className="ca-mid">
       <Each say={say} />
     </p>
@@ -131,12 +159,12 @@ export const Know = ({ piece, asks }: { piece: Piece; asks: Asks }) => {
         })}
       </dl>
     </Fold>
-    <Fold title="Delivery" say={day ? `Free, with you by ${formatDeliveryDate(day.by)}` : "Free, in 3–5 working days"}>
-      <p>Free, insured and gift-boxed, from Mumbai to all of India in 3–5 working days. Cash on delivery on most pincodes, or pay online for an extra {percent(PREPAID_RATE)} off.</p>
-      <Pin />
+    <Fold title="Delivery" say={piece.pre ? "Free, ships within 2 weeks" : day ? `Free, with you by ${formatDeliveryDate(day.by)}` : "Free, in 3–5 working days"}>
+      <p>Free, insured and gift-boxed, to all of India{piece.pre ? ". Your piece is finished by hand and ships within 2 weeks" : " in 3–5 working days"}. Cash on delivery on most pincodes, or pay online for an extra {percent(PREPAID_RATE)} off.</p>
+      {!piece.pre && <Pin />}
     </Fold>
     <Fold title="Returns and exchange" say="Only if it arrives faulty, within 7 days">
-      <p>If it arrives faulty, tell us within 7 days. We repair it, replace it or give store credit.{piece.size || piece.check ? " A wrong size cannot be exchanged, so do check yours first." : ""}</p>
+      <p>If it arrives faulty, tell us within 7 days. We repair it, replace it or give store credit.{piece.sized || piece.check || piece.choice?.some((c) => c.name === "Size") ? " A wrong size cannot be exchanged, so do check yours first." : ""}</p>
       <p>
         <a href={asks.href} target="_blank" rel="noopener noreferrer">
           WhatsApp {asks.number}
@@ -151,7 +179,7 @@ export const Know = ({ piece, asks }: { piece: Piece; asks: Asks }) => {
 export const Boxed = ({ src }: { src: string }) => (
   <section className="ca-boxed" aria-label="How it comes">
     <Pic src={src} alt="The pink gift box in its tissue paper" loading="lazy" />
-    <p className="ca-mid">It comes gift-boxed, from Mumbai.</p>
+    <p className="ca-mid">It comes gift-boxed.</p>
   </section>
 );
 
@@ -167,7 +195,7 @@ export const Said = ({ said }: { said: Words[] }) => {
     <section className="ca-said" aria-label="What customers say">
       <Stars value={SHOP_RATING} />
       <p className="ca-small">
-        <span>Our shop is rated {SHOP_RATING} out of 5.</span> <span>Trusted by {clientsLabel} clients, served at our exhibitions.</span>
+        <span>Our shop is rated {SHOP_RATING} out of 5.</span> <span>{clientsLabel} clients served at our exhibitions.</span>
       </p>
       <ul ref={rail} tabIndex={0} aria-label="What customers wrote, swipe for more" onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}>
         {said.map((r) => (
@@ -195,36 +223,10 @@ export const Said = ({ said }: { said: Words[] }) => {
   );
 };
 
-/** Side by side stand the two that are closest to one another in height; the rows come in the order of the pieces. */
-const paired = (pieces: Piece[]) => {
-  const high = ({ whole: { ar } }: Piece) => Math.min(ar, 1.04);
-  const all = pieces.map((piece, i) => ({ piece, i })).sort((a, b) => high(a.piece) - high(b.piece) || a.i - b.i);
-  const rows = Array.from({ length: Math.ceil(all.length / 2) }, (_, n) => all.slice(n * 2, n * 2 + 2).sort((a, b) => a.i - b.i));
-  return rows.sort((a, b) => b.length - a.length || a[0].i - b[0].i).flatMap((row) => row.map(({ piece }) => piece));
-};
-
-/** Pieces two by two: the whole piece on white, its name, its price. */
-export const Grid = ({ pieces, now, onOpen }: { pieces: Piece[]; now?: string; onOpen: (piece: Piece) => void }) => (
-  <ul className="ca-grid">
-    {paired(pieces).map((p) => (
-      <li key={p.handle}>
-        <button type="button" onClick={() => onOpen(p)} aria-current={(p.family ?? p.handle) === now || undefined}>
-          <Cut piece={p} loading="lazy" />
-          <b>{p.family ? "Baguette Bracelet" : linesOf(p).name}</b>
-          <small>
-            {rupees(p.price)}
-            {p.family && ", seven colours"}
-          </small>
-        </button>
-      </li>
-    ))}
-  </ul>
-);
-
 /** Who is behind the shop, and where a question goes: the last thing on the page. */
 export const Foot = ({ asks }: { asks: Asks }) => (
   <footer className="ca-foot">
-    <p>Naira Flore, Mumbai</p>
+    <p>Naira Flore, Nashik</p>
     <p className="ca-small">
       Questions?{" "}
       <a className="ca-link" href={asks.href} target="_blank" rel="noopener noreferrer">

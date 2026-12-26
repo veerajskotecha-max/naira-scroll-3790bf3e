@@ -1,6 +1,6 @@
-# The calm page: product page, offers and bag on white (26 Dec 2026)
+# The calm shop: Shop All, every product page, offers and bag on white (26 Dec 2026)
 
-The third trial. The owner turned down the tidied pages ("this is basic") and then the coloured trial in `../colour` ("this getting too gaudy"), and left the choice to us: "U decide but make it 10/10". This one stands between them. **A trial only. Nothing of this is in the live code, and nothing goes there without a new yes.** Private copy of the owner: https://claude.ai/artifact/3otRADKyQyYdLdm1oFGmR8
+The third trial. The owner turned down the tidied pages ("this is basic") and then the coloured trial in `../colour` ("this getting too gaudy"), and left the choice to us: "U decide but make it 10/10". This one stands between them. **A trial only. Nothing of this is in the live code, and nothing goes there without a new yes.** The owner's copy, open to anyone with the link since the owner shared it (so nothing private may be on it): https://claude.ai/artifact/3otRADKyQyYdLdm1oFGmR8
 
 ## What it is
 
@@ -15,6 +15,16 @@ The third trial. The owner turned down the tidied pages ("this is basic") and th
 - **Rings** also say what else can be had: US 5 and US 7 are pre-orders, delivered in 45 days (`also` in the data).
 - **Air:** 96px between any two parts of the page, on every page (`kit/gaps.cjs`).
 
+## The whole shop (tenth version on the link)
+
+- **Shop All with all 222 pieces**, two on a line, every photograph on the same white, in one light and at one even size within its kind (`kit/all/slips.py`, `tiles.py`; `corner.json` and `place.json` say where a piece stands). "The piece / On her" changes all photographs at once. Colours are real stones; a tap shows the piece in that colour. A photograph in a colour that is sold out says so.
+- **Worded buttons under every piece:** "Add to bag", "Choose size", "Choose colour", "Pre-order", and once it is in there a tick and "In your bag", which opens the bag. After adding, a line at the foot says what one more piece brings and leads to the bag; the bag in the head is filled and counts.
+- **Quick add** over the page for sizes and colours. Ring sizes say their inner millimetres and "a wrong size cannot be exchanged" there and on the page itself.
+- **Filter and search** speak the shop's own words (`kit/all/words.py`), never its tags.
+- **A page for each of the 222**, all by the same rules: necklaces on a line of lengths, bracelets with their wrist, rings with their sizes, sold out and pre-order said openly. Where the data does not know something the page leaves it out.
+- **The bag:** the two rewards come first and move up with the pieces; adding a suggestion brings them back into sight. "₹1,888 after 10% off" says that the free chain counts what is left after the offer. Checkout stays at the foot with both sums, online first. Fastrr's own 5% for paying online comes on top of the offer.
+- **Photographs:** where a photograph had a dark, creased or torn ground it was cleaned around the piece, never inside its outline (`mend.py`, `again.py`, `wipes.py`: run once, not again). Blue shadows on violet and pink stones came from whitening and were set right (`violet.py`). No photograph is recoloured into another colour.
+
 ## True sizes on her
 
 The owner saw it at once: "sizes are wrong on the tryin thing". Two reasons. In the shop's photographs her arm is nearer to the camera than her neck, and several pieces were photographed larger than they are sold.
@@ -22,6 +32,8 @@ The owner saw it at once: "sizes are wrong on the tryin thing". Two reasons. In 
 The first correction made the mistake the other way round: where a piece was too large, the whole arm was made smaller until the piece had its size, and her hand came out a third too small. A reviewer who measured hands against faces found it. The rule since then: **her hand and arm keep their natural size beside her face, and the piece is made smaller on them.** Every piece she can wear is at the size the shop states, measured in millimetres on the finished picture (`kit/truesize.py`, 6% allowed, a little more where the wire or the angle blurs the edge): the seven baguettes 56 mm across with a 5 mm band, Carré 54 mm, Kiss Knot 59 mm and 5 mm thick, Molten 9.8 of 10 mm wide, the three turns of the Triple Coil about 12 mm side by side (they stood 19 mm apart), the butterfly 24 mm, the chevron 9.6 of 9.5 mm, the earrings exact. The necklaces are within about a millimetre and a half.
 
 How: out of the shop's own photograph, nothing is drawn. Stones, ribs and plates are laid again smaller, as many more as fit, each from the place on the band where it stands, so the light stays right (`kit/set/true.py`, `plates.py`, with `band.py`); the coil's outer turns come up to the middle one (`coil.py`); a ring's front is made smaller on her finger, its band still goes round (`ring.py`); pearls, clovers, crescent, Duo links and the 2 mm snake chain about their own middle (`strand.py`). The skin beside a piece closes up; where an old end lay it is filled evenly from beside it (`onto.py`, which also refuses a photo whose changed part ends in a visible edge). `seams.py` and `specks.py` look for straight edges and stray dots in all of them. Her face and body are not changed anywhere. All earrings are seen from the same distance, and none is cut off by the edge of the picture (`kit/seats.test.ts`, 8,064 looks).
+
+**Since then the owner asked for earrings as large as in the live photographs** ("ear rings some are small, check ref images on live"). The shop photographs them larger than the stated millimetres, and that is how shoppers know them. `kit/data.py` holds both factors, `LIVE` per piece and `FACE` for her; the ruler on the page still shows the true size.
 
 **The live shop still shows the larger ones**, in the shop's own worn photographs: Kiss Knot 1.6 times, Pearl Crescent's pearl 1.7, Duo Link 1.5 to 1.7, Pearl Legacy's pearls 1.5, the clovers 1.2 to 1.4, the snake chain 1.4, Molten about 1.6 too wide for her wrist, the Triple Coil's turns 19 mm apart instead of 12, Carré 1.1 to 1.2, the butterfly about 1.15. The ear close-ups show earrings 1.1 to 1.8 times larger; the trial says so beside them. The corrected pictures in `p/` could replace them. That needs its own yes.
 
@@ -41,6 +53,8 @@ Four rounds, each by two critics who had not seen the page before (one shops, on
 | 2 | 8.0 | 7.7 |
 | 3 | 7.9 | 7.8 |
 | 4 | 8.0 | 7.7 |
+
+Rounds 6 to 8 rated the whole shop, one critic each, from pictures only: Shop All 7, 7.5, 7.5; product page 6 to 6.5, 7, 7; bag 7 to 8, 7 to 7.5, 8; the whole way to checkout 7, 7.5 in the last two. The tenth version does what the last critic asked for (rewards that make room, sums that explain themselves, millimetres on the page, free delivery in the head of the shop, no two identical pictures) **and has not been rated since.**
 
 Round 5 (26 Dec 2026) had one critic for the page and the bag, page 8, bag 7, and one reviewer for the sizes only, who measured twelve looks. Everything the first one found is done except two things only the owner can answer; what the second one found is the correction above.
 
@@ -64,6 +78,12 @@ Between "too plain" (1) and "too gaudy" (10), where 5 is right, round 4 gave 4.5
 
 `audit.cjs` reads every word and every button on all 20 pages, in the wrist check, the photographs and the bag (size, contrast, touch areas, sideways scroll, missing pictures). `keys.cjs` keyboard, Back, motion switched off. `touch.cjs` the gesture step by step. `over.cjs` the bag, the wrist check, the photographs, the menu. `set.cjs` the set in every state. `folds.cjs` the folds and four pincodes. `sums.test.ts` 60,000 bags against the offer rules. `seats.test.ts` whether every set sits on her at eight widths (8,064). `load.cjs` what a slow line on a slow phone shows and when. `frame3.cjs` the packed page in a locked-down frame. `truesize.py` the pieces on her against the stated sizes. `breadth.py` how broad her arm is under each piece, `flat.py` and `flat2.py` a band laid out flat with a ruler, `ends.py` the arms close by on a plain ground, `looks.cjs` her in the set of any page, `necks.py` the necklaces under a grid of centimetres. `gaps.cjs` the air between the parts. `bagall.cjs` the bag in nine states with everything it says. `fit.cjs` the wrist check from the bag and back. `bag2.cjs` the bag from empty to four pieces with its two rewards. `slides.cjs` the two pictures with a thumb and with keys, and the piece measured against its ruler. `teach.cjs` the hint the page plays by itself. `shift.cjs` what moves while the page loads (nothing may). `line.cjs` whether the small line of all 20 first screens stays one line at four widths. `quick.cjs` a quick walk through everything after a change. `room.cjs` the air between a jewel and the lines under it at four sizes. `more.cjs` the lines of the lower page and the bag. `turn.cjs` what the page says while the stones turn: name, price, stone and address always agree, also after quick strokes one upon the other and when she buys on the way. `bag.cjs` the bag from one piece to the free chain. `after.cjs` the link after the first stroke, where it leads, and that a stroke which starts on it still turns the stones. `lower.cjs`, `rest.cjs` the lower half, the full-screen photographs and the delivery fold in pictures. `first.cjs`, `real.cjs`, `wide.cjs`, `screens.cjs`, `strips.cjs`, `grid.cjs`, `ears.cjs` take the pictures the ratings were made from.
 
-## The private link
+`kit/all/`: `flow.cjs` walks from Shop All to checkout and back in 64 steps at any phone size, `all.cjs` opens every page and lists missing pictures and texts that run over, `sweep.cjs` every card, `g6.cjs`, `q1.cjs`, `q3.cjs` filter, sizes and search, `frame4.cjs` the packed shop in a locked frame.
 
-One version of an artifact holds at most 512 files, and files of earlier versions stay in it. This page needs 196; the link is full because the coloured trial used others. A new picture therefore goes out under the name of one that no page uses any more: `AS=gift-box.webp:chain-velvet.webp node pack3.cjs <folder>` (earlier versions keep their own copy). Here it has its own name.
+## The rest of the live shop
+
+Home, gifting, journal, policies, contact and the landing pages were gone through as well. The repairs (one heading face, readable texts instead of long capitals, no title under the header, no text below 12px, a journal no wider than the phone, a true line about the 5%) are on a branch of their own and wait for a yes. Nothing of them is live.
+
+## The link
+
+One version of an artifact holds at most 512 files, and files of earlier versions stay in it. The whole shop needs 477; the link is full. A new picture therefore goes out under the name of one that no page uses any more: `AS=gift-box.webp:chain-velvet.webp node pack3.cjs <folder>` (earlier versions keep their own copy). `kit/all/names-on-the-link.txt` says which picture has which borrowed name. The pictures of all 222 pieces stay on the link and are not in this folder.

@@ -95,6 +95,17 @@ const OnHer = memo(({ trio }: { trio: Trio }) => {
 });
 OnHer.displayName = "OnHer";
 
+/** The three beside one another on white, where there is no cut-out of her with one of them. */
+const Beside = ({ trio }: { trio: Trio }) => (
+  <ul className="ca-beside" aria-label={`The ${PLACES.map((p) => trio[p].name).join(", the ")}`}>
+    {PLACES.map((p) => (
+      <li key={p}>
+        <Cut key={trio[p].handle} piece={trio[p]} small loading="lazy" />
+      </li>
+    ))}
+  </ul>
+);
+
 const ROW: Record<Place, string> = { ear: "Earrings to wear with it", neck: "Necklaces to wear with it", hand: "Bracelets and rings to wear with it" };
 const COUNT = ["", "", "both", "all three", "all four", "all five", "all six", "all seven", "all eight", "all nine"];
 export const allOf = (n: number) => COUNT[n] || `all ${n}`;
@@ -111,10 +122,12 @@ const Wear = forwardRef<HTMLButtonElement, {
   look: Look;
   /** What is in her bag already. It counts for the offer. */
   bag: Line[];
+  /** What has to be chosen of the piece of this page before it can go in: a ring's size. */
+  lack?: string | null;
   onLook: (place: Place, to: { handle?: string; off?: boolean }) => void;
   onAdd: (pieces: Piece[]) => void;
   onBag: () => void;
-}>(({ piece, trio, pools, look, bag, onLook, onAdd, onBag }, button) => {
+}>(({ piece, trio, pools, look, bag, lack, onLook, onAdd, onBag }, button) => {
   const held = new Set(bag.map((l) => l.piece.handle));
   const picks = PLACES.map((p) => trio[p]).filter((p) => !held.has(p.handle) && !look[p.place].off);
   const inBag = bag.map((l) => ({ ...l.piece, quantity: l.quantity }));
@@ -123,14 +136,16 @@ const Wear = forwardRef<HTMLButtonElement, {
   const next = nextRate(after.pieces);
   /* With nothing left to add, the figures are those of her bag; else what these bring to it. */
   const done = !picks.length && before.pieces > 0;
+  const first = picks.includes(trio[piece.place]) && lack;
   const own = piece.place;
+  const on = PLACES.every((p) => wearable(trio[p]));
   /* The others for a place are fetched once she has looked at this one. */
   const rows = PLACES.filter((p) => p !== own && pools[p]?.length);
   return (
     <section className="ca-wear" aria-label="Wear it with">
       <h2 className="ca-h">Wear it with</h2>
-      <OnHer trio={trio} />
-      <p className="ca-small">Tap a piece to see it on her</p>
+      {on ? <OnHer trio={trio} /> : <Beside trio={trio} />}
+      <p className="ca-small">Tap a piece to {on ? "see it on her" : "change it"}</p>
       {rows.map((place) => (
         <div key={place} className="ca-row" role="radiogroup" aria-label={ROW[place]}>
           {pools[place]!.map((p) => (
@@ -196,7 +211,7 @@ const Wear = forwardRef<HTMLButtonElement, {
         )}
       </div>
       <button ref={button} type="button" className="ca-buy" disabled={!picks.length && !bag.length} onClick={() => (picks.length ? onAdd(picks) : onBag())}>
-        {picks.length > 1 ? `Add ${allOf(picks.length)} to bag` : picks.length ? "Add to bag" : bag.length ? "View your bag" : "Add to bag"}
+        {first ? (first === "Choose your size" ? "Choose your ring size first" : first) : picks.length > 1 ? `Add ${allOf(picks.length)} to bag` : picks.length ? "Add to bag" : bag.length ? "View your bag" : "Add to bag"}
       </button>
     </section>
   );

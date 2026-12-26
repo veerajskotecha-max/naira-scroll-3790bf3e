@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import NairaWordmark from "@/components/NairaWordmark";
 
 /** Menu, name, bag. It leaves as the page is read downwards and comes back on the first move up. */
-const Head = ({ count, onBag, onMenu, onHome }: { count: number; onBag: () => void; onMenu: () => void; onHome: () => void }) => {
+const Head = ({ count, stay, onBag, onMenu, onHome }: { count: number; /** It does not leave: there is something in the bag. */ stay?: boolean; onBag: () => void; onMenu: () => void; onHome: () => void }) => {
   const [away, setAway] = useState(false);
   const last = useRef(0);
   useEffect(() => {
@@ -19,7 +19,7 @@ const Head = ({ count, onBag, onMenu, onHome }: { count: number; onBag: () => vo
     return () => window.removeEventListener("scroll", on);
   }, []);
   return (
-    <header className="ca-head" data-away={away || undefined} onFocus={() => setAway(false)}>
+    <header className="ca-head" data-away={(away && !stay) || undefined} onFocus={() => setAway(false)}>
       <button type="button" onClick={onMenu} aria-label="Menu">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
           <path d="M2 8.5h20M2 15.5h20" />
@@ -29,8 +29,10 @@ const Head = ({ count, onBag, onMenu, onHome }: { count: number; onBag: () => vo
         <NairaWordmark still className="ca-mark" />
       </button>
       <button type="button" onClick={onBag} aria-label={count ? `Open your bag, ${count} ${count === 1 ? "piece" : "pieces"}` : "Open your bag, empty"}>
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <path d="M4 8.5h16v12.5H4zM8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5" />
+        {/* With something in it the bag is full, and says how many. */}
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" data-full={count > 0 || undefined}>
+          <path d={count ? "M2.5 7.5h19V22h-19z" : "M4 8.5h16v12.5H4z"} />
+          <path d={count ? "M8 7.5V6a4 4 0 0 1 8 0v1.5" : "M8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5"} />
         </svg>
         {count > 0 && <span key={count}>{count}</span>}
       </button>

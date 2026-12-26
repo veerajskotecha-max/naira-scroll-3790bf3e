@@ -10,8 +10,9 @@ for (const w of [320, 344, 360, 375, 390, 412, 430, 480]) for (const e of ears) 
   const look = dress(b.her.bust, b.her.ar, e.her.lobe, a.her.arm, w, w * 1.2);
   if (!look) { none.push(`${w} ${e.key} ${b.key} ${a.key}`); continue; }
   // All of the earring stands in the picture, and all of the piece at her wrist.
+  const face = b.her.bust.face ?? 1; const L = e.her.lobe; const high = L.high * face;
   const { eye, s, at } = look; const H = w * 1.2; const [rx, ry] = a.her.arm.r; const r = Math.min(rx, ry) * s;
-  if (b.her.bust.lobe[1] - eye.top < e.her.lobe.high || look.ear.y + (e.her.lobe.at[1] * e.her.lobe.w * e.her.lobe.ar - e.her.lobe.high) * s < 0) cut.push(`${w} ear ${e.key} ${b.key}`);
+  if (b.her.bust.lobe[1] - eye.top < high || look.ear.y + (L.at[1] * L.w * L.ar * face - high) * s < 0) cut.push(`${w} ear ${e.key} ${b.key}`);
   if (at.hand[1] + r > H || at.hand[0] - r < 0 || at.hand[0] + r > w) cut.push(`${w} hand ${a.key} ${b.key}`);
   near = Math.min(near, s / (w / 100)); far = Math.max(far, s / (w / 100));
 }

@@ -28,6 +28,12 @@ R={'baguette':'17.5 cm long, about 5.6 cm across when closed. Made for wrists of
 # What stands under her photograph.
 L={'bold-dome-huggies':'A full rounded dome that sits close to the lobe.','petite-bow-studs':'Two loops and a centre knot, on a post.','prism-pear-drop-hoops':'Three colours that fall just below the lobe.','emerald-deco-hoops':'Stones all the way round the front, on a post.','pearl-legacy-necklace':'No two pearls alike.','bold-nocturne-drops':'One link plain, one set with stones.'}
 HIGH={k:v['high'] for k,v in json.load(open('set/ears.json')).items()}
+# How large each earring is beside her face in the shop's own photo of it (its height or width in heights from her mouth to her chin, 4.45 cm; hi/full_<key>-worn.jpg), over the size the shop states.
+# The owner wants the live photos to be the measure: so she wears them that much larger than stated.
+LIVE={'bold-dome-huggies':1.41,'petite-bow-studs':1.48,'prism-pear-drop-hoops':1.19,'monochrome-enamel-hoops':1.12,'bold-nocturne-drops':1.70,'heart-solitaire-huggies':1.12,'emerald-deco-hoops':1.37,'emerald-halo-c-hoops':1.35,'pearl-double-halo-studs':1.15}
+# Her lips are not five centimetres across in every photo: she is half turned in some. How much larger her face is drawn there than the necklace, measured from her mouth to her chin.
+FACE={'pearl-legacy-necklace':1.06,'bow-pear-drop-necklace':1.08,'two-tone-heart-snake-chain':1.12,'duo-link-necklace':1.17,'pearl-crescent-pendant':1.23}
+def ear(k,l): t=LIVE[k]; return {**l,'w':round(l['w']*t,3),'low':round(l['low']*t,2),'high':round(HIGH[k]*t,2)}
 ARM=json.load(open('set/arms.json')) # her arms, at the size they have beside her face (set/arms.py)
 use=set()
 def tall(k,p):
@@ -39,7 +45,7 @@ def need(f,name=None):
 for p in D:
     q={k:p[k] for k in KEEP if p.get(k) is not None}; k=p['key']; h=p['her']; page='jewel' in p
     q['whole']={**p['whole'],'src':need(p['whole']['src']),'thumb':f'p/{k}-thumb.webp'}
-    q['her']={'on':f'p/{k}-on.webp','ar':h['ar'],'fx':h['fx'],'fy':h['fy'],**({'near':f'p/{k}-near.webp','tall':tall(k,p)} if page else {}),**({'lobe':{**h['lobe'],'src':need(h['lobe']['src']),'high':HIGH[k]}} if 'lobe' in h else {}),**({'bust':h['bust']} if 'bust' in h else {}),**({'arm':{**{x:v for x,v in ARM[k].items() if x not in('kb','turn')},'src':need(h['arm']['src'])}} if 'arm' in h else {})}
+    q['her']={'on':f'p/{k}-on.webp','ar':h['ar'],'fx':h['fx'],'fy':h['fy'],**({'near':f'p/{k}-near.webp','tall':tall(k,p)} if page else {}),**({'lobe':{**ear(k,h['lobe']),'src':need(h['lobe']['src'])}} if 'lobe' in h else {}),**({'bust':{**h['bust'],**({'face':FACE[k]} if k in FACE else {})}} if 'bust' in h else {}),**({'arm':{**{x:v for x,v in ARM[k].items() if x not in('kb','turn')},'src':need(h['arm']['src'])}} if 'arm' in h else {})}
     if page:
         j=p['jewel']; q['jewel']={'src':need(j['src']),'ar':j['ar'],'stand':S[p.get('family') or p['handle']],**({'gaps':j['gaps']} if j.get('gaps') else {})}
         # the seven baguettes stand in one shadow, which is a picture of its own (calm/shade.py)

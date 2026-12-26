@@ -1,11 +1,23 @@
-import type { CSSProperties, ImgHTMLAttributes } from "react";
+import { useEffect, useState, type CSSProperties, type ImgHTMLAttributes } from "react";
 import { rupees } from "./sums";
-import type { Piece } from "./types";
+import type { Piece, Whole } from "./types";
+
+/** Several photographs may stand under one another in one file: "file.webp#top,tall,high" is the part that begins at `top`, `tall` high, of `high` in all, counted in widths. */
+export const partOf = (src?: string) => {
+  const [file, at] = (src ?? "").split("#");
+  if (!at) return { file: src };
+  const [top, tall, high] = at.split(",").map(Number);
+  return { file, tall, style: { aspectRatio: `1 / ${tall}`, objectFit: "cover", objectPosition: `50% ${((top / (high - tall)) * 100).toFixed(4)}%` } as CSSProperties };
+};
 
 /** A photo that fades in once it can be drawn. One that did not come is asked for again, five times, after longer and longer pauses. */
-export const Pic = ({ onIn, className = "", alt = "", ...rest }: ImgHTMLAttributes<HTMLImageElement> & { onIn?: () => void }) => (
+export const Pic = ({ onIn, className = "", alt = "", src, style, ...rest }: ImgHTMLAttributes<HTMLImageElement> & { onIn?: () => void }) => {
+  const part = partOf(src);
+  return (
   <img
     {...rest}
+    src={part.file}
+    style={{ ...style, ...part.style }}
     alt={alt}
     className={`ca-pic ${className}`}
     decoding="async"
@@ -34,21 +46,35 @@ export const Pic = ({ onIn, className = "", alt = "", ...rest }: ImgHTMLAttribut
       window.setTimeout(() => (el.src = el.src), 1500 * 2 ** again);
     }}
   />
-);
+  );
+};
+
+/** The piece alone, out of a larger photo of it on white. What is round it there (its shadow) goes on over the edge. */
+const Alone = ({ whole: { ar, box, src, thumb }, small, ...rest }: { whole: Whole; small?: boolean } & ImgHTMLAttributes<HTMLImageElement>) => {
+  const [x, y, w] = box!;
+  return (
+    <span className="ca-alone" style={{ "--ar": ar } as CSSProperties}>
+      <Pic {...rest} src={small ? thumb : src} style={{ width: `${100 / w}%`, left: `${(-x / w) * 100}%`, top: `${(-y / w / ar) * 100}%` }} />
+    </span>
+  );
+};
 
 /** The whole piece on white, inside a margin. One photographed without its ends goes out softly at the top. */
-export const Cut = ({ piece, small, className = "", ...rest }: { piece: Piece; small?: boolean } & ImgHTMLAttributes<HTMLImageElement>) => (
-  <span className={`ca-cut ${className}`} style={{ "--ar": piece.whole.ar } as CSSProperties} data-run={piece.whole.run} data-wide={(piece.whole.run && piece.whole.ar < 0.8) || undefined}>
-    <Pic {...rest} src={small ? piece.whole.thumb : piece.whole.src} />
-  </span>
-);
+export const Cut = ({ piece, small, className = "", ...rest }: { piece: Piece; small?: boolean } & ImgHTMLAttributes<HTMLImageElement>) => {
+  const whole = (small && piece.small) || piece.whole;
+  return (
+    <span className={`ca-cut ${className}`} style={{ "--ar": whole.ar } as CSSProperties} data-run={whole.run} data-wide={(whole.run && whole.ar < 0.8) || undefined}>
+      {whole.box ? <Alone {...rest} whole={whole} small={small} /> : <Pic {...rest} src={small ? whole.thumb : whole.src} />}
+    </span>
+  );
+};
 
 const CM = [1, 2, 3, 4, 5, 6, 7];
 /** The piece standing on a ruler, about as large on a phone as it is in the hand, in the middle if there is room at its sides; the ruler begins where it does and goes on to the edge. And, if asked for, what there is to know about its parts, each beside a line to the part itself. */
 export const Ruler = ({ piece, pins }: { piece: Piece; pins?: boolean }) => (
   <div className="ca-ruler" style={{ "--room": `${(pins && piece.room) || 0}px`, "--cms": piece.real!.cm } as CSSProperties}>
     <div data-run={piece.whole.run} aria-hidden="true">
-      <Pic src={piece.whole.src} loading={pins ? "lazy" : undefined} style={{ aspectRatio: `1 / ${piece.whole.ar}` }} />
+      {piece.whole.box ? <Alone whole={piece.whole} loading={pins ? "lazy" : undefined} /> : <Pic src={piece.whole.src} loading={pins ? "lazy" : undefined} style={{ aspectRatio: `1 / ${piece.whole.ar}` }} />}
     </div>
     {pins && piece.pins && (
       <ul className="ca-pins" style={{ aspectRatio: `1 / ${piece.whole.ar}` }}>
@@ -131,9 +157,9 @@ export const lower = (s?: string) => s?.replace(/^[A-Z](?=[a-z])/, (c) => c.toLo
 /** Its name on one line, and what comes under it: "Crystal Baguette Bracelet, silver" leaves its metal to the second, and two earrings are a pair. */
 export const linesOf = (p: Piece) => {
   const [name, metal] = p.name.split(", ");
-  const size = (p.size ?? p.fits)?.split(", ").slice(0, 2).join(", ");
-  const first = p.tone ?? (p.pair && "A pair");
-  return { name, metal, under: first ? [first, lower(size)].filter(Boolean).join(", ") : size };
+  const size = p.chosen && /US \d/.test(p.chosen) ? undefined : (p.size ?? p.fits)?.split(", ").slice(0, 2).join(", ");
+  const first = p.chosen ?? p.tone ?? (p.pair && "A pair");
+  return { name, metal, under: first ? [first, lower(size)].filter(Boolean).join(", ") : size?.replace(/^[a-z]/, (c) => c.toUpperCase()) };
 };
 
 /** Fetches photos one after the other, so none of them is in the way of what is on the screen. */
@@ -142,7 +168,79 @@ export const fetchInTurn = async (sources: (string | undefined)[], alive: () => 
     if (!alive()) return;
     if (!src) continue;
     const photo = new Image();
-    photo.src = src;
+    photo.src = partOf(src).file!;
     await photo.decode().catch(() => {});
   }
+};
+
+/** The last one whose photograph can be drawn: until the next one is there the one before stays. */
+export const useDrawn = <T,>(next: T, src: string | undefined): T => {
+  const [drawn, setDrawn] = useState(next);
+  useEffect(() => {
+    let on = true;
+    const photo = new Image();
+    photo.src = partOf(src).file ?? "";
+    const show = () => on && setDrawn(next);
+    photo.decode().then(show, show);
+    return () => {
+      on = false;
+    };
+  }, [src]); // eslint-disable-line react-hooks/exhaustive-deps
+  return drawn;
+};
+
+/** The piece as it was chosen: a line of its own in the bag, with its own photo. */
+export const chosenOf = (piece: Piece, picks: (string | undefined)[]): Piece => {
+  if (!piece.choice) return piece;
+  const said = picks.filter(Boolean) as string[];
+  const seen = piece.choice.map((c, i) => c.of.find((o) => o.say === picks[i])).find((o) => o?.whole);
+  return { ...piece, handle: `${piece.handle}~${said.join(" / ")}`, of: piece.handle, chosen: said.join(", "), whole: seen?.whole ?? piece.whole, small: seen?.whole ? undefined : piece.small, choice: undefined };
+};
+/** Whether this can be had, with what has been chosen of the others. */
+export const canBe = (piece: Piece, picks: (string | undefined)[], at: number, say: string) => {
+  const c = piece.choice!;
+  if (c[at].of.find((o) => o.say === say)?.out) return false;
+  if (!piece.ok) return true;
+  return piece.ok.some((k) => k.split(" / ").every((part, i) => (i === at ? part === say : !picks[i] || part === picks[i])));
+};
+/** The colour or metal a piece was looked at in, in the shop: its page and its choice begin with it. */
+const wanted = new Map<string, string>();
+export const want = (piece: Piece, say: string) => void wanted.set(piece.handle, say);
+/** Its colours or metals, where the shop has a photograph of more than one. */
+export const looksOf = (piece: Piece) => piece.choice?.find((c) => c.name !== "Size" && c.of.filter((o) => o.tile).length > 1)?.of;
+/** A ring in one size: a wrong one stays with her. */
+export const sizedOf = (piece: Piece) => piece.sized || /US \d/.test(piece.chosen ?? "");
+/** How wide a ring of a US size is across the inside, in millimetres. */
+export const INSIDE: Record<string, string> = { "US 5": "15.7", "US 6": "16.5", "US 7": "17.3", "US 8": "18.1", "US 9": "18.9" };
+/** What was chosen, in plain words: the shop calls a green stone "Emerald", and it is a zirconia. */
+export const plainly = (piece: Piece, chosen: string, tone?: string) =>
+  tone && /^(Ruby|Emerald|Amethyst)/.test(chosen) && /zirconia/i.test(piece.made ?? "") ? chosen.replace(/^\w+/, (w) => `${w.toLowerCase()} ${tone} zirconia`) : chosen;
+/** What is chosen to begin with: what she has seen it in, or the first colour there is, one with a photograph if possible, never a size. */
+export const firstPicks = (piece: Piece) =>
+  (piece.choice ?? []).map((c, i) => {
+    if (c.name === "Size") return undefined;
+    const there = c.of.filter((o) => !o.out && canBe(piece, [], i, o.say));
+    const seen = wanted.get(piece.handle);
+    return (there.find((o) => o.say === seen) ?? there.find((o) => o.whole && roomy(piece, i, o.say)) ?? there.find((o) => o.whole) ?? there[0] ?? c.of[0]).say;
+  });
+/** In this colour there is more than one last size to choose from. */
+export const roomy = (piece: Piece, at: number, say: string) => !piece.ok || !piece.choice!.some((c) => c.name === "Size") || piece.ok.filter((k) => k.split(" / ")[at] === say).length > 1;
+/** The piece as it goes into the bag with one tap, or nothing, if there is still something to choose. */
+export const ready = (piece: Piece): Piece | null => {
+  if (!piece.choice) return piece;
+  const picks = firstPicks(piece);
+  return picks.every((p, i) => !!p && canBe(piece, [], i, p)) ? chosenOf(piece, picks) : null;
+};
+/** What is in the bag, as the shop looks for it: a piece by its handle, one of several colours or metals with that behind it. */
+export const heldOf = (lines: { piece: Piece }[]) =>
+  new Set(lines.flatMap(({ piece: p }) => {
+    if (!p.of) return [p.handle];
+    const say = p.chosen?.split(", ")[0] ?? "";
+    return [p.handle, /^US \d/.test(say) ? p.of : `${p.of}~${say}`];
+  }));
+/** Whether it is in there, in the colour it is looked at in. */
+export const holds = (held: Set<string> | undefined, piece: Piece, look?: string) => {
+  if (!held) return false;
+  const say = look ?? (piece.choice?.some((c) => c.name !== "Size") ? firstPicks(piece).find((_, i) => piece.choice![i].name !== "Size") : undefined);
+  return held.has(piece.handle) || (!!say && held.has(`${piece.handle}~${say}`));
 };

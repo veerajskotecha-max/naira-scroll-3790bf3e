@@ -52,7 +52,7 @@ const [W, H] = [+w, +h];
   await shot("07-her");
   await to(1.45 * H);
   await shot("08-strips-arriving");
-  await to(1.78 * H);
+  await to(1.66 * H);
   await shot("09-strips");
   const s = await spots();
   await p.touchscreen.tap(...s[0]);

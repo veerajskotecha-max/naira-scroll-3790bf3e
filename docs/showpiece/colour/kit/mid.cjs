@@ -58,7 +58,7 @@ const stopped = () => {
     },
     async () => {
       const p = await open(1.95);
-      await at(p, "2-pick", (q) => q.evaluate(() => document.querySelector(".cl-slot:not([data-own]) [data-now] .cl-slide__take").click()), S);
+      await at(p, "2-pick", (q) => q.evaluate(() => document.querySelector(".cl-slot:not([data-own]) [data-now] .cl-take").click()), S);
     },
     async () => {
       const p = await open(0);

@@ -37,7 +37,7 @@
 .cl-say__w { display: inline-block; clip-path: inset(-30% -3em 12% -3em); }
 .cl-say__w > span { display: inline-block; animation: cl-say 520ms var(--out) both; }
 /* What the offer takes off: capitals as high as there is room for, and never wider than the screen. */
-.cl-less { display: inline-block; font-size: min(calc(var(--cap, 48px) / .698), calc(var(--room, 100vw - 32px) / var(--wide))); line-height: 1; white-space: nowrap; }
+.cl-less { display: inline-block; font-size: min(calc(var(--cap, 48px) / .698), calc((var(--room, var(--phone, 100vw) - 32px)) / var(--wide))); line-height: 1; white-space: nowrap; }
 .cl-less > span:last-child { display: inline-flex; align-items: flex-start; }
 .cl-rupee { flex: none; width: .5273em; height: .698em; margin: .081em .023em 0 0; fill: currentColor; }
 .cl-less__d { display: inline-block; height: 1em; overflow: hidden; transition: width 620ms var(--out); }
@@ -51,16 +51,26 @@
 .cl-cut { position: absolute; inset: 0; display: block; }
 .cl-cut > img { position: absolute; left: 10%; top: 10%; width: 80%; height: 80%; object-fit: contain; }
 .cl-cut[data-run] > img { height: 86%; }
-.cl-cut[data-run="up"] > img { top: -1px; object-position: 50% 0; }
-.cl-cut[data-run="down"] > img { top: auto; bottom: -1px; object-position: 50% 100%; }
+.cl-cut[data-run="up"] > img { top: 4%; object-position: 50% 0; }
+.cl-cut[data-run="down"] > img { top: auto; bottom: 4%; object-position: 50% 100%; }
 /* The cut edge of the colour that is coming in: two rows of facets and a thin line of light. */
 .cl-rim { position: absolute; inset: 0; z-index: 9; pointer-events: none; }
 .cl-stars { display: block; overflow: visible; fill: currentColor; }
-/* The free chain: its own links, gold as far as they are earned. */
-.cl-links { position: relative; display: block; height: 30px; pointer-events: none; }
-.cl-links i { position: absolute; inset: 0; background: 0 50% / auto 100% repeat-x; }
-.cl-links i:first-child { filter: grayscale(1) brightness(var(--dull, .62)) contrast(.8); opacity: .75; }
-.cl-links i:last-child { clip-path: inset(0 calc(100% - var(--part) * 100%) 0 0); transition: clip-path 1000ms var(--out) 200ms; }
+/* The free chain: its own links, gold as far as they are earned, and the ring they lead to. */
+.cl-links { display: flex; align-items: center; padding-right: 13px; pointer-events: none; }
+.cl-links__row { position: relative; display: flex; flex: 1; min-width: 0; }
+.cl-links__ring { position: relative; flex: none; width: auto; height: 36px; margin: -14px 0 -14px -8px; filter: drop-shadow(0 2px 3px rgb(20 10 4 / .32)); }
+.cl-links i, .cl-links__all img { position: relative; flex: 1; min-width: 0; aspect-ratio: 344 / 100; margin-right: -.4px; }
+/* Not earned yet: all of it one see-through layer, or every joint would show twice. */
+.cl-links__all { position: absolute; inset: 0; display: flex; filter: grayscale(1) brightness(var(--dull, .62)) contrast(.8); opacity: .6; }
+.cl-links i img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cl-links i img { opacity: 0; transition: opacity 260ms ease calc(var(--i) * 90ms + 120ms); }
+.cl-links i[data-on] img { opacity: 1; }
+.cl-links i[data-on][data-last] img { -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent 98%); mask-image: linear-gradient(90deg, #000 70%, transparent 98%); }
+/* They light up as she comes to them. */
+.cl-tri:not([data-ready]) .cl-links i[data-on] img { opacity: 0; }
+.cl-tri:not([data-ready]) .cl-links i[data-on] { animation: none; }
+.cl-links i[data-on] { animation: cl-won 460ms var(--out) calc(var(--i) * 90ms + 60ms) backwards; }
 
 /* ---- Header ---- */
 .cl-head { position: fixed; left: 0; right: 0; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 6px; color: var(--on); --nf-sage: var(--on); --nf-blush: var(--on); transition: transform 320ms var(--drawer), background-color 300ms ease, color 300ms ease; }
@@ -90,9 +100,9 @@
 .cl-scene[data-under] .cl-sheet { isolation: auto; background: none; }
 .cl-word { position: absolute; inset: 0; z-index: 1; will-change: transform, opacity; }
 .cl-word__line { position: absolute; left: 14px; line-height: 1; white-space: nowrap; font-family: var(--big); text-transform: uppercase; clip-path: inset(-40% -100vw 21% -100vw); }
-.cl-word__line > span { display: inline-block; }
-.cl-sheet[data-first] .cl-word__line > span { animation: cl-rise 900ms var(--out) both; }
-.cl-sheet[data-first] .cl-word__line + .cl-word__line > span { animation-delay: 90ms; }
+.cl-word__line span { display: inline-block; }
+.cl-sheet[data-first] .cl-word__line > span > span { animation: cl-rise 900ms var(--out) both; }
+.cl-sheet[data-first] .cl-word__line + .cl-word__line > span > span { animation-delay: 90ms; }
 .cl-jewel { position: absolute; left: 0; top: 0; z-index: 3; transform-origin: 0 0; will-change: transform; }
 .cl-jewel[data-far], .cl-jewel[data-set] { z-index: 0; }
 /* The light the set was photographed in comes up like lamps. */
@@ -101,7 +111,14 @@
 .cl-jewel__in img { width: 100%; height: 100%; }
 .cl-shade { position: absolute; inset: 0; }
 .cl-jewel__mini { position: absolute; inset: 0; transition: opacity 300ms ease 120ms; }
-.cl-jewel__in[data-lit] .cl-jewel__mini { opacity: 0; }
+.cl-coat[data-lit] .cl-jewel__mini { opacity: 0; }
+/* While her thumb turns the stones to the next colour there are two of everything: two rooms, two photographs of the piece, two words. */
+.cl-room, .cl-coat { position: absolute; inset: 0; }
+.cl-room[data-next] { opacity: 0; will-change: opacity; }
+.cl-coat[data-next] { clip-path: polygon(0 0, 0 0, 0 0); will-change: clip-path; }
+.cl-room[data-next] .cl-pic, .cl-coat[data-next] .cl-pic { opacity: 1; transition: none; }
+/* The one word sinks behind the stones, the other rises out of them. */
+.cl-word[data-next] .cl-word__line > span { transform: translateY(104%); }
 .cl-sheet[data-first] .cl-jewel__in { animation: cl-settle 1100ms var(--out) both; }
 /* Light runs once along the stones: a brighter copy of the photo, seen through a slanted band that travels while the copy stands still. */
 .cl-glint { position: absolute; inset: 0; pointer-events: none; -webkit-mask-image: linear-gradient(108deg, transparent 38%, #000 50%, transparent 62%); mask-image: linear-gradient(108deg, transparent 38%, #000 50%, transparent 62%); animation: cl-glint 1500ms 420ms cubic-bezier(.4, 0, .3, 1) both; }
@@ -118,16 +135,24 @@
 .cl-her__mini { transition: opacity 240ms ease 200ms; }
 .cl-her__mini[data-off] { opacity: 0; }
 
-/* The light of the stone laid over her, for phones that cannot draw her in it. */
-.cl-facets { position: absolute; left: 0; top: 0; transform-origin: 0 0; visibility: hidden; mix-blend-mode: lighten; will-change: transform; }
-/* A stone must stay the colour of its neighbours, so she only shows where she is lighter than it; a polished face takes her whole light. */
-.cl-facets[data-skin] { mix-blend-mode: hard-light; }
-.cl-facets[data-skin] img { object-fit: cover; object-position: 50% 0; }
-.cl-facets img { position: absolute; }
 .cl-gem { position: absolute; left: 0; top: 0; z-index: 4; width: 100%; height: 100%; visibility: hidden; pointer-events: none; }
+.cl-stage[data-lamp] .cl-glint { display: none; }
+/* All that is said on the way: it rises from behind the price and goes back there, never half there. */
+.cl-one { position: absolute; left: 12px; bottom: calc(var(--dock) + var(--bar) + 26px); z-index: 5; visibility: hidden; font-size: min(108px, 25vw); line-height: .9; pointer-events: none; will-change: transform; }
+.cl-one span { display: block; }
+.cl-one[data-right] { left: auto; right: 14px; text-align: right; }
+.cl-dim { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; height: calc(var(--dock) + var(--bar) + 340px); visibility: hidden; pointer-events: none; will-change: opacity; background: linear-gradient(to top, rgba(18, 9, 3, .8), rgba(18, 9, 3, .76) 30%, rgba(18, 9, 3, .6) 52%, rgba(18, 9, 3, .3) 74%, rgba(18, 9, 3, .1) 89%, transparent); }
+.cl-end { position: absolute; inset: 0; z-index: 5; overflow: hidden; color: var(--ivory); visibility: hidden; pointer-events: none; }
+.cl-end .cl-big { position: absolute; left: 14px; top: 0; height: .698em; line-height: .74; white-space: nowrap; will-change: transform; }
+.cl-end .cl-big small { display: inline-block; margin: 0 .5em; font: 500 max(13px, .15em)/1 var(--sans); letter-spacing: 0; text-transform: none; vertical-align: 1.7em; }
+.cl-end > span:last-child { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.cl-end img { position: absolute; filter: drop-shadow(0 5px 7px rgba(20, 10, 4, .42)); }
+/* A hair less than solid: over a drawn canvas some browsers leave out what a solid band covers, and leave it out upside down. */
+.cl-note { position: absolute; left: 0; right: 0; bottom: calc(var(--dock) - 3px); z-index: 5; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; padding: 14px 16px calc(11px + var(--bar)); background: color-mix(in srgb, var(--field) 99.6%, transparent); font-size: 17px; line-height: 24px; visibility: hidden; pointer-events: none; will-change: transform; }
+.cl-note b { font-size: 14px; line-height: 24px; font-weight: 400; }
 
 /* What stands under the jewel. */
-.cl-foot { position: absolute; left: 0; right: 0; bottom: calc(var(--dock) + var(--bar)); z-index: 6; padding: 0 16px 6px; color: var(--on); }
+.cl-foot { position: absolute; left: 0; right: 0; bottom: calc(var(--dock) + var(--bar)); z-index: 6; will-change: transform; padding: 0 16px 6px; color: var(--on); }
 /* On a light page the set's shadows run under these words: a breath of the page's own colour over them keeps the words easy to read. */
 [data-light] .cl-foot::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -56px; bottom: calc(-48px - var(--dock) - var(--bar)); background: var(--field); opacity: .52; -webkit-mask-image: linear-gradient(transparent, #000 58px); mask-image: linear-gradient(transparent, #000 58px); pointer-events: none; }
 .cl-foot__say { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; font-size: 14px; line-height: 20px; }
@@ -135,12 +160,18 @@
 .cl-foot__say b, .cl-foot__say span { display: block; }
 .cl-foot__say b { font-size: 17px; line-height: 24px; animation: cl-in 320ms ease; }
 .cl-foot__say .cl-foot__star, .cl-foot__star span { display: inline; }
-.cl-foot__say .cl-foot__star { margin-left: 14px; white-space: nowrap; }
+.cl-foot__say .cl-foot__star { white-space: nowrap; }
+.cl-foot__say .cl-foot__fits { display: inline-block; }
+.cl-foot__say :is(.cl-fits, .cl-foot__fits) { margin-right: 14px; }
+.cl-short { display: none; }
+@media (max-width: 345px) { .cl-long, .cl-slide__label small { display: none; } .cl-short { display: inline; } }
 .cl-foot__star .cl-sr { position: absolute; }
 /* It, worn, in the cut of a stone. */
 .cl-peek { position: relative; flex: none; width: 50px; height: 65px; margin-bottom: 1px; }
 .cl-peek::after { content: ""; position: absolute; inset: -6px -16px -4px -8px; }
 .cl-peek > span { position: absolute; inset: 0; background: var(--on); clip-path: polygon(19% 0, 81% 0, 100% 13%, 100% 87%, 81% 100%, 19% 100%, 0 87%, 0 13%); }
+/* Until her photo has come the window is dark, not blank. */
+.cl-peek > span::before { content: ""; position: absolute; inset: 1px; background: color-mix(in srgb, var(--field) 88%, var(--on)); clip-path: inherit; }
 .cl-peek img { position: absolute; left: 1px; top: 1px; width: calc(100% - 2px); height: calc(100% - 2px); object-fit: cover; clip-path: polygon(19% 0, 81% 0, 100% 13%, 100% 87%, 81% 100%, 19% 100%, 0 87%, 0 13%); }
 .cl-stones { display: flex; justify-content: space-between; margin: 10px -10px 0; touch-action: pan-y pinch-zoom; }
 .cl-stone { position: relative; flex: 1; display: grid; place-items: center; height: 74px; -webkit-user-select: none; user-select: none; }
@@ -154,20 +185,42 @@
 .cl-skip:not(:focus-visible) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; }
 
 /* ---- The triptych ---- */
-.cl-tri { position: absolute; left: 0; right: 0; top: 0; bottom: var(--dock); z-index: 1; background: var(--field); display: flex; flex-direction: column; visibility: hidden; }
-.cl-tri__head { --cap: min(48px, 6.3vh); position: relative; z-index: 2; flex: none; padding: max(14px, 2.6vh) 16px 16px; }
-.cl-tri__head h2 { display: flex; align-items: flex-end; height: max(38px, var(--cap)); font-size: min(52px, 13vw); line-height: 1; white-space: nowrap; }
+.cl-tri { --rail: 98px; --lift: 125px; position: absolute; left: 0; right: 0; top: 0; bottom: var(--dock); z-index: 1; background: var(--field); display: flex; flex-direction: column; visibility: hidden; }
+.cl-tri__head { --cap: min(48px, 6.3vh); position: relative; z-index: 2; flex: none; padding: max(12px, 2.2vh) 16px 0; transition: transform 420ms var(--drawer); }
+.cl-tri[data-tray] .cl-tri__head { transform: translate3d(0, calc(var(--lift) * -1), 0); }
+.cl-tri__head > :not(.cl-links) { transition: opacity 240ms ease; }
+.cl-tri[data-tray] .cl-tri__head > :not(.cl-links) { opacity: 0; }
+.cl-tri__head h2 .cl-say { font-size: min(calc(var(--cap) / .698), 21vw); }
+.cl-tri__head h2 { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; height: max(38px, var(--cap)); font-size: min(49px, 12.3vw); line-height: 1; white-space: nowrap; }
 .cl-tri__head h2 > * { margin-bottom: -.221em; }
-.cl-tri__head p { font-size: 15px; line-height: 21px; }
-.cl-tri__head h2 + p { margin-top: 9px; }
-.cl-tri__head .cl-links { position: absolute; left: 0; right: 0; bottom: -15px; animation: cl-lay 900ms var(--out) both; }
+.cl-tri__head h2 .cl-any { margin: 0 0 -5px; font: 500 min(22px, 5.9vw)/26px var(--sans); letter-spacing: 0; text-transform: none; }
+.cl-tri__head h2[data-less] { --room: var(--phone, 100vw) - 76px; justify-content: flex-start; gap: 12px; }
+.cl-tri__head h2[data-less] .cl-any { width: 32px; margin-bottom: -2px; font: 400 14px/16px var(--sans); white-space: normal; }
+.cl-tri__head p { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: min(15px, 4.1vw); line-height: 21px; white-space: nowrap; }
+.cl-tri__head p > span { animation: cl-in 300ms ease; }
+/* Its ring hangs over the edge of her photo. */
+.cl-tri__head .cl-links { margin: 9px -16px 4px; }
 .cl-tri__bands { position: relative; z-index: 0; flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); overflow: hidden; }
+/* She may rise over its upper edge, never under its lower one. */
+.cl-tri__bands[data-her] { overflow: visible; clip-path: inset(-160px 0 0); }
+/* The poster has the whole screen. */
+.cl[data-poster] .cl-tri__bands { z-index: 3; clip-path: none; }
+.cl[data-poster] .cl-slot { opacity: 0; transition: opacity 320ms 120ms ease; }
+.cl[data-poster] .cl-slide__label { opacity: 0; }
+.cl-tri__head, .cl-dock { transition-property: transform, opacity, background-color, color; }
+.cl[data-poster="leaves"] .cl-tri__head { transition-delay: 240ms; }
+.cl[data-poster="stands"] .cl-tri__head { opacity: 0; transform: translate3d(0, -28px, 0); transition-duration: 260ms; }
+.cl[data-poster="stands"] .cl-dock { opacity: 0; transform: translate3d(0, 24px, 0); transition-duration: 260ms; }
+/* The tap that ends it presses nothing. */
+.cl[data-poster] .cl-dock { pointer-events: none; }
 /* All three are hers: light runs down them once. */
 .cl-tri[data-whole] .cl-tri__bands::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 60%; z-index: 3; pointer-events: none; background: linear-gradient(transparent, rgba(255, 246, 230, .62) 50%, transparent); mix-blend-mode: soft-light; opacity: 0; animation: cl-sweep 1100ms 520ms cubic-bezier(.4, 0, .4, 1); }
 .cl-slot { position: relative; min-height: 0; overflow: hidden; }
 /* Until the film has folded her into it, her own strip is the film's own picture. */
 .cl-slot[data-own] { visibility: hidden; }
 .cl-tri[data-ready] .cl-slot[data-own] { visibility: inherit; }
+/* The last strip can end between two pixels, and then a thread of its photo shows. What lies over it is not cut on the same edge. */
+.cl-tri::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: calc(var(--dock) + var(--bar) + 1px); z-index: 1; background: var(--field); transition: background-color 200ms ease; }
 .cl-band { position: absolute; inset: 0; }
 .cl-rail { position: relative; display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .cl-rail::-webkit-scrollbar { display: none; }
@@ -177,6 +230,8 @@
 .cl-slide::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--foot, var(--field)); transition: background-color 200ms ease 180ms; pointer-events: none; }
 .cl-slide[data-on]::after { right: calc(-1 * var(--more, 0px)); }
 .cl-tone, .cl-flood { position: absolute; inset: 0; overflow: hidden; }
+/* The grain stays with the print, under her own colours. */
+.cl-tone { isolation: isolate; }
 /* The next one leans over: its jewel is what shows of it. */
 .cl-aside { position: absolute; inset: 0; transition: transform 460ms var(--drawer); }
 .cl-slide[data-next] .cl-aside { transform: translate3d(var(--aside), 0, 0); }
@@ -187,6 +242,8 @@
 .cl-tone .cl-wear { background: var(--field); }
 .cl-tone__her { mix-blend-mode: hard-light; }
 [data-light] .cl-tone__her { mix-blend-mode: multiply; filter: brightness(1.3) contrast(.95); }
+/* A little grain, as a print in one colour has it: skin this large and this smooth looks like paint without. */
+.cl-tone::before { content: ""; position: absolute; inset: 0; z-index: 1; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAAHlBMVEUAAAAAAAAAAAAAAAAAAAD///////////////////9pUdvyAAAACnRSTlMABgwSGAAGDBIYDzg3gQAAEhFJREFUeNoFwQdAkweiAOAkfxJGFklImAkJGcgKEEBl7yEgU0ERFaFqW1s77s577/rueu271bveqX3dOEDRKiBDQcsQENmQMDIQSCAJCWD2DiQhed8HfEFU7v9OcGr5HWqd0Iq/vBnJ9LhKiQPKSWfxK0yzjxsdAP6930nm4qWYRb/PaBwfKGEQdl51EQnFjrpAmIrv6jG3oPdi5FubmG5I5bNPh7O6zsq/RwwbSZhuQjmH55EFMPcw4fPzE6fueRxiiGYqW1T5c5oSXDx/9zdMv6nXqgD+UKa+aMlTTaPzEFP4PG9AFxvWeo5FWC4d0S028s5yC0dKPLzvrZTFflfxyKe6OKoL5DketeIs6meSnwWvpz0G57yst876hcR9Tokm64m3TIiqzrJRtwGuOwNz9H22CEPf0RGufpOylKd0E7qxJXqgen5DfKBPaatdK9jpk5wWYtNWJR6aanag90ts1p2FI6+lZ8M2TIe2Ils+3I+bxvdB9EX6318AE6QPNVshqSjNO4oVBWz3xF0DtgfW6ciCfEclPXdhpE/r9V9+7fN12ZAvwH5Uruxo+H6/cTHsZjj5QWJSTyHvvT0R145L2B4xFGS3lxD9V/N4RX9XiARe/rJGQJ/e6xVlDs6/lzlUjOyubUNAMBujs6hsBr7l1Eb+2Eza86wdgjMExeRc83WM/eNfQP4Cbe6tZoMkZkeMWbTrqmOCZXddtD33htgffRQ1jYsMunOmk59l9wgaTRrKxuMhmLyMCyf1Khga66mPv3wWBFeXg5GE+H/WgeImETBsqmH0Epj1hUp5qw/yhbegGQuQJwbT2y4kEsdi+B5CwSRi7LIztSkfOcAmhsQb5VH3c4eNA0xTt+rMbFkSCz9GAMT1OzMV35GsYV59WZkJiMY9C2xXLhz6rF2MVyN7g3NkjmxhFDg8CObvIlkt22KAGDxeg1xNNA6QRRavljRjAJi7cWoyzH7YOpfQnod4Ej9g8ZST72aMJkC/5ilP04APvqNzx+vaNo0hJjtJKYDf1iitvCq/yQ0Fea5yTXTZWYd/YaAd1fCUmIvijSPPAI/czfeWwoSZJfij3nHP00muorGLm6PRoUv2vPH4bMss5ofYQ2QD5r4v6tCXifv9dMDCt82db63uXWbxtU1kHNNrTRtDWnavX3uSoxrdpQYaQ5+cN47OUcyf3kKpspYuQ0B0d/a9Cm8suBW0wDqA/qnD32B2UPIkXxB8ar2j0djFHjhnwVicppqDfqrrOC8CnLuRPuina0U8sOR8l4tLq91Zk845cAl8hrETFmZrVdbz13O0k5RdVuqP6H05EcAnCNhSxJH7+7X0vfrJizsc7hVasjAlZEodf3ZwLme0oSvdaNgDeJ78XaTsfxH3IRUuECJSOxh68WXcxJ/Lv1+QnGtt/yEL81XOJ1CnHtkRDTKGarTSj+0m2HaO8RYHCyT2RIy4EfLsmRgMZZPHRKQnUsaLR6ct7yr3/nIpUpL6MiqFp4fO1hmOJMuSIycMgMQrM4p5oFHGoTf5UVER/oOTLwmST2ehJCMImPafWD6oUQlUcBTn/Ue53x5042IBZy31m8L2wIDIwG1aoMUBSgJlCUsNx/ojnMPWghkwQRfiIAu8bHAaV/XBYKMXGYJEt3tKdDsxrWoJ8it4f1M3OrCk9bY7xEBUQNGbObCAp122mnK9C5YncZ+WUfqBM4PhsLC3lTerfibHp8k4JHGhy3kuSM2XRkSMBXqtXuysDgvq40WIDk3k3ecKajwA4fmO1HYgmgmu9lISPNmrDSO4bizCFulvth3z6S5/luHkhA28O1o8kOKRInUyIgCqI1nLhW1tcQPubk1FN++/3mX7DmX34kYWlbOhCGjOT5b1yGRt5HPoLHN/E5X0FzAz0ymQRmylgrvdhVN5KB1ULWVBYJspZnU3iKjypVDbcim3TR9DmlzwCiVWRwOqmmnp8TApbwdR/MJyeOJ5OrRQTGjfGZSPXyGxxnCcOfJ0QgyH9lPQTuDW7gEXCY31UaqleOnn3cFzdpg00r4nGgUFGc6QF/WqV7Jz8NhBb8wOBqEPjYjwb7v8ExoEEFdKD3z317YXornQj3dQE2vF/vP8fbbaUfYLTEeHwFmKOMOoWgOEeXaWWYPf8ADp+fvDTHRYIHuP77l6mMjBEl8eW/eTxkgxrJX6174PF9NQW8pjdFG4L/vJeMpMI2AXqy7eEwrpT4MV9QPbSycFGI348OQfpdyZid99feXBfwvWwmzJfgbnGv0mgGIHAECCIY/JMZ7paYQUQcWW9w+SnkAJGi2fuAat0pE6v7x2ItPiI4h/aLIvF2oOv1LFA/n+sHaSho76lb/DhVeqe8lUY9zAmQIigycIgIriN0xiUmtOT7HiHcZELnzSHQ0oUp+B0hImOSUcj00wKwiraEsJi5xyHjJhEqcC07YpYisVy9kOmZFNF++D2a/9AaczQy4MR9mYfNfXsU1jiPmcpaGMEPdbm6kvbXYlzvHKTWd1l1JfV/GZPavK40pIQ1LHO1jneIX5rJXjg4h7neFrrDH+3P0zFQwaTMyyaW5Ae/QMzM2LTSATvSxqAgMY4Iv0LHF0QEdAPOg/Buj+psKiGIKZGxy+PF/89HKCPEUzemYbPhFhWd/IMqTgAH06YWQshrEhSNT2n1JX8o77m2T1c/WjkRvsyLtGmIgfzeCiQJQV0A5LIeEyLcDvHjfQQiYdLOI9D4t/oC+ll8Tz0FQ4UU/oJuuV/g9igxcQ/tOK8YqZbFl9sDz5R8iIVnFXG9j3LzQm2u6N/rED5ARnaDEL1Prg5cDrEdq3ihkY/I/7DSwfUbaE8cntdCCM7CGkwW11OuGeQbPwiUcsQThvJcWZOjCHNCvlE4uF0xrCllijO8xXLASNsufBVEWg5LDSU+JVb22Dl7f56LAWx6WfQ/mf3wjUnxav5+uC/kEy2GGojfreylsHcCzYDwXbyYKyF5AYM8Te59DX6xUp5jEvdohOf1iy5uduDqS+YmRi9Khvz/WoP5KZIB8ao4xMzD4ODeuet2IL/N2QCP2mKtsFlcE/bsNiOhxG+jvku3pU7/s4xDkCeR1ithsZjqeGYUhLKi1EhE61jWAfDBH6Xt10vyqXQt2+ZTFq/cv6289E3+oylzRGKMAnRFP3GD9i5oqRBFG0B/TBhy7uRwFznjZp8f3zoZPsPm1FxOx0g+Sg2mSjM20cMLyky+MMzXhH5XtBqqViHJaWOrS861wXwVHg9fyMTpClH9aACma5x0iL+gynCQm9/gxrIS8M6X5jcgw75330xNrxtfKrrdbK/ZsfqSUKql4nCY3p1OHEGc3urKm162Dwb3TMN/5v4v5U004ucLgxNz8K+6pax2VZxKznbxtpN73dFlCFu7PM9eAsDPTT35agGDVz9+4lGN6PFaxhqb6gfCrfzh8L58TMl0mVfjokskGmi5EYq+bk9S0XFv/+Tyu0ShZ//TJXikV8DQZjexNlWrS7/YKW6tqQ90CvuI2GjliHk3bHkLXYfV43q4SXgxvAKIlAesEBeuas7/loPLjbQJPZG7QTUXBUe7kHN/LXXaybtgHTl+LfClzxA54Q91OwYMPRaYU6QHu5gnYbu0oUYbnem4E9GIVMguJG9TgiXE4ponKwT51yKrwUWPrwm8bCGJdfi+NiWzxCsEaXa7armWltE8mh60cIk6ki+pvLkYn3fvsr9iRWPdjoAXz5I4zkhiKbPp6YTnQ71g6yYXMI5oOS0DfphqjpmWyjGFI8j/7G042N+iEtmtkmB6Y8Iesh/WNI3+o9Zh+J44fYzkucTyY4l7ZwENq4bAkelCcfO40P8RdntgYMlywCcWBH+nZ6IhWhXcOZxonJzqjeySzE/VmPmpGt0CXLlxFzaAzjznHNKtJ3wRGkrwSOH9AnTjeRaCj3JK22r0jCen0CA+3INSkObZyQHtleDTD9Kk6NsDRfu01NiMM+iwJfa1ZDiwkY5E3TwSc9lTeCoTpUrsPIc8K1JtdHYiLI9bhmcOPd7uO80vVFg676LiAspVhLmudnzcWFMESnGVbI213SiexBRgu0th8PRcOooWjoEeW00mtKWf16qR7YZwwXyoz5O27K5KQaUbomL4ohsxiBIjPOQlzNtT1iAE1HGa21EfwsmFSS4W0GGsdPPXElgSk7qb3F9AyDSrsozgr79zI6X178y/tN0RPaMSvnlR73uBIKikpHgKYBt326dJXq9M1XzG1HP18+Gh8nNIJB9kOb6zmrQVqKFFVHzp06ZKuyKm0PYv+z8R5USk+fzKY4lhwHATVWXRnIrSHnraZqrPStXRD1XlkaBTbDhntF3jJB7H814D75DkCbZ32CNYb+kOdHX+CXqUEt3CS0BReIQ53Q0BQM3L1J+o7QkjSAB+DBB+pLXxVB7EhvFd2rmQIh/epjLSGrL1EnTO0GgBoncPQO49RYLEwJvdhdfbZQpcaMDqgswNWZc7wkJ3J1XXWSJ0x2IDl4C/7Sz+xb3gwcg4z58Q9C+WlScKZBTfTLsYRnBEABhlCQam8SFbDXhSFO2fJ8UudJz4dFe8KAtnEy/OHBmLPmGc3cwhiNfDlLXMDfYgM7uEbUo8Z112BtdMBK3SxRnuPpNs9EBEKWThpfmOtYb3LZ11M4Kx/+heCMFvuzQUD+7vhQTb8FqAAZWq78kyyp19t5Ml25+cWl7tjJxieFlJ9m3vs/D5DIlVzaWe4eHAJSSJayHkSawjIuPfM0NJmjyH++a0EzHuW6CJMQZZ3dbzK3yfXvLVle17havVBAAaTT+6octGtuD1xxr3Jm/QSz5Q/E2UDiwdA218ejEiSZzrYo4eP6NLzMGnJYtcAEDkoVSebFqBLCHkw1fYI5GTM/7Fs0qauhEYN82Xttc+8ZE8Bh62Q5mh1JmXAXrQFMRspMfDD1P6INl7Gow1C8xd7x72LsZ2xNZb+ZxssQM1uYx6aM4Sh/Del52f5YNhing0WWCThXv1eDfCMZt6FYJcxdTFSbcLvG2BZ3qelZykS9vo1qRavq+8o17nFwYsnDjPmyb1Os0uLtmOvYzLVFAuQtrGRzgQCSub0h6Ychs30g9AWdA0v/E97gcAO7YykP1WZJzTDrOTdOktUWtaFI06slH+Lxu1VL1RpFzFb4cvWOLx/ehzwsSI1VAxe28cfnjuaIV8t9NUGLBUGwtOKOM2OXDa0y4+wV29B/fVbpYKwbxqHHYSG3XRy5B5CnUwTw2CiIspu08ab4/jRnLnqec/UOTXlsfS/Qwvrlbz+MAGQahmTGyPJjo8bOAYdf54WQu3G2pJUE2lqYIn331Dbd1ysCsraVTO305OJmN1j0PlouTtd8uB1rXE8FjuaO7D30iXV6kW+bvCFoTsZgdtO5e4nennxyH9roLtggKMKC/KTrQ8fCUnoWaMvAmmDFYf198xqxz3Ei9qnrtxbVq/PqVf5C3Mry1UXL+0SCjym0X5Zw/+QE8+9ZRaYF4OosPPUtPCqSr0fGA5vx3ewX124nCeoly5VLjAjdAAX8qAIXGKPZWst1BKFVA41A8Do+PL6z9EZBeKCrycUx8d638zbzHuYnjSPIfQ5P+3TjGwt3IJoYxfzXypHx9F+AbVCJ45G770RfVF84qzCPTWIuLIOFJ7vI0+c6knMHrpj6w6aIea8OgZ+WmUUAqgHYP02CcWDVfZfMYkGqUKUZgg6dDFdTIsbz+20SkWVREacpi9ViX06YMnrdx9dtQEPz7rQpYInlMfouaXwxeqhu7AMNLBD/q+u1w+Vr2jsxr83dM5mynxyJ794770JywLiyCYmDAQ6f1mLL9/uc1zYxN94ZMrvKfL4JMrkvGPRYFMTdXt2GjfHgxGGV/reAGngEOWcteXavdtn6wmHDDTq0q6exb1G30fDisAcBr4TUx1TsE683UnyiX3+iCQ1I7dCuul8Y66XOnUzSerDNYHkLT/M6qirh/w/87oXWKtEWlK+KTiFlTDNX4x4HTwABkdhgMZz2mpvld4DkQNILE5bRoVuqjtTRNyNZQPpO1avLAWPYMTNhblPhFS/IBlfPeqSDO3zyggQRN04isArMz2Ci/SRuc/jClhfE2O7pKfnrn2ubwdULybaRMkiQDlAm5ZrcEeMhD8h+/TRX1/ARodNmD/Vq3Z8YO+R4AsmcZJCLW0pU8QN5OpFQ1Kv9f7rRCSNDeVKFAAAAAElFTkSuQmCC) 0 0 / 64px; pointer-events: none; }
 .cl-wear > span { position: absolute; }
 .cl-wear > span > img { width: 100%; height: 100%; }
 .cl-tone::after, .cl-flood::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 102px; background: var(--field); -webkit-mask-image: linear-gradient(to top, #000 42px, rgba(0, 0, 0, .95) 48px, rgba(0, 0, 0, .74) 57px, rgba(0, 0, 0, .4) 69px, rgba(0, 0, 0, .14) 83px, transparent 100px); mask-image: linear-gradient(to top, #000 42px, rgba(0, 0, 0, .95) 48px, rgba(0, 0, 0, .74) 57px, rgba(0, 0, 0, .4) 69px, rgba(0, 0, 0, .14) 83px, transparent 100px); pointer-events: none; }
@@ -195,29 +252,29 @@
 .cl-slide .cl-slide__take:focus-visible { outline-offset: -5px; }
 .cl-slide:not([data-now]) .cl-slide__label { opacity: 0; }
 .cl-slide__label { position: absolute; left: 16px; right: 0; bottom: 0; z-index: 2; color: var(--on); transition: opacity 220ms ease, color 200ms ease 180ms; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; font-size: 14.5px; line-height: 19px; pointer-events: none; }
-.cl-slide__label p { min-width: 0; padding-bottom: 9px; }
-.cl-slide__label small { margin-left: 9px; font-size: 13px; opacity: .88; white-space: nowrap; }
-.cl-slide__label > p > button { display: inline; }
-.cl-slide__label .cl-take { min-width: 48px; height: 48px; }
+.cl-slide__label p { flex: 1 1 0; min-width: 0; padding-bottom: 9px; }
+.cl-slide__label p > * { display: block; }
+.cl-slide__label b { display: block; text-align: left; text-wrap: balance; }
+.cl-slide__label small { margin-left: 10px; font-size: 13px; opacity: .88; }
 .cl-slide[data-on] .cl-slide__label .cl-take { background: transparent; color: var(--on); transform: translate3d(var(--more, 0px), 0, 0); }
 /* The browser's own bar lies over the foot of the lowest strip, so its words stand above it. */
 .cl-slot:last-child .cl-slide__label { bottom: var(--bar); }
 .cl-slot:last-child :is(.cl-tone, .cl-flood)::after { height: calc(100px + var(--bar)); }
-.cl-slide__label b { display: inline; }
 .cl-slide__label button { position: relative; pointer-events: auto; }
-.cl-slide__label button:not(:disabled)::after { content: ""; position: absolute; inset: -18px -10px -8px -16px; }
+/* The name and the price under it open the piece's own page; all the rest of the strip puts it on her. */
+.cl-slide__label button:not(:disabled)::after { content: ""; position: absolute; inset: 0 0 -28px -16px; }
 .cl-slide__label button:disabled { pointer-events: none; }
-.cl-slide__label p > span { display: block; }
 .cl-plus { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; overflow: visible; }
 .cl-plus path { transition: opacity 200ms ease, transform 320ms var(--out), stroke-dashoffset 360ms var(--out); transform-origin: 50% 50%; }
 .cl-plus__tick { stroke-dasharray: 20; stroke-dashoffset: 20; }
 .cl-plus[data-on] path:first-child { opacity: 0; transform: rotate(90deg) scale(.6); }
 .cl-plus[data-on] .cl-plus__tick { stroke-dashoffset: 0; }
-/* The square that puts a piece on, or in the bag. It takes the colour of the lettering, and turns into a tick on the piece's own colour. */
-.cl-take { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 44px; padding: 0 12px 0 10px; background: var(--on); color: var(--off); font-size: 15px; line-height: 20px; white-space: nowrap; transition: background-color 260ms ease, color 260ms ease, transform 300ms var(--drawer); }
-.cl-take b { font-variant-numeric: tabular-nums; }
-.cl-take[data-on] { padding: 0; }
-.cl-take[data-on] b { display: none; }
+/* The button that puts a piece on, or in the bag: what the total grows by. It takes the colour of the lettering, and turns into a tick on the piece's own colour. */
+.cl-take { position: relative; flex: none; display: grid; place-items: center; width: 94px; height: 48px; overflow: hidden; background: var(--on); color: var(--off); font-size: 16px; line-height: 20px; font-weight: 500; white-space: nowrap; transition: background-color 260ms ease, color 260ms ease, transform 300ms var(--drawer); }
+.cl-take > span { display: flex; align-items: center; gap: 5px; transition: opacity 160ms ease; }
+.cl-take > svg { position: absolute; right: 15px; top: 14px; opacity: 0; transition: opacity 160ms ease; }
+.cl-take[data-on] > span { opacity: 0; }
+.cl-take[data-on] > svg { opacity: 1; }
 .cl-arrow { position: absolute; top: calc(50% - 32px); z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; color: var(--on); opacity: 0; pointer-events: none; }
 .cl-arrow svg { fill: none; stroke: currentColor; stroke-width: 1.5; }
 .cl-arrow[data-to="back"] { left: 2px; }
@@ -228,42 +285,87 @@
 }
 
 /* ---- Her in all three ---- */
-.cl-worn { --tabs: 46px; --rail: 88px; position: absolute; inset: 0; z-index: 4; overflow: hidden; color: var(--on); }
+.cl-worn { --tabs: 56px; position: absolute; inset: 0; z-index: 4; color: var(--on); transition: opacity 180ms ease; }
 .cl-worn[data-none] { visibility: hidden; pointer-events: none; }
 .cl-tri[data-ready] .cl-tri__bands[data-worn] > .cl-slot.cl-slot { visibility: hidden; }
 /* On the way back up the film takes her over from her own strip, so the strips have to be there again. */
-.cl-worn { transition: opacity 180ms ease; }
 .cl-tri:not([data-ready]) .cl-worn { opacity: 0; pointer-events: none; }
-.cl-worn__move { position: absolute; inset: 0; transition: transform 420ms var(--drawer); }
-/* What is chosen for her wrist is at the foot of the photo: she moves up, out of the way of the rail. */
-.cl-worn[data-open="hand"] .cl-worn__move { transform: translate3d(0, calc(var(--rail) * -1), 0); }
-.cl-worn__sheet, .cl-worn__sheet > span, .cl-worn__sheet > span > span { position: absolute; inset: 0; }
-.cl-worn__her { background: var(--field); overflow: hidden; }
+.cl-worn__move { position: absolute; inset: 0; transition: transform 420ms var(--drawer); touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.cl-worn[data-open] :is(.cl-worn__move, .cl-worn__band) { transform: translate3d(0, calc(var(--lift) * -1), 0); }
+/* A sheet is one finished photograph. On the poster it goes on over the upper edge of its box. */
+.cl-worn__sheet { position: absolute; inset: 0; clip-path: inset(0); }
+.cl-worn[data-names="on"] .cl-worn__sheet { clip-path: inset(-220px 0 -90px); }
+.cl-worn__all, .cl-worn__all > span, .cl-worn__was { position: absolute; inset: 0; }
+.cl-worn__all { transform-origin: 0 0; }
+.cl-worn__her { background: var(--field); }
+.cl-worn__was { inset: -240px 0 0; opacity: 0; }
 .cl-worn__sheet img { position: absolute; left: 0; top: 0; }
-.cl-worn__shade { position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--rail)); height: calc(var(--bar) + var(--tabs) + var(--rail) + 64px); background: var(--field); pointer-events: none; opacity: 0; transition: opacity 260ms ease, transform 420ms var(--drawer); -webkit-mask-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .14) 16px, rgba(0, 0, 0, .4) 30px, rgba(0, 0, 0, .74) 43px, rgba(0, 0, 0, .95) 54px, #000 62px); mask-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .14) 16px, rgba(0, 0, 0, .4) 30px, rgba(0, 0, 0, .74) 43px, rgba(0, 0, 0, .95) 54px, #000 62px); }
-.cl-worn[data-open] .cl-worn__shade { transform: translate3d(0, calc(var(--rail) * -1), 0); }
+.cl-worn__arm { filter: drop-shadow(0 7px 13px rgb(48 20 6 / .36)); }
+/* It ends in one clean line, and the page's colour begins. */
+.cl-worn__band { position: absolute; left: 0; right: 0; top: calc(100% - var(--bar) - var(--tabs)); height: 110vh; background: var(--field); pointer-events: none; transition: transform 420ms var(--drawer), background-color 300ms ease; }
+/* How she is dressed, said on a tab that stands on that line until she has done it. */
+.cl-worn__how { position: absolute; left: 0; bottom: calc(100% - 1px); padding: 7px 14px 1px 16px; background: var(--field); font-size: 14.5px; line-height: 20px; clip-path: inset(100% 0 0); transition: clip-path 380ms var(--drawer), background-color 300ms ease; }
+.cl-worn__how[data-side] { left: auto; right: 0; padding: 7px 16px 1px 14px; }
+.cl-worn__how[data-on] { clip-path: inset(0); transition-delay: 160ms; }
+/* The outline of a stone opens over each piece, and stays round the one that is being changed. */
+.cl-worn__ring { position: absolute; margin: -32px 0 0 -32px; overflow: visible; fill: none; stroke: var(--ivory); stroke-width: 1.5; opacity: 0; transition: opacity 260ms ease; pointer-events: none; }
+.cl-worn__ring path { transform: scale(.6); transform-origin: 32px 32px; transition: transform 420ms var(--out); }
+.cl-worn__ring path:first-child { stroke: rgb(26 22 20 / .4); stroke-width: 3.5; }
+.cl-worn__ring[data-on] { opacity: 1; }
+.cl-worn__ring[data-on] path { transform: none; }
+.cl-worn__ring[data-hint] { animation: cl-ring 1500ms ease calc(var(--i) * 180ms + 300ms) backwards; }
+.cl-worn__ring[data-hint] path { animation: cl-ring-open 1500ms var(--out) calc(var(--i) * 180ms + 300ms) backwards; }
+/* The edge the next piece comes on with, under her thumb. */
+.cl-worn__edge { position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: var(--ivory); pointer-events: none; }
+.cl-worn__edge svg { position: absolute; left: -15px; width: 32px; height: 32px; margin-top: -16px; fill: none; stroke: var(--ink); stroke-width: 3; }
+.cl-worn__edge path:first-child { fill: var(--ivory); stroke: none; }
+/* ---- and the poster of it ---- */
+.cl-worn[data-names] .cl-worn__move { transform-origin: 50% 0; }
+.cl-worn[data-names] :is(.cl-worn__move, .cl-worn__band) { transition: transform 620ms cubic-bezier(.6, .02, .12, 1), background-color 300ms ease; }
+.cl-worn[data-names] .cl-worn__sheet { transition: clip-path 620ms cubic-bezier(.6, .02, .12, 1); }
+/* A name comes up from behind the line it stands on, and sinks behind it again; an accent over it stays in sight. */
+.cl-worn__name { clip-path: inset(-40% -10% 0); color: var(--ivory); }
+.cl-worn__all > .cl-worn__names > .cl-worn__name, .cl-worn__band > .cl-worn__name { position: absolute; inset: auto; }
+.cl-worn__band > .cl-worn__name { color: var(--on); }
+.cl-worn__name .cl-big { display: block; height: .7em; line-height: .84; white-space: nowrap; animation: cl-name 680ms calc(var(--i) * 210ms + 560ms) var(--out) backwards; }
+.cl-worn__names > img { filter: drop-shadow(0 4px 6px rgb(20 10 4 / .4)); }
+.cl-worn[data-names="leave"] .cl-worn__name .cl-big { transform: translate3d(0, 130%, 0); transition: transform 380ms calc((2 - var(--i)) * 40ms) cubic-bezier(.5, 0, .6, 1); }
+.cl-worn__sheet .cl-worn__flash { position: absolute; inset: 0; filter: saturate(.72) brightness(1.44) contrast(1.04); opacity: 0; pointer-events: none; animation: cl-flash 760ms calc(var(--i) * 210ms + 540ms) ease-out; }
+.cl-worn__sign { position: absolute; left: 14px; bottom: calc(-1 * var(--dock) + 20px); color: var(--on); --nf-sage: var(--on); --nf-blush: var(--on); animation: cl-in 500ms 1200ms ease backwards; transition: opacity 200ms ease; pointer-events: none; }
+.cl-worn__sign svg { display: block; width: auto; height: 17px; }
+.cl-worn[data-names="leave"] .cl-worn__sign { opacity: 0; }
+/* What she wears, and what each came to. */
 .cl-worn__foot { position: absolute; left: 0; right: 0; bottom: var(--bar); height: var(--tabs); opacity: 0; transition: opacity 260ms ease; }
-.cl-worn[data-still] :is(.cl-worn__foot, .cl-worn__shade) { opacity: 1; }
+.cl-worn[data-still] .cl-worn__foot { opacity: 1; }
+.cl-worn[data-names="on"][data-still] .cl-worn__foot { opacity: 0; pointer-events: none; }
 .cl-worn:not([data-still]) .cl-worn__foot { pointer-events: none; }
-.cl-worn__foot > div { display: flex; justify-content: space-between; height: 100%; padding: 0 16px; }
-.cl-worn__foot button { position: relative; display: flex; align-items: center; gap: 5px; height: 100%; font-size: 14.5px; white-space: nowrap; }
-.cl-worn__foot button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform 300ms var(--out); }
-.cl-worn__foot button[aria-expanded="true"]::after { transform: none; }
-.cl-worn__foot p { position: absolute; left: 16px; right: 16px; bottom: calc(var(--tabs) + var(--rail) + 7px); font-size: 15px; line-height: 20px; font-weight: 500; pointer-events: none; animation: cl-in 260ms ease; }
+.cl-worn__foot > div { display: flex; gap: 10px; height: 100%; padding: 0 16px; }
+.cl-worn__foot button { position: relative; flex: 1 1 0; min-width: 0; height: 100%; padding-top: 2px; font-size: 15px; line-height: 20px; text-align: left; white-space: nowrap; }
+.cl-worn__foot button > span:first-child { display: flex; align-items: center; gap: 7px; }
+.cl-worn__foot button small { display: block; font-size: 14px; line-height: 19px; }
+.cl-worn__foot button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform 300ms var(--out); }
+.cl-worn__foot button:is([aria-expanded="true"], [data-next])::after { transform: none; }
+.cl-worn__foot p { position: absolute; left: 16px; right: 16px; bottom: calc(var(--tabs) + var(--rail) + 6px); font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap; pointer-events: none; animation: cl-in 260ms ease; }
 .cl-worn__foot p small { margin-left: 9px; font-size: 13px; font-weight: 400; }
+/* On a low screen the name over the choice makes room for her. */
+@media (max-height: 700px) { .cl-tri { --lift: 101px; } .cl-worn__foot p { display: none; } }
 .cl-worn__up { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; transition: transform 300ms var(--out); }
 .cl-worn__up[data-on] { transform: rotate(180deg); }
-.cl-worn__rail { position: absolute; left: 0; right: 0; bottom: calc(var(--bar) + var(--tabs)); display: flex; gap: 8px; height: var(--rail); padding: 2px 16px 0; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; opacity: 0; transform: translate3d(0, 24px, 0); transition: opacity 180ms ease, transform 420ms var(--drawer); pointer-events: none; }
+.cl-worn__rail { position: absolute; left: 0; right: 0; bottom: calc(var(--bar) + var(--tabs)); display: flex; align-items: flex-start; gap: 8px; height: var(--rail); padding: 1px 16px 0; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; opacity: 0; transform: translate3d(0, 24px, 0); transition: opacity 180ms ease, transform 420ms var(--drawer); pointer-events: none; }
 .cl-worn__rail::-webkit-scrollbar { display: none; }
 .cl-worn[data-open] .cl-worn__rail { opacity: 1; transform: none; pointer-events: auto; }
-.cl-worn__rail button { position: relative; flex: none; width: 60px; text-align: center; }
-.cl-worn__rail button > span { position: relative; display: block; width: 60px; height: 62px; padding: 7px; background: var(--field); color: var(--on); overflow: hidden; box-shadow: inset 0 0 0 1px rgb(251 243 236 / .28); }
+.cl-worn__rail button { position: relative; flex: none; width: 66px; text-align: center; }
+.cl-worn__rail button > span { position: relative; display: block; height: 56px; padding: 6px; background: var(--field); color: var(--on); overflow: hidden; box-shadow: inset 0 0 0 1px rgb(251 243 236 / .28); }
 [data-light] .cl-worn__rail button > span { box-shadow: inset 0 0 0 1px rgb(26 22 20 / .22); }
 .cl-worn__rail button > span > img { width: 100%; height: 100%; object-fit: contain; }
 .cl-worn__rail button[aria-pressed="true"] > span::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--on); }
-.cl-worn__rail small { display: block; margin-top: 3px; font-size: 12.5px; line-height: 17px; }
+.cl-worn__rail small { display: block; margin-top: 4px; font-size: 12.5px; line-height: 16px; white-space: nowrap; }
+.cl-worn__rail small b { display: block; }
 .cl-worn__rail button:focus-visible { outline-offset: -2px; }
+/* The way to take it off comes first and stays there, whatever she looks through. */
+.cl-worn__rail .cl-worn__off { position: sticky; left: -16px; z-index: 1; width: 90px; margin: 0 0 0 -16px; padding: 0 8px 0 16px; background: var(--field); }
 .cl-worn__rail .cl-worn__off > span { display: grid; place-items: center; background: transparent; }
+.cl-worn__off svg { fill: none; stroke: currentColor; stroke-width: 1.4; }
 
 /* ---- The bar at the foot ---- */
 .cl-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 12px; height: var(--dock); padding: 0 16px 10px; color: var(--on); transition: background-color 300ms ease, color 300ms ease; }
@@ -273,6 +375,7 @@
 .cl-dock__sum > span { display: flex; align-items: baseline; }
 .cl-dock__sum s { font-size: 14px; }
 .cl-dock__sum small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; line-height: 18px; font-weight: 400; opacity: .9; }
+.cl-dock__sum small[data-late] { animation: cl-in 320ms ease; }
 .cl-buy { flex: none; display: grid; place-items: center; min-width: 158px; height: 52px; padding: 0 18px; background: var(--on); color: var(--off); font-size: 16px; font-weight: 500; text-align: center; transition: transform 160ms var(--out), background-color 300ms ease, color 300ms ease; }
 .cl-buy:active { transform: scale(.975); }
 .cl-buy--ink { width: 100%; background: var(--ink); color: var(--ivory); }
@@ -283,6 +386,8 @@
 /* With the bag's pieces beside it, the price and the crossed-out price need the button's room. */
 .cl-mini ~ .cl-buy { min-width: 124px; padding: 0 12px; }
 @media (max-width: 374px) { .cl-mini > span:nth-last-child(n + 3) { display: none; } .cl-mini > span:nth-last-child(2) { margin-left: 0; } }
+@media (max-width: 352px) { .cl-mini > span:not(:last-child), .cl-mini ~ .cl-dock__sum s { display: none; } .cl-mini > span:last-child { margin-left: 0; } }
+@media (max-width: 330px) { .cl-dock { padding-inline: 12px; } .cl-dock > .cl-buy { min-width: 134px; padding: 0 12px; } .cl-mini ~ .cl-dock__sum small { font-size: 12px; } }
 .cl-roll { display: inline-flex; }
 .cl-roll > span:last-child { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; }
 .cl-roll__d { display: inline-block; height: 1.18em; overflow: hidden; line-height: 1.18em; }
@@ -292,48 +397,153 @@
 /* ---- Below the film: the piece's own colour to the end of the page ---- */
 .cl-story { position: relative; z-index: 1; margin-top: -2px; padding-bottom: var(--dock); background: var(--field); color: var(--on); transition: background-color 400ms ease, color 400ms ease; }
 .cl-count { position: relative; padding-top: 8px; overflow: hidden; }
-.cl-count__view { position: relative; width: min(100vw, 640px); height: min(100vw, 640px); margin: 0 auto; overflow: hidden; }
+.cl-count__view { position: relative; width: min(var(--phone, 100vw), 640px); height: min(var(--phone, 100vw), 640px); margin: 0 auto; overflow: hidden; }
 .cl-count__view > div { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
 .cl-count__view img { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The page's flat colour goes over into the set and comes back out of it. */
-.cl-count::after { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: calc(min(100vw, 640px) + 4px); background: var(--field); -webkit-mask-image: linear-gradient(rgba(0, 0, 0, 1) 3%, rgba(0, 0, 0, 0.94) 5.5%, rgba(0, 0, 0, 0.72) 8.5%, rgba(0, 0, 0, 0.38) 12%, rgba(0, 0, 0, 0.12) 15.5%, transparent 19%, transparent 81%, rgba(0, 0, 0, 0.12) 84.5%, rgba(0, 0, 0, 0.38) 88%, rgba(0, 0, 0, 0.72) 91.5%, rgba(0, 0, 0, 0.94) 94.5%, rgba(0, 0, 0, 1) 97%); mask-image: linear-gradient(rgba(0, 0, 0, 1) 3%, rgba(0, 0, 0, 0.94) 5.5%, rgba(0, 0, 0, 0.72) 8.5%, rgba(0, 0, 0, 0.38) 12%, rgba(0, 0, 0, 0.12) 15.5%, transparent 19%, transparent 81%, rgba(0, 0, 0, 0.12) 84.5%, rgba(0, 0, 0, 0.38) 88%, rgba(0, 0, 0, 0.72) 91.5%, rgba(0, 0, 0, 0.94) 94.5%, rgba(0, 0, 0, 1) 97%); pointer-events: none; }
-.cl-count > p { position: absolute; z-index: 1; left: max(16px, calc(50% - 304px)); top: calc(8px + min(100vw, 640px) * .055); }
-.cl-count .cl-big { display: block; margin: .1em 0 .11em -.03em; font-size: min(270px, 42vw); line-height: .72; white-space: nowrap; }
+.cl-count::after { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: calc(min(var(--phone, 100vw), 640px) + 4px); background: var(--field); -webkit-mask-image: linear-gradient(rgba(0, 0, 0, 1) 3%, rgba(0, 0, 0, 0.94) 5.5%, rgba(0, 0, 0, 0.72) 8.5%, rgba(0, 0, 0, 0.38) 12%, rgba(0, 0, 0, 0.12) 15.5%, transparent 19%, transparent 81%, rgba(0, 0, 0, 0.12) 84.5%, rgba(0, 0, 0, 0.38) 88%, rgba(0, 0, 0, 0.72) 91.5%, rgba(0, 0, 0, 0.94) 94.5%, rgba(0, 0, 0, 1) 97%); mask-image: linear-gradient(rgba(0, 0, 0, 1) 3%, rgba(0, 0, 0, 0.94) 5.5%, rgba(0, 0, 0, 0.72) 8.5%, rgba(0, 0, 0, 0.38) 12%, rgba(0, 0, 0, 0.12) 15.5%, transparent 19%, transparent 81%, rgba(0, 0, 0, 0.12) 84.5%, rgba(0, 0, 0, 0.38) 88%, rgba(0, 0, 0, 0.72) 91.5%, rgba(0, 0, 0, 0.94) 94.5%, rgba(0, 0, 0, 1) 97%); pointer-events: none; }
+.cl-count > p { position: absolute; z-index: 1; left: max(16px, calc(50% - 304px)); top: calc(8px + min(var(--phone, 100vw), 640px) * .055); }
+.cl-count .cl-big { display: block; margin: .1em 0 .11em -.03em; font-size: min(270px, calc(var(--phone, 100vw) * .42)); line-height: .72; white-space: nowrap; }
 .cl-count small { display: block; font-size: 17px; line-height: 23px; opacity: 0; transition: opacity 500ms ease; }
 .cl-count[data-rest] small { opacity: 1; }
+.cl-count:not([data-on]) .cl-big { opacity: 0; }
 .cl-real { padding: 64px 0 56px; overflow: hidden; }
 .cl-real__figure { display: flex; align-items: baseline; gap: 12px; padding: 0 14px; }
 .cl-real__figure .cl-big { font-size: min(88px, 22vw); line-height: .8; white-space: nowrap; }
 .cl-real__figure small { font-size: 17px; line-height: 22px; }
-.cl-ruler { position: relative; margin: 30px 0 0 16px; padding-bottom: 34px; }
+.cl-ruler { position: relative; container-type: inline-size; margin: calc(30px + var(--room, 0px)) 0 0 16px; padding-bottom: 34px; }
 .cl-ruler > div { position: relative; min-height: 40px; transform-origin: 0 100%; will-change: transform, opacity; }
 .cl-ruler img { width: 100%; }
+/* What hangs goes on above its photo: it comes out of the page's colour. */
+.cl-ruler [data-run="up"] img { -webkit-mask-image: linear-gradient(rgba(0, 0, 0, 0) 3%, rgba(0, 0, 0, .3) 12%, rgba(0, 0, 0, .8) 21%, #000 30%); mask-image: linear-gradient(rgba(0, 0, 0, 0) 3%, rgba(0, 0, 0, .3) 12%, rgba(0, 0, 0, .8) 21%, #000 30%); }
 .cl-ruler ol { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background:
   repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px var(--cm)) 0 0 / 100% 13px no-repeat,
   repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px calc(var(--cm) / 10)) 0 0 / 100% 6px no-repeat; }
-.cl-ruler li { position: absolute; top: 15px; font-size: 13px; line-height: 18px; transform: translateX(-50%); }
-.cl-ruler li:nth-child(1) { left: var(--cm); } .cl-ruler li:nth-child(2) { left: calc(var(--cm) * 2); } .cl-ruler li:nth-child(3) { left: calc(var(--cm) * 3); } .cl-ruler li:nth-child(4) { left: calc(var(--cm) * 4); }
-.cl-ruler li:nth-child(5) { left: calc(var(--cm) * 5); } .cl-ruler li:nth-child(6) { left: calc(var(--cm) * 6); } .cl-ruler li:nth-child(7) { left: calc(var(--cm) * 7); }
+.cl-ruler ol li { position: absolute; top: 15px; font-size: 13px; line-height: 18px; transform: translateX(-50%); }
+.cl-ruler ol li:nth-child(1) { left: var(--cm); } .cl-ruler ol li:nth-child(2) { left: calc(var(--cm) * 2); } .cl-ruler ol li:nth-child(3) { left: calc(var(--cm) * 3); } .cl-ruler ol li:nth-child(4) { left: calc(var(--cm) * 4); }
+.cl-ruler ol li:nth-child(5) { left: calc(var(--cm) * 5); } .cl-ruler ol li:nth-child(6) { left: calc(var(--cm) * 6); } .cl-ruler ol li:nth-child(7) { left: calc(var(--cm) * 7); }
+/* Its facts, each with a line to the part it is about. */
+.cl-pins { position: absolute; left: 0; top: 0; z-index: 1; font-size: 14.5px; line-height: 19px; }
+.cl-pins li { --left: calc(var(--x) * var(--cms) * var(--cm)); --all: calc(100vw - 32px); position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); }
+@supports (width: 1cqw) { .cl-pins li { --all: calc(100cqw - 16px); } }
+.cl-pins li::before { content: ""; position: absolute; left: -2px; top: -2px; width: 5px; height: 5px; background: currentColor; transform: rotate(45deg) scale(0); transition: transform 260ms var(--out); }
+.cl-pins i { position: absolute; background: currentColor; transition: transform 520ms var(--out); }
+.cl-pins span { position: absolute; width: max-content; opacity: 0; transition: opacity 360ms ease; text-wrap: balance; }
+.cl-pins li::before, .cl-pins i, .cl-pins span { transition-delay: calc(var(--i) * 130ms); }
+.cl-pins i { transition-delay: calc(var(--i) * 130ms + 90ms); }
+.cl-pins span { transition-delay: calc(var(--i) * 130ms + 330ms); }
+.cl-pins [data-go="up"] i { left: 0; bottom: 0; width: 1px; height: var(--by); transform: scaleY(0); transform-origin: 50% 100%; }
+.cl-pins [data-go="up"] span { left: 0; bottom: calc(var(--by) + 4px); max-width: calc(var(--all) - var(--left)); }
+.cl-pins [data-go="up"][data-to="mid"] span { max-width: 214px; text-align: center; translate: -50% 0; }
+.cl-pins [data-go="up"][data-to="end"] span { left: auto; right: 0; max-width: calc(var(--left) + 1px); text-align: right; }
+.cl-pins [data-go="right"] i { left: 0; top: 0; width: var(--by); height: 1px; transform: scaleX(0); transform-origin: 0 50%; }
+.cl-pins [data-go="right"] span { left: calc(var(--by) + 8px); max-width: calc(var(--all) - var(--left) - var(--by) - 8px); translate: 0 -50%; }
+.cl-pins [data-go="left"] i { right: 0; top: 0; width: var(--by); height: 1px; transform: scaleX(0); transform-origin: 100% 50%; }
+.cl-pins [data-go="left"] span { right: calc(var(--by) + 8px); max-width: calc(var(--left) - var(--by) - 8px); text-align: right; translate: 0 -50%; }
+.cl-real[data-lies] .cl-pins li::before { transform: rotate(45deg); }
+.cl-real[data-lies] .cl-pins i { transform: none; }
+.cl-real[data-lies] .cl-pins span { opacity: 1; }
 .cl-real__say { max-width: 40ch; margin-top: 14px; padding: 0 16px; font-size: 16px; line-height: 23px; text-wrap: pretty; }
 .cl-real__say:first-of-type { margin-top: 20px; }
-.cl-real__else { margin-top: 10px; padding: 0 16px; }
-.cl-real__else :is(a, button) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 0; color: inherit; font-size: 16px; line-height: 23px; text-decoration: none; }
-.cl-real__else span { font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.cl-real__else small { flex: none; font-size: 14px; opacity: .9; }
 
-.cl-quote { padding: 0 16px 60px; }
-.cl-quote blockquote { margin: 14px 0 0; font-size: 21px; line-height: 30px; text-wrap: pretty; }
-.cl-quote figcaption { margin-top: 14px; font-size: 14px; line-height: 20px; opacity: .88; }
+/* ---- Will it fit? ---- */
+.cl-fits { position: relative; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.cl-fits::after { content: ""; position: absolute; inset: -17px -10px -8px -16px; }
+.cl-wrap { padding: 0 16px; font-size: 16px; line-height: 23px; }
+.cl-real .cl-wrap { margin-top: 22px; }
+.cl-wrap > p { max-width: 40ch; text-wrap: pretty; }
+.cl-wrap > p + p { margin-top: 8px; }
+.cl-wrap ul { margin: 14px -16px 16px; }
+/* Three rows, all alike. The one she taps takes the colour of the piece that is hers and opens. */
+.cl-wrap li { position: relative; transition: color 200ms ease 60ms; }
+.cl-wrap li::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: currentColor; opacity: .16; }
+.cl-wrap li[data-told]::after, .cl-wrap li[data-told] + li::after { opacity: 0; }
+.cl-wrap li::before { content: ""; position: absolute; inset: 0; background: var(--field); clip-path: circle(0 at 48px 34px); transition: clip-path 420ms var(--out); }
+.cl-wrap li[data-mine]::before { background: var(--hit, var(--on)); }
+.cl-wrap li[data-told] { color: var(--on); }
+.cl-wrap li[data-told][data-mine] { color: var(--hit-on, var(--off)); }
+.cl-wrap li[data-told]::before { clip-path: circle(140% at 48px 34px); }
+.cl-wrap__ask, .cl-wrap__so :is(p, button) { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; padding: 0 16px; color: inherit; text-align: left; }
+.cl-wrap__ask { min-height: 68px; }
+.cl-wrap__so { position: relative; display: grid; grid-template-rows: 0fr; transition: grid-template-rows 320ms var(--drawer); }
+.cl-wrap li[data-told] .cl-wrap__so { grid-template-rows: 1fr; }
+.cl-wrap__so > div { min-height: 0; overflow: hidden; animation: cl-in 300ms ease; }
+.cl-wrap__so :is(p, button) { min-height: 48px; padding-bottom: 14px; font-size: 16px; line-height: 21px; }
+.cl-wrap__so p > span:last-child { padding-left: 78px; }
+.cl-wrap__so p > svg { margin: 0 22px; stroke-width: 1.8; }
+.cl-wrap__so :is(u, a) { display: block; margin-top: 2px; font-size: 14.5px; line-height: 20px; }
+.cl-wrap b { display: block; line-height: 21px; text-wrap: balance; }
+.cl-wrap u { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.cl-wrap a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.cl-wrap > p a { position: relative; white-space: nowrap; }
+.cl-wrap > p a::after { content: ""; position: absolute; inset: -12px -10px; }
+.cl-wrap__ask svg { flex: none; overflow: visible; }
+.cl-wrap__ask svg ellipse { fill: currentColor; opacity: .2; }
+.cl-wrap__ask svg path { fill: none; stroke: currentColor; stroke-width: 3; }
+.cl-wrap__tile { position: relative; flex: none; width: 64px; height: 60px; }
+.cl-fit { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; background: rgb(14 11 10 / .58); animation: cl-in 220ms ease; }
+.cl-fit__sheet { --hit: var(--field); --hit-on: var(--on); position: relative; width: 100%; max-height: 94vh; padding: 20px 0 max(18px, env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; background: var(--ivory); color: var(--ink); animation: cl-up 380ms var(--drawer); }
+.cl-fit__sheet > p { padding: 0 16px; font-size: 16px; line-height: 23px; }
+.cl-fit__sheet > .cl-big { height: .72em; margin: 16px 0 22px 15px; font-size: min(68px, 15vw, (100vw - 32px) / var(--wide)); line-height: .78; white-space: nowrap; }
+.cl-fit__sheet > .cl-x { position: absolute; right: 4px; top: 4px; z-index: 1; }
+.cl-fit[data-going] { opacity: 0; transition: opacity 220ms ease; }
+.cl-fit[data-going] .cl-fit__sheet { transform: translateY(102%); transition: transform 220ms cubic-bezier(.4, 0, .8, .4); }
 
-.cl-know { padding-top: 2px; }
-.cl-know__in { padding: 0 16px; }
-/* Each answer is a line across the page, in the page's loud voice. */
-.cl-rows > li { position: relative; padding: 30px 16px 27px; }
-.cl-rows > li + li::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: currentColor; opacity: .34; }
-.cl-rows .cl-big { display: block; height: .72em; margin-left: -.02em; font-size: min(74px, 20.3vw, (100vw - 34px) / var(--wide, 4)); line-height: 1; white-space: nowrap; }
-.cl-rows .cl-big > .cl-say { vertical-align: top; }
-.cl-rows > li > p { max-width: 36ch; margin-top: 15px; font-size: 16px; line-height: 23px; text-wrap: pretty; }
-.cl-know__who { margin-top: 12px; font-size: 14px; line-height: 20px; opacity: .9; }
+/* When it comes, and how long it is answered for. Two posters in the page's colour: the lettering stands between the set and the piece itself. */
+.cl-post, .cl-keep { position: relative; container-type: inline-size; overflow: hidden; background: var(--field); }
+.cl-post__in, .cl-keep__in { --room: 100vw; --photo: calc(var(--room) * var(--near)); position: relative; isolation: isolate; }
+@supports (width: 1cqw) { .cl-post__in, .cl-keep__in { --room: 100cqw; } }
+.cl-post__set, .cl-keep__set { position: relative; line-height: 1; }
+.cl-post__photo, .cl-keep__photo { position: absolute; display: block; width: var(--photo); }
+.cl-post__photo .cl-pic, .cl-keep__photo .cl-pic { position: absolute; left: 0; width: 100%; max-width: none; height: auto; }
+.cl-post__word, .cl-keep__up, .cl-keep__down { position: absolute; left: 14px; white-space: nowrap; will-change: transform; }
+.cl-post .cl-big, .cl-keep .cl-big { display: block; font-size: inherit; line-height: 1; }
+.cl-post__set > button, .cl-keep__set > button { position: absolute; inset: 0; cursor: zoom-in; }
+.cl-post__set > button:focus-visible, .cl-keep__set > button:focus-visible { outline-offset: -5px; }
+.cl-post p, .cl-keep p { position: relative; z-index: 1; font-size: 16px; line-height: 23px; text-wrap: pretty; }
+
+.cl-post__in { --air: 48px; }
+.cl-post__set { font-size: min(150px, (var(--room) - 28px) / var(--wide)); height: calc(var(--air) + .698em - var(--deep) * var(--room) + (var(--y1) - var(--y0)) * var(--photo)); }
+.cl-post__photo { left: clamp(var(--room) - var(--photo), var(--room) / 2 - (var(--x0) + var(--x1)) / 2 * var(--photo), 0px); top: calc(var(--air) + .698em - var(--deep) * var(--room) - var(--y0) * var(--photo)); }
+/* The wall comes out of the page above the word, and the block goes back into it where there is something to read. The sets end a little inside the poster: on its very edge a thread of them would show. */
+.cl-post__in, .cl-keep__in { margin: 4px 0; overflow: hidden; }
+.cl-post::before, .cl-post::after, .cl-keep::before, .cl-keep::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; height: 6px; background: var(--field); }
+.cl-post::before, .cl-keep::before { top: 0; }
+.cl-post::after, .cl-keep::after { bottom: 0; }
+.cl-post__photo:first-child, .cl-keep__photo:first-child { z-index: -2; }
+.cl-post__set::before, .cl-keep__in::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 74px; background: linear-gradient(var(--field), transparent); }
+.cl-post__in::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 200px; background: linear-gradient(to top, var(--field) 44%, color-mix(in srgb, var(--field) 72%, transparent) 66%, transparent); }
+.cl-keep__in::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(to top, var(--field), transparent); }
+.cl-post__word { top: calc(var(--air) - .081em); }
+.cl-post .cl-big > .cl-say { vertical-align: top; }
+.cl-post p { max-width: 41ch; margin: 34px 16px 0; }
+.cl-post__say { display: grid; }
+.cl-post__say > p { grid-area: 1 / 1; }
+.cl-post__say > p:not([data-on]) { visibility: hidden; }
+.cl-post__say span { white-space: nowrap; }
+.cl-post .cl-pin { position: relative; z-index: 1; margin: 6px 16px 0; padding-bottom: 24px; }
+.cl-post .cl-pin > p { min-height: 22px; margin: 10px 0 0; }
+
+/* How high the capitals of the two words are, each as wide as the screen. */
+.cl-keep__in { --high: calc((var(--room) - 28px) * .1754); --low: calc((var(--room) - 28px) * .2084); }
+.cl-keep__set { height: calc(var(--high) + (var(--down) - var(--up)) * var(--room) + var(--low)); }
+.cl-keep__photo { left: calc(var(--room) / 2 - var(--x) * var(--photo)); top: calc(var(--high) - var(--up) * var(--room) - var(--y) * var(--photo)); }
+.cl-keep__up { top: calc(var(--high) * -.116); font-size: calc(var(--high) / .698); }
+.cl-keep__down { top: calc(var(--high) + (var(--down) - var(--up)) * var(--room) - var(--low) * .116); font-size: calc(var(--low) / .698); }
+.cl-keep p { max-width: 34ch; margin: 46px 16px 20px; }
+.cl-keep__set + p { max-width: 41ch; margin: 18px 16px 46px; }
+
+/* On a computer the page is a column: its photographs go over into the colour at both sides. */
+@media (min-width: 700px) {
+  .cl-post::before, .cl-keep::before { bottom: 0; height: auto; border-top: 6px solid var(--field); background: linear-gradient(90deg, var(--field), transparent 15px, transparent calc(100% - 15px), var(--field)); pointer-events: none; }
+  .cl-said__her, .cl-count__view { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+}
+
+.cl-know { padding: 6px 16px 18px; }
+.cl-know__row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 64px; color: inherit; font-size: 17px; font-weight: 500; text-align: left; text-decoration: none; }
+.cl-know__row::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; opacity: .38; }
+.cl-know__row .cl-pic { flex: none; width: auto; height: 44px; }
+.cl-know__row u { font-size: 16px; font-weight: 400; text-underline-offset: 4px; text-decoration-thickness: 1px; white-space: nowrap; }
 .cl-pin { margin-top: 8px; }
 .cl-pin > div { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid currentColor; }
 .cl-pin label { flex: none; font-size: 16px; line-height: 54px; }
@@ -343,13 +553,8 @@
 .cl-pin > div:focus-within { box-shadow: 0 1px 0 currentColor; }
 .cl-pin > p { scroll-margin: 90px 0; font-size: 15px; line-height: 22px; }
 .cl-pin > p:not(:empty) { margin-top: 10px; }
-.cl-ask { display: flex; align-items: center; justify-content: space-between; height: 56px; margin-top: 26px; padding: 0 17px; border: 1px solid currentColor; color: inherit; font-size: 16px; font-weight: 500; text-decoration: none; transition: transform 160ms var(--out); }
-.cl-ask:active { transform: scale(.985); }
-.cl-ask span + span { font-weight: 400; font-variant-numeric: tabular-nums; }
-.cl-ask:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .cl-fold { position: relative; }
-.cl-fold::before, .cl-fold:last-of-type::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: currentColor; opacity: .38; }
-.cl-fold:last-of-type::after { top: auto; bottom: 0; }
+.cl-fold + .cl-fold::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: currentColor; opacity: .38; }
 .cl-fold h3 button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; font-size: 17px; font-weight: 500; text-align: left; }
 .cl-fold svg { fill: none; stroke: currentColor; stroke-width: 1.4; }
 .cl-fold__bar { transform-origin: 50% 50%; transition: transform 260ms var(--out); }
@@ -361,53 +566,68 @@
 .cl-facts { margin-top: 12px; }
 .cl-facts > div { display: flex; gap: 14px; padding: 5px 0; }
 .cl-facts dt { flex: 0 0 92px; opacity: .8; }
+.cl-facts dd::first-letter { text-transform: uppercase; }
 .cl-guide { width: 100%; height: auto; margin-top: 14px; }
 
-.cl-said { padding: 76px 0 48px; }
-.cl-said__score { display: flex; align-items: flex-end; gap: 14px; padding: 0 16px; }
-.cl-said__score .cl-big { font-size: min(104px, 26vw); line-height: .74; }
-.cl-said__score > span:last-child { font-size: 15px; line-height: 21px; }
-.cl-said__score .cl-stars { margin-bottom: 5px; }
-.cl-said ul { position: relative; display: flex; margin-top: 30px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+/* The shop's rating across her photo, behind the jewel she wears. */
+.cl-said { --wide: min(var(--phone, 100vw), 640px); padding-bottom: 44px; }
+.cl-said__her { position: relative; display: block; width: var(--wide); height: calc(var(--wide) * var(--high)); margin: 0 auto -3px; overflow: hidden; background: radial-gradient(95% 62% at 24% 30%, color-mix(in srgb, var(--wall) 80%, #fff) 0%, color-mix(in srgb, var(--wall) 92%, #fff) 42%, transparent 100%), linear-gradient(to right, transparent 45%, rgb(0 0 0 / .3)), var(--wall); cursor: zoom-in; }
+.cl-said__her > .cl-pic { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
+/* She goes over into the page's colour under the figures. */
+.cl-said__her::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 94px; background: linear-gradient(to top, var(--field) 6px, color-mix(in srgb, var(--field) 74%, transparent) 26%, color-mix(in srgb, var(--field) 26%, transparent) 62%, transparent); }
+.cl-said__rate { position: absolute; z-index: 1; left: 0; right: 0; color: var(--ivory); text-align: center; }
+.cl-said__rate > span { display: block; height: 100%; will-change: transform; }
+.cl-said__rate .cl-big { display: block; font-size: calc(var(--wide) * .64); line-height: .74; white-space: nowrap; }
+.cl-said__jewel { position: absolute; z-index: 2; }
+.cl-said__jewel img { width: 100%; height: 100%; filter: drop-shadow(0 5px 7px rgba(20, 10, 4, .42)); }
+.cl-said__her:focus-visible { outline-color: var(--ivory); outline-offset: -5px; }
+/* It lies over the last line of the photo, so no edge of a picture is left to be seen between two dots of the screen. */
+.cl-said__score { position: relative; padding: 15px 16px 0; background: var(--field); font-size: 15px; line-height: 21px; }
+.cl-said__score .cl-stars { margin-bottom: 6px; }
+.cl-said ul { position: relative; display: flex; margin-top: 24px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .cl-said ul::-webkit-scrollbar { display: none; }
 .cl-said ul:focus-visible { outline-offset: -4px; }
 .cl-said li { flex: 0 0 100%; padding: 0 16px; scroll-snap-align: start; scroll-snap-stop: always; }
-.cl-said li p { font-size: 17px; line-height: 25px; text-wrap: pretty; }
+.cl-said li p { max-width: 38ch; font-size: 20px; line-height: 29px; text-wrap: pretty; }
 .cl-said li small { display: block; margin-top: 14px; font-size: 14px; line-height: 20px; opacity: .88; }
 .cl-said__go { display: flex; align-items: center; gap: 6px; margin-top: 14px; padding: 0 6px; font-size: 14px; }
 .cl-said__go button { display: grid; place-items: center; width: 48px; height: 44px; transition: opacity 200ms ease; }
 .cl-said__go button:disabled { opacity: .35; }
 .cl-said__go svg { fill: none; stroke: currentColor; stroke-width: 1.4; }
 
-.cl-wall ul { display: grid; grid-template-columns: 1fr 1fr; }
-.cl-poster { position: relative; display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 100%; background: var(--field); color: var(--on); text-align: left; }
-.cl-poster__photo { position: relative; display: block; aspect-ratio: 1; overflow: hidden; }
-.cl-poster__photo img { transition: transform 500ms var(--out), opacity 260ms ease; }
-.cl-poster:active .cl-poster__photo img { transform: scale(1.04); }
-.cl-poster__say { padding: 0 14px 16px; font-size: 14.5px; line-height: 20px; }
-.cl-poster__say > * { display: block; }
-.cl-poster:focus-visible { outline-offset: -5px; }
+/* ---- The way on: names as wide as the screen ---- */
+.cl-ways { container-type: inline-size; }
+.cl-way { --room: 100vw; position: relative; display: block; width: 100%; padding: 16px 0 48px; overflow: hidden; background: var(--field); color: var(--on); font-size: min(150px, (var(--room) - 28px) / var(--wide)); line-height: 1; text-align: left; }
+@supports (width: 1cqw) { .cl-way { --room: 100cqw; } }
+.cl-way__name { position: absolute; left: 14px; top: 16px; height: .72em; white-space: nowrap; will-change: transform; }
+.cl-way__name .cl-big { display: block; line-height: .78; }
+.cl-way__jewel { position: relative; display: block; width: calc(var(--room) * var(--jewel)); margin: .3em 12px 0 auto; will-change: transform; }
+.cl-way[data-left] .cl-way__jewel { margin: .3em auto 0 12px; }
+.cl-way[data-run="up"] .cl-way__jewel { margin-top: -16px; }
+.cl-way__jewel img { width: 100%; height: auto; transition: opacity 260ms ease, transform 500ms var(--out); }
+.cl-way:active .cl-way__jewel img { transform: scale(1.03); }
+.cl-way__say { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; justify-content: space-between; gap: 12px; font: 400 15px/20px var(--sans); white-space: nowrap; }
+.cl-way:focus-visible { outline-offset: -5px; }
 
 .cl [role="dialog"]:focus, .cl[role="dialog"]:focus { outline: none; }
 
 /* ---- The photographs ---- */
-.cl-row ul { position: relative; display: flex; gap: 2px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
-.cl-row ul::-webkit-scrollbar, .cl-view ul::-webkit-scrollbar { display: none; }
-.cl-row li { flex: none; height: min(92vw, 405px); background: var(--field); scroll-snap-align: start; }
-.cl-row button { display: block; width: 100%; height: 100%; cursor: zoom-in; }
-.cl-row .cl-pic { width: 100%; height: 100%; object-fit: cover; }
-.cl-row button:focus-visible { outline-color: var(--ivory); outline-offset: -5px; }
+.cl-view ul::-webkit-scrollbar { display: none; }
 .cl-view { position: fixed; inset: 0; z-index: 65; background: var(--field); color: var(--on); }
 .cl-view[data-going] { opacity: 0; transition: opacity 240ms ease; }
 .cl-view { touch-action: pan-x pinch-zoom; }
-.cl-view[data-large], .cl-view[data-large] li button { touch-action: auto; }
-.cl-view ul { display: flex; gap: 2px; height: 100%; overflow: auto hidden; overscroll-behavior: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
-.cl-view li { flex: none; height: 100%; scroll-snap-align: center; }
-.cl-view ul[data-whole] { scroll-snap-type: x mandatory; }
-.cl-view ul[data-whole] li { flex: 0 0 100%; scroll-snap-stop: always; }
-.cl-view li button { display: block; width: 100%; height: 100%; cursor: zoom-out; touch-action: pan-x pinch-zoom; }
-.cl-view ul[data-whole] li button { cursor: zoom-in; }
-.cl-view li .cl-pic { width: 100%; height: 100%; object-fit: contain; }
+.cl-view[data-large], .cl-view[data-large] li button, .cl-view[data-near], .cl-view[data-near] li button { touch-action: auto; }
+.cl-view ul { display: flex; gap: 2px; height: 100%; overflow: auto hidden; overscroll-behavior: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.cl-view[data-near] ul { overflow: hidden; }
+/* As close as its jewel allows, and never higher than the screen. Where it ends the piece's own colour begins, unless that would leave no more than a line of it: then the photo fills the screen. A tall one starts under the count and the cross, if there is room for it below. */
+.cl-view li { --high: 100vh; --own: 100vw / var(--span); --all: var(--high) / var(--ar); --w: min(var(--all), var(--own) + max(0px, (var(--own)) * 1.1 - var(--all)) * 999); --left: clamp(min(0px, 100vw - var(--w)), 50vw - var(--w) * var(--mid), max(0px, 100vw - var(--w)));
+  position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; }
+@supports (height: 100dvh) { .cl-view li { --high: 100dvh; } }
+.cl-view li button { position: absolute; inset: 0; display: block; overflow: hidden; cursor: zoom-in; touch-action: pan-x pinch-zoom; }
+.cl-view li .cl-pic { position: absolute; left: var(--left); top: max((var(--high) - var(--w) * var(--ar)) / 2, min(52px, var(--high) - var(--w) * var(--ar))); width: var(--w); height: calc(var(--w) * var(--ar)); max-width: none; }
+.cl-view li[data-near] { --near: max(var(--w) * 2, 100vw); overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.cl-view li[data-near] button { position: relative; inset: auto; width: var(--near); height: calc(var(--near) * var(--ar)); overflow: visible; cursor: zoom-out; }
+.cl-view li[data-near] .cl-pic { left: 0; top: 0; width: 100%; height: 100%; }
 .cl-view li button:focus-visible { outline-offset: -5px; }
 .cl-view__at { position: absolute; left: 4px; top: 4px; height: 48px; padding: 0 12px; background: var(--field); font-size: 15px; line-height: 48px; font-variant-numeric: tabular-nums; }
 .cl-view .cl-x { position: absolute; right: 4px; top: 4px; background: var(--field); }
@@ -419,11 +639,17 @@
 .cl-bag__head { position: relative; z-index: 3; flex: none; background: #fff; display: flex; align-items: center; justify-content: space-between; height: 54px; padding: 0 4px 0 16px; }
 .cl-bag__head h2 { font-size: 18px; font-weight: 500; }
 .cl-bag__head h2 span { margin-left: 8px; font-weight: 400; color: var(--muted); }
-.cl-bag__head[data-rate] { --cap: 36px; --room: 100vw - 72px; height: 84px; padding-top: 12px; align-items: flex-start; }
+.cl-bag__head h2 em { margin-left: 14px; font-style: normal; font-weight: 500; }
+.cl-bag__head[data-rate] { --cap: 36px; --room: var(--phone, 100vw) - 72px; height: 89px; padding-top: 12px; align-items: flex-start; }
 .cl-bag__head[data-rate] h2 { position: absolute; left: 16px; top: 9px; font-size: 15px; line-height: 20px; font-weight: 400; }
 .cl-bag__head[data-rate] .cl-x { margin-top: -7px; }
+.cl-bag__head[data-rate] small { position: absolute; right: 16px; bottom: 11px; width: 32px; font-size: 14px; line-height: 16px; }
 .cl-bag__head .cl-big { flex: 1; align-self: flex-end; height: 36px; margin: 0 0 14px -1px; line-height: 0; }
 .cl-bag__head .cl-less { margin-top: calc(36px - .779em); }
+/* On a low screen the line under the three pieces is still to be read. */
+@media (max-height: 700px) { .cl-bag__head[data-rate] { height: 84px; } .cl-bag__head .cl-big { margin-bottom: 10px; } .cl-bag__head[data-rate] small { bottom: 8px; } .cl-next { --over: 6px; } }
+/* She came along from the page, and so did the figure over her: it only turns from the light of the page to ink. */
+.cl-bag__head[data-came] .cl-less__d > span, .cl-bag__head[data-came] .cl-less__w { animation: none; }
 .cl-x { display: grid; place-items: center; width: 48px; height: 48px; }
 .cl-x svg { fill: none; stroke: currentColor; stroke-width: 1.4; }
 .cl-bag__scroll { position: relative; z-index: 1; flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
@@ -431,29 +657,57 @@
 .cl-bag[data-moving] .cl-bag__scroll { overflow: visible; }
 .cl-bag[data-moving] .cl-bag__head { background: none; }
 .cl-empty { padding: 8px 16px 20px; font-size: 17px; line-height: 25px; }
+/* The pieces stand as high as leaves the offer under them whole. */
+.cl-bag { --tall: 100vh; }
+@supports (height: 100svh) { .cl-bag { --tall: 100svh; } }
 .cl-blocks { --high: clamp(96px, 15vh, 128px); }
-.cl-blocks[data-many="2"] { --high: clamp(124px, 20.5vh, 176px); }
+@media (max-width: 340px) { .cl-blocks { --high: 114px; } }
+.cl-blocks[data-many="2"] { --high: clamp(112px, (var(--tall) - 396px) / 2, 176px); }
 .cl-blocks[data-many="1"] { --high: clamp(196px, 34vh, 300px); }
 .cl-block { position: relative; height: var(--high); color: var(--on); }
+/* She stands beside the three she wears, as high as they are together. Their own pictures make room for her, and come back when she takes one off. */
+.cl-stack { position: relative; }
+.cl-stack[data-set] { --high: clamp(100px, (var(--tall) - 484px) / 3, 130px); }
+.cl-stack[data-set] .cl-blocks { --high: inherit; }
+.cl-portrait { position: absolute; right: 0; top: 0; z-index: 2; width: 50%; height: calc(var(--high) * 3 + 1px); clip-path: inset(0); pointer-events: none; transition: opacity 200ms ease; }
+.cl-portrait > div { position: absolute; inset: 0; }
+.cl-portrait img { position: absolute; left: 0; top: 0; max-width: none; }
+.cl-block .cl-cut { transition: opacity 240ms ease 160ms; }
+.cl-stack[data-set]:not([data-off]) .cl-block:nth-child(-n+3) .cl-cut { opacity: 0; }
+.cl-stack[data-off] .cl-portrait { opacity: 0; }
+.cl-stack[data-set] .cl-block:nth-child(-n+3) .cl-block__photo { width: 50%; }
+.cl-stack[data-set] .cl-block:nth-child(-n+3) .cl-block__say { width: 50%; padding-right: 3px; }
+.cl-stack[data-set] .cl-block__say b { font-size: 15.5px; line-height: 19px; }
+.cl-stack[data-set] .cl-block__say :is(small, .cl-fits) { font-size: 13px; line-height: 17px; }
+.cl-stack[data-set] .cl-block__say .cl-out { margin-top: 3px; }
+/* On a short screen "Remove" stands beside the price, so a name of two lines still has air round it. */
+@media (max-height: 800px) and (min-width: 350px) {
+  .cl-stack[data-set] .cl-block:nth-child(-n+3) .cl-block__say { display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: baseline; justify-items: start; }
+  .cl-stack[data-set] .cl-block:nth-child(-n+3) .cl-block__say > :is(b, small, .cl-fits, [data-many]) { grid-column: 1 / -1; }
+  .cl-stack[data-set] .cl-block:nth-child(-n+3) .cl-block__say .cl-out { margin: 0 clamp(3px, calc((var(--phone, 100vw) - 350px) * .4), 10px) 0 0; justify-self: end; }
+  .cl-stack[data-set] .cl-block:nth-child(-n+3) .cl-block__say .cl-out::after { inset: -2px -14px -24px -8px; }
+}
+@media (max-width: 349px) { .cl-stack[data-set] { --high: 108px; } }
 /* Each colour runs a dot on under the next one: an edge that falls between two dots of the screen would let the white bag through as a hairline. */
 .cl-block__ground { position: absolute; inset: 0 0 -1px; background: var(--field); transform-origin: 0 0; }
 .cl-block__photo { position: absolute; right: 0; top: 0; bottom: 0; width: 42%; }
 .cl-block__photo .cl-cut > img { left: 4%; width: 88%; top: 10%; height: 80%; }
 .cl-block__photo .cl-cut[data-run] > img { height: 90%; }
-.cl-block__photo .cl-cut[data-run="up"] > img { top: 0; }
+.cl-block__photo .cl-cut[data-run="up"] > img { top: 3%; }
 .cl-block__photo .cl-cut[data-run="down"] > img { top: auto; }
 .cl-block__say { position: relative; display: flex; flex-direction: column; justify-content: center; width: 60%; height: 100%; padding: 0 0 0 16px; pointer-events: none; }
 .cl-block__say b { font-size: 16px; line-height: 21px; }
-.cl-block__say small, .cl-ideas__say small { display: block; font-size: 13.5px; line-height: 19px; }
-.cl-block__say button { align-self: flex-start; position: relative; margin-top: 6px; font-size: 14px; line-height: 20px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; pointer-events: auto; }
-.cl-block__say button::after { content: ""; position: absolute; inset: -12px -14px -12px -16px; }
+.cl-block__say :is(small, .cl-fits), .cl-ideas__say small { display: block; font-size: 13.5px; line-height: 19px; }
+.cl-block__say .cl-out { align-self: flex-start; position: relative; margin-top: 6px; font-size: 14px; line-height: 20px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; pointer-events: auto; }
+.cl-block__say .cl-out::after { content: ""; position: absolute; inset: -12px -14px -12px -16px; }
 /* Alone in the bag it has a poster of its own: the piece across the block, its name under it. */
 .cl-blocks[data-many="1"] .cl-block__photo { width: 100%; bottom: 66px; }
 .cl-blocks[data-many="1"] .cl-block__photo .cl-cut > img { left: 8%; width: 84%; top: 9%; height: 87%; }
-.cl-blocks[data-many="1"] .cl-block__photo .cl-cut[data-run] > img { top: 0; height: 96%; object-position: 50% 0; }
+.cl-blocks[data-many="1"] .cl-block__photo .cl-cut[data-run] > img { top: 2%; height: 94%; object-position: 50% 0; }
 .cl-blocks[data-many="1"] .cl-block__say { justify-content: flex-end; width: 100%; padding: 0 16px 14px; }
-.cl-blocks[data-many="1"] .cl-block__say button { position: absolute; right: 16px; bottom: 15px; }
+.cl-blocks[data-many="1"] .cl-block__say .cl-out { position: absolute; right: 16px; bottom: 15px; }
 .cl-block button:focus-visible { outline-offset: -4px; }
+.cl-block__say .cl-fits { align-self: flex-start; pointer-events: auto; }
 .cl-next { padding: 22px 0 24px; }
 .cl-next h3 { padding: 0 16px; font-size: 18px; line-height: 25px; animation: cl-in 360ms ease; }
 .cl-next p { padding: 0 16px; color: var(--muted); }
@@ -465,44 +719,59 @@
 .cl-ideas .cl-take { grid-area: tile; place-self: end; z-index: 1; }
 .cl-ideas__say { grid-area: say; display: block; padding: 8px 10px 11px 12px; font-size: 14.5px; line-height: 20px; }
 .cl-ideas__say > * { display: block; }
-/* What hangs, hangs clear of the button in the corner: its chain runs out at the top all the sooner. */
+/* Clear of the button in the corner. */
 .cl-ideas .cl-cut:not([data-run]) > img { top: 5%; height: 78%; }
-.cl-ideas .cl-cut[data-run="up"] > img { top: -17%; }
-/* On a short screen each is one row, so its name and price are never under the edge. */
-@media (max-height: 720px) {
-  .cl-ideas .cl-cut:not([data-run]) > img { top: 10%; height: 80%; }
-  .cl-ideas .cl-cut[data-run="up"] > img { top: -1px; }
-  .cl-ideas li { flex-basis: min(87vw, 330px); }
-  .cl-ideas button { grid-template: "tile say take" 96px / 92px minmax(0, 1fr) auto; align-items: center; }
-  .cl-ideas .cl-take { grid-area: take; }
-  .cl-next { padding: 16px 0 18px; }
-  .cl-ideas { margin-top: 10px; }
-}
+.cl-ideas .cl-cut[data-run="up"] > img { top: 2%; height: 80%; }
+/* Flat: each is one row, so its name and price are never under the edge. */
+.cl-next[data-flat] { padding: var(--over, 11px) 0 18px; }
+[data-flat] .cl-ideas { margin-top: 8px; }
+[data-flat] .cl-ideas .cl-cut:not([data-run]) > img { top: 10%; height: 80%; }
+[data-flat] .cl-ideas .cl-cut[data-run="up"] > img { top: 6%; height: 84%; }
+[data-flat] .cl-ideas li { flex-basis: min(87vw, 330px); }
+[data-flat] .cl-ideas button { grid-template: "tile say take" 88px / 88px minmax(0, 1fr) auto; align-items: center; }
+[data-flat] .cl-ideas .cl-take { grid-area: take; }
+@media (max-width: 345px) { [data-flat] .cl-ideas button { grid-template-columns: 66px minmax(0, 1fr) auto; } [data-flat] .cl-ideas__say { padding: 4px 4px 4px 10px; font-size: 14px; line-height: 18px; } }
 
 /* The free chain, over the stack: its links on the way to it, and itself on its velvet once it is earned. */
-.cl-gift { position: relative; height: 113px; margin-bottom: -1px; overflow: hidden; background: #1D392D; color: var(--ivory); }
+.cl-gift { position: relative; height: 88px; margin-bottom: -1px; overflow: hidden; background: #1D392D; color: var(--ivory); }
 .cl-gift__way { padding-top: 11px; }
 .cl-gift__way p { padding: 0 16px; font-size: 14.5px; line-height: 20px; }
 .cl-gift__way b { display: block; font-size: 18px; line-height: 24px; }
 .cl-gift__way p > span { display: block; }
-.cl-gift .cl-links { --dull: .8; height: 34px; margin-top: 8px; }
-.cl-gift .cl-links i:last-child { transition: clip-path 640ms var(--out) 60ms; }
+.cl-gift .cl-links { --dull: .8; margin-top: 10px; }
 .cl-gift__won { position: absolute; inset: 0; background: #1D392D; }
-.cl-gift__won > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+/* A little wider than the block, and to the left so the chain is clear of the word: the lower the block, the further. */
+.cl-gift__won > img { position: absolute; left: 0; top: 0; width: 113%; transform: translateX(calc((100cqh - 228px) * .17 - 27px)); max-width: none; height: 100%; object-fit: cover; object-position: 50% 62%; }
 .cl-gift__won::after { content: ""; position: absolute; inset: 0 0 0 40%; background: linear-gradient(to right, transparent, rgba(9, 24, 18, .55) 45%); }
-.cl-gift__won p { position: absolute; z-index: 1; right: 16px; top: 50%; transform: translateY(-50%); font-size: 14.5px; line-height: 20px; text-align: left; }
-.cl-gift__won .cl-big { display: block; margin: 0 0 4px -1px; font-size: 54px; line-height: .82; }
+.cl-gift__won p { position: absolute; z-index: 1; right: 16px; top: 50%; transform: translateY(-50%); font-size: 14.5px; line-height: 19px; text-align: left; }
+.cl-gift__won { container-type: size; }
+.cl-gift__won .cl-big { display: block; margin: 0 0 5px -1px; font-size: clamp(34px, 25cqh, 60px); line-height: .78; }
+.cl-gift__more { position: absolute; inset: 0; }
+.cl-gift__more svg { display: none; position: absolute; right: 14px; top: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.cl-gift small { font-size: inherit; }
+/* On a short screen one line says it, so all of her stays in sight. */
+@media (max-height: 800px) {
+  .cl-gift:not([data-hers]) { height: 61px; }
+  .cl-gift__way { padding-top: 7px; }
+  .cl-gift__way b, .cl-gift__way p > span { display: inline; font-size: 14.5px; line-height: 20px; }
+  .cl-gift__way small { display: none; }
+  .cl-gift .cl-links { margin-top: 7px; }
+  .cl-gift .cl-links__ring { height: 30px; margin: -11px 0 -11px -7px; }
+  .cl-gift__more svg { display: block; }
+}
 .cl-when { padding: 0 16px 22px; }
 .cl-when .cl-pin { margin: 0 0 14px; }
 .cl-small { font-size: 13.5px; line-height: 19px; color: var(--muted); }
+.cl-small + .cl-small { margin-top: 8px; }
+.cl-small a { position: relative; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; white-space: nowrap; }
+.cl-small a::after { content: ""; position: absolute; inset: -12px -10px; }
 
 .cl-sum { position: relative; z-index: 2; flex: none; padding: 9px 16px 12px; background: #fff; box-shadow: 0 -1px 0 var(--line); }
 .cl-sum__total { display: flex; align-items: baseline; justify-content: space-between; font-size: 18px; line-height: 24px; font-weight: 500; }
 .cl-sum__total > span:last-child { display: flex; align-items: baseline; gap: 9px; font-size: 26px; line-height: 30px; }
-.cl-sum__total s { margin: 0; font-size: 15px; }
+.cl-sum__total small { font-size: 15px; font-weight: 400; }
+.cl-sum__total s { margin: 0 0 0 3px; }
 .cl-sum__line, .cl-trust { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; line-height: 20px; white-space: nowrap; }
-.cl-sum__off { font-size: 15px; line-height: 22px; }
-.cl-sum__off > span:last-child { display: flex; font-weight: 500; }
 .cl-trust { margin: 7px 0 9px; color: var(--muted); }
 .cl-trust i { color: #B0843A; }
 .cl-sum__note { margin-top: 8px; font-size: 13.5px; line-height: 18px; color: var(--muted); text-align: center; text-wrap: balance; }
@@ -520,8 +789,13 @@
 .cl-over > span { position: absolute; inset: 0; background: var(--field); }
 .cl-over > img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; }
 
-@keyframes cl-lay { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes cl-ring { 0%, 100% { opacity: 0; } 24%, 45% { opacity: 1; } }
+@keyframes cl-ring-open { from { transform: scale(.3); } to { transform: scale(1.12); } }
+@keyframes cl-name { from { transform: translateY(130%); } }
+@keyframes cl-flash { 12% { opacity: 1; } }
+@keyframes cl-won { from { transform: scale(1); } 40% { transform: scale(1.18); } }
 @keyframes cl-in { from { opacity: 0; } }
+@keyframes cl-up { from { transform: translateY(102%); } }
 @keyframes cl-count { from { transform: none; } }
 @keyframes cl-say { from { transform: translateY(104%); } }
 @keyframes cl-sweep { from { transform: translateY(-60%); opacity: 1; } to { transform: translateY(160%); opacity: 1; } }

@@ -14,7 +14,7 @@ const [out, w, h, ...L] = process.argv.slice(2);
     while (q.length) {
       const [n, i] = q.shift();
       await p.goto("about:blank");
-      await p.goto(`http://127.0.0.1:4811/#${n}`);
+      await p.goto(`${process.env.URL || "http://127.0.0.1:4811/"}#${n}`);
       await p.waitForSelector(".cl-stage[data-awake]");
       await p.waitForTimeout(700);
       await p.tap(".cl-buy");

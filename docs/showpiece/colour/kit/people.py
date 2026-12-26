@@ -76,10 +76,11 @@ SKIN={'pearl-legacy-necklace':(64,17,24),'two-tone-heart-snake-chain':(63,18,26)
 # where the rule does not hold: gold and polished silver have her skin's colour in them. Shares of the jewel's own box
 SAFE={'pearl-legacy-necklace':[(.37,.66,.555,.84)],'two-tone-heart-snake-chain':[(.09,.60,1,1),(.5,0,1,1)]}
 TRUE={'monochrome-enamel-hoops':(12,11,36),'pearl-double-halo-studs':(11,13,46),'pearl-legacy-necklace':(4,4,26),'petite-bow-studs':(14,16,80)}
+CUT={'pearl-legacy-necklace'}                                                    # cut out pearl by pearl (r7/pearlcut.py): nothing of her is left in it
 DARK={'pearl-legacy-necklace':26,'two-tone-heart-snake-chain':24}
 def lab(x): return cv2.cvtColor(np.clip(x,0,1).astype(np.float32),cv2.COLOR_RGB2LAB)
 def noskin(m,rgb,k):
-    if k not in SKIN: return m
+    if k not in SKIN or k in CUT: return m
     h0,c0,c1=SKIN[k]; L=lab(cv2.GaussianBlur(rgb/255,(0,0),.7)); hue=np.degrees(np.arctan2(L[...,2],np.maximum(L[...,1],.01))); c=np.hypot(L[...,1],L[...,2])
     s=np.clip((c-c0)/(c1-c0),0,1)*np.clip((h0+4-hue)/8,0,1)*(L[...,1]>1)
     if k.startswith('pearl'): s*=np.clip((82-L[...,0])/10,0,1)              # a pearl's own warm light is not skin

@@ -13,9 +13,11 @@ UP=('clover-garland-necklace','pearl-legacy-necklace','v-bar-teardrop-necklace',
 PEEK={'ear':(.10,-.02,.50),'neck':(0,-.10,.62),'hand':(0,0,.50)}
 def rgba(f): return np.asarray(Image.open(f).convert('RGBA')).astype(np.float32)/255
 def tone(k):
-    a=rgba(f'app2/public/p/{k}-on.webp'); g=np.repeat(plain(a[...,:3]),3,-1); A=a[...,3]; h,w=A.shape; W,H=800,round(800*h/w)
+    a=rgba(f'app2/public/p/{k}-on.webp'); g=plain(a[...,:3])[...,0]; A=a[...,3]; h,w=A.shape; W,H=w,h
+    for s,c in ((3.5,.03),(2.5,.02)): g=cv2.bilateralFilter(g,0,c,s)                  # the squares the photo was saved in
+    g=np.repeat(g[...,None],3,-1)
     G=cv2.resize(g*A[...,None],(W,H),interpolation=cv2.INTER_AREA); A=cv2.resize(A,(W,H),interpolation=cv2.INTER_AREA); G=np.where(A[...,None]>.02,G/np.maximum(A,.02)[...,None],.5); G=np.clip(G,0,1)
-    im=Image.fromarray((np.dstack([G,A])*255).round().astype(np.uint8),'RGBA'); f=f'app2/public/p/{k}-tone.webp'; im.save(f,'WEBP',quality=74,alpha_quality=78,method=6); return os.path.getsize(f)//1024
+    im=Image.fromarray((np.dstack([G,A])*255).round().astype(np.uint8),'RGBA'); f=f'app2/public/p/{k}-tone.webp'; im.save(f,'WEBP',quality=82,alpha_quality=80,method=6); return os.path.getsize(f)//1024
 def peek(k,place):
     a=rgba(f'app2/public/p/{k}-on.webp'); h,w=a.shape[:2]; b=np.array([int(FIELD[k][i:i+2],16) for i in (1,3,5)],np.float32)/255; I=a[...,:3]*a[...,3:]+b*(1-a[...,3:])
     x0,y0,x1,y1=PEOPLE[k]['gem']['box']; dx,dy,z=PEEK[place]; cw=z*w; ch=cw*1.3; cx=((x0+x1)/2+dx)*w; cy=(y0+y1)/2*h+dy*w; L=min(max(0,cx-cw/2),w-cw); T=min(max(0,cy-ch/2),max(0,h-ch)); c=I[round(T):round(T+ch),round(L):round(L+cw)]

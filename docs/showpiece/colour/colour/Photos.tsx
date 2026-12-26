@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent as Touch } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent as Touch } from "react";
 import { Cross, fieldOf, Pic } from "./bits";
 import { calm } from "./film";
 import { flood } from "./flood";
@@ -6,55 +6,39 @@ import type { Spot } from "./Stones";
 import type { Photo, Piece } from "./types";
 import { useOver } from "./useOver";
 
-/* The photographs as they were taken, uncropped and side by side at one height. */
-export const PhotoRow = ({ piece, onOpen }: { piece: Piece; onOpen: (at: number, from: Spot) => void }) =>
-  !piece.photos?.length ? null : (
-    <section className="cl-row" aria-label={`Photographs of the ${piece.name}`}>
-      <ul key={piece.handle} tabIndex={-1}>
-        {piece.photos.map((p, i) => (
-          <li key={p.src} style={{ aspectRatio: `1 / ${p.ar}` }}>
-            <button type="button" onClick={(e) => onOpen(i, { x: e.clientX || innerWidth / 2, y: e.clientY || innerHeight / 2 })} aria-label={`${p.say}. Open it full screen`}>
-              <Pic src={p.src} loading="lazy" />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-
 export type Shown = null | { at: number; from: Spot };
-/** Where the photo itself is drawn inside its box. */
-const drawn = (el: Element, ar: number) => {
-  const r = el.getBoundingClientRect();
-  const w = Math.min(r.width, r.height / ar);
-  return { x: r.x + r.width / 2, y: r.y + r.height / 2, w };
-};
+/** Air on both sides of the jewel, as a share of the photo's width. */
+const AIR = 0.035;
+/** How close a photo is, and where its jewel stands. */
+const placed = ({ ar, span: [a, b] }: Photo) =>
+  ({
+    "--ar": ar,
+    "--span": Math.min(1, b - a + AIR * 2),
+    "--mid": (a + b) / 2,
+  }) as CSSProperties;
 
 /*
-  The photographs. The one she touched fills the screen, and they are one long
-  strip that is drawn along with the thumb; a tap shows all of it, another
-  fills the screen again. A still begins with the whole piece. A pull downwards puts them away.
+  The photographs, one a screen, each from side to side, as close as its jewel
+  allows, and lying on the piece's own colour like a print. A tap goes
+  twice as near, to the spot she touched, and there the photo is moved with
+  the thumb; another tap steps back. A pull downwards puts them away.
 */
 const Photos = ({ shown, piece, onClose }: { shown: Shown; piece: Piece; onClose: () => void }) => {
   const [here, setHere] = useState<Shown>(null);
   const [going, setGoing] = useState(false);
   const [at, setAt] = useState(0);
-  const [whole, setWhole] = useState(true);
+  const [near, setNear] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLUListElement>(null);
-  const from = useRef<{ i: number; x: number; y: number; w: number } | null>(null);
+  const from = useRef<{ i: number; r: DOMRect; x: number; y: number } | null>(null);
+  const turned = useRef(0);
   const pull = useRef<{ id: number; x: number; y: number; t: number; by: number; on: boolean } | null>(null);
   const photos = piece.photos ?? [];
-  /* The photo she was cut from has the jewel where she wears it, the others in their middle. */
-  const middle = (p: Photo) => (p.of === "worn" && Math.abs(p.ar - piece.her.ar) < 0.01 ? piece.her.fx : 0.5);
-  const spot = (i: number) => {
-    const li = rail.current!.children[i] as HTMLElement;
-    return li.offsetLeft + li.offsetWidth * (whole ? 0.5 : middle(photos[i])) - rail.current!.clientWidth / 2;
-  };
+  const spot = (i: number) => (rail.current!.children[i] as HTMLElement).offsetLeft;
   useEffect(() => {
     if (shown) {
       setGoing(false);
-      setWhole(photos[shown.at]?.of === "still");
+      setNear(false);
       setAt(shown.at);
       setHere(shown);
     } else if (here) {
@@ -71,29 +55,34 @@ const Photos = ({ shown, piece, onClose }: { shown: Shown; piece: Piece; onClose
     if (calm()) el.animate([{ opacity: 0 }, { opacity: 1 }], 200);
     else flood(el, { ...here.from, w: innerWidth, h: innerHeight });
   }, [here]); // eslint-disable-line react-hooks/exhaustive-deps
-  /* The photo that was tapped goes from the size it had to the size it has now. */
+  /* The photo that was tapped goes from where it was to where it is now, and the spot she touched stays under her finger. */
   useLayoutEffect(() => {
     const was = from.current;
     from.current = null;
     if (!was || !here) return;
-    rail.current!.scrollTo({ left: spot(was.i), behavior: "instant" as ScrollBehavior });
-    if (calm()) return;
-    const img = rail.current!.children[was.i].querySelector("img");
+    const li = rail.current!.children[was.i];
+    const img = li.querySelector("img");
     if (!img) return;
-    const now = drawn(img, photos[was.i].ar);
-    img.animate([{ transform: `translate(${was.x - now.x}px,${was.y - now.y}px) scale(${was.w / now.w})` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" });
-  }, [whole]); // eslint-disable-line react-hooks/exhaustive-deps
+    const { width, height } = img.getBoundingClientRect();
+    li.scrollTo({ left: ((was.x - was.r.x) / was.r.width) * width - was.x, top: ((was.y - was.r.y) / was.r.height) * height - was.y, behavior: "instant" as ScrollBehavior });
+    if (calm()) return;
+    const now = img.getBoundingClientRect();
+    img.animate([{ transformOrigin: "0 0", transform: `translate(${was.r.x - now.x}px,${was.r.y - now.y}px) scale(${was.r.width / now.width})` }, { transformOrigin: "0 0", transform: "none" }], { duration: 340, easing: "cubic-bezier(.2,.8,.2,1)" });
+  }, [near]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!here) return null;
   const go = (by: number) => {
     const to = Math.max(0, Math.min(photos.length - 1, at + by));
+    setNear(false);
     rail.current!.scrollTo({ left: spot(to), behavior: calm() ? ("instant" as ScrollBehavior) : "smooth" });
   };
   const tap = (e: MouseEvent<HTMLElement>, i: number) => {
     const img = e.currentTarget.querySelector("img");
-    if (!img) return go(i - at);
-    from.current = { i, ...drawn(img, photos[i].ar) };
-    setAt(i);
-    setWhole(!whole);
+    /* The second of two quick taps belongs to the first. */
+    if (!img || e.timeStamp - turned.current < 420) return;
+    turned.current = e.timeStamp;
+    const r = img.getBoundingClientRect();
+    from.current = { i, r, x: e.clientX || innerWidth / 2, y: e.clientY || innerHeight / 2 };
+    setNear(!near);
   };
   const move = (e: Touch) => {
     const p = pull.current;
@@ -127,6 +116,7 @@ const Photos = ({ shown, piece, onClose }: { shown: Shown; piece: Piece; onClose
       aria-modal="true"
       aria-label={`Photographs of the ${piece.name}`}
       data-going={going || undefined}
+      data-near={near || undefined}
       style={fieldOf(piece)}
       onKeyDown={(e) => {
         const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
@@ -137,7 +127,7 @@ const Photos = ({ shown, piece, onClose }: { shown: Shown; piece: Piece; onClose
       onPointerDown={(e) => {
         const large = (window.visualViewport?.scale ?? 1) > 1.02;
         e.currentTarget.toggleAttribute("data-large", large);
-        if (e.isPrimary && e.pointerType === "touch" && !large) pull.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, by: 0, on: false };
+        if (e.isPrimary && e.pointerType === "touch" && !large && !near) pull.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, by: 0, on: false };
       }}
       onPointerMove={move}
       onPointerUp={drop}
@@ -145,7 +135,6 @@ const Photos = ({ shown, piece, onClose }: { shown: Shown; piece: Piece; onClose
     >
       <ul
         ref={rail}
-        data-whole={whole || undefined}
         onScroll={(e) => {
           const el = e.currentTarget;
           const mid = el.scrollLeft + el.clientWidth / 2;
@@ -154,8 +143,8 @@ const Photos = ({ shown, piece, onClose }: { shown: Shown; piece: Piece; onClose
         }}
       >
         {photos.map((p, i) => (
-          <li key={p.src} style={whole ? undefined : { aspectRatio: `1 / ${p.ar}` }}>
-            <button type="button" onClick={(e) => tap(e, i)} aria-label={`${p.say}. ${whole ? "Fill the screen with it" : "Show all of it"}`}>
+          <li key={p.src} style={placed(p)} data-near={(near && i === at) || undefined}>
+            <button type="button" onClick={(e) => tap(e, i)} aria-label={`${p.say}. ${near ? "Step back" : "Go nearer"}`}>
               {Math.abs(i - at) < 2 && <Pic src={p.src} />}
             </button>
           </li>

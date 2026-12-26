@@ -12,7 +12,7 @@ const [out, handle, tile = "2", port = "4813"] = process.argv.slice(2);
   await p.goto(`http://127.0.0.1:${port}/#${handle}`);
   await p.waitForSelector(".cl-stage[data-awake]");
   await p.waitForTimeout(1500);
-  const t = p.locator(".cl-wall button").nth(+tile);
+  const t = p.locator(".cl-ways button").nth(+tile);
   await t.scrollIntoViewIfNeeded();
   await p.waitForTimeout(900);
   const cdp = await c.newCDPSession(p);

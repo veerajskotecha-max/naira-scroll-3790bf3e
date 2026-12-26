@@ -34,6 +34,8 @@ def wide(v,ok):
 # how strongly the photo's sun, shade and grain show on each colour: the wide light, the grain, then what is lighter and what is darker than the set's usual light
 HOW={'*':(1.5,1.7,1.25,1.0),'bold-dome-huggies':(1.6,2.2,3.4,1.0),'noir':(1.6,2.0,3.2,1.0),'silver':(1.6,2.0,2.8,1.0),'bold-nocturne-drops':(1.6,2.0,2.8,1.0),'navy':(1.7,2.0,1.9,1.0),
  'pearl-legacy-necklace':(1.05,1.1,.55,1.15),'monochrome-enamel-hoops':(1.1,1.2,.45,1.3)}
+# plaster lit by the sun lends its own warmth to its shade: how the light falls off in red, green and blue, measured on the photo
+WARM={'pearl-legacy-necklace':(.80,1.06,1.33)}
 def make(k,floor=False):
     src,seg=SRC[k]; im=Image.open(src).convert('RGB'); im=im.resize((W,round(im.height*W/im.width)),Image.LANCZOS) if im.width!=W else im
     rgb=mauve(even(np.asarray(im).astype(np.float32),k),k); h,w=rgb.shape[:2]
@@ -55,7 +57,7 @@ def make(k,floor=False):
     far=pad(fine[t:t+h,l:l+w],mode='reflect' if max(t,b)<h and max(l,r)<w else 'symmetric'); inside=pad(np.ones((h,w),np.float32)); fine=np.where(inside>0,fine,np.clip(far,-.07,.07)*.7)
     low,high,up,down=HOW.get(k,HOW['*']); ref=np.quantile(base[op>0],.55); d=base-ref; d=np.where(d>0,d*up,d*down)
     e=np.exp(np.clip(d*low,-2.6,1.5)+np.clip(fine,-.6,.45)*high)
-    T=srgb(lin(hexa(FIELD[k]))[None,None]*e[...,None])/np.maximum(1-.6*pad(s),.35)[...,None]
+    T=srgb(lin(hexa(FIELD[k]))[None,None]*e[...,None]**np.array(WARM.get(k,(1,1,1)),np.float32))/np.maximum(1-.6*pad(s),.35)[...,None]
     X0,X1,Y0,Y1=[round(v) for v in (x0*w+l,x1*w+l,y0*h+t,y1*h+t)]; X0,Y0=max(0,X0),max(0,Y0); T=np.clip(T[Y0:Y1,X0:X1],0,1); H,V=T.shape[:2]
     # at the top, where the header stands, and at the foot it comes to the page's own flat colour
     yy=np.arange(H,dtype=np.float32)[:,None]/H; xx=np.arange(V,dtype=np.float32)[None]/V; a=smooth(yy,.0,.11)*smooth(1-yy,.0,.11)*smooth(np.minimum(xx,1-xx),.0,.03 if not floor else .001)

@@ -26,14 +26,32 @@ body { margin: 0; }
 .trial-list li small { display: block; margin-top: 5px; font-size: 14px; line-height: 18px; }
 .trial-list__photo { position: absolute; right: 0; top: 0; bottom: 0; width: 38%; }
 .cl.trial-list li button:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
-.trial-cover { position: fixed; inset: 0; z-index: -1; display: grid; justify-items: center; align-content: center; gap: 0; width: 100%; margin: 0; padding: 0 28px; border: 0; background: var(--field); color: var(--on); font: 400 16px/23px Jost, sans-serif; text-align: center; cursor: pointer; appearance: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.trial-cover { position: fixed; inset: 0; z-index: -1; display: flex; color: #FBF3EC; font: 400 16px/23px Jost, sans-serif; touch-action: manipulation; }
 /* Over everything until it is touched (the page's empty box would take the touch), under the page as the page opens. */
 .trial-shut .trial-cover { z-index: 1; }
 .trial-shut { overflow: hidden; }
-.trial-cover img { width: auto; height: min(30vh, 230px); max-width: 78vw; object-fit: contain; }
-.trial-cover b { margin: 26px 0 14px; font: 400 min(56px, 13.4vw)/1 Velista, Jost, serif; text-transform: uppercase; font-variant-ligatures: none; white-space: nowrap; }
-.trial-cover span { max-width: 27ch; }
-.trial-cover small { max-width: 34ch; margin-top: 22px; font-size: 14px; line-height: 20px; opacity: .85; }
+.trial-cover button { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--field); cursor: pointer; appearance: none; -webkit-tap-highlight-color: transparent; }
+.trial-cover button:focus { outline: 0; }
+.trial-cover button:focus-visible img { outline: 2px solid var(--on); outline-offset: 6px; }
+/* They hang as they would on her wrist, over the colours, not in them. */
+.trial-cover img { position: relative; z-index: 1; display: block; width: min(12.6vw, 56px); height: auto; aspect-ratio: 147 / 267; margin: 0 auto; opacity: 0; translate: 0 calc(-7vh + var(--y) * min(13vw, 56px)); rotate: var(--r); transition: opacity 420ms ease calc(var(--i) * 55ms), translate 760ms cubic-bezier(.2, .9, .25, 1) calc(var(--i) * 55ms), scale 260ms cubic-bezier(.2, .8, .2, 1); }
+.trial-cover button { display: grid; align-items: start; padding-top: 15vh; }
+.trial-cover img.in { opacity: 1; translate: 0 calc(var(--y) * min(13vw, 56px)); animation: trial-wink 5.6s ease-in-out calc(1.5s + var(--i) * 130ms) infinite; }
+.trial-cover p { position: absolute; left: 0; right: 0; top: calc(15vh + min(13vw, 56px) + min(23vw, 102px) + 22px); z-index: 2; margin: 0; padding: 0 22px; text-align: center; pointer-events: none; transition: opacity 200ms ease; }
+.trial-cover b { display: block; font: 400 min(120px, 27.6vw)/.88 Velista, Jost, serif; text-transform: uppercase; font-variant-ligatures: none; white-space: nowrap; }
+.trial-cover span { display: block; max-width: 30ch; margin: 18px auto 0; font-size: 17px; line-height: 24px; text-wrap: balance; }
+.trial-cover small { display: block; max-width: 36ch; margin: 18px auto 0; font-size: 14px; line-height: 20px; text-wrap: balance; }
+.trial-cover[data-one] button { padding-top: 14vh; color: var(--on); }
+.trial-cover[data-one] img { width: auto; height: min(30vh, 230px); max-width: 78vw; aspect-ratio: auto; object-fit: contain; translate: none; }
+.trial-cover[data-one] p { top: calc(14vh + min(30vh, 230px) + 20px); }
+/* The one she tapped comes nearer while its page is made ready. */
+.trial-cover[data-picked] img { animation: none; opacity: .3; }
+.trial-cover[data-picked] [data-on] img { opacity: 1; scale: 1.34; z-index: 3; }
+.trial-cover[data-picked] p { opacity: .25; }
+@keyframes trial-wink { 0%, 16%, 100% { filter: none; } 7% { filter: brightness(1.22); } }
+@media (max-height: 620px) { .trial-cover button { padding-top: 9vh; } .trial-cover p { top: calc(9vh + min(13vw, 56px) + min(23vw, 102px) + 8px); } .trial-cover span { margin-top: 12px; } .trial-cover small { margin-top: 8px; } }
+@media (max-height: 480px) { .trial-cover b { font-size: 64px; } .trial-cover b br { display: none; } .trial-cover button { padding-top: 3vh; } .trial-cover p { top: calc(3vh + min(13vw, 56px) + 106px); } }
+@media (prefers-reduced-motion: reduce) { .trial-cover img, .trial-cover img.in { transition: none; animation: none; } }
 /* Nothing plays before it can be seen. */
 .trial-shut .cl * { animation-play-state: paused !important; }
 @keyframes trial-in { from { opacity: 0; } }
@@ -41,7 +59,7 @@ body { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .cl.trial-list, .trial-list li { animation: none; } }
 /* On a computer the trial is shown as a phone: one column, in the middle, the piece's colour all round it. */
 @media (min-width: 700px) {
-  .cl { max-width: 440px; margin: 0 auto; }
+  .cl { --phone: 440px; max-width: 440px; margin: 0 auto; }
   .cl .cl-dock, .cl .cl-head, .cl .cl-bag, .cl .cl-view, .cl.trial-list { left: calc(50% - 220px); right: calc(50% - 220px); }
   .cl .cl-big { max-width: 100%; }
 }
@@ -53,6 +71,32 @@ body { margin: 0; }
 </head>
 <body>
 <div id="root"></div>
+<script>
+/* The first thing to be seen does not wait for the program: the piece's colour, and in a frame the cover. The seven stones of the bracelet hang on it, each on its own colour, and the one that is tapped opens the shop in it. A tap that comes too early is kept. */
+(function () {
+  var all = /*PIECES*/{}, html = document.documentElement, asked = all[location.hash.slice(1)], first = asked || all["navy-baguette-bracelet"];
+  if (!first) return;
+  html.style.setProperty("--page", first.field);
+  if (self === top) return;
+  html.classList.add("trial-shut");
+  var many = Object.keys(all).filter(function (h) { return asked && !asked.link ? all[h] === asked : all[h].link; }), cover = document.createElement("div");
+  cover.className = "trial-cover";
+  cover.innerHTML = many.map(function (h, i) {
+    var p = all[h], u = many.length > 1 ? (i - 3) / 3 : 0;
+    return '<button type="button" value="' + h + '" aria-label="Open in ' + p.name + '" style="--field:' + p.field + ";--on:" + (p.light ? "#1A1614" : "#FBF3EC") + ";--i:" + i + ";--y:" + (1 - u * u).toFixed(3) + ";--r:" + (-31 * u).toFixed(1) + 'deg"><img src="' + (p.link || p.whole) + '" alt="" fetchpriority="high" onload="this.className=\'in\'"></button>';
+  }).join("") + '<p><b class="cl-big">' + (many.length > 1 ? "Tap a<br>stone" : "Tap to<br>open") + "</b><span>" + (many.length > 1 ? "Then draw a thumb along it," : "Then hold a thumb on it,") + " scroll into it, and dress her by swiping.</span><small>13 more pieces are in the menu, top left. A private trial: nothing here is live and nothing can be ordered.</small></p>";
+  if (many.length === 1) cover.dataset.one = "";
+  cover.onclick = function (e) {
+    var b = e.target.closest("button");
+    if (!b || window.picked) return;
+    window.picked = b.value;
+    b.dataset.on = "";
+    cover.dataset.picked = "";
+    if (window.openTrial) window.openTrial();
+  };
+  document.body.append(cover);
+})();
+</script>
 <script type="module" src="./src/main.tsx"></script>
 </body>
 </html>

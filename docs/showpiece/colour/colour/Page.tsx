@@ -6,18 +6,21 @@ import Bag, { type Gift, type Opening, type Start } from "./Bag";
 import Band, { OwnBand, type Offer } from "./Band";
 import { Cut, fetchInTurn, fieldOf, Less, Links, Pic, Say } from "./bits";
 import { inBand } from "./film";
+import Fit, { Fits, type Others } from "./Fit";
 import Head from "./Head";
 import Photos, { type Shown } from "./Photos";
 import Roll from "./Roll";
 import Stage, { HER, LOOK, type At, type StageHandle } from "./Stage";
 import Stones, { type Spot } from "./Stones";
-import { all, nextRate, percent, rupees, sharesOf, shareWith, sumOf } from "./sums";
+import type { Asks } from "./Story";
+import { addsTo, all, nextRate, partsOf, percent, rateAt, rupees, sumOf } from "./sums";
 import { PLACES, type Cart, type Piece, type Place } from "./types";
-import Worn, { partOf, wearable, type Choice, type Spots, type Trio } from "./Worn";
+import Worn, { NOWHERE, partOf, wearable, type Choice, type Spots, type Trio } from "./Worn";
 import "./colour.css";
 
 export type Pools = Partial<Record<Place, Piece[]>>;
-type Look = Record<Place, { handle?: string; on: boolean }>;
+/* `turn`: which one was put on first. `part`: what the total grew by with it. */
+type Look = Record<Place, { handle?: string; on: boolean; turn?: number; part?: number }>;
 const bare = (): Look => ({ ear: { on: false }, neck: { on: false }, hand: { on: false } });
 const saving = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
@@ -25,7 +28,7 @@ const saving = () => (navigator as Navigator & { connection?: { saveData?: boole
   The whole of a product page: the stage, the story under it, the bar at the
   foot with the price and the one button, and the bag.
 */
-const Page = ({ piece, family, pools, ideas, chain, cart, children, onColour, onOpen, onMenu, onCheckout, checkoutNote }: {
+const Page = ({ piece, family, pools, ideas, chain, cart, asks, othersOf, children, onColour, onOpen, onMenu, onCheckout, checkoutNote }: {
   piece: Piece;
   /** The piece and its other colours. */
   family: Piece[];
@@ -35,6 +38,10 @@ const Page = ({ piece, family, pools, ideas, chain, cart, children, onColour, on
   ideas: Piece[];
   chain: Gift;
   cart: Cart;
+  /** Whom she can ask, said in the bag too. */
+  asks?: Asks;
+  /** The bracelets for a slimmer and for a wider wrist. */
+  othersOf: (piece: Piece) => Others;
   /** What stands under the film. It may open the piece's photographs. */
   children?: (openPhoto: (at: number, from: Spot) => void) => ReactNode;
   onColour: (piece: Piece) => void;
@@ -45,12 +52,14 @@ const Page = ({ piece, family, pools, ideas, chain, cart, children, onColour, on
 }) => {
   const [look, setLook] = useState<Look>(bare);
   const [at, setAt] = useState<At>(0);
+  const atNow = useRef<At>(at);
+  atNow.current = at;
   const [bag, setBag] = useState<Opening>(null);
   const [shown, setShown] = useState<Shown>(null);
   const [ready, setReady] = useState(false);
   const [calmed, setCalmed] = useState(false);
   const stage = useRef<StageHandle>(null);
-  const spots = useRef<Spots>(() => null);
+  const spots = useRef<Spots>(NOWHERE);
   const dock = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const page = piece.family ?? piece.handle;
@@ -66,9 +75,9 @@ const Page = ({ piece, family, pools, ideas, chain, cart, children, onColour, on
     if (!ready || saving()) return;
     let on = true;
     const t = window.setTimeout(async () => {
-      await fetchInTurn([piece.jewel?.door.table ? undefined : piece.her.duo, piece.her.on], () => on);
+      await fetchInTurn([piece.jewel?.door.table || piece.jewel?.door.polish ? undefined : piece.her.duo, piece.her.on], () => on);
       if (on) setCalmed(true);
-      await fetchInTurn(family.map((p) => p.jewel?.src), () => on);
+      await fetchInTurn(family.flatMap((p) => [p.jewel?.src, p.jewel?.ground?.src, p.jewel?.shade]), () => on);
     }, 500);
     return () => {
       on = false;
@@ -84,37 +93,63 @@ const Page = ({ piece, family, pools, ideas, chain, cart, children, onColour, on
 
   const held = useMemo(() => new Set(cart.lines.map((l) => l.piece.handle)), [cart.lines]);
   const index = (place: Place) => Math.max(0, (pools[place] ?? []).findIndex((p) => p.handle === look[place].handle));
-  const picked = PLACES.filter((p) => p !== piece.place && look[p].on && pools[p]?.length).map((p) => pools[p]![index(p)]).filter((p) => !held.has(p.handle));
+  /* In the order she put them on, so each keeps the price it was put on at. */
+  const picked = PLACES.filter((p) => p !== piece.place && look[p].on && pools[p]?.length)
+    .sort((a, b) => (look[a].turn ?? 0) - (look[b].turn ?? 0))
+    .map((p) => pools[p]![index(p)])
+    .filter((p) => !held.has(p.handle));
   const mine = held.has(piece.handle) ? [] : [piece];
   /* In the order she wears them, top to bottom, so the strips and the blocks of the bag stand in the same order. */
   const adding = [...mine, ...picked].sort((a, b) => PLACES.indexOf(a.place) - PLACES.indexOf(b.place));
-  const inBag = cart.lines.map((l) => ({ ...l.piece, quantity: l.quantity }));
+  const bagged = cart.lines.map((l) => ({ ...l.piece, quantity: l.quantity, part: l.part }));
+  const kept = partsOf(bagged);
+  const inBag = bagged.map((l, i) => ({ ...l, part: kept[i] }));
+  const lines = [...inBag, ...mine.map((p) => ({ ...p, part: addsTo(inBag, p) })), ...picked.map((p) => ({ ...p, part: look[p.place].part }))];
   const before = sumOf(inBag);
-  const after = sumOf([...inBag, ...adding]);
+  const after = sumOf(lines);
   const adds = after.total - before.total;
-  /* What is crossed out beside it is what the lines cross out: the pieces' own prices once an offer is on, the MRP until then. */
-  const was = after.rate > 0 ? after.goods - before.goods : after.mrp - before.mrp;
+  /* What is crossed out beside it is what the pieces cross out, added up. */
+  const was = after.mrp - before.mrp;
   const next = nextRate(after.pieces);
 
-  /* What each open place offers, at the price it has once it is on. */
+  /* What each place offers, and what the total grows by with it. */
   const offers = useMemo(() => {
     const made: Partial<Record<Place, Offer[]>> = {};
     for (const place of PLACES) {
-      if (place === piece.place) continue;
-      const others = [...inBag, ...adding.filter((p) => p === piece || p.place !== place)];
-      const without = sumOf(others).total;
-      made[place] = (pools[place] ?? []).map((p) => {
-        const sum = sumOf([...others, p]);
-        return { piece: p, held: held.has(p.handle), share: shareWith(others, p), adds: sum.total - without, rate: sum.rate };
-      });
+      const others = [...inBag, ...[...mine, ...picked].filter((p) => p.place !== place)];
+      made[place] = (place === piece.place ? family : pools[place] ?? []).map((p) => ({ piece: p, held: held.has(p.handle), adds: addsTo(others, p) }));
     }
     return made;
-  }, [pools, held, piece, look]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pools, held, piece, family, look]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const onAtBand = useCallback((place: Place, i: number) => setLook((was) => ({ ...was, [place]: { ...was[place], handle: pools[place]?.[i]?.handle } })), [pools]);
+  /* What each of them came to. Together with what is in the bag already they are the total. */
+  const partsNow = partsOf(lines);
+  const parts = useMemo(() => new Map(lines.map((l, i) => [l.handle, partsNow[i]])), [lines.map((l, i) => l.handle + partsNow[i]).join()]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* Puts a piece on her, changes it for another, or takes it off. What the total grows by with it is its number from then on, and the others keep theirs. With one less the offer is another one, and each is reckoned anew. */
+  const turn = useRef(0);
+  const wear = (place: Place, to?: Piece) => {
+    const of = (p: Place) => (look[p].on ? pools[p]?.[index(p)]?.handle : undefined);
+    const next = Object.fromEntries(PLACES.map((p) => [p, { ...look[p], part: to && parts.get(of(p) ?? "") }])) as Look;
+    const addsOf = (handle?: string) => offers[place]?.find((o) => o.piece.handle === handle)?.adds ?? 0;
+    const old = of(place);
+    const from = old && !held.has(old) ? parts.get(old)! - addsOf(old) : 0;
+    next[place] = { handle: to?.handle ?? look[place].handle, on: !!to, turn: look[place].on ? look[place].turn : ++turn.current, part: to && from + addsOf(to.handle) };
+    setLook(next);
+  };
+  const act = useRef({ wear, look, at: (place: Place) => pools[place]?.[index(place)] });
+  act.current = { wear, look, at: (place) => pools[place]?.[index(place)] };
+  const onAtBand = useCallback(
+    (place: Place, i: number) => {
+      const p = pools[place]?.[i];
+      if (p && act.current.look[place].on) act.current.wear(place, p);
+      else setLook((was) => ({ ...was, [place]: { ...was[place], handle: p?.handle } }));
+    },
+    [pools],
+  );
   const onToggle = useCallback((place: Place) => {
     navigator.vibrate?.(8);
-    setLook((was) => ({ ...was, [place]: { ...was[place], on: !was[place].on } }));
+    act.current.wear(place, act.current.look[place].on ? undefined : act.current.at(place));
   }, []);
   const onOpenBand = useCallback((p: Piece) => onOpen(p), [onOpen]);
 
@@ -130,18 +165,12 @@ const Page = ({ piece, family, pools, ideas, chain, cart, children, onColour, on
     return wearable(t) ? t : null;
   }, on); // eslint-disable-line react-hooks/exhaustive-deps
   /* And what else she can be shown in there: the other colours of this one, or the other suggestions. */
-  const choices = useMemo(() => {
-    const made: Partial<Record<Place, Choice[]>> = {};
-    const own = held.has(piece.handle) ? piece.price : sharesOf([...inBag, ...adding])[inBag.length + adding.indexOf(piece)] ?? piece.price;
-    for (const place of PLACES)
-      made[place] = place === piece.place ? family.filter(partOf).map((p) => ({ piece: p, share: own, held: held.has(p.handle) })) : (offers[place] ?? []).filter((o) => o.piece.her.bust ?? partOf(o.piece));
-    return made;
-  }, [offers, family]); // eslint-disable-line react-hooks/exhaustive-deps
+  const choices = useMemo(() => Object.fromEntries(PLACES.map((place) => [place, (offers[place] ?? []).filter((o) => o.piece.her.bust ?? partOf(o.piece))])) as Partial<Record<Place, Choice[]>>, [offers]);
   const onChoose = useCallback(
     (place: Place, p: Piece) => {
       navigator.vibrate?.(8);
       if (place === piece.place) onColour(p);
-      else setLook((was) => ({ ...was, [place]: { handle: p.handle, on: true } }));
+      else act.current.wear(place, p);
     },
     [piece.place, onColour],
   );
@@ -157,17 +186,29 @@ const Page = ({ piece, family, pools, ideas, chain, cart, children, onColour, on
     };
   }, [calmed, at, ahead]);
 
-  const openBag = useCallback(() => setBag({ from: new Map() }), []);
+  /* From the photo of her in all three she comes along: each strip under her becomes its block, and she goes to stand beside them. */
+  const withHer = () => {
+    const her = atNow.current === 2 ? spots.current.all() : null;
+    const from = new Map<string, Start>();
+    if (her) PLACES.forEach((place) => from.set(her.trio[place].handle, { rect: stage.current!.bandRect(place)! }));
+    return { from, her };
+  };
+  const openBag = useCallback(() => setBag(withHer()), []); // eslint-disable-line react-hooks/exhaustive-deps
   /* The phone's own Back closes the bag, not the page. */
-  const setOpen = useCallback((on: boolean) => setBag((was) => (on ? was ?? { from: new Map() } : null)), []);
+  const setOpen = useCallback((on: boolean) => setBag((was) => (on ? was ?? { from: new Map(), her: null } : null)), []);
   const { requestClose: closeBag, closeThen, releaseEntry } = useBackToClose("clBag", !!bag, setOpen);
+
+  /* Will it fit? It opens over the page and over the bag, and Back closes it alone. */
+  const [fit, setFit] = useState<Piece | null>(null);
+  const askFit = useCallback((on: boolean) => setFit((was) => (on ? was ?? (piece.check ? piece : null) : null)), [piece]);
+  const { requestClose: closeFit, closeThen: leaveFit } = useBackToClose("clFit", !!fit, askFit);
 
   /* A tap on the jewel opens the photograph with the whole piece on it, a tap on her the one where she wears it. */
   const setView = useCallback((on: boolean) => setShown((was) => (on ? was ?? { at: 0, from: { x: innerWidth / 2, y: innerHeight / 2 } } : null)), []);
   const { requestClose: closePhotos } = useBackToClose("clPhotos", !!shown, setView);
   const openPhoto = useCallback((i: number, from: Spot) => setShown({ at: i, from }), []);
-  const tap = (from: Spot) => {
-    const i = (piece.photos ?? []).findIndex((p) => p.of === (at === 0 ? "still" : "worn"));
+  const tap = (from: Spot, her = true) => {
+    const i = (piece.photos ?? []).findIndex((p) => p.of === (her ? "worn" : "still"));
     if (i >= 0) openPhoto(i, from);
   };
   const add = () => {
@@ -175,29 +216,28 @@ const Page = ({ piece, family, pools, ideas, chain, cart, children, onColour, on
     navigator.vibrate?.(12);
     /* Each strip of the triptych becomes its block in the bag. From anywhere else they rise out of the bar. */
     const bar = dock.current!.getBoundingClientRect();
-    const from = new Map<string, Start>();
-    adding.forEach((p) => {
+    const { from, her } = withHer();
+    if (!her) adding.forEach((p) => {
       const strip = at === 2 ? stage.current?.bandRect(p.place) : null;
       if (strip && strip.bottom > 40 && strip.top < innerHeight - 60) {
         const f = inBand(p.her, p.place, strip.width, strip.height);
-        const on_ = spots.current(p.place) ?? { x: strip.x + f.x + p.her.fx * f.w, y: strip.y + f.y + p.her.fy * f.w * p.her.ar };
+        const on_ = spots.current.at(p.place) ?? { x: strip.x + f.x + p.her.fx * f.w, y: strip.y + f.y + p.her.fy * f.w * p.her.ar };
         from.set(p.handle, { rect: strip, worn: { x: on_.x, y: Math.min(strip.bottom - 12, Math.max(strip.top + 12, on_.y)) } });
       } else from.set(p.handle, { rect: at === 0 && adding.length === 1 ? new DOMRect(bar.x, 0, bar.width, bar.bottom) : bar });
     });
-    cart.add(adding);
+    const came = [...mine, ...picked];
+    cart.add(came, came.map((p) => parts.get(p.handle)));
     setLook((was) => ({ ear: { ...was.ear, on: false }, neck: { ...was.neck, on: false }, hand: { ...was.hand, on: false } }));
-    setBag({ from });
+    setBag({ from, her });
   };
 
   const band = (place: Place, w: number, h: number) =>
     place === piece.place ? (
-      <OwnBand piece={piece} w={w} h={h} share={sharesOf([...inBag, ...adding])[inBag.length + adding.indexOf(piece)] ?? piece.price} note={held.has(piece.handle) ? "In your bag" : undefined} onTap={tap} />
+      <OwnBand piece={piece} w={w} h={h} note={held.has(piece.handle) ? "In your bag" : undefined} onTap={tap} />
     ) : offers[place]?.length ? (
       <Band key={`${page}-${place}`} place={place} offers={offers[place]!} at={index(place)} on={look[place].on} w={w} h={h} awake={calmed} onAt={onAtBand} onToggle={onToggle} onOpen={onOpenBand} />
     ) : null;
 
-  /* The best offer is reached: then the next thing to reach for is the free chain. */
-  const best = after.rate > 0 && next === null;
   /* What stands under the film does not change with what is picked in it. */
   const story = useMemo(() => children?.(openPhoto), [children, openPhoto]);
   const label = !adding.length ? "Open your bag" : adding.length === 1 ? "Add to bag" : adding.length === 2 ? "Add both" : "Add all 3";
@@ -212,22 +252,17 @@ const Page = ({ piece, family, pools, ideas, chain, cart, children, onColour, on
         piece={piece}
         onAt={setAt}
         whole={three && !trio}
-        over={(w, h) => <Worn key={page} trio={trio} own={piece} w={w} h={h} choices={choices} spots={spots} onChoose={onChoose} onOff={onToggle} />}
-        onSwipe={
-          family.length > 1
-            ? (by, from) => {
-                if (at !== 0) return false;
-                const next = family[family.indexOf(piece) + by];
-                if (!next) return false;
-                navigator.vibrate?.(6);
-                stage.current?.show(next, from);
-                onColour(next);
-                return true;
-              }
-            : undefined
-        }
+        over={(w, h) => <Worn key={page} trio={trio} own={piece} w={w} h={h} choices={choices} parts={parts} spots={spots} onChoose={onChoose} onOff={onToggle} />}
+        family={family}
+        onColour={onColour}
         onTap={tap}
         onIn={() => setReady(true)}
+        note={
+          <>
+            <b>{piece.name}</b>
+            <span>{piece.fits}</span>
+          </>
+        }
         foot={
           <>
             <div className="cl-foot__say">
@@ -235,7 +270,11 @@ const Page = ({ piece, family, pools, ideas, chain, cart, children, onColour, on
                 <b key={piece.name}>{piece.name}</b>
                 <span>{piece.made}</span>
                 <span>
-                  {piece.fits}
+                  {piece.check ? (
+                    <Fits piece={piece} onFit={() => setFit(piece)} />
+                  ) : (
+                    <span className="cl-foot__fits">{piece.fits}</span>
+                  )}
                   <span className="cl-foot__star">
                     <span aria-hidden="true">Shop ★ </span>
                     <span className="cl-sr">, the shop is rated </span>
@@ -263,21 +302,16 @@ const Page = ({ piece, family, pools, ideas, chain, cart, children, onColour, on
         }
         head={
           <>
-            {/* What it saves her against the same pieces one at a time, by which offer, and under it what comes next. */}
-            <h2 className="cl-big" key={after.rate ? "less" : "with"}>
-              {after.rate === 0 ? <Say>Wear it with</Say> : <Less value={after.off} />}
+            {/* What it all comes to under the MRP. Then one line: the next offer over the strips, and over its ring how far it is to the free chain. */}
+            <h2 className="cl-big" key={after.rate ? "less" : "with"} data-less={after.rate > 0 || undefined}>
+              {after.rate === 0 ? <Say>Any 3</Say> : <Less value={after.saves} />}
+              <span className="cl-any">{after.rate === 0 ? `extra ${percent(rateAt(3))} off` : "than MRP"}</span>
             </h2>
-            <p>{after.rate === 0 ? "Any 2 pieces, extra 10% off." : `Extra ${percent(after.rate)} off ${all(after.pieces)}, already in the price.`}</p>
             <p>
-              {after.rate === 0
-                ? "Any 3 pieces, extra 20% off."
-                : next
-                  ? `One more makes it extra ${percent(next)} off ${all(after.pieces + 1)}.`
-                  : after.chain
-                    ? `The ${chain.name} is yours, free. Worth ${rupees(CHAIN_GIFT.worth)}.`
-                    : `${rupees(after.chainShort)} more and the ${chain.name} is free.`}
+              <span>{after.rate === 0 ? `Any 2, extra ${percent(rateAt(2))}` : next ? `One more, extra ${percent(next)}` : `Extra ${percent(after.rate)} off ${all(after.pieces)}`}</span>
+              <span>{after.rate === 0 ? `Free chain from ${rupees(CHAIN_GIFT.minimum)}` : after.chain ? "Your chain is free" : `${rupees(after.chainShort)} to a free chain`}</span>
             </p>
-            {best && <Links src={chain.link} part={after.chainPart} />}
+            <Links src={chain.link} ring={chain.ring} part={after.chainPart} />
           </>
         }
         band={band}
@@ -297,12 +331,13 @@ const Page = ({ piece, family, pools, ideas, chain, cart, children, onColour, on
             <Roll value={adding.length ? adds : before.total} />
             {adding.length > 0 && was > adds && (
               <s>
-                <span className="cl-sr">{after.rate > 0 ? "instead of " : "MRP "}</span>
+                <span className="cl-sr">MRP </span>
                 {rupees(was)}
               </s>
             )}
           </span>
-          <small>{adding.length ? "Free delivery · COD" : "in your bag"}</small>
+          {/* It changes once, when the strips come. */}
+          <small key={at < 2 && !before.pieces ? "one" : "all"} data-late={at > 1 || undefined}>{!adding.length ? "in your bag" : at < 2 && !before.pieces ? `${rupees(after.online)} online, or COD` : "Free delivery · COD"}</small>
         </p>
         <button type="button" className="cl-buy" onClick={add}>
           <span>{label}</span>
@@ -312,7 +347,8 @@ const Page = ({ piece, family, pools, ideas, chain, cart, children, onColour, on
       <main className="cl-story">{story}</main>
 
       <Photos shown={shown} piece={piece} onClose={closePhotos} />
-      <Bag open={bag} onClose={closeBag} cart={cart} ideas={ideas} chain={chain} onOpen={(p) => closeThen(() => onOpen(p))} onCheckout={onCheckout && (() => void releaseEntry().then(onCheckout))} note={checkoutNote} />
+      <Bag open={bag} onClose={closeBag} cart={cart} ideas={ideas} chain={chain} asks={asks} onFit={setFit} onOpen={(p) => closeThen(() => onOpen(p))} onCheckout={onCheckout && (() => void releaseEntry().then(onCheckout))} note={checkoutNote} />
+      <Fit open={fit} asks={asks} othersOf={othersOf} onClose={closeFit} onOpen={(p) => leaveFit(() => (bag ? closeThen(() => onOpen(p)) : onOpen(p)))} />
     </div>
   );
 };

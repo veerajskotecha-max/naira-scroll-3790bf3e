@@ -21,9 +21,9 @@ const FIGURE = [0.639, 0.328, 0.64, 0.637, 0.621, 0.625, 0.641, 0.511, 0.632, 0.
 /* And its letters, A to Z. */
 const LETTER = [0.613, 0.62, 0.616, 0.656, 0.547, 0.51, 0.637, 0.688, 0.269, 0.358, 0.581, 0.479, 0.792, 0.619, 0.729, 0.557, 0.729, 0.613, 0.612, 0.539, 0.661, 0.631, 0.932, 0.645, 0.626, 0.489];
 /** How wide a line of capitals is, in ems. */
-export const wideOf = (text: string) => [...text.toUpperCase()].reduce((n, c) => n + (c >= "A" && c <= "Z" ? LETTER[c.charCodeAt(0) - 65] : c >= "0" && c <= "9" ? FIGURE[+c] : 0.331), 0);
+export const wideOf = (text: string) => [...text.normalize("NFD").replace(/[\u0300-\u036f\u200c]/g, "").toUpperCase()].reduce((n, c) => n + (c >= "A" && c <= "Z" ? LETTER[c.charCodeAt(0) - 65] : c >= "0" && c <= "9" ? FIGURE[+c] : 0.331), 0);
 const wide = (figures: string) => [...figures].reduce((n, c) => n + (c === "," ? 0.159 : FIGURE[+c]), 0);
-/** What the offer takes off, as a headline: "₹719 less". Its figures turn as the sum grows. */
+/** What it all comes to under the MRP, as a headline: "₹2,419 less". Its figures turn as the sum grows. */
 export const Less = ({ value }: { value: number }) => {
   const figures = rupees(value).slice(1);
   return (
@@ -86,7 +86,7 @@ export const Pic = ({ onIn, className = "", alt = "", ...rest }: ImgHTMLAttribut
   />
 );
 
-/** The whole piece on its own colour. A necklace photographed without its ends hangs from the edge, so nothing floats cut off. */
+/** The whole piece on its own colour. A necklace photographed without its ends hangs: in its picture the chain goes out softly at the top. */
 export const Cut = ({ piece, className = "", ...rest }: { piece: Piece } & ImgHTMLAttributes<HTMLImageElement>) => (
   <span className="cl-cut" data-run={piece.whole.run}>
     <Pic {...rest} className={className} src={piece.whole.src} />
@@ -127,11 +127,31 @@ export const Stars = ({ value, size = 17 }: { value: number; size?: number }) =>
   );
 };
 
-/** The free chain, as far as it is earned: its own links, gold up to there. */
-export const Links = ({ src, part }: { src: string; part: number }) => (
-  <span className="cl-links" style={{ "--part": part } as CSSProperties} aria-hidden="true">
-    <i style={{ backgroundImage: `url(${src})` }} />
-    <i style={{ backgroundImage: `url(${src})` }} />
+const LINKS = [0, 1, 2, 3, 4, 5, 6, 7];
+/** Said in full, or in short on the narrowest screens. */
+export const Name = ({ long, short }: { long: string; short?: string }) => (
+  <>
+    <span className="cl-long">{long}</span>
+    {short && <span className="cl-short">{short}</span>}
+  </>
+);
+
+/** The free chain, as far as it is earned: eight of its links, one for every eighth of what makes it free, and its ring at the end of them. Each link turns to gold whole, one after the other. */
+export const Links = ({ src, ring, part }: { src: string; ring: string; part: number }) => (
+  <span className="cl-links" aria-hidden="true">
+    <span className="cl-links__row">
+      <span className="cl-links__all">
+        {LINKS.map((i) => (
+          <img key={i} src={src} alt="" draggable={false} />
+        ))}
+      </span>
+      {LINKS.map((i) => (
+        <i key={i} data-on={part * 8 > i + 0.999 || undefined} data-last={(i < 7 && part * 8 <= i + 1.999) || undefined} style={{ "--i": i } as CSSProperties}>
+          <img src={src} alt="" draggable={false} />
+        </i>
+      ))}
+    </span>
+    <img className="cl-links__ring" src={ring} alt="" draggable={false} />
   </span>
 );
 
@@ -147,31 +167,45 @@ export const fetchInTurn = (sources: (string | undefined)[], alive: () => boolea
     }
   })();
 
-/** The square that puts a piece on her or in the bag, and what that adds to the total. A tick once it is there. */
-export const Take = ({ adds, on = false }: { adds: number; on?: boolean }) => (
+/** A size as it is said where there is little room. */
+export const sizeOf = (p: Piece) => (p.size ?? p.fits)?.split(",")[0].replace(/ wrists$/, "");
+/** Its name on one line, and what comes under it: "Crystal Baguette Bracelet, silver" leaves its metal to the second. */
+export const linesOf = (p: Piece) => {
+  const [name, metal] = p.name.split(", ");
+  const size = p.size ?? p.fits;
+  const under = metal ? [metal[0].toUpperCase() + metal.slice(1), size?.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())].filter(Boolean).join(", ") : size;
+  return { name, under };
+};
+
+/** The button that puts a piece on her or in the bag, and on it the one number there is: what the total grows by. A tick once it is there. */
+export const Take = ({ on = false, adds }: { on?: boolean; adds: number }) => (
   <span className="cl-take" data-on={on || undefined} aria-hidden="true">
-    <Plus on={on} size={18} />
-    <b>{rupees(adds)}</b>
+    <span>
+      <Plus size={15} />
+      <Roll value={adds} />
+    </span>
+    <Plus on={on} size={20} />
   </span>
 );
 
-/** What a piece costs here: its own price with the MRP next to it, or, once an offer is on, what it comes to with its own price crossed out. `roll`: its digits turn when it changes. */
+/** What a piece came to when it was put in, with whatever offer it brought in it. Next to it its MRP, or its own price where it has none. `roll`: its digits turn when it changes. */
 export const Price = ({ now, piece, many = 1, roll = false }: { now: number; piece: Pick<Piece, "price" | "was">; many?: number; roll?: boolean }) => {
-  const own = piece.price * many;
-  const less = now < own;
-  const was = less ? own : Math.max(piece.price, piece.was ?? 0) * many;
+  const was = Math.max(piece.price, piece.was ?? 0) * many;
   return (
     <>
       {roll ? <Roll value={now} /> : rupees(now)}
       {was > now && (
         <s>
-          <span className="cl-sr">{less ? "instead of " : "MRP "}</span>
+          <span className="cl-sr">{piece.was ? "MRP " : "instead of "}</span>
           {rupees(was)}
         </s>
       )}
     </>
   );
 };
+
+/** A piece's word on one line. */
+export const oneLine = (word: string) => word.replace("|", word.startsWith("Two") ? " " : "");
 
 /** A heading whose words change one by one: a word that stays does not move, a new one rises from behind the line. */
 export const Say = ({ children: text }: { children: string }) => (

@@ -56,7 +56,7 @@ const [out, w, h, handle, port = "4811"] = process.argv.slice(2);
   const at = async (y) => { await p.evaluate((v) => window.scrollTo({ top: v, behavior: "instant" }), y); await p.waitForTimeout(700); };
   await state("00-open");
   await at(H * 1.15); await state("01-her");
-  await at(H * 1.95); await state("02-strips");
+  await at(H * 1.66); await state("02-strips");
   const tap = async () => {
     const q = await p.evaluate(() => { const s = [...document.querySelectorAll(".cl-slot:not([data-own]) .cl-slide[data-now]:not([data-on])")][0]; if (!s) return null; const r = s.getBoundingClientRect(); return [r.x + r.width * 0.4, r.y + r.height * 0.35]; });
     if (q) await p.touchscreen.tap(...q);

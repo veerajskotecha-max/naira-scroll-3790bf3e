@@ -1,14 +1,14 @@
 import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
-import { fieldOf, Pic, Price, Take } from "./bits";
+import { fieldOf, Pic, sizeOf, Take } from "./bits";
 import { calm, inBand } from "./film";
 import { useFlood } from "./flood";
-import { percent, rupees } from "./sums";
+import { rupees } from "./sums";
 import type { Spot } from "./Stones";
 import type { Piece, Place } from "./types";
 
 const PEEK = 56; // how much of the next piece shows at the edge
-/** `share`: what it comes to with the offer in it, its part of the total once it is on. Until then it has its own price. `adds`: what it adds to the total, the offer on all the others in it. */
-export type Offer = { piece: Piece; share: number; adds: number; rate: number; held: boolean };
+/** `adds`: what the total grows by, the offer on all of them in it. */
+export type Offer = { piece: Piece; adds: number; held: boolean };
 
 /*
   Her in a strip. Until it is hers the whole strip has the page's one colour,
@@ -53,8 +53,8 @@ const Her = ({ piece, place, w, h, more, on, near, eager }: { piece: Piece; plac
   );
 };
 
-/* The strip of the piece whose page this is: always in her own colours. */
-export const OwnBand = ({ piece, w, h, share, note, onTap }: { piece: Piece; w: number; h: number; share: number; note?: string; onTap: (from: Spot) => void }) => {
+/* The strip of the piece whose page this is: always in her own colours. Its price is the one she came with, so it is not said again. */
+export const OwnBand = ({ piece, w, h, note, onTap }: { piece: Piece; w: number; h: number; note?: string; onTap: (from: Spot) => void }) => {
   const f = inBand(piece.her, piece.place, w, h);
   return (
     <div className="cl-band">
@@ -68,7 +68,7 @@ export const OwnBand = ({ piece, w, h, share, note, onTap }: { piece: Piece; w: 
         <div className="cl-slide__label">
           <p>
             <b>{piece.name}</b>
-            <span>{note ?? <Price now={share} piece={piece} roll />}</span>
+            <span>{note ?? piece.fits}</span>
           </p>
         </div>
       </div>
@@ -129,7 +129,7 @@ const Band = ({ place, offers, at, on, w, h, awake, onAt, onToggle, onOpen }: {
           }
         }}
       >
-        {offers.map(({ piece: p, share, adds, rate, held }, i) => {
+        {offers.map(({ piece: p, adds, held }, i) => {
           const me = i === near;
           const worn = held || (on && me);
           const wide = i === offers.length - 1 ? w : slide;
@@ -138,23 +138,22 @@ const Band = ({ place, offers, at, on, w, h, awake, onAt, onToggle, onOpen }: {
           return (
             <div key={p.handle} className="cl-slide" data-on={worn || undefined} data-now={me || undefined} data-next={i > near || undefined} style={{ width: wide, "--more": `${more}px`, "--foot": worn ? p.field : undefined } as CSSProperties} {...(me ? {} : { inert: "" })}>
               <Her piece={p} place={place} w={wide} h={h} more={more} on={worn} near={Math.abs(i - near) < 3} eager={awake && Math.abs(i - near) < 2} />
-              <button type="button" className="cl-slide__take" onClick={() => (held ? onOpen(p) : onToggle(place))} aria-pressed={held ? undefined : worn} aria-label={held ? `${p.name}, in your bag` : `Wear it with the ${p.name}, ${rupees(p.price)}${rate ? `, adds ${rupees(adds)} with extra ${percent(rate)} off` : ""}`} />
+              <button type="button" className="cl-slide__take" onClick={() => (held ? onOpen(p) : onToggle(place))} aria-pressed={held ? undefined : worn} aria-label={held ? `${p.name}, in your bag` : `Wear it with the ${p.name}, ${rupees(adds)} more`} />
               <div className="cl-slide__label" style={worn ? fieldOf(p) : undefined}>
                 <p>
                   <button type="button" onClick={() => onOpen(p)} disabled={!p.jewel}>
-                    <b>{p.name}</b>
+                    <b>{p.name.replace(" Bracelet, ", ", ")}</b>
                   </button>
-                  {p.size && <small>{p.size.split(",")[0]}</small>}
                   <span>
-                    {held ? "In your bag" : <Price now={worn ? share : p.price} piece={p} roll />}
+                    {held ? "In your bag" : sizeOf(p)}
                     {offers.length > 1 && (
                       <small aria-hidden="true">
-                        {i + 1} / {offers.length}
+                        {i + 1}/{offers.length}
                       </small>
                     )}
                   </span>
                 </p>
-                <Take adds={adds} on={worn} />
+                <Take on={worn} adds={adds} />
               </div>
             </div>
           );

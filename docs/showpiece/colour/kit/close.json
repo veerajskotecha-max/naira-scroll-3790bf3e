@@ -1,0 +1,162 @@
+{
+ "navy": {
+  "near": 1.36,
+  "x": 0.4,
+  "y": 0.55,
+  "tilt": -9,
+  "up": -0.3154,
+  "down": 0.3641
+ },
+ "rouge": {
+  "near": 1.36,
+  "x": 0.4,
+  "y": 0.55,
+  "tilt": -9,
+  "up": -0.3154,
+  "down": 0.3641
+ },
+ "pink": {
+  "near": 1.36,
+  "x": 0.4,
+  "y": 0.55,
+  "tilt": -9,
+  "up": -0.3154,
+  "down": 0.3641
+ },
+ "amethyst": {
+  "near": 1.36,
+  "x": 0.4,
+  "y": 0.55,
+  "tilt": -9,
+  "up": -0.3154,
+  "down": 0.3641
+ },
+ "noir": {
+  "near": 1.36,
+  "x": 0.4,
+  "y": 0.55,
+  "tilt": -9,
+  "up": -0.3154,
+  "down": 0.3641
+ },
+ "crystal": {
+  "near": 1.36,
+  "x": 0.4,
+  "y": 0.55,
+  "tilt": -9,
+  "up": -0.3154,
+  "down": 0.3641
+ },
+ "silver": {
+  "near": 1.36,
+  "x": 0.4,
+  "y": 0.55,
+  "tilt": -9,
+  "up": -0.3154,
+  "down": 0.3641
+ },
+ "bold-dome-huggies": {
+  "near": 1.42,
+  "x": 0.5,
+  "y": 0.5,
+  "tilt": 0,
+  "up": -0.5308,
+  "down": 0.5359
+ },
+ "petite-bow-studs": {
+  "near": 1.3,
+  "x": 0.5,
+  "y": 0.48,
+  "tilt": 0,
+  "up": -0.4205,
+  "down": 0.4128
+ },
+ "prism-pear-drop-hoops": {
+  "near": 1.55,
+  "x": 0.58,
+  "y": 0.5,
+  "tilt": -34,
+  "up": -0.6641,
+  "down": 0.5795
+ },
+ "monochrome-enamel-hoops": {
+  "near": 1.75,
+  "x": 0.52,
+  "y": 0.5,
+  "tilt": -20,
+  "up": -0.5179,
+  "down": 0.4846
+ },
+ "bold-nocturne-drops": {
+  "near": 1.4,
+  "x": 0.5,
+  "y": 0.58,
+  "tilt": 0,
+  "up": -0.2795,
+  "down": 0.259
+ },
+ "heart-solitaire-huggies": {
+  "near": 1.5,
+  "x": 0.5,
+  "y": 0.5,
+  "tilt": 0,
+  "up": -0.341,
+  "down": 0.341
+ },
+ "emerald-deco-hoops": {
+  "near": 1.5,
+  "x": 0.42,
+  "y": 0.45,
+  "tilt": 0,
+  "up": -0.4513,
+  "down": 0.3179
+ },
+ "pearl-legacy-necklace": {
+  "near": 1.5,
+  "x": 0.5,
+  "y": 0.6,
+  "tilt": 0,
+  "up": -0.7795,
+  "down": 0.3744
+ },
+ "two-tone-heart-snake-chain": {
+  "near": 1.3,
+  "x": 0.5,
+  "y": 0.5,
+  "tilt": -14,
+  "up": -0.1667,
+  "down": 0.2282
+ },
+ "molten-panel-bracelet": {
+  "near": 1.4,
+  "x": 0.5,
+  "y": 0.5,
+  "tilt": 0,
+  "up": -0.4846,
+  "down": 0.3538
+ },
+ "lilac-papillon-ring": {
+  "near": 1.28,
+  "x": 0.5,
+  "y": 0.5,
+  "tilt": 0,
+  "up": -0.3897,
+  "down": 0.3872
+ },
+ "emerald-carre-bracelet": {
+  "near": 1.25,
+  "x": 0.5,
+  "y": 0.5,
+  "tilt": 0,
+  "up": -0.5077,
+  "down": 0.4
+ },
+ "kiss-knot-bangle": {
+  "near": 1.35,
+  "x": 0.5,
+  "y": 0.5,
+  "tilt": 0,
+  "up": -0.4718,
+  "down": 0.241
+ }
+}

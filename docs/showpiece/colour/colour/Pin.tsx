@@ -26,7 +26,8 @@ export const dayFor = (code: string) => {
   return by ? { by, cod: s!.cod === "available" } : null;
 };
 
-const Pin = () => {
+/* `told`: the day already stands above it in large letters, so here it is only read out. */
+const Pin = ({ told }: { told?: boolean }) => {
   const code = usePin();
   const id = useId();
   const wrong = code.length === 6 && !isValidPincode(code);
@@ -49,7 +50,12 @@ const Pin = () => {
           : wrong
             ? "That is not a pincode in India."
             : day
-              ? `With you by ${formatDeliveryDate(day.by)}. ${day.cod ? "Cash on delivery is available." : "Pay online for this pincode; cash on delivery is not available."}`
+              ? (
+                <>
+                  <span className={told ? "cl-sr" : undefined}>With you by {formatDeliveryDate(day.by)}. </span>
+                  {day.cod ? "Cash on delivery is available." : "Pay online for this pincode; cash on delivery is not available."}
+                </>
+              )
               : "We check this pincode with your full address at checkout."}
       </p>
     </div>

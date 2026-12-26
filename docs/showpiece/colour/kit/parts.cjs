@@ -23,7 +23,7 @@ const [out, w, h, handle, dpr, ...what] = process.argv.slice(2);
       await p.waitForTimeout(4300);
     } else {
       const many = +n.slice(-1);
-      await p.evaluate((v) => window.scrollTo(0, v), 1.78 * h);
+      await p.evaluate((v) => window.scrollTo(0, v), 1.66 * h);
       await p.waitForTimeout(1800);
       const s = await p.evaluate(() => [...document.querySelectorAll(".cl-slot:not([data-own])")].map((x) => { const r = x.getBoundingClientRect(); return [r.x + r.width * 0.4, r.y + r.height * 0.35]; }));
       for (let i = 0; i < many - (n.startsWith("bag") ? 1 : 0); i++) { await p.touchscreen.tap(...s[i]); await p.waitForTimeout(1300); }

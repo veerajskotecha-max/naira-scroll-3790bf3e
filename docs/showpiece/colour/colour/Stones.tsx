@@ -75,9 +75,9 @@ const Stones = ({ family, piece, onShow, onColour }: {
     onColour(family[h.near]);
   };
   const take = (i: number) => {
-    if (family[i] === piece) return;
+    /* Also the colour that is there: the stones above may just be turning away from it. */
     onShow(family[i], spot(i));
-    onColour(family[i]);
+    if (family[i] !== piece) onColour(family[i]);
   };
   return (
     <div

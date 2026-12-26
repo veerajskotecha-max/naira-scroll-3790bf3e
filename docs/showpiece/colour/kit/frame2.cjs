@@ -25,6 +25,8 @@ const shell = http.createServer((q, s) =>
   await Promise.all([new Promise((r) => page.listen(at, "127.0.0.1", r)), new Promise((r) => shell.listen(at + 1, "127.0.0.1", r))]);
   const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const c = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true });
+  /* The clock of the page never runs faster than a good phone draws: this computer has no drawing chip. */
+  await c.addInitScript(() => { const r = window.requestAnimationFrame.bind(window); let last = 0, now = 0; window.requestAnimationFrame = (f) => r((t) => { if (t !== last) { now += Math.min(16.7, last ? t - last : 16.7); last = t; } f(now); }); });
   const p = await c.newPage();
   p.setDefaultTimeout(7000);
   const told = new Map();
@@ -43,18 +45,30 @@ const shell = http.createServer((q, s) =>
   say("origin and lettering", await q(() => [self.origin, document.fonts.check('40px "Velista"')]));
   say("the cover says", await q(() => document.querySelector(".trial-cover")?.innerText.replace(/\s+/g, " ") ?? "no cover"));
   await shot("cover");
-  await f.tap(".trial-cover");
+  await f.tap(".trial-cover button:nth-child(2)");
   await p.waitForTimeout(1700);
   say("the cover is gone", await q(() => !document.querySelector(".trial-cover") && !document.documentElement.classList.contains("trial-shut") && !document.querySelector("#root > .cl").inert));
   say("opens on", await word());
   await shot("first");
+  /* A thumb held on the jewel: does the light come? The picture before and after must differ there. */
+  const cdp = await c.newCDPSession(p);
+  const lit = async () => (await p.screenshot({ clip: { x: +w * 0.2, y: +h * 0.36, width: +w * 0.6, height: +h * 0.2 } })).length;
+  await p.waitForTimeout(1500);
+  const dark = await lit();
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: +w * 0.45, y: +h * 0.42 }] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: +w * 0.47, y: +h * 0.42 }] });
+  await p.waitForTimeout(700);
+  say("the light under a thumb", [dark, await lit()]);
+  await shot("lamp");
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await p.waitForTimeout(500);
   await q(() => scrollTo({ top: 0.4 * innerHeight, behavior: "instant" }));
   await p.waitForTimeout(1200);
   say("the stone", await q(() => ({ drawn: getComputedStyle(document.querySelector(".cl-gem")).visibility, stand_in: getComputedStyle(document.querySelector(".cl-her")).visibility })));
   await shot("stone");
-  await q(() => scrollTo({ top: 1.98 * innerHeight, behavior: "instant" }));
+  await q(() => scrollTo({ top: 1.66 * innerHeight, behavior: "instant" }));
   await p.waitForTimeout(1200);
-  await f.tap('[data-slot="ear"] [data-now] .cl-slide__take');
+  await f.tap('[data-slot="ear"] [data-now] .cl-take', { force: true });
   await p.waitForTimeout(1300);
   await shot("picked");
   await f.tap(".cl-dock .cl-buy");
@@ -63,8 +77,17 @@ const shell = http.createServer((q, s) =>
   await shot("bag");
   await f.tap(".cl-bag .cl-x");
   await p.waitForTimeout(700);
-  await q(() => scrollTo({ top: 0, behavior: "instant" }));
+  await f.tap('[data-slot="neck"] [data-now] .cl-take', { force: true });
   await p.waitForTimeout(900);
+  await f.tap(".cl-dock .cl-buy");
+  await p.waitForTimeout(2300);
+  say("she stands in the bag", await q(() => document.querySelectorAll(".cl-portrait img").length));
+  await shot("bag-with-her");
+  await f.tap(".cl-bag .cl-x");
+  await p.waitForTimeout(700);
+  await q(() => scrollTo({ top: 0, behavior: "instant" }));
+  /* Tapped while they still slide in, the test's own hand scrolls the page to them, and there they are hidden. */
+  await p.waitForTimeout(2200);
   await f.tap(".cl-stone:nth-child(4)");
   await p.waitForTimeout(1300);
   say("another stone", await word());

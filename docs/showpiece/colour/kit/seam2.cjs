@@ -10,7 +10,7 @@ const TRY = { asitis: "", magenta: ".cl-bag,.cl-bag__scroll{background:#f0f!impo
   await p.goto(`http://127.0.0.1:4811/#navy-baguette-bracelet`);
   await p.waitForSelector(".cl-stage[data-awake]");
   await p.waitForTimeout(1200);
-  await p.evaluate(() => window.scrollTo(0, 1.78 * innerHeight));
+  await p.evaluate(() => window.scrollTo(0, 1.66 * innerHeight));
   await p.waitForTimeout(1200);
   const s = await p.evaluate(() => [...document.querySelectorAll(".cl-slot:not([data-own])")].map((x) => { const r = x.getBoundingClientRect(); return [r.x + r.width * 0.4, r.y + r.height * 0.35]; }));
   for (const q of s) { await p.touchscreen.tap(...q); await p.waitForTimeout(1100); }

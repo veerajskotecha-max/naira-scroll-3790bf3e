@@ -9,11 +9,11 @@ from doors2 import DOOR
 from jewel import even
 from mauve import mauve
 LONG=620
-CALM={'monochrome-enamel-hoops':(5,230,(-1.1,.8)),'pearl-legacy-necklace':(3,460,None),'two-tone-heart-snake-chain':(7,460,(-.42,.12))}   # how soft, how many dots long, how far its darkest and lightest are taken to be from its middle
+CALM={'molten-panel-bracelet':(5,320,None),'monochrome-enamel-hoops':(5,230,(-1.1,.8)),'pearl-legacy-necklace':(3,460,None),'two-tone-heart-snake-chain':(7,460,(-.42,.12))}   # how soft, how many dots long, how far its darkest and lightest are taken to be from its middle
 # What a polished face mirrors black in its photo would lie across her like a garment: everything darker than this is taken out of the mirror and filled from the metal round it.
 BLACK={'two-tone-heart-snake-chain':.7}
-SLOPE={'monochrome-enamel-hoops':3,'pearl-legacy-necklace':9,'two-tone-heart-snake-chain':11}   # how soft its slope is read, in dots
-MOST={'pearl-legacy-necklace':.62,'two-tone-heart-snake-chain':.6}                               # and how much of it bends her: more, and one place of her is seen twice
+SLOPE={'molten-panel-bracelet':8,'monochrome-enamel-hoops':3,'pearl-legacy-necklace':9,'two-tone-heart-snake-chain':11}   # how soft its slope is read, in dots
+MOST={'molten-panel-bracelet':.6,'pearl-legacy-necklace':.62,'two-tone-heart-snake-chain':.6}                               # and how much of it bends her: more, and one place of her is seen twice
 def make(k):
     d=DOOR[k]; im=Image.open(d['photo']).convert('RGB'); W,H=im.size; rgb=mauve(even(np.asarray(im).astype(np.float32),k),k); P=np.array(d['clip'])
     (x0,y0),(x1,y1)=P.min(0),P.max(0); m=.05*max(x1-x0,(y1-y0)*H/W); x0,x1,y0,y1=x0-m,x1+m,y0-m*W/H,y1+m*W/H

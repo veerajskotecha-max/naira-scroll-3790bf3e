@@ -76,7 +76,7 @@ def make(k):
     o=Image.fromarray((np.dstack([C,out])*255).round().clip(0,255).astype(np.uint8)[y0:y1,x0:x1],'RGBA'); p=f'app2/public/p/{k}-arm.webp'; o.save(p,'WEBP',quality=80,alpha_quality=80,method=6)
     # the outline, simplified, in cm from the piece
     c=max(cv2.findContours((a>.5).astype(np.uint8),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0],key=len)[:,0,:]; c=cv2.approxPolyDP(c,.12*z,True)[:,0,:].astype(np.float32); K=np.array([q['at'][0]*w,q['at'][1]*h])
-    cut=[int(x<=1 or y<=1 or x>=w-2 or y>=h-2) for x,y in c]
+    b=.25*z; cut=[int(x<=b or y<=1 or x>=w-1-b or y>=h-1-b) for x,y in c]
     return k,dict(src=f'p/{k}-arm.webp',w=round((x1-x0)/z,2),ar=round((y1-y0)/(x1-x0),4),at=[round(float((K[0]-x0)/(x1-x0)),4),round(float((K[1]-y0)/(y1-y0)),4)],r=list(q['r']),line=[[round(float(v),2) for v in (p-K)/z]+[e] for p,e in zip(c,cut)],turn=q.get('turn',0),kb=os.path.getsize(p)//1024)
 if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor

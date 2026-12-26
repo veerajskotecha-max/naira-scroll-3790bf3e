@@ -7,7 +7,7 @@ import type { Door, Her, Jewel, Place, Shape } from "./types";
 
 /** How many screens of scroll the film takes: into the stone, her in full, into the triptych, and a moment to look. */
 export const IN = 0.95;
-export const STAY = 0.28;
+export const STAY = 0.2;
 export const FOLD = 0.44;
 export const REST = 0.13;
 export const FILM = IN + STAY + FOLD + REST;
@@ -139,6 +139,36 @@ export const cutOver = (x: number, y: number, w: number, h: number) => {
   return Math.max(dx, dy / 1.3, (dx + dy * 1.1176) / 2.073) + 2;
 };
 
+/* ---- Stone after stone ---- */
+
+/** A line across the piece, counted from one gap between its stones to the next. */
+const lineAt = (gaps: Shape[], at: number): Shape => {
+  const i = clamp(Math.floor(at), 0, gaps.length - 2);
+  return gaps[i].map(([x, y], k) => [mix(x, gaps[i + 1][k][0], at - i), mix(y, gaps[i + 1][k][1], at - i)]);
+};
+/** All that lies between two such lines, as an opening in the photo's own box. */
+export const stretch = (gaps: Shape[], from: number, till: number) =>
+  till - from < 0.001 ? "polygon(0 0,0 0,0 0)" : `polygon(${[...lineAt(gaps, from), ...lineAt(gaps, till).reverse()].map(([x, y]) => `${(x * 100).toFixed(2)}% ${(y * 100).toFixed(2)}%`).join(",")})`;
+/** And the rest of the photo. It goes on for `under` beneath the first, so no line shows where they meet; over the shadow the two only touch, or it would be there twice. */
+export const beyond = (gaps: Shape[], from: number, till: number, under: number) => {
+  if (till - from < 0.05) return "none";
+  const side = (at: number, by: number) => {
+    const line = lineAt(gaps, at);
+    const [x, y] = line[7];
+    return [...line.slice(0, 8).map(([u, v]) => [u + by, v]), [x + by, y + 0.006], [x, y + 0.006], line[8]];
+  };
+  const hole = [...side(from, under), ...side(till, -under).reverse()].map(([x, y]) => `${(x * 100).toFixed(2)}% ${(y * 100).toFixed(2)}%`);
+  return `polygon(evenodd,-50% -50%,150% -50%,150% 150%,-50% 150%,-50% -50%,${[...hole, hole[0]].join(",")},-50% -50%)`;
+};
+/** The box round every stone, left, top, right, bottom. */
+export const stonesOf = (gaps: Shape[]): Box4[] =>
+  gaps.slice(1).map((line, i) => {
+    const all = [...gaps[i].slice(1, -1), ...line.slice(1, -1)];
+    const [xs, ys] = [all.map(([x]) => x), all.map(([, y]) => y)];
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  });
+type Box4 = [number, number, number, number];
+
 /* ---- Her ---- */
 
 export type Frame = { w: number; x: number; y: number };
@@ -148,11 +178,11 @@ export type Box = { x: number; y: number; w: number; h: number };
 const LABEL = 62;
 export const eyeLine = (place: Place) => (place === "neck" ? 0.34 : 0.42);
 
-/** Her photo drawn up to `z` times as wide as its frame, the jewel at the middle and at `ty` of its height, the frame always covered. */
-export const framed = (p: Her, W: number, H: number, z = p.z, ty = 0.5, fit = 0.62): Frame => {
+/** Her photo drawn up to `z` times as wide as its frame, the jewel at the middle and at `ty` of its height, the frame always covered as far down as anything of it is seen. */
+export const framed = (p: Her, W: number, H: number, z = p.z, ty = 0.5, fit = 0.62, foot = H): Frame => {
   const w = Math.max(W, H / p.ar, Math.min(z * W, p.bh ? (fit * H) / p.bh : Infinity));
   const h = w * p.ar;
-  return { w, x: clamp(W / 2 - p.fx * w, W - w, 0), y: clamp(H * ty - p.fy * h, H - h, 0) };
+  return { w, x: clamp(W / 2 - p.fx * w, W - w, 0), y: clamp(H * ty - p.fy * h, foot - h, 0) };
 };
 export const inBand = (p: Her, place: Place, W: number, H: number): Frame => {
   const free = H - LABEL;
@@ -186,39 +216,18 @@ export const scaled = (shape: Shape, k: number): Shape => {
   const [x, y] = [0, 1].map((i) => shape.reduce((n, p) => n + p[i], 0) / shape.length);
   return shape.map(([a, b]) => [x + (a - x) * k, y + (b - y) * k]);
 };
-/** How much larger a window must be drawn for the whole screen to be inside it. */
-export const wideOver = (shape: Shape, W: number, H: number) => {
-  let [lo, hi] = [0.2, 12];
-  const holds = (k: number) => [[-2, -2], [W + 2, -2], [W + 2, H + 2], [-2, H + 2]].every(([x, y]) => inside(scaled(shape, k), x, y));
-  if (!holds(hi)) return hi;
-  while (hi / lo > 1.02) {
-    const mid = Math.sqrt(lo * hi);
-    if (holds(mid)) hi = mid;
-    else lo = mid;
-  }
-  return hi;
-};
-/** Her in the window of a stone: close by, what she wears in the middle of it. `t`: how far the camera has drawn back from there to where all of her is on the screen. */
+/** Her behind the window of a stone. While that is small she is as large as it takes to see what she wears from side to side. From there on she stands still, as whatever lies behind a window does, and it shows more and more of her. `t`: how far the camera is through. */
 export const inWindow = (p: Her, shape: Shape, full: Frame, W: number, H: number, t: number): Frame => {
   const xs = shape.map(([x]) => x);
   const ys = shape.map(([, y]) => y);
-  const [l, r, u, d] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const across = p.gem.box[2] - p.gem.box[0];
-  /* Its middle by weight: a wing is wide at its foot. */
-  let [mass, cx, cy] = [0, 0, 0];
-  shape.forEach(([x0, y0], i) => {
-    const [x1, y1] = shape[(i + 1) % shape.length];
-    const m = x0 * y1 - x1 * y0;
-    [mass, cx, cy] = [mass + m, cx + (x0 + x1) * m, cy + (y0 + y1) * m];
-  });
-  [cx, cy] = mass ? [cx / (3 * mass), cy / (3 * mass)] : [(l + r) / 2, (u + d) / 2];
-  /* A slim window holds less than its box. */
-  const room = (r - l) * Math.sqrt(Math.min(1, Math.abs(mass) / 2 / ((r - l) * (d - u) * 0.86)));
-  const near = Math.max(r - l, Math.min(3.4 * room, (0.72 * room) / across, p.bh ? (0.5 * (d - u)) / p.bh : Infinity));
-  const w = Math.pow(near ** -4 + (full.w * 1.6) ** -4, -0.25);
-  const see = [Math.max(0, l), Math.max(0, u), Math.min(W, r), Math.min(H, d)] as const;
-  const f = filling({ w, x: cx - p.fx * w, y: cy - p.fy * w * p.ar }, p.ar, ...see);
-  return t > 0 ? filling(between(p, f, full, inOut(t)), p.ar, ...see) : f;
+  const [l, r, top, b] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const [x0, y0, x1, y1] = p.gem.box;
+  const fits = Math.min((r - l) / (x1 - x0), (b - top) / ((y1 - y0) * p.ar)) * 0.94;
+  const w = Math.pow(fits ** -4 + full.w ** -4, -0.25);
+  const k = inOut(t);
+  const x = mix((l + r) / 2, full.x + p.fx * full.w, k) - p.fx * w;
+  const y = mix((top + b) / 2, full.y + p.fy * full.w * p.ar, k) - p.fy * w * p.ar;
+  return filling({ w, x, y }, p.ar, Math.max(0, l), Math.max(0, top), Math.min(W, r), Math.min(H, b));
 };
 /** The nearest frame that leaves no part of the screen bare. */
 export const covering = (p: Frame, ar: number, W: number, H: number): Frame => {

@@ -10,6 +10,8 @@ const K = +process.env.K || 1;
   const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: K, isMobile: true, hasTouch: true });
   /* NOGL=1: a phone whose browser gives no drawing chip at all. */
   if (process.env.NOGL) await c.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...o) { return /webgl/.test(k) ? null : g.call(this, k, ...o); }; });
+  /* FULL=1: the clock of the page never runs faster than a good phone draws, so it keeps every dot although this computer has no drawing chip. */
+  if (process.env.FULL) await c.addInitScript(() => { const r = window.requestAnimationFrame.bind(window); let last = 0, now = 0; window.requestAnimationFrame = (f) => r((t) => { if (t !== last) { now += Math.min(16.7, last ? t - last : 16.7); last = t; } f(now); }); });
   const shots = [];
   const errors = [];
   const run = async (n) => {
@@ -22,7 +24,7 @@ const K = +process.env.K || 1;
     await p.waitForTimeout(2100);
     for (const s of S) {
       await p.evaluate((s) => window.scrollTo(0, s * innerHeight), s);
-      await p.waitForTimeout(s ? 650 : 100);
+      await p.waitForTimeout(process.env.FULL ? 2600 : s ? 650 : 100);
       const f = `${out}-${n}-${s}.png`;
       await p.screenshot({ path: f });
       shots.push([P.indexOf(n) * 1000 + S.indexOf(s), f]);

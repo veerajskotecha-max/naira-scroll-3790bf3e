@@ -6,7 +6,7 @@ import { discountedSubtotal, earnedQuantityOffer, nextQuantityOffer, resolveCart
   Every figure on the page and in the bag, by the shop's own rules (promo.ts,
   giftOffer.ts, prepaid.ts). Nothing is priced anywhere else.
 */
-type Priced = { handle?: string; price: number; was?: number | null; quantity?: number };
+type Priced = { price: number; was?: number | null; quantity?: number };
 
 export const sumOf = (lines: readonly Priced[]) => {
   const many = (l: Priced) => l.quantity ?? 1;
@@ -22,7 +22,7 @@ export const sumOf = (lines: readonly Priced[]) => {
     mrp,
     /** Under the MRP, offers included. */
     saves: Math.max(0, mrp - total),
-    /** What the offer alone takes off the same pieces bought one at a time: every line crosses out its own price, and the total their sum. */
+    /** What the offer alone takes off the same pieces bought one at a time. */
     off: goods - total,
     rate: offer.rate,
     chain: qualifiesForChain(total),
@@ -34,28 +34,23 @@ export const sumOf = (lines: readonly Priced[]) => {
   };
 };
 
-/** What each line comes to once the offer is off. The parts add up to the total. The odd rupee of the rounding sits on the dearest line whose price no other line has, so two as dear always read the same; when all have a twin, on the dearest, and always on the same one. */
-export const sharesOf = (lines: readonly Priced[]) => {
-  const { goods, total } = sumOf(lines);
-  const full = lines.map((l) => l.price * (l.quantity ?? 1));
-  const parts = full.map((f) => (goods ? Math.round((f / goods) * total) : 0));
-  const odd = total - parts.reduce((n, x) => n + x, 0);
-  const name = (i: number) => lines[i].handle ?? "";
-  const alone = (i: number) => Number(full.filter((f) => f === full[i]).length === 1);
-  const before = (i: number, k: number) => alone(i) - alone(k) || full[i] - full[k] || Number(name(i) < name(k)) - Number(name(k) < name(i));
-  if (odd) parts[full.reduce((best, _, i) => (before(i, best) > 0 ? i : best), 0)] += odd;
-  return parts;
+/** What each line added to the total when it came: the first one its own price, every other one as much as the total grew by it, the offer on all of them in it. That is the number on the button that put it there. `part`: that number, kept; it stands for as long as they all come to the total. After one is taken out the offer is another one, and each is reckoned anew, in the order they came. */
+export const partsOf = (lines: readonly (Priced & { part?: number })[]) => {
+  const kept = lines.map((l) => l.part ?? NaN);
+  if (kept.reduce((n, x) => n + x, 0) === sumOf(lines).total) return kept;
+  return lines.map((_, i) => sumOf(lines.slice(0, i + 1)).total - sumOf(lines.slice(0, i)).total);
 };
+/** What the total grows by with one more. */
+export const addsTo = (lines: readonly Priced[], piece: Priced) => sumOf([...lines, piece]).total - sumOf(lines).total;
 
+/** What so many pieces are off. */
+export const rateAt = (pieces: number) => earnedQuantityOffer(pieces)?.rate ?? 0;
 /** The rate the next piece brings, or null when it stays the same. */
 export const nextRate = (pieces: number) => {
   const now = earnedQuantityOffer(pieces)?.rate ?? 0;
   const next = nextQuantityOffer(pieces);
   return next && next.minQuantity === pieces + 1 && next.rate > now ? next.rate : null;
 };
-
-/** What one more piece comes to once it is there: its part of the new total. The price it is offered at. */
-export const shareWith = (lines: readonly Priced[], piece: Priced) => sharesOf([...lines, piece])[lines.length];
 
 export const percent = (rate: number) => `${Math.round(rate * 100)}%`;
 export const rupees = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;

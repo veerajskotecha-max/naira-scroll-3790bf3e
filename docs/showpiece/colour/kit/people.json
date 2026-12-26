@@ -290,14 +290,14 @@
 "pearl-legacy-necklace": {
 "src": "p/pearl-legacy-necklace-on.webp",
 "ar": 1.0,
-"kb": 106,
+"kb": 105,
 "gem": {
 "src": "p/pearl-legacy-necklace-gem.webp",
 "box": [
 0.3147,
 0.3328,
 0.7336,
-0.6853
+0.6879
 ]
 },
 "duo": "p/pearl-legacy-necklace-duo.webp",

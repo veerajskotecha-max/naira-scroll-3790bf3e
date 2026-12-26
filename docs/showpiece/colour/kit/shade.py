@@ -8,7 +8,7 @@ from fields import FIELD, LIGHT
 NEAR=json.load(open('near.json')); C={d['key']:d for d in json.load(open('app2/src/colour.json'))}
 hexa=lambda x:np.array([int(x[i:i+2],16) for i in (1,3,5)],np.float32)
 W=720; out={}; size=0
-STRONG={'bold-dome-huggies':.16,'molten-panel-bracelet':.46,'kiss-knot-bangle':.3,'heart-solitaire-huggies':.34,'prism-pear-drop-hoops':.34,'silver':.5,'crystal':.62,'amethyst':.66,'pearl-legacy-necklace':.4,'monochrome-enamel-hoops':.34}
+STRONG={'bold-dome-huggies':.16,'molten-panel-bracelet':.46,'kiss-knot-bangle':.3,'heart-solitaire-huggies':.34,'prism-pear-drop-hoops':.34,'silver':.5,'crystal':.3,'amethyst':.66,'pearl-legacy-necklace':.22,'emerald-deco-hoops':.68,'monochrome-enamel-hoops':.34}
 for k,near in NEAR.items():
     j=C[k]['jewel']; im=Image.open(f'app2/public/p/{k}-jewel.webp').convert('RGBA'); A0=np.asarray(im.getchannel('A')).astype(np.float32)/255; h0,w0=A0.shape
     solid=cv2.erode(A0,np.ones((3,3)))>.93

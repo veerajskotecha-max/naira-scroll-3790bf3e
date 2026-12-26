@@ -40,7 +40,13 @@ export type Jewel = {
   shade?: string;
   /** The set it was photographed on, in its own light, painted in the page's colour; and where that lies, as shares of the photo (left, top, right, bottom). */
   ground?: { src: string; box: [number, number, number, number] };
+  /** The gaps between its stones, first to last, one line of as many points for each. Every colour of a family has the same ones, so a thumb can turn it to the next colour stone by stone. */
+  gaps?: Shape[];
+  /** What the lamp needs to light it, read from the photo: which way every facet and the metal face, whether some of the metal is white, whether the map knows the shape of the metal itself (2: and all of it is gold), whether its stones are clear as water, and where the hardest flashes are (place, tilt, strength; under 0 for metal). */
+  light?: { map: string; pale?: boolean; round?: 1 | 2; clear?: boolean; glints: number[] };
   door: Door;
+  /** The other half, behind what she wears. */
+  last: string;
 };
 
 /** The way in, traced on the photo: an opening she stands behind, or a stone or a polished face of the piece she is seen in. */
@@ -50,14 +56,18 @@ export type Door = {
   clear?: Shape;
   /** How far the camera turns on the way through, in degrees. */
   roll?: number;
-  /** A stone: it alone, every facet drawn sharp, where that picture lies on the photo (left, top, right, bottom), and how light its darkest, middle and lightest facets are. */
-  face?: string;
-  box?: [number, number, number, number];
+  /** How light the darkest, middle and lightest facets of a stone are. */
   tone?: [number, number, number];
   /** The flat top of the stone, eight corners, clockwise: the window she is seen through. */
   table?: Shape;
-  /** It has no facets: polished, it mirrors her, bent the way its own light slopes. Its picture then has two more under it, how that slopes across and down, and this is how steep the steepest is. */
-  skin?: number;
+  /** Said as the camera goes in, one line a word: the first half of what the film says. */
+  say: string;
+  /** Those words stand on the right. */
+  right?: boolean;
+  /** They stand on bright gold: the light at the foot goes down meanwhile. */
+  dim?: boolean;
+  /** A pearl, or a polished face: it opens in its own shape. */
+  polish?: boolean;
 };
 
 /** Her wearing it, cut out. */
@@ -91,7 +101,7 @@ export type Her = {
 /** An earring cut out with the shadow it throws: how wide the picture is, which point of it goes where her ear is pierced, how far it hangs from there, and whether she was taken with her face to the left (1) or the right. */
 export type Lobe = { src: string; w: number; ar: number; at: [number, number]; side: number; low: number };
 /** Her photo with a necklace on: how wide it is, where her ear is pierced and where it ends, her lips, how low the necklace hangs along its way, and the side the ear is on. `hand`: her own hand is in it already. */
-export type Bust = { w: number; lobe: [number, number, number]; lips: [number, number]; side: number; line: [number, number][]; hand?: number };
+export type Bust = { w: number; lobe: [number, number, number]; lips: [number, number]; side: number; line: [number, number][]; /** What it covers of whatever stands behind it: at so many places across, from how high to how low. */ band?: [number, number, number][]; /** It is as light as the lettering. */ pale?: boolean; hand?: number };
 /** Her arm or hand with the piece on it, cut out: its outline from the middle of the piece, 1 where only the photo ends. `left`: it is her left one. `short`: hardly more than the hand. */
 export type Hand = { src: string; w: number; ar: number; at: [number, number]; r: [number, number]; line: [number, number, number][]; left?: boolean; short?: boolean };
 
@@ -111,8 +121,26 @@ export type Real = {
   over?: boolean;
 };
 
+/** The whole piece on the block it was photographed on, the set painted in the page's colour. All lengths in widths of the photo: how far the wall goes on above it, and where the piece lies (left, top, right, foot). `near`: how wide the photo is, in screens; `deep`: how far behind the piece a word may stand, in widths of the screen. */
+export type Stand = { src: string; over: number; near: number; deep: number; box: [number, number, number, number] };
+
+/** Its close-up once more, between two words: how wide the photo is, in screens; the spot of it that stands in the middle, and round which it is turned; and from there, in widths of the screen, the line the upper word stands on and the one the lower word hangs from. */
+export type Close = { near: number; x: number; y: number; tilt: number; up: number; down: number };
+
+/** A fact beside a line to the part it is about: where that is on the cut-out, which way the line goes from there and how far, in dots; over an upright line the words begin at it, stand over its middle or end at it. */
+export type Pinned = { at: [number, number]; go: "up" | "right" | "left"; by: number; to?: "mid" | "end"; say: string };
+
 /** One of the shop's own photographs, as it was taken. */
-export type Photo = { src: string; ar: number; say: string; of: "worn" | "close" | "still" };
+export type Photo = {
+  src: string;
+  ar: number;
+  say: string;
+  of: "worn" | "close" | "still";
+  /** Where the jewel begins and ends across it, as shares of its width. */
+  span: [number, number];
+  /** She was cut out of this one. */
+  her?: boolean;
+};
 
 export type Piece = {
   handle: string;
@@ -131,15 +159,18 @@ export type Piece = {
   size?: string;
   /* From here on: only pieces with a page of their own. */
   word?: string;
-  /** Under the name: what it is made of, and its size or whom it fits. */
+  /** Under the name: what it is made of, and its size or whom it fits. The last one every piece has, if the shop says it. */
   made?: string;
   fits?: string;
   /** It, worn, in a window as small as a stone. */
   peek?: string;
-  /** How to find out at home whether it fits. */
-  measure?: string;
+  /** How to find out at home whether it fits: the wrists it is made for, and what the ends of a banknote do that is wrapped round one. */
+  check?: { size: string; less: string; just: string; more: string };
   jewel?: Jewel;
   real?: Real;
+  /** What there is to know about its parts, pinned to it on the ruler; and how much room that takes above it. */
+  pins?: Pinned[];
+  room?: number;
   blurb?: string;
   about?: string;
   details?: string[];
@@ -147,6 +178,12 @@ export type Piece = {
   guide?: string | null;
   coat?: string;
   photos?: Photo[];
+  /** The same, a square of each side by side in one narrow picture. */
+  small?: string;
+  stand?: Stand;
+  close?: Close;
+  /** Another photo of her wearing it, cut out. */
+  her2?: Pick<Her, "on" | "ar" | "fy" | "gem">;
   /** What to wear with it, best first. */
   with?: Partial<Record<Place, string[]>>;
   /** Pieces that are one another in another colour, photographed alike. */
@@ -162,9 +199,11 @@ export type Piece = {
   wide?: string;
 };
 
-export type Line = { piece: Piece; quantity: number };
+/** `part`: what the total grew by when it was put in. */
+export type Line = { piece: Piece; quantity: number; part?: number };
 export type Cart = {
+  /** In the order they were put in. */
   lines: Line[];
-  add: (pieces: Piece[]) => void;
+  add: (pieces: Piece[], parts?: (number | undefined)[]) => void;
   remove: (handle: string) => void;
 };

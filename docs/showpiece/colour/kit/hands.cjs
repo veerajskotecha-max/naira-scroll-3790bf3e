@@ -44,7 +44,7 @@ const url = `http://127.0.0.1:${port}/`;
   const still = async () => {
     const p = await open({ reducedMotion: "reduce", hasTouch: true, isMobile: true });
     const r = [];
-    for (const y of [0, 0.4, 1.1, 1.6, 1.95, 3]) {
+    for (const y of [0, 0.4, 1.1, 1.4, 1.66, 3]) {
       await p.evaluate((v) => window.scrollTo({ top: v * innerHeight, behavior: "instant" }), y); await p.waitForTimeout(500);
       await p.screenshot({ path: `${out}/still-${String(y).replace(".", "")}.png` });
       r.push(await p.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && (a.effect?.getComputedTiming().duration ?? 0) > 50).length));
@@ -58,14 +58,14 @@ const url = `http://127.0.0.1:${port}/`;
     const r = [];
     for (const code of ["400001", "110001", "800001", "999999", "12", "ab"]) {
       await box.fill(code); await p.waitForTimeout(500);
-      r.push(`${code} → ${(await p.locator(".cl-pin > p").first().innerText()).replace(/\s+/g, " ")} | ${(await p.locator(".cl-rows .cl-big").first().innerText()).replace(/\s+/g, " ")}`);
+      r.push(`${code} → ${(await p.locator(".cl-pin > p").first().innerText()).replace(/\s+/g, " ")} | ${(await p.locator(".cl-post .cl-big").first().innerText()).replace(/\s+/g, " ")}`);
     }
     await p.screenshot({ path: `${out}/pin.png` });
     say.push(["PINCODE", r.join("\n  ")]);
   };
   const back = async () => {
     const p = await open({ hasTouch: true, isMobile: true });
-    const tile = p.locator(".cl-wall button").nth(4);
+    const tile = p.locator(".cl-ways button").nth(4);
     await tile.scrollIntoViewIfNeeded(); await p.waitForTimeout(700);
     const y = await p.evaluate(() => Math.round(scrollY));
     await tile.tap(); await p.waitForTimeout(1500);

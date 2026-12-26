@@ -22,18 +22,18 @@ const say = (what, ok, more = "") => said.push(`${ok ? "yes" : "NO "}  ${what}${
     await p.waitForTimeout(900);
   };
   const first = (p) => p.evaluate(() => {
-    const r = document.querySelector(".cl-slot:not([data-own]) [data-now] .cl-slide__take").getBoundingClientRect();
+    const r = document.querySelector(".cl-slot:not([data-own]) [data-now] .cl-take").getBoundingClientRect();
     return [r.x + r.width * 0.45, r.y + r.height * 0.35];
   });
   const picked = (p) => p.evaluate(() => document.querySelectorAll(".cl-slot:not([data-own]) .cl-slide[data-on]").length);
 
   const strips = async () => {
     const p = await open();
-    await to(p, 1.95);
+    await to(p, 1.66);
     await p.touchscreen.tap(...(await first(p)));
     await p.waitForTimeout(700);
     const one = await picked(p);
-    const tile = p.locator(".cl-wall button").nth(5);
+    const tile = p.locator(".cl-ways button").nth(3);
     await tile.scrollIntoViewIfNeeded();
     await p.waitForTimeout(500);
     await tile.tap();
@@ -41,7 +41,7 @@ const say = (what, ok, more = "") => said.push(`${ok ? "yes" : "NO "}  ${what}${
     const y = await p.evaluate(() => Math.round(scrollY));
     say("the next page opens at its top", y === 0, `at ${y}`);
     const hash = await p.evaluate(() => location.hash);
-    await to(p, 1.95);
+    await to(p, 1.66);
     const clean = await picked(p);
     await p.touchscreen.tap(...(await first(p)));
     await p.waitForTimeout(700);
@@ -49,7 +49,7 @@ const say = (what, ok, more = "") => said.push(`${ok ? "yes" : "NO "}  ${what}${
     say("strips can be picked on the next page too", one === 1 && clean === 0 && two === 1, `${one}, then ${clean} and ${two} on ${hash}`);
     await p.goBack();
     await p.waitForTimeout(1200);
-    await to(p, 1.95);
+    await to(p, 1.66);
     await p.touchscreen.tap(...(await first(p)));
     await p.waitForTimeout(700);
     say("and after Back", (await picked(p)) === 1, String(await picked(p)));
@@ -74,7 +74,7 @@ const say = (what, ok, more = "") => said.push(`${ok ? "yes" : "NO "}  ${what}${
     /* A change right after opening must leave the bag able to scroll. */
     await p.tap(".cl-bag .cl-x");
     await p.waitForTimeout(700);
-    await to(p, 1.95);
+    await to(p, 1.66);
     await p.touchscreen.tap(...(await first(p)));
     await p.waitForTimeout(600);
     await p.tap(".cl-dock .cl-buy");
@@ -89,7 +89,7 @@ const say = (what, ok, more = "") => said.push(`${ok ? "yes" : "NO "}  ${what}${
     say("the bag still scrolls after a quick change", state[0] && state[1] === "auto" && state[2] > 0, state.join(", "));
     /* Taking pieces out again, one after the other. */
     for (let i = state[3]; i > 0; i--) {
-      await p.locator(".cl-block__say button").first().tap();
+      await p.locator(".cl-block__say .cl-out").first().tap();
       await p.waitForTimeout(700);
     }
     say("pieces can be taken out again", (await p.locator(".cl-block").count()) === 0 && (await p.locator(".cl-empty").count()) === 1);
@@ -150,15 +150,17 @@ const say = (what, ok, more = "") => said.push(`${ok ? "yes" : "NO "}  ${what}${
     await p.waitForTimeout(900);
     const look = () => p.evaluate(() => {
       const u = document.querySelector(".cl-view ul");
-      const r = document.querySelector(".cl-view li:nth-child(3) img").getBoundingClientRect();
-      return { x: Math.round(u.scrollLeft), high: Math.round(r.height), wide: Math.round(r.width), say: document.querySelector(".cl-view__at").innerText.replace(/\s+/g, " ").trim(), whole: u.hasAttribute("data-whole") };
+      const at = Math.round(u.scrollLeft / u.clientWidth);
+      const li = u.children[at];
+      const r = li.querySelector("img").getBoundingClientRect();
+      return { at, near: li.hasAttribute("data-near"), x: Math.round(li.scrollLeft), y: Math.round(li.scrollTop), wide: Math.round(r.width), high: Math.round(r.height), say: document.querySelector(".cl-view__at").innerText.replace(/\s+/g, " ").trim() };
     });
     const a = await look();
-    say("a photograph opens whole", a.whole && a.wide === 390, JSON.stringify(a));
+    say("a photograph opens, its jewel as large as the screen allows", !a.near && a.wide >= 390, JSON.stringify(a));
     await p.touchscreen.tap(200, 420);
     await p.waitForTimeout(800);
     const full = await look();
-    say("a tap fills the screen with it", !full.whole && full.high === 844 && full.wide > 800, JSON.stringify(full));
+    say("a tap goes nearer", full.near && full.wide > a.wide * 1.5, JSON.stringify(full));
     const pull = async (dx, dy, n = 14) => {
       await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: 400 }] });
       for (let k = 1; k <= n; k++) {
@@ -166,17 +168,28 @@ const say = (what, ok, more = "") => said.push(`${ok ? "yes" : "NO "}  ${what}${
         await p.waitForTimeout(12);
       }
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      await p.waitForTimeout(900);
+      await p.waitForTimeout(1000);
     };
-    await pull(-150, 4);
+    await pull(-110, 4);
     const c = await look();
-    say("the thumb draws it along", c.x > full.x + 90, `${full.x} to ${c.x}`);
+    say("near, the thumb moves it and it stays the same photograph", c.at === full.at && c.near && Math.abs(c.x - full.x) > 60, `${full.x},${full.y} to ${c.x},${c.y}`);
     await p.touchscreen.tap(200, 420);
     await p.waitForTimeout(700);
     const d = await look();
-    say("another tap shows all of it again", d.whole && d.wide === 390, JSON.stringify(d));
+    say("another tap steps back", !d.near && d.wide === a.wide, JSON.stringify(d));
+    await pull(d.at > 0 ? 230 : -230, 3);
+    const f = await look();
+    say("a swipe goes to the next photograph", Math.abs(f.at - d.at) === 1, `${d.say} to ${f.say}`);
+    await pull(3, 60);
+    say("a short pull lets it fall back", (await p.locator(".cl-view").count()) === 1 && (await p.evaluate(() => document.querySelector(".cl-view").style.transform)) === "");
     await pull(3, 190);
     say("a pull downwards puts it away", (await p.locator(".cl-view").count()) === 0);
+    await p.touchscreen.tap(230, 380);
+    await p.waitForTimeout(900);
+    const again = await p.locator(".cl-view").count();
+    await p.goBack();
+    await p.waitForTimeout(700);
+    say("Back closes the photographs and stays on the page", again === 1 && (await p.locator(".cl-view").count()) === 0 && (await p.locator(".cl-stage").count()) === 1);
     await p.context().close();
   };
 

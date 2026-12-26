@@ -29,7 +29,8 @@ export const useOver = (here: boolean, box: RefObject<HTMLElement>, onClose: () 
     const still = (e: TouchEvent) => e.touches.length === 1 && e.cancelable && !moves(e.target as Element, el) && e.preventDefault();
     el.addEventListener("touchmove", still, { passive: false });
     el.focus({ preventScroll: true });
-    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    /* With another one open over it, it is that one's to close. */
+    const key = (e: KeyboardEvent) => e.key === "Escape" && !el.hasAttribute("inert") && onClose();
     addEventListener("keydown", key);
     return () => {
       others.forEach((c) => c.removeAttribute("inert"));

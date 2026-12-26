@@ -1,0 +1,100 @@
+{
+ "navy": {
+  "on": "p/navy-her2.webp",
+  "ar": 1.2422,
+  "fy": 0.6423,
+  "gem": {
+   "src": "p/navy-her2gem.webp",
+   "box": [
+    0.4991,
+    0.56,
+    0.7422,
+    0.7245
+   ]
+  }
+ },
+ "rouge": {
+  "on": "p/rouge-her2.webp",
+  "ar": 1.2422,
+  "fy": 0.6423,
+  "gem": {
+   "src": "p/rouge-her2gem.webp",
+   "box": [
+    0.4991,
+    0.56,
+    0.7422,
+    0.7245
+   ]
+  }
+ },
+ "pink": {
+  "on": "p/pink-her2.webp",
+  "ar": 1.2422,
+  "fy": 0.6419,
+  "gem": {
+   "src": "p/pink-her2gem.webp",
+   "box": [
+    0.4983,
+    0.5593,
+    0.7422,
+    0.7245
+   ]
+  }
+ },
+ "amethyst": {
+  "on": "p/amethyst-her2.webp",
+  "ar": 1.2422,
+  "fy": 0.6419,
+  "gem": {
+   "src": "p/amethyst-her2gem.webp",
+   "box": [
+    0.4991,
+    0.5593,
+    0.7422,
+    0.7245
+   ]
+  }
+ },
+ "noir": {
+  "on": "p/noir-her2.webp",
+  "ar": 1.2422,
+  "fy": 0.6419,
+  "gem": {
+   "src": "p/noir-her2gem.webp",
+   "box": [
+    0.4991,
+    0.5593,
+    0.7422,
+    0.7245
+   ]
+  }
+ },
+ "crystal": {
+  "on": "p/crystal-her2.webp",
+  "ar": 1.2422,
+  "fy": 0.6423,
+  "gem": {
+   "src": "p/crystal-her2gem.webp",
+   "box": [
+    0.4983,
+    0.56,
+    0.7422,
+    0.7245
+   ]
+  }
+ },
+ "silver": {
+  "on": "p/silver-her2.webp",
+  "ar": 1.2422,
+  "fy": 0.6419,
+  "gem": {
+   "src": "p/silver-her2gem.webp",
+   "box": [
+    0.4983,
+    0.56,
+    0.7414,
+    0.7238
+   ]
+  }
+ }
+}

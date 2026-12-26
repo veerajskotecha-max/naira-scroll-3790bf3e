@@ -14,7 +14,7 @@ const { chromium } = require("playwright");
   await p.waitForTimeout(1200);
   await p.evaluate(() => {
     const s = document.querySelector(".cl-scene");
-    scrollTo(0, s.offsetTop + 1.75 * innerHeight);
+    scrollTo(0, s.offsetTop + 1.66 * innerHeight);
   });
   await p.waitForTimeout(1500);
   const shots = [];
@@ -27,7 +27,7 @@ const { chromium } = require("playwright");
     const r = await el.boundingBox();
     await p.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
   };
-  const take = async () => tapOn((await p.$$(".cl-slide[data-now]:not([data-on]) .cl-slide__take"))[0]);
+  const take = async () => tapOn((await p.$$(".cl-slide[data-now]:not([data-on]) .cl-take"))[0]);
   await shot("strips");
   await take();
   await p.waitForTimeout(1100);

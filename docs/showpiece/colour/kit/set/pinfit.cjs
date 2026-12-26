@@ -15,7 +15,7 @@ const port = process.argv[2] || "4811";
       await p.waitForSelector(".cl-pin input", { state: "attached" });
       const box = p.locator(".cl-pin input").first();
       await box.fill("781001");
-      const r = await p.evaluate(() => { const e = document.querySelector(".cl-rows .cl-big"); const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(); return { say: e.textContent, right: q.right, w: innerWidth, page: document.documentElement.scrollWidth, size: getComputedStyle(e).fontSize }; });
+      const r = await p.evaluate(() => { const e = document.querySelector(".cl-post .cl-big"); const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(); return { say: e.textContent, right: q.right, w: innerWidth, page: document.documentElement.scrollWidth, size: getComputedStyle(e).fontSize }; });
       least = Math.min(least, r.w - r.right);
       if (r.right > r.w - 8 || r.page > r.w) bad.push([w, now, r]);
     }

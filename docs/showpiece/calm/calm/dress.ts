@@ -23,7 +23,7 @@ const FADE = 2.2; // how much of its sides fades where her photo is narrower tha
 const LEAN = [0, 8, -8, 14, -14]; // otherwise as she held it, or nearly
 const OVER = 1.3; // so much of her ear is over the point where it is pierced
 const NOSE = [2.1, 5.5]; // and so far over her lips her nose ends, and the bridge of it is reached: the picture never ends in between
-const LOBE = 0.35; // it begins under her nose where so much of her ear is left over the point where it is pierced
+const LOBE = 0.6; // it begins under her nose where so much of her ear is left over the point where it is pierced
 const RAD = Math.PI / 180;
 
 /** A cut-out on the screen: its left top corner, its width and height; mirrored or not; and turned about a point of it, in degrees. */
@@ -68,7 +68,10 @@ export const dress = (bust: Bust, ar: number, lobe: Lobe, arm: Hand, W: number, 
   const [ex, ey] = bust.lobe;
   const over = ey - Math.max(lobe.at[1] * lobe.w * lobe.ar + 0.4, OVER);
   const nose = bust.lips[1] - NOSE[0];
-  const top = eye?.top ?? Math.max(0, over >= nose ? over : ey - nose >= LOBE ? nose : Math.min(over, bust.lips[1] - NOSE[1]));
+  /* A stud sits on the lobe itself: all of it is in the picture, too. */
+  const least = Math.max(LOBE, lobe.high + 0.15);
+  if (eye && ey - eye.top < least) return null;
+  const top = eye?.top ?? Math.max(0, over >= nose ? over : ey - nose >= least ? nose : Math.min(over, bust.lips[1] - NOSE[1]));
   const half = Math.max(lobe.at[0], 1 - lobe.at[0]) * lobe.w * 0.7;
   /* Where the necklace goes behind her neck, on the arm's side, her hand may cover it. */
   const chain = side > 0 ? bust.line : [...bust.line].reverse();
@@ -94,7 +97,7 @@ export const dress = (bust: Bust, ar: number, lobe: Lobe, arm: Hand, W: number, 
     const from = Math.min(...across);
     const tops = Array.from({ length: Math.ceil((Math.max(...across) - from) * 10) }, (_, i) => topAt(line, from + i / 10));
     const under = new Map<number, number>();
-    const least = (jx: number, hid: number) => {
+    const lowest = (jx: number, hid: number) => {
       const key = jx * 10 + hid / 10;
       let y = under.get(key);
       if (y === undefined) {
@@ -109,7 +112,7 @@ export const dress = (bust: Bust, ar: number, lobe: Lobe, arm: Hand, W: number, 
       }
       return y;
     };
-    return { rx, ry, line, edges, least };
+    return { rx, ry, line, edges, lowest };
   };
   const arms = new Map<number, ReturnType<typeof turned>>();
 
@@ -123,7 +126,7 @@ export const dress = (bust: Bust, ar: number, lobe: Lobe, arm: Hand, W: number, 
     if (H / (from0 + ry + 0.6 - top) < (eye ? eye.s : full ? W / bust.w : far)) return;
     for (let across = bust.hand ? -7 : -3; across <= 9; across += 0.5) {
       const jx = bust.lips[0] + side * across;
-      const jy = Math.max(from0, it.least(jx, hid));
+      const jy = Math.max(from0, it.lowest(jx, hid));
       /* As close as it takes to see from her ear to under her wrist; never so far that her photo ends inside the box. */
       const l = Math.min(ex - half, jx - rx) - 0.3;
       const r = Math.max(ex + half, jx + rx) + 0.3;

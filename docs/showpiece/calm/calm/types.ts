@@ -27,7 +27,7 @@ export type Stand = { w: [number, number]; k: number; ax: number; x: number; mid
   her body: her lips are five across.
 */
 /** An earring cut out with the shadow it throws: how wide the picture is, which point of it goes where her ear is pierced, how far it hangs from there, and whether she was taken with her face to the left (1) or the right. */
-export type Lobe = { src: string; w: number; ar: number; at: [number, number]; side: number; low: number };
+export type Lobe = { src: string; w: number; ar: number; at: [number, number]; side: number; low: number; high: number };
 /** Her photo with a necklace on: how wide it is, where her ear is pierced and where it ends, her lips, how low the necklace hangs along its way, and the side the ear is on. `hand`: her own hand is in it already. */
 export type Bust = { w: number; lobe: [number, number, number]; lips: [number, number]; side: number; line: [number, number][]; hand?: number };
 /** Her arm or hand with the piece on it, cut out: its outline from the middle of the piece, 1 where only the photo ends. `left`: it is her left one. `short`: hardly more than the hand. */
@@ -59,6 +59,8 @@ export type Piece = {
   size?: string;
   /** It has a size that cannot be found out here: a ring. */
   sized?: boolean;
+  /** The sizes it does not lie ready in, and how long they take. */
+  also?: string;
   /** The price is that of two. */
   pair?: boolean;
   made?: string;

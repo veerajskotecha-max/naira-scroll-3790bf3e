@@ -8,7 +8,7 @@ F='baguette-bracelet'; SHAPE=1.3
 FAM=dict(navy=f'navy-{F}',rouge=f'rouge-{F}',pink=f'pink-{F}',amethyst=f'amethyst-{F}',noir=f'noir-{F}',crystal=f'crystal-{F}',silver=f'crystal-{F}-silver')
 # the upper left corner of the window and its width, all in widths of the photo; its height is its width / SHAPE.
 # Always closer than the first screen, so it is never the same picture twice. The seven baguettes show their clasp: the most metal there is on them.
-AT={**{k:(.40,.27,.44) for k in FAM},'bold-dome-huggies':(.10,.22,.80),'petite-bow-studs':(.22,.20,.56),'prism-pear-drop-hoops':(.33,.03,.54),'monochrome-enamel-hoops':(.27,.20,.56),
+AT={**{k:(.40,.238,.44) for k in FAM},'bold-dome-huggies':(.10,.22,.80),'petite-bow-studs':(.22,.20,.56),'prism-pear-drop-hoops':(.33,.03,.54),'monochrome-enamel-hoops':(.27,.20,.56),
  'bold-nocturne-drops':(.17,.36,.56),'heart-solitaire-huggies':(.20,.42,.50),'emerald-deco-hoops':(.17,.36,.58),'pearl-legacy-necklace':(.27,.36,.46),'two-tone-heart-snake-chain':(.22,.50,.56),
  'molten-panel-bracelet':(.20,.36,.56),'lilac-papillon-ring':(.24,.30,.54),'emerald-carre-bracelet':(.02,.13,.62),'kiss-knot-bangle':(.22,.30,.56)}
 WIDE=1080 # what is smaller than that in the shop's photo is brought to it and made a little crisper

@@ -15,7 +15,7 @@ N={'bold-dome-huggies':(.4195,.2882,.369,1.0),'petite-bow-studs':(.4273,.1964,.4
 D={p['key']:p for p in json.load(open('app3/src/calm.json'))}
 Y=np.array([.2126,.7152,.0722],np.float32)
 def one(k):
-    f=f'hi/full_{FAM[k]}__wrist.jpg' if k in FAM else f'hi/full_{k}-worn.jpg'; m='seg/her-navy.png' if k in FAM else f'seg/her-{k}.png'
+    f=f'hi/full_{FAM[k]}__wrist.jpg' if k in FAM else f'hi/full_{k}-worn.jpg'; f=f'hi/true_{k}.jpg' if k not in FAM and os.path.exists(f'hi/true_{k}.jpg') else f; m='seg/her-navy.png' if k in FAM else f'seg/her-{k}.png'
     I=np.asarray(Image.open(f).convert('RGB')).astype(np.float32)/255; h,w=I.shape[:2]
     P=np.asarray(Image.open(f'app3/public/p/{k}-on.webp').convert('RGB').resize((w,h),Image.LANCZOS)).astype(np.float32)/255
     a=np.asarray(Image.open(m).convert('L').resize((w,h),Image.LANCZOS)).astype(np.float32)/255

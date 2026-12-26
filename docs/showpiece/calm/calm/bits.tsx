@@ -123,6 +123,9 @@ export const Price = ({ piece, many = 1 }: { piece: Pick<Piece, "price" | "was">
   </>
 );
 
+/** A customer's own words, with "all-day" never parted over two lines. */
+export const unparted = (s: string) => s.replace(/-/g, "-\u2060");
+
 /** For the middle of a line. */
 export const lower = (s?: string) => s?.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
 /** Its name on one line, and what comes under it: "Crystal Baguette Bracelet, silver" leaves its metal to the second, and two earrings are a pair. */

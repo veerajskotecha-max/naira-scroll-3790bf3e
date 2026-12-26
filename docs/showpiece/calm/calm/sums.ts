@@ -1,6 +1,6 @@
 import { CHAIN_GIFT, qualifiesForChain } from "@/lib/giftOffer";
 import { PREPAID_RATE } from "@/lib/prepaid";
-import { discountedSubtotal, earnedQuantityOffer, nextQuantityOffer, resolveCartDiscount } from "@/lib/promo";
+import { discountedSubtotal, earnedQuantityOffer, nextQuantityOffer, resolveCartDiscount, TOP_QUANTITY_OFFER } from "@/lib/promo";
 
 /*
   Every figure on the page and in the bag, by the shop's own rules (promo.ts,
@@ -33,6 +33,8 @@ export const sumOf = (lines: readonly Priced[]) => {
   };
 };
 
+/** The most the offer takes off, and from how many pieces. */
+export const most = { pieces: TOP_QUANTITY_OFFER.minQuantity, rate: TOP_QUANTITY_OFFER.rate };
 /** What so many pieces are off. */
 export const rateAt = (pieces: number) => earnedQuantityOffer(pieces)?.rate ?? 0;
 /** The rate the next piece brings, or null when it stays the same. */

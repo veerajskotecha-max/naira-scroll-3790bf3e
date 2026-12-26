@@ -163,7 +163,7 @@ const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more,
           </div>
         </section>
         <Her piece={piece} onPhoto={() => photo("worn")} />
-        <div ref={real}>{piece.real && <Real piece={piece} onFit={piece.check && (() => setFit(piece))} />}</div>
+        <div ref={real}>{piece.real && <Real piece={piece} asks={asks} onFit={piece.check && (() => setFit(piece))} />}</div>
         <div ref={wear}>{trio && <Wear ref={addAll} piece={piece} trio={trio} pools={pools} look={look} bag={cart.lines} onLook={onLook} onAdd={add} onBag={() => setBag(true)} />}</div>
         {piece.stays && <Stays stays={piece.stays} quote={piece.quote} asks={asks} />}
         <Know key={page} piece={piece} asks={asks} />

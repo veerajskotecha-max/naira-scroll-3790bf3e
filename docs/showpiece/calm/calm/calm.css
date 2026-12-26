@@ -148,7 +148,8 @@
 .ca-stones button:focus-visible { outline-offset: -4px; }
 
 /* ---- She wears it ---- */
-.ca-her { padding-bottom: 96px; text-align: center; }
+/* From the last thing seen in one part of the page to the first in the next it is always 96. */
+.ca-her { padding-bottom: 92px; text-align: center; }
 .ca-her > button { display: block; width: 100%; cursor: zoom-in; }
 .ca-her > button:focus-visible { outline-offset: -4px; }
 .ca-her img { width: 100%; object-fit: cover; object-position: 50% 100%; }
@@ -156,7 +157,7 @@
 .ca-her > .ca-more-of-it { margin-top: 6px; }
 
 /* ---- On the ruler ---- */
-.ca-real { padding-bottom: 96px; scroll-margin-top: 76px; text-align: center; }
+.ca-real { padding-bottom: 92px; scroll-margin-top: 76px; text-align: center; }
 .ca-ruler { --from: max(var(--side), (var(--page) - var(--cm) * var(--cms)) / 2); position: relative; margin: calc(26px + var(--room, 0px)) 0 0 var(--from); padding-bottom: 32px; text-align: left; }
 .ca-ruler > div { width: calc(var(--cm) * var(--cms)); min-height: 40px; }
 .ca-ruler img { width: 100%; }
@@ -186,7 +187,7 @@
 .ca-pins [data-go="left"] span { right: calc(var(--by) + 8px); max-width: calc(var(--left) - var(--by) - 24px); text-align: right; translate: 0 -50%; }
 
 /* ---- Wear it with ---- */
-.ca-wear { padding-bottom: 112px; scroll-margin-top: 24px; }
+.ca-wear { padding-bottom: 92px; scroll-margin-top: 24px; }
 .ca-wear > .ca-h { margin-bottom: 16px; }
 .ca-wear > .ca-small { margin: 14px 0 2px; text-align: center; }
 .ca-three { position: relative; width: 100%; aspect-ratio: 1 / 1.2; overflow: hidden; }
@@ -220,11 +221,12 @@
 .ca-lines button:disabled .ca-tick { opacity: .35; }
 .ca-sum p { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
 .ca-sum .ca-sum__total { margin-top: 3px; font-size: 20px; line-height: 28px; }
+.ca-sum__total small { font-size: 13px; line-height: 19px; color: var(--muted); }
 .ca-wear .ca-sum { min-height: 54px; margin: 14px var(--side) 16px; }
 .ca-wear > .ca-buy { width: calc(100% - var(--side) * 2); margin: 0 var(--side); }
 
 /* ---- Whether it stays as it is ---- */
-.ca-stays { padding-bottom: 64px; text-align: center; }
+.ca-stays { padding-bottom: 95px; text-align: center; }
 .ca-stays > img { width: 100%; aspect-ratio: 1.3; margin: 18px 0 22px; object-fit: cover; }
 .ca-stays > .ca-mid { padding: 0 var(--side); }
 .ca-stays > figure { margin: 20px auto 22px; }
@@ -237,7 +239,7 @@
 .ca-open { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 300ms var(--drawer), visibility 0s 300ms; }
 .ca-open[data-open] { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 300ms var(--drawer); }
 .ca-open > div { min-height: 0; overflow: hidden; }
-.ca-know { margin: 0 var(--side) 80px; border-top: 1px solid var(--line); }
+.ca-know { margin: 0 var(--side) 96px; border-top: 1px solid var(--line); }
 .ca-fold { border-bottom: 1px solid var(--line); }
 .ca-fold h3 button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 68px; padding: 11px 0; }
 .ca-fold h3 small { display: block; margin-top: 1px; }
@@ -258,12 +260,12 @@
 .ca-pin p:not(:empty) { margin-top: 10px; }
 
 /* ---- How it comes ---- */
-.ca-boxed { padding-bottom: 72px; text-align: center; }
+.ca-boxed { padding-bottom: 95px; text-align: center; }
 .ca-boxed > img { width: 100%; aspect-ratio: 1.1; object-fit: cover; }
 .ca-boxed > p { margin-top: 20px; padding: 0 var(--side); }
 
 /* ---- What customers say ---- */
-.ca-said { padding-bottom: 96px; text-align: center; }
+.ca-said { padding-bottom: 77px; text-align: center; }
 .ca-stars, .ca .ca-stars svg { fill: currentColor; stroke: none; }
 .ca-said > .ca-stars { display: block; margin: 0 auto 10px; }
 .ca-said > .ca-small { padding: 0 var(--side); }
@@ -291,7 +293,7 @@
 .ca-grid small { font-variant-numeric: tabular-nums; }
 
 /* ---- Who is behind the shop ---- */
-.ca-foot { margin: 48px var(--side) 0; padding: 26px 0 40px; border-top: 1px solid var(--line); text-align: center; }
+.ca-foot { margin: 56px var(--side) 0; padding: 26px 0 40px; border-top: 1px solid var(--line); text-align: center; }
 .ca-foot .ca-small { margin-top: 4px; }
 
 /* ---- The bar at the foot ---- */
@@ -318,17 +320,26 @@
 .ca-fit li > button > span { flex: 1; line-height: 20px; text-wrap: balance; }
 .ca-fit li > button svg:first-child { flex: none; overflow: visible; }
 .ca-fit li ellipse { fill: #EFEAE6; stroke: none; }
-.ca-fit li > button svg:first-child path { stroke-width: 1.5; }
+.ca-fit li > button svg:first-child path { stroke-width: 1.2; }
 .ca-fit__so { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 0 0 14px 78px; line-height: 20px; }
 .ca-fit__so .ca-cut { flex: none; width: 64px; height: 56px; margin-left: -78px; }
-.ca-fit__so u { display: block; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.ca-fit__so u { display: block; text-wrap: balance; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .ca-fit p.ca-fit__so { display: block; }
 
 /* ---- The bag ---- */
 .ca-bag { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
 .ca-bag > header { flex: none; display: flex; align-items: center; justify-content: space-between; height: 66px; padding: 0 4px 0 var(--side); }
 .ca-bag > header :is(.ca-h, small) { display: block; text-align: left; }
+.ca-gains { flex: none; display: grid; grid-template-columns: 1fr 1.16fr; gap: 16px; margin: 2px var(--side) 0; }
+.ca-gains li { position: relative; padding-bottom: 12px; }
+.ca-gains b { display: flex; align-items: center; gap: 7px; line-height: 20px; white-space: nowrap; }
+.ca-gains small { display: block; line-height: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ca-gains i { position: absolute; inset: auto 0 0; display: flex; gap: 5px; height: 2px; }
+.ca-gains u { flex: 1; overflow: hidden; background: var(--line); }
+.ca-gains u::after { content: ""; display: block; height: 100%; background: var(--ink); transform: scaleX(var(--to)); transform-origin: 0 0; transition: transform 520ms var(--out); }
 .ca-bag__scroll { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
+/* What goes under the two rewards goes out softly: nothing is cut in the middle of a line. */
+.ca-bag__scroll::before { content: ""; position: sticky; z-index: 1; top: 0; display: block; height: 18px; margin-bottom: -10px; background: linear-gradient(#fff 30%, #fff0); pointer-events: none; }
 .ca-bag__none { padding: 6px 0 40px; }
 :is(.ca-bag__rows, .ca-next) .ca-cut > img { left: 0; width: 100%; object-position: 0 50%; }
 :is(.ca-bag__rows, .ca-next) .ca-cut:not([data-run]) > img { top: 0; height: 100%; }
@@ -343,9 +354,13 @@
 .ca-bag__rows .ca-price { padding-top: 8px; text-align: right; }
 .ca-bag__rows .ca-price s { display: block; margin: 0; font-size: 13px; line-height: 19px; }
 .ca-bag__rows > li > div > div > .ca-link { margin-top: 5px; }
-.ca-bag__size { padding: 14px var(--side) 0; text-wrap: balance; }
+/* It may go on under the price, which has only two lines. */
+.ca-bag__rows > li > div > div { min-width: 0; }
+.ca-bag__keep { white-space: nowrap; }
 .ca-next { padding: 22px 0 24px; }
-.ca-next h3 { padding: 0 var(--side); text-wrap: balance; }
+.ca-next__say { display: flex; align-items: center; gap: 14px; padding: 0 var(--side); }
+.ca-next__say img { flex: none; width: 52px; height: 62px; object-fit: contain; }
+.ca-next h3 { text-wrap: balance; }
 .ca-next ul { display: flex; gap: 16px; margin-top: 16px; padding: 0 var(--side); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 .ca-next ul::-webkit-scrollbar { display: none; }
 .ca-next li { flex: 0 0 96px; }
@@ -354,7 +369,8 @@
 /* Every name stands on two lines, so the prices are in one row. */
 .ca-next b { min-height: 36px; text-wrap: balance; }
 .ca-next li span:not(.ca-cut) { margin-top: 2px; color: var(--muted); }
-.ca-next u { margin-top: 5px; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+/* What takes a piece out is a word with a line under it, what puts one in a box round it. */
+.ca-next u { margin-top: 8px; border: 1px solid #BDB6B0; line-height: 30px; text-align: center; text-decoration: none; }
 .ca-bag > footer { flex: none; padding: 14px var(--side) max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 /* The total stands by itself. */
 .ca-bag .ca-sum .ca-sum__total { margin: 10px 0 6px; }
@@ -397,9 +413,20 @@
   .ca { --side: 16px; }
   .ca-first .ca-h { font-size: 18px; letter-spacing: .035em; }
   .ca-stones button { width: 41px; }
+  .ca-gains { gap: 12px; }
+  .ca-bag__rows > li > div { grid-template-columns: 80px 1fr auto; column-gap: 12px; }
+  .ca-bag__rows .ca-cut { width: 80px; }
+  .ca-gains b { font-size: 14px; }
   /* Here the words need all the room there is beside the piece, so it stands at the left. */
   .ca-ruler { --from: var(--side); }
   .ca-first__foot > .ca-small, .ca-first__foot > .ca-small .ca-link, .ca-first__more { font-size: 12px; }
+}
+/* On a low screen the pieces get the room that the bag's head and foot can spare. */
+@media (max-height: 700px) {
+  .ca-bag > header { height: 58px; }
+  .ca-bag > footer { padding: 10px var(--side) 12px; }
+  .ca-bag .ca-sum .ca-sum__total { margin: 4px 0 2px; }
+  .ca-trust { margin: 8px 0 10px; }
 }
 @media (max-height: 600px) {
   .ca-first { height: calc(100vh - 28px); }

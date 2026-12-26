@@ -30,11 +30,13 @@ unit=lambda t: re.sub(r'(\d) (mm|cm|g)\b','\\1\u00a0\\2',t) # (a number and its 
 MEASURE={'bold-nocturne-drops':'23 mm long','two-tone-heart-snake-chain':'42 cm long','lilac-papillon-ring':'US 6 (Indian 12)','kiss-knot-bangle':'flexible'}
 SAFE='Every Naira piece is made to be skin-\u2060safe for everyday wear.' # (never broken at its hyphen)
 PVD='PVD is bonded to the metal in a vacuum, so it is far harder than regular plating, stands up to sweat and keeps its colour much longer.'
+DRY=PVD.replace(', stands up to sweat and',' and') # (where the shop says to keep it dry, sweat is not praised one line above)
+RING={'lilac-papillon-ring':'It is a US 6 (Indian 12), 16.5 mm across inside.'} # (the shop's own ring guide: 1.65 cm across is US 6)
 for p in D:
     p.pop('sized',None)
     if p.get('size','').startswith('US '): p['sized']=True
     if not p.get('jewel'): continue
-    k=p.get('family') or p['handle']; [p.pop(x,None) for x in('quote','stays','measure','tip')]
+    k=p.get('family') or p['handle']; [p.pop(x,None) for x in('quote','stays','measure','tip','also')]
     if k=='baguette' and p['key']!='silver': p['quote']=QUOTE # (it speaks of a gold tone)
     if p['key'] in TIP: p['tip']=TIP[p['key']]
     p['metal'],it=COAT['silver' if p['key']=='silver' else k]
@@ -43,7 +45,7 @@ for p in D:
     assert wet==p['care'].startswith('Waterproof and tarnish free') and ('PVD' in it or wet)==bool(p.get('pvd')),k
     made_to='and made not to tarnish' if wet else 'made to resist tarnish' if it.endswith(' coating is') else 'and made to resist tarnish'
     p['stays']={'ask':'Will it stay gold?' if 'gold coated' in made and 'rhodium' not in made else 'Will it keep its colour?','photo':f"p/{p['key']}-metal.webp",'say':[f'{it} {made_to}.','The plating is assured for 3 years.'],
-      'more':([[PVD]] if p.get('pvd') else [])+[(['Daily wear and water are fine.','Keep it away from perfume and harsh chemicals.'] if wet else [re.split(r'(?<=\.) ',p['care'])[0]])+[SAFE]]}
+      'more':([[PVD if wet else DRY]] if p.get('pvd') else [])+[(['Daily wear and water are fine.','Keep it away from perfume and harsh chemicals.'] if wet else [re.split(r'(?<=\.) ',p['care'])[0]])+[SAFE]]}
     assert not p.get('pvd') or ('bonded to the metal in a vacuum' in p['pvd'] and 'stands up to sweat and keeps its colour much longer' in p['pvd'])
     # all there is to say about care is to be looked up under its details
     p['details']=[d for d in p['details'] if not d.startswith('Care: ')]+['Care: '+p.pop('care')]; p.pop('pvd',None); p.pop('coat',None)
@@ -52,6 +54,8 @@ for p in D:
         pin.update(PINS.get(pin['say'],{}))
         if pin['say']=='18K gold, PVD coated': pin['by']=GOLD[k]
         pin['say']=unit(pin['say'])
+    if k in RING and RING[k] not in p['real']['say']: p['real']['say'].append(RING[k])
+    if k in RING: p['also']='US 5 and US 7 are pre-orders, delivered in 45 days.' # (as on every ring of the shop that does not adjust)
     p['real']['say']=[unit(t) for t in p['real']['say']]
     if k=='molten-panel-bracelet': p['room']=30
     if k=='bold-dome-huggies': p['pins']=[x for x in p['pins'] if x['say']!='Plain, no stones']

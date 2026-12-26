@@ -187,7 +187,10 @@ const Wear = forwardRef<HTMLButtonElement, {
         )}
         {after.pieces > 0 && (
           <p className="ca-sum__total">
-            <span>{done ? "Your bag" : before.pieces ? "Adds to your bag" : picks.length > 1 ? "Together" : "Total"}</span>
+            <span>
+              {done ? "Your bag" : before.pieces ? "Adds to your bag" : picks.length > 1 ? "Together" : "Total"}
+              {after.chain && (done || !before.pieces) && <small> with a free chain</small>}
+            </span>
             <span>{rupees(done ? after.total : after.total - before.total)}</span>
           </p>
         )}

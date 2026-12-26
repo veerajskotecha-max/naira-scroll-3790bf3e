@@ -2,7 +2,7 @@ import { useId, useRef, useState, type ReactNode } from "react";
 import { PREPAID_RATE } from "@/lib/prepaid";
 import { formatDeliveryDate } from "@/lib/serviceability";
 import { clientsLabel, SHOP_RATING } from "@/lib/trust";
-import { Arrow, Cut, linesOf, Pic, Ruler, Sign, Stars } from "./bits";
+import { Arrow, Cut, linesOf, Pic, Ruler, Sign, Stars, unparted } from "./bits";
 import { calm } from "./film";
 import Pin, { dayFor, usePin } from "./Pin";
 import { percent, rupees } from "./sums";
@@ -31,7 +31,7 @@ const Each = ({ say }: { say: string[] }) => (
 );
 
 /** The piece on a ruler, with what there is to know about its parts, and its size in words. */
-export const Real = ({ piece, onFit }: { piece: Piece; onFit?: () => void }) => (
+export const Real = ({ piece, asks, onFit }: { piece: Piece; asks: Asks; onFit?: () => void }) => (
   <section className="ca-real" aria-label="Its real size">
     <h2 className="ca-h">In its real size</h2>
     <p className="ca-small">Close to life size on most phones</p>
@@ -47,6 +47,15 @@ export const Real = ({ piece, onFit }: { piece: Piece; onFit?: () => void }) => 
         : a wrong size cannot be exchanged
       </p>
     )}
+    {piece.sized && <p className="ca-small">Lay a ring that fits you on a ruler and compare: a wrong size cannot be exchanged</p>}
+    {piece.also && (
+      <p className="ca-small">
+        {piece.also}{" "}
+        <a className="ca-link" href={asks.href} target="_blank" rel="noopener noreferrer">
+          Ask us on WhatsApp
+        </a>
+      </p>
+    )}
   </section>
 );
 
@@ -60,7 +69,7 @@ export const Stays = ({ stays: { ask, photo, say, more }, quote, asks }: { stays
     </p>
     {quote && (
       <figure>
-        <blockquote>“{quote.text}”</blockquote>
+        <blockquote>“{unparted(quote.text)}”</blockquote>
         <figcaption className="ca-small">
           {quote.on}, {quote.when}
         </figcaption>
@@ -163,7 +172,7 @@ export const Said = ({ said }: { said: Words[] }) => {
       <ul ref={rail} tabIndex={0} aria-label="What customers wrote, swipe for more" onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}>
         {said.map((r) => (
           <li key={r.text.slice(0, 40)}>
-            <p>“{r.text}”</p>
+            <p>“{unparted(r.text)}”</p>
             <small>
               <span className="ca-sr">{r.stars} out of 5. </span>
               {r.on}, {r.when}

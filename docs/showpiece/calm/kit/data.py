@@ -27,6 +27,8 @@ M={'baguette':'Gold coated','bold-dome-huggies':'18K gold coated','petite-bow-st
 R={'baguette':'17.5 cm long, about 5.6 cm across when closed. Made for wrists of 15 to 16 cm.','bold-dome-huggies':'16 mm across, smaller than it looks on her.','petite-bow-studs':'14 mm wide, smaller than it looks on her.','prism-pear-drop-hoops':'21 mm long, a little shorter than it looks on her.','monochrome-enamel-hoops':'20 mm tall and about 7 mm wide, on a post.','bold-nocturne-drops':'23 mm long, shorter than it looks on her. About 11.8 g for the pair.','heart-solitaire-huggies':'The hoop is 15 mm. The heart below it is about 6.5 mm.','emerald-deco-hoops':'22 mm across, a little smaller than it looks on her.','pearl-legacy-necklace':'42 cm long, so it does not fit your phone. Pearls of about 9 to 11 mm, the drop a little larger.','two-tone-heart-snake-chain':'42 cm long, so it does not fit your phone. Eleven hearts, each about 8.5 mm.','molten-panel-bracelet':'10 mm wide. A rigid band that holds its round shape.','lilac-papillon-ring':'The lilac butterfly is about 18 mm across, the outline behind it about 24 mm.','emerald-carre-bracelet':'17 cm long, about 5.4 cm across when closed. Made for wrists of 14.5 to 15.5 cm.','kiss-knot-bangle':'5 mm thick. A flexible coil, so it slips over the hand.'}
 # What stands under her photograph.
 L={'bold-dome-huggies':'A full rounded dome that sits close to the lobe.','petite-bow-studs':'Two loops and a centre knot, on a post.','prism-pear-drop-hoops':'Three colours that fall just below the lobe.','emerald-deco-hoops':'Stones all the way round the front, on a post.','pearl-legacy-necklace':'No two pearls alike.','bold-nocturne-drops':'One link plain, one set with stones.'}
+HIGH={k:v['high'] for k,v in json.load(open('set/ears.json')).items()}
+ARM=json.load(open('set/arms.json')) # her arms, at the size they have beside her face (set/arms.py)
 use=set()
 def tall(k,p):
     # the seven baguettes show the lower part of theirs: so her bracelet is seen at the foot of the first screen
@@ -37,7 +39,7 @@ def need(f,name=None):
 for p in D:
     q={k:p[k] for k in KEEP if p.get(k) is not None}; k=p['key']; h=p['her']; page='jewel' in p
     q['whole']={**p['whole'],'src':need(p['whole']['src']),'thumb':f'p/{k}-thumb.webp'}
-    q['her']={'on':f'p/{k}-on.webp','ar':h['ar'],'fx':h['fx'],'fy':h['fy'],**({'near':f'p/{k}-near.webp','tall':tall(k,p)} if page else {}),**({'lobe':{**h['lobe'],'src':need(h['lobe']['src'])}} if 'lobe' in h else {}),**({'bust':h['bust']} if 'bust' in h else {}),**({'arm':{**h['arm'],'src':need(h['arm']['src'])}} if 'arm' in h else {})}
+    q['her']={'on':f'p/{k}-on.webp','ar':h['ar'],'fx':h['fx'],'fy':h['fy'],**({'near':f'p/{k}-near.webp','tall':tall(k,p)} if page else {}),**({'lobe':{**h['lobe'],'src':need(h['lobe']['src']),'high':HIGH[k]}} if 'lobe' in h else {}),**({'bust':h['bust']} if 'bust' in h else {}),**({'arm':{**{x:v for x,v in ARM[k].items() if x not in('kb','turn')},'src':need(h['arm']['src'])}} if 'arm' in h else {})}
     if page:
         j=p['jewel']; q['jewel']={'src':need(j['src']),'ar':j['ar'],'stand':S[p.get('family') or p['handle']],**({'gaps':j['gaps']} if j.get('gaps') else {})}
         # the seven baguettes stand in one shadow, which is a picture of its own (calm/shade.py)

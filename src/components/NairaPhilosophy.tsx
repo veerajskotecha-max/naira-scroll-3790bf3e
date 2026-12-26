@@ -109,7 +109,7 @@ const NairaPhilosophy = () => {
             </h3>
 
             <p
-              className="font-cormorant text-[15px] md:text-[16px] leading-[1.8] max-w-[520px] mx-auto md:mx-0"
+              className="font-nf-label text-[15px] md:text-[16px] leading-[1.8] max-w-[520px] mx-auto md:mx-0"
               style={{ color: "hsl(0 0% 45%)" }}
             >
               At Naira, we believe that true luxury lies not in logos, but in the love woven into every stitch.

@@ -205,7 +205,7 @@ const BoldNocturneSet = () => {
               <RingAtelierBackdrop variant="section" />
             </div>
             <div className="relative z-10 mx-auto max-w-6xl px-4 pb-6 pt-6 sm:px-6 md:pt-10">
-              <p className="text-[10px] tracking-nf-40 text-nf-gold-shadow" style={jost}>NAIRA PETITE</p>
+              <p className="text-[12px] tracking-nf-16 text-nf-gold-shadow" style={jost}>NAIRA PETITE</p>
               <h1 className="mt-3 text-[30px] leading-[1.05] md:text-[48px]" style={velista}>
                 {NAME}
               </h1>
@@ -215,7 +215,7 @@ const BoldNocturneSet = () => {
               <p className="mt-3 max-w-xl text-[14px] leading-[1.8] text-nf-ink/60 md:text-[16px]" style={editorial}>
                 The same polished oval links at the ear, the wrist and the neck. PVD 18K gold coating on surgical stainless steel, waterproof and tarnish free.
               </p>
-              <p className="mt-3 text-[10.5px] tracking-nf-18 text-nf-gold-deep" style={jost}>
+              <p className="mt-3 text-[12px] tracking-nf-18 text-nf-gold-deep" style={jost}>
                 {offerLine().toUpperCase()}
               </p>
             </div>
@@ -230,7 +230,7 @@ const BoldNocturneSet = () => {
                   type="button"
                   onClick={() => setView(o.key)}
                   aria-pressed={view === o.key}
-                  className={`press-scale inline-flex min-h-[44px] items-center whitespace-nowrap px-3 text-[10px] tracking-nf-18 transition-colors sm:px-6 sm:text-[10.5px] ${
+                  className={`press-scale inline-flex min-h-[44px] items-center whitespace-nowrap px-3 text-[12px] tracking-nf-18 transition-colors sm:px-6 ${
                     view === o.key ? "bg-nf-ink text-nf-ivory" : "text-nf-ink/60 hover:text-nf-ink"
                   }`}
                   style={jost}
@@ -252,7 +252,7 @@ const BoldNocturneSet = () => {
               </div>
               {total && (
                 <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 text-center sm:px-6">
-                  <p className="text-[10px] tracking-nf-32 text-nf-gold-deep" style={jost}>ALL THREE IN ONE BAG</p>
+                  <p className="text-[12px] tracking-nf-16 text-nf-gold-deep" style={jost}>ALL THREE IN ONE BAG</p>
                   <p className="mt-2 text-[22px] leading-[1.2] md:text-[26px]" style={velista}>
                     <span className="mr-2 text-[0.75em] text-nf-ink/45 line-through">{rupees(total.full)}</span>
                     {rupees(total.withOffer)}
@@ -275,7 +275,7 @@ const BoldNocturneSet = () => {
                       type="button"
                       onClick={() => selectCategory(f)}
                       aria-pressed={shownCategory === f}
-                      className={`press-scale shrink-0 inline-flex items-center border px-4 min-h-[44px] text-[10px] tracking-nf-18 transition-colors duration-200 sm:px-5 sm:text-[11px] sm:tracking-nf-30 ${
+                      className={`press-scale shrink-0 inline-flex items-center border px-4 min-h-[44px] text-[12px] tracking-nf-18 transition-colors duration-200 sm:px-5 sm:tracking-nf-16 ${
                         shownCategory === f ? "border-nf-ink bg-nf-ink text-nf-ivory" : "border-nf-ink/25 text-nf-ink/70 hover:border-nf-ink/60"
                       }`}
                       style={jost}
@@ -291,13 +291,13 @@ const BoldNocturneSet = () => {
               <h2 className="sr-only">{view === "bestsellers" ? "Our bestsellers" : "All pieces"}</h2>
               {pieces.length === 0 ? (
                 <div className="mx-auto flex max-w-6xl flex-col items-center px-6 pb-24 pt-16 text-center">
-                  <p className="text-[26px] leading-[1.15] md:text-[32px]" style={velista}>
+                  <p className="text-[24px] leading-[1.15] md:text-[30px]" style={jost}>
                     Nothing matches these filters
                   </p>
                   <button
                     type="button"
                     onClick={() => write(paramsForView(searchParams, view))}
-                    className="press-scale mt-7 border border-nf-ink px-7 min-h-[48px] text-[10.5px] tracking-nf-28 text-nf-ink transition-colors duration-200 hover:bg-nf-ink hover:text-nf-ivory"
+                    className="press-scale mt-7 border border-nf-ink px-7 min-h-[48px] text-[12px] tracking-nf-16 text-nf-ink transition-colors duration-200 hover:bg-nf-ink hover:text-nf-ivory"
                     style={jost}
                   >
                     CLEAR FILTERS
@@ -315,7 +315,7 @@ const BoldNocturneSet = () => {
                       <button
                         type="button"
                         onClick={() => setShown({ sig: gridSig, count: visibleCount + PAGE_SIZE })}
-                        className="press-scale border border-nf-ink px-8 min-h-[48px] text-[10.5px] tracking-nf-28 text-nf-ink transition-colors duration-200 hover:bg-nf-ink hover:text-nf-ivory"
+                        className="press-scale border border-nf-ink px-8 min-h-[48px] text-[12px] tracking-nf-16 text-nf-ink transition-colors duration-200 hover:bg-nf-ink hover:text-nf-ivory"
                         style={jost}
                       >
                         SHOW MORE ({pieces.length - visibleCount})

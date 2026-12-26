@@ -72,7 +72,7 @@ const CustomFAQ = () => {
         {/* Section heading */}
         <div className="text-center mb-12 md:mb-16">
           <p
-            className="text-[11px] md:text-[12px] font-medium uppercase tracking-[0.15em] mb-3"
+            className="text-[12px] font-medium uppercase tracking-[0.15em] mb-3"
             style={{ color: "hsl(160 15% 45%)" }}
           >
             HELP CENTRE
@@ -126,7 +126,7 @@ const CustomFAQ = () => {
                         className="w-full flex items-start justify-between gap-4 py-4 text-left transition-colors duration-200 group"
                       >
                         <span
-                          className="font-cormorant text-[15px] md:text-[16px] font-medium leading-snug"
+                          className="font-nf-label text-[15px] md:text-[16px] font-medium leading-snug"
                           style={{
                             color: isOpen
                               ? "hsl(0 0% 10%)"
@@ -156,7 +156,7 @@ const CustomFAQ = () => {
                         }}
                       >
                         <p
-                          className="font-cormorant text-[13px] md:text-[14px] leading-relaxed pb-4"
+                          className="font-nf-label text-[13px] md:text-[14px] leading-relaxed pb-4"
                           style={{ color: "hsl(0 0% 48%)" }}
                         >
                           {item.a}

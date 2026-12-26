@@ -42,7 +42,7 @@ const Gifting = () => {
       />
       <div className="bg-nf-ivory pt-[107px] text-nf-ink md:pt-[114px] lg:pt-[132px]">
         <header className="mx-auto max-w-6xl px-4 pb-8 pt-10 sm:px-6 md:pt-14">
-          <p className="text-[10px] tracking-nf-40 text-nf-gold-shadow" style={jost}>
+          <p className="text-[12px] tracking-nf-16 text-nf-gold-shadow" style={jost}>
             THE GIFT EDIT
           </p>
           <h1 className="mt-3 text-[32px] leading-[1.05] md:text-[52px]" style={velista}>
@@ -58,7 +58,7 @@ const Gifting = () => {
               <Link
                 key={p.label}
                 to={p.to}
-                className="press-scale inline-flex min-h-[44px] items-center border border-nf-ink/25 px-5 text-[10px] tracking-nf-22 text-nf-ink/75 transition-colors hover:border-nf-ink hover:text-nf-ink"
+                className="press-scale inline-flex min-h-[44px] items-center border border-nf-ink/25 px-3 text-[12px] tracking-nf-4 text-nf-ink/75 sm:px-5 transition-colors hover:border-nf-ink hover:text-nf-ink"
                 style={jost}
               >
                 {p.label.toUpperCase()}
@@ -76,7 +76,7 @@ const Gifting = () => {
               <p className="mt-2 text-[13.5px] leading-[1.8] text-nf-ink/60" style={editorial}>
                 {c.copy}
               </p>
-              <span className="mt-4 inline-block text-[10px] tracking-nf-22 text-nf-gold-deep" style={jost}>
+              <span className="mt-4 inline-block text-[12px] tracking-nf-16 text-nf-gold-deep" style={jost}>
                 EXPLORE →
               </span>
             </Link>
@@ -108,7 +108,7 @@ const Gifting = () => {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="press-scale mt-6 inline-flex min-h-[48px] items-center border border-nf-ink px-7 text-[10.5px] tracking-nf-28 text-nf-ink transition-colors hover:bg-nf-ink hover:text-nf-ivory"
+              className="press-scale mt-6 inline-flex min-h-[48px] items-center border border-nf-ink px-7 text-[12px] tracking-nf-16 text-nf-ink transition-colors hover:bg-nf-ink hover:text-nf-ivory"
               style={jost}
             >
               ASK THE ATELIER

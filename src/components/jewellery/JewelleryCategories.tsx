@@ -45,7 +45,7 @@ const JewelleryCategories = () => (
   <section className="bg-[#FBF3EC] pb-20 pt-4 text-[#1A1614] lg:pb-28">
     <div className="mx-auto max-w-6xl px-6">
       <div className="mb-8 text-center">
-        <p className="text-[10px] tracking-[0.45em] text-[#B0843A]" style={jost}>SHOP BY CATEGORY</p>
+        <p className="text-[12px] tracking-[0.16em] text-[#B0843A]" style={jost}>SHOP BY CATEGORY</p>
         <h2 className="mt-2 text-[clamp(1.7rem,5vw,2.8rem)]" style={velista}>
           The <span className="italic text-[#B0843A]" style={editorial}>edit.</span>
         </h2>
@@ -71,8 +71,8 @@ const JewelleryCategories = () => (
             </div>
             <span className="block bg-[#FFFBF7] px-3 py-3 md:px-4 md:py-4">
               <span className="block text-[20px] leading-tight text-[#1A1614] md:text-[24px]" style={velista}>{c.label}</span>
-              <span className="mt-0.5 block text-[11px] italic text-[#6C6259]" style={editorial}>{c.note}</span>
-              <span className="mt-2.5 inline-block border border-[#1A1614]/25 px-2.5 py-1 text-[9px] tracking-[0.28em] text-[#1A1614] transition-colors duration-300 group-hover:border-[#B0843A] group-hover:bg-[#B0843A] group-hover:text-[#FFFBF7] md:px-3 md:py-1.5" style={jost}>
+              <span className="mt-0.5 block text-[12px] italic text-[#6C6259]" style={editorial}>{c.note}</span>
+              <span className="mt-2.5 inline-block border border-[#1A1614]/25 px-2.5 py-1 text-[12px] tracking-[0.16em] text-[#1A1614] transition-colors duration-300 group-hover:border-[#B0843A] group-hover:bg-[#B0843A] group-hover:text-[#FFFBF7] md:px-3 md:py-1.5" style={jost}>
                 EXPLORE →
               </span>
             </span>

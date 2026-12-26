@@ -55,7 +55,7 @@ const CustomizationStories = () => {
           style={{ transitionDuration: "0.6s" }}
         >
           <p
-            className="text-[11px] md:text-[12px] font-medium uppercase tracking-[0.15em] mb-2"
+            className="text-[12px] font-medium uppercase tracking-[0.15em] mb-2"
             style={{ color: "hsl(160 15% 45%)" }}
           >
             CUSTOMER STORIES
@@ -70,7 +70,7 @@ const CustomizationStories = () => {
             </span>
           </h2>
           <p
-            className="font-cormorant text-[14px] md:text-[16px] leading-relaxed max-w-[520px] mx-auto"
+            className="font-nf-label text-[14px] md:text-[16px] leading-relaxed max-w-[520px] mx-auto"
             style={{ color: "hsl(0 0% 48%)" }}
           >
             See how each design comes to life, guided by our clients and
@@ -189,7 +189,7 @@ const ReelCard = ({
         }}
       >
         <p
-          className="font-cormorant text-[13px] md:text-[14px]"
+          className="font-nf-label text-[13px] md:text-[14px]"
           style={{ color: "hsl(0 0% 95%)" }}
         >
           {reel.caption}

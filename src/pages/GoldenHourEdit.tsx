@@ -128,7 +128,7 @@ const GoldenHourEdit = () => {
           </div>
 
           <header className="relative z-10 mx-auto max-w-6xl px-4 pb-6 pt-6 sm:px-6 md:pt-10">
-            <p className="text-[10px] tracking-nf-40 text-nf-gold-shadow" style={jost}>A PRIVATE EDIT</p>
+            <p className="text-[12px] tracking-nf-16 text-nf-gold-shadow" style={jost}>A PRIVATE EDIT</p>
             <h1 className="mt-3 text-[30px] leading-[1.05] md:text-[48px]" style={velista}>
               The Golden Hour
             </h1>
@@ -150,7 +150,7 @@ const GoldenHourEdit = () => {
                 type="button"
                 onClick={() => setView(o.key)}
                 aria-pressed={showAll ? o.key === "all" : o.key === "edit"}
-                className={`press-scale inline-flex min-h-[42px] items-center px-4 text-[10px] tracking-nf-18 transition-colors sm:px-6 sm:text-[10.5px] ${
+                className={`press-scale inline-flex min-h-[42px] items-center px-4 text-[12px] tracking-nf-18 transition-colors sm:px-6 ${
                   (showAll ? o.key === "all" : o.key === "edit")
                     ? "bg-nf-ink text-nf-ivory"
                     : "text-nf-ink/60 hover:text-nf-ink"
@@ -171,7 +171,7 @@ const GoldenHourEdit = () => {
                 key={f}
                 onClick={() => selectCategory(f)}
                 aria-pressed={active === f}
-                className={`press-scale shrink-0 inline-flex items-center border px-4 min-h-[44px] text-[10px] tracking-nf-18 transition-colors duration-200 sm:px-5 sm:text-[11px] sm:tracking-nf-30 ${
+                className={`press-scale shrink-0 inline-flex items-center border px-4 min-h-[44px] text-[12px] tracking-nf-18 transition-colors duration-200 sm:px-5 sm:tracking-nf-16 ${
                   active === f ? "border-nf-ink bg-nf-ink text-nf-ivory" : "border-nf-ink/25 text-nf-ink/70 hover:border-nf-ink/60"
                 }`}
                 style={jost}
@@ -204,7 +204,7 @@ const GoldenHourEdit = () => {
                 setActive("All");
                 setSearchParams(new URLSearchParams(), { replace: true });
               }}
-              className="press-scale mt-7 border border-nf-ink px-7 min-h-[48px] text-[10.5px] tracking-nf-28 text-nf-ink transition-colors duration-200 hover:bg-nf-ink hover:text-nf-ivory"
+              className="press-scale mt-7 border border-nf-ink px-7 min-h-[48px] text-[12px] tracking-nf-16 text-nf-ink transition-colors duration-200 hover:bg-nf-ink hover:text-nf-ivory"
               style={jost}
             >
               VIEW ALL PIECES

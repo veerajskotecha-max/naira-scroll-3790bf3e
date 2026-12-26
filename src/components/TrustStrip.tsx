@@ -20,13 +20,13 @@ const ItemRow = () => (
           className="flex-shrink-0 md:[&]:w-5 md:[&]:h-5"
         />
         <span
-          className="font-cormorant text-[11.5px] md:text-[14px] font-medium uppercase tracking-[0.1em] md:tracking-[0.14em] whitespace-nowrap"
+          className="font-nf-label text-[12px] md:text-[14px] font-medium uppercase tracking-[0.1em] md:tracking-[0.14em] whitespace-nowrap"
           style={{ color: "hsl(0 0% 35%)" }}
         >
           {item.label}
         </span>
         <span
-          className="ml-6 md:ml-8 text-[10px]"
+          className="ml-6 md:ml-8 text-[12px]"
           style={{ color: "hsl(0 0% 75% / 0.6)" }}
         >
           •

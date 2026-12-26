@@ -19,7 +19,7 @@ const NairaBoxShowcase = () => (
         it carries the band. */}
     <NairaBox3D className="w-[72%] max-w-[340px]" />
     <div className="mx-auto -mt-2 flex max-w-[460px] flex-col items-center text-center">
-      <p className="flex items-center gap-2.5 font-nf-label text-[10px] font-medium uppercase tracking-nf-20 text-[var(--nf-accent-quiet)] md:text-[11px] md:tracking-nf-24">
+      <p className="flex items-center gap-2.5 font-nf-label text-[12px] font-medium uppercase tracking-nf-16 text-[var(--nf-accent-quiet)] md:tracking-nf-16">
         <span aria-hidden="true" className="h-px w-4 bg-[var(--nf-accent)] md:w-8" />
         18K gold tone · rhodium plated
         <span aria-hidden="true" className="h-px w-4 bg-[var(--nf-accent)] md:w-8" />
@@ -34,7 +34,7 @@ const NairaBoxShowcase = () => (
       <p className="mt-2 font-nf-editorial text-[19px] italic leading-snug text-[color:rgb(var(--nf-ink-rgb)/0.7)] md:text-[22px]">
         Crafted for the moments you keep.
       </p>
-      <p className="mt-6 font-nf-label text-[11px] uppercase tracking-nf-16 text-[color:rgb(var(--nf-ink-rgb)/0.55)]">
+      <p className="mt-6 font-nf-label text-[12px] uppercase tracking-nf-16 text-[color:rgb(var(--nf-ink-rgb)/0.55)]">
         Every piece arrives in the Naira gift box
       </p>
     </div>

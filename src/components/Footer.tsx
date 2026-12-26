@@ -86,7 +86,7 @@ const compactTrustItems = [
 
 const CompactPaymentMarks = () => (
   <div className="flex flex-wrap items-center justify-center gap-2.5" aria-label="Accepted payment methods">
-    <span className="inline-flex h-7 min-w-[48px] items-center justify-center border border-current px-2 font-sans text-[10px] font-semibold tracking-nf-5" aria-label="Visa">
+    <span className="inline-flex h-7 min-w-[48px] items-center justify-center border border-current px-2 font-sans text-[12px] font-semibold tracking-nf-5" aria-label="Visa">
       VISA
     </span>
     <span className="inline-flex h-7 min-w-[48px] items-center justify-center border border-current px-2" aria-label="Mastercard">
@@ -95,13 +95,13 @@ const CompactPaymentMarks = () => (
         <circle cx="24" cy="11" r="8" fill="none" stroke="currentColor" strokeWidth="1.5" />
       </svg>
     </span>
-    <span className="inline-flex h-7 min-w-[48px] items-center justify-center border border-current px-2 font-sans text-[10px] font-semibold tracking-nf-5" aria-label="UPI">
+    <span className="inline-flex h-7 min-w-[48px] items-center justify-center border border-current px-2 font-sans text-[12px] font-semibold tracking-nf-5" aria-label="UPI">
       UPI
     </span>
-    <span className="inline-flex h-7 min-w-[48px] items-center justify-center border border-current px-2 font-sans text-[9px] font-semibold tracking-nf-5" aria-label="RuPay">
+    <span className="inline-flex h-7 min-w-[48px] items-center justify-center border border-current px-2 font-sans text-[12px] font-semibold tracking-nf-5" aria-label="RuPay">
       RuPay
     </span>
-    <span className="inline-flex h-7 min-w-[48px] items-center justify-center border border-current px-2 font-sans text-[9px] font-medium tracking-nf-5" aria-label="Net banking">
+    <span className="inline-flex h-7 min-w-[48px] items-center justify-center border border-current px-2 font-sans text-[12px] font-medium tracking-nf-5" aria-label="Net banking">
       NETBANK
     </span>
   </div>
@@ -132,7 +132,7 @@ const Footer = ({ compact = false, slim = false }: { compact?: boolean; slim?: b
                 37px pitch is unchanged; neighbours' padding meets in the gaps). */}
             <Link
               to={link.to}
-              className="-mx-2 px-2 py-[15px] font-cormorant text-[14px] transition-colors duration-200"
+              className="-mx-2 px-2 py-[15px] font-nf-label text-[14px] transition-colors duration-200"
               style={{ color: CREAM_MUTED }}
               onMouseEnter={(e) => (e.currentTarget.style.color = CREAM)}
               onMouseLeave={(e) => (e.currentTarget.style.color = CREAM_MUTED)}
@@ -157,20 +157,20 @@ const Footer = ({ compact = false, slim = false }: { compact?: boolean; slim?: b
               {compactTrustItems.map(({ icon: Icon, title, detail }) => (
                 <div key={title} className="flex flex-col items-center text-center">
                   <Icon className="mb-3 h-6 w-6 text-foreground/70" strokeWidth={1.25} aria-hidden="true" />
-                  <p className="font-sans text-[10px] font-medium uppercase tracking-nf-10 text-foreground">{title}</p>
-                  <p className="mt-1 font-sans text-[10px] text-muted-foreground">{detail}</p>
+                  <p className="font-sans text-[12px] font-medium uppercase tracking-nf-10 text-foreground">{title}</p>
+                  <p className="mt-1 font-sans text-[12px] text-muted-foreground">{detail}</p>
                 </div>
               ))}
             </div>
             <div className="mt-10 border-t border-border pt-7 text-center">
-              <div className="mb-4 flex items-center justify-center gap-2 font-sans text-[10px] font-medium uppercase tracking-nf-10 text-muted-foreground">
+              <div className="mb-4 flex items-center justify-center gap-2 font-sans text-[12px] font-medium uppercase tracking-nf-10 text-muted-foreground">
                 <LockKeyhole className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                 Secure payments
               </div>
               <div className="text-muted-foreground">
                 <CompactPaymentMarks />
               </div>
-              <p className="mt-4 font-sans text-[10px] text-muted-foreground">UPI, major cards, net banking and Cash on Delivery on serviceable pincodes</p>
+              <p className="mt-4 font-sans text-[12px] text-muted-foreground">UPI, major cards, net banking and Cash on Delivery on serviceable pincodes</p>
             </div>
           </div>
         </section>}
@@ -181,20 +181,20 @@ const Footer = ({ compact = false, slim = false }: { compact?: boolean; slim?: b
               <NairaWordmark still className="w-[88px] brightness-0 invert" />
             </Link>
             <nav aria-label="Product page footer" className="flex flex-wrap items-center justify-center gap-x-5">
-              <Link to="/contact" className="-mx-1 inline-flex min-h-[44px] items-center px-1 font-cormorant text-[14px] transition-opacity hover:opacity-75" style={{ color: CREAM }}>
+              <Link to="/contact" className="-mx-1 inline-flex min-h-[44px] items-center px-1 font-nf-label text-[14px] transition-opacity hover:opacity-75" style={{ color: CREAM }}>
                 Contact Us
               </Link>
               {compactPolicyLinks.map((link) => (
-                <Link key={link.label} to={link.to} className="-mx-1 inline-flex min-h-[44px] items-center px-1 font-cormorant text-[14px] transition-opacity hover:opacity-75" style={{ color: CREAM_MUTED }}>
+                <Link key={link.label} to={link.to} className="-mx-1 inline-flex min-h-[44px] items-center px-1 font-nf-label text-[14px] transition-opacity hover:opacity-75" style={{ color: CREAM_MUTED }}>
                   {link.label}
                 </Link>
               ))}
             </nav>
           </div>
-          <p className="mx-auto mt-6 max-w-[420px] text-center font-cormorant text-[14px] italic" style={{ color: CREAM_MUTED }}>
+          <p className="mx-auto mt-6 max-w-[420px] text-center font-nf-label text-[14px] italic" style={{ color: CREAM_MUTED }}>
             Crafted for the moments you keep.
           </p>
-          <p className="mt-6 text-center font-cormorant text-[12px]" style={{ color: CREAM_FAINT }}>
+          <p className="mt-6 text-center font-nf-label text-[12px]" style={{ color: CREAM_FAINT }}>
             © 2026 NAIRA. All rights reserved.
           </p>
         </div>
@@ -212,16 +212,16 @@ const Footer = ({ compact = false, slim = false }: { compact?: boolean; slim?: b
       style={{ backgroundColor: SAGE }}
     >
       <div className="max-w-[1280px] mx-auto px-6 md:px-10 lg:px-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr] gap-8 lg:gap-12 pb-12 md:pb-16">
+        <div className="grid grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr] gap-x-6 gap-y-10 lg:gap-12 pb-12 md:pb-16">
           {/* Brand */}
-          <div className="sm:col-span-2 lg:col-span-1">
+          <div className="col-span-2 lg:col-span-1">
             {/* The header's vector wordmark, flat (`still`: no three.js),
                 whitened by the filter. It replaced a 103 KB SVG wrapping a
                 4000x2250 PNG that every cold visit downloaded for a 100px mark. */}
             <NairaWordmark still className="w-[100px] md:w-[120px] lg:w-[150px] max-w-full mb-4 brightness-0 invert" />
 
             <p
-              className="font-cormorant text-[14px] leading-relaxed mb-6 max-w-[280px]"
+              className="font-nf-label text-[14px] leading-relaxed mb-6 max-w-[280px]"
               style={{ color: CREAM_MUTED }}
             >
               Demi-fine jewellery, 18K gold coated and crafted in Nashik for
@@ -260,7 +260,7 @@ const Footer = ({ compact = false, slim = false }: { compact?: boolean; slim?: b
           {renderLinkColumn("Policies", policyLinks)}
 
           {/* Newsletter */}
-          <div>
+          <div className="col-span-2 sm:col-span-1">
             <h2
               className="font-cormorant text-[16px] font-semibold uppercase tracking-nf-10 mb-5"
               style={{ color: CREAM }}
@@ -268,7 +268,7 @@ const Footer = ({ compact = false, slim = false }: { compact?: boolean; slim?: b
               Newsletter
             </h2>
             <p
-              className="font-cormorant text-[14px] leading-relaxed mb-5"
+              className="font-nf-label text-[14px] leading-relaxed mb-5"
               style={{ color: CREAM_MUTED }}
             >
               Occasional letters from the atelier: new pieces, previews and early access.
@@ -297,7 +297,7 @@ const Footer = ({ compact = false, slim = false }: { compact?: boolean; slim?: b
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
                 required
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-md text-[13px] font-cormorant outline-none transition-colors duration-200 placeholder:text-nf-cream/85"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-md text-[13px] font-nf-label outline-none transition-colors duration-200 placeholder:text-nf-cream/85"
                 style={{
                   backgroundColor: "var(--nf-footer-input-bg)",
                   border: "1.5px solid var(--nf-footer-text)",
@@ -308,7 +308,7 @@ const Footer = ({ compact = false, slim = false }: { compact?: boolean; slim?: b
               />
               <button
                 type="submit"
-                className="w-full min-h-[44px] py-2.5 rounded-md font-cormorant text-[13px] font-medium uppercase tracking-nf-8 transition-all duration-200 hover:opacity-90"
+                className="w-full min-h-[44px] py-2.5 rounded-md font-nf-label text-[13px] font-medium uppercase tracking-nf-8 transition-all duration-200 hover:opacity-90"
                 style={{
                   backgroundColor: SAGE_DEEP,
                   color: CREAM,
@@ -326,7 +326,7 @@ const Footer = ({ compact = false, slim = false }: { compact?: boolean; slim?: b
           style={{ borderTop: "1px solid var(--nf-footer-hairline)" }}
         >
           <p
-            className="text-[10px] uppercase tracking-nf-16 mb-3"
+            className="text-[12px] uppercase tracking-nf-16 mb-3"
             style={{ color: CREAM_FAINT }}
           >
             Popular Searches
@@ -360,7 +360,7 @@ const Footer = ({ compact = false, slim = false }: { compact?: boolean; slim?: b
           style={{ borderTop: "1px solid var(--nf-footer-hairline-strong)" }}
         >
           <p
-            className="font-cormorant text-[13px]"
+            className="font-nf-label text-[13px]"
             style={{ color: CREAM_FAINT }}
           >
             © 2026 NAIRA. All rights reserved.

@@ -44,7 +44,7 @@ const TrackOrder = () => {
       />
       <div className="bg-nf-ivory pt-[107px] text-nf-ink md:pt-[114px] lg:pt-[132px]">
         <div className="mx-auto max-w-[760px] px-5 pb-20 pt-10 sm:px-6 md:pt-14">
-          <p className="text-[10px] tracking-nf-40 text-nf-gold-shadow" style={jost}>
+          <p className="text-[12px] tracking-nf-16 text-nf-gold-shadow" style={jost}>
             ORDER SUPPORT
           </p>
           <h1 className="mt-3 text-[32px] leading-[1.05] md:text-[46px]" style={velista}>
@@ -63,7 +63,7 @@ const TrackOrder = () => {
               href={ORDER_LOOKUP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="press-scale flex min-h-[48px] w-full items-center justify-center border border-nf-ink bg-nf-ink px-6 text-[10.5px] tracking-nf-28 text-nf-ivory transition-opacity hover:opacity-90"
+              className="press-scale flex min-h-[48px] w-full items-center justify-center border border-nf-ink bg-nf-ink px-6 text-[12px] tracking-nf-16 text-nf-ivory transition-opacity hover:opacity-90"
               style={jost}
             >
               FIND MY ORDER
@@ -82,7 +82,7 @@ const TrackOrder = () => {
             </p>
             {/* The one place the order number is used: it goes into the message. */}
             <label className="mt-5 block">
-              <span className="text-[9.5px] tracking-nf-24 text-nf-ink/50" style={jost}>
+              <span className="text-[12px] tracking-nf-16 text-nf-ink/50" style={jost}>
                 ORDER NUMBER
               </span>
               <input
@@ -96,7 +96,7 @@ const TrackOrder = () => {
               href={whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className="press-scale mt-5 inline-flex min-h-[46px] items-center border border-nf-ink px-6 text-[10.5px] tracking-nf-26 text-nf-ink transition-colors hover:bg-nf-ink hover:text-nf-ivory"
+              className="press-scale mt-5 inline-flex min-h-[46px] items-center border border-nf-ink px-6 text-[12px] tracking-nf-16 text-nf-ink transition-colors hover:bg-nf-ink hover:text-nf-ivory"
               style={jost}
             >
               MESSAGE THE ATELIER

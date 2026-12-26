@@ -178,34 +178,8 @@ const HeroSection = () => {
       </div>
 
       <div className="relative max-w-[1320px] mx-auto">
-        {/* meta row */}
-        <div className="relative flex flex-col items-center gap-1 text-center text-[#1A1614]/70 naira-reveal">
-          <span style={jost} className="text-[9px] tracking-[0.32em] uppercase font-light">
-            Volume One · Spring · MMXXVI
-          </span>
-          <span style={jost} className="text-[9px] tracking-[0.32em] uppercase font-light">
-            № 24
-          </span>
-        </div>
-
-        {/* outline 06 — sage hairline */}
-        <div className="relative naira-reveal">
-          <span
-            style={velista}
-            className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 text-[14rem] lg:text-[22rem] xl:text-[26rem] leading-none font-light text-transparent select-none"
-            aria-hidden
-          >
-            <span style={{ WebkitTextStroke: "1px rgba(153,180,175,0.45)", color: "transparent" }}>06</span>
-          </span>
-        </div>
-
         {/* eyebrow + headline */}
         <div className="relative mt-6 lg:mt-10 naira-reveal">
-          <div className="mb-3">
-            <span style={jost} className="text-[9px] lg:text-[11px] tracking-[0.32em] uppercase text-[#1A1614]/60 font-light">
-              The Spring Capsule
-            </span>
-          </div>
           <h1 style={editorial} className="text-[3.4rem] lg:text-[6rem] xl:text-[7rem] leading-[0.94] font-normal uppercase text-[#1A1614]">
             <span className="block overflow-hidden">
               <span className="naira-word" style={{ animationDelay: ".55s" }}>Softly,</span>{" "}
@@ -225,7 +199,7 @@ const HeroSection = () => {
           <p
             data-hero-offer
             style={{ ...jost, animationDelay: "1.05s" }}
-            className="mt-4 lg:mt-6 text-[11px] tracking-nf-16 sm:tracking-nf-24 uppercase font-medium text-nf-gold-text"
+            className="mt-4 lg:mt-6 text-[12px] tracking-nf-16 sm:tracking-nf-16 uppercase font-medium text-nf-gold-text"
           >
             <span data-hero-offer-short className="sm:hidden">Up to extra {Math.round(TOP_QUANTITY_OFFER.rate * 100)}% off when you buy more</span>
             <span data-hero-offer-ladder className="hidden sm:inline">
@@ -237,12 +211,12 @@ const HeroSection = () => {
         {/* Floating model procession */}
         <div className="relative mt-8 lg:mt-12 naira-reveal -mx-5 lg:-mx-16">
           <div className="hidden lg:block absolute left-4 top-1/2 -translate-y-1/2 -rotate-90 origin-left z-20 pointer-events-none">
-            <span style={jost} className="text-[10px] tracking-[0.32em] uppercase text-[#1A1614]/55 whitespace-nowrap font-light">
+            <span style={jost} className="text-[12px] tracking-[0.16em] uppercase text-[#1A1614]/55 whitespace-nowrap font-light">
               Hand-finished · India
             </span>
           </div>
           <div className="hidden lg:block absolute right-4 top-1/2 -translate-y-1/2 rotate-90 origin-right z-20 pointer-events-none">
-            <span style={jost} className="text-[10px] tracking-[0.32em] uppercase text-[#1A1614]/55 whitespace-nowrap font-light">
+            <span style={jost} className="text-[12px] tracking-[0.16em] uppercase text-[#1A1614]/55 whitespace-nowrap font-light">
               Slow-made to measure
             </span>
           </div>
@@ -294,7 +268,7 @@ const HeroSection = () => {
             <Link to="/jewellery" className="group relative inline-block w-full">
               <span className="relative block text-center px-6 py-4 bg-[#1A1614] overflow-hidden">
                 <span className="absolute inset-0 bg-[#99B4AF] translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out" />
-                <span style={jost} className="relative text-[11px] tracking-[0.32em] uppercase text-[#FFF8F5] font-light">
+                <span style={jost} className="relative text-[12px] tracking-[0.16em] uppercase text-[#FFF8F5] font-light">
                   Shop the Collection
                 </span>
               </span>

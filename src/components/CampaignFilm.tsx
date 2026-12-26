@@ -116,7 +116,7 @@ const CampaignFilm = () => {
               }}
             >
               <p
-                className="font-cormorant text-[14px] md:text-[15px] lg:text-[16px] leading-relaxed mt-6 max-w-[480px]"
+                className="font-nf-label text-[14px] md:text-[15px] lg:text-[16px] leading-relaxed mt-6 max-w-[480px]"
                 style={{ color: "hsl(0 0% 42%)" }}
               >
                 See the craftsmanship, colours, and quality of Naira's timeless
@@ -140,7 +140,7 @@ const CampaignFilm = () => {
                 href={INSTAGRAM_REEL_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 font-cormorant text-[14px] font-medium uppercase tracking-[0.08em] px-8 py-3.5 rounded-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+                className="inline-flex items-center gap-2 font-nf-label text-[14px] font-medium uppercase tracking-[0.08em] px-8 py-3.5 rounded-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
                 style={{
                   backgroundColor: "hsl(143 14% 63%)",
                   color: "hsl(0 0% 100%)",
@@ -171,7 +171,7 @@ const CampaignFilm = () => {
               }}
             >
               <p
-                className="text-[11px] md:text-[12px] font-medium uppercase tracking-[0.1em] mb-5"
+                className="text-[12px] font-medium uppercase tracking-[0.1em] mb-5"
                 style={{ color: "hsl(155 18% 48%)" }}
               >
                 FEATURED IN THIS CAMPAIGN
@@ -243,13 +243,13 @@ const FeaturedCard = ({
       </div>
       <div className="mt-2.5 px-0.5">
         <p
-          className="font-cormorant text-[13px] lg:text-[14px] font-medium leading-snug"
+          className="font-nf-label text-[13px] lg:text-[14px] font-medium leading-snug"
           style={{ color: "hsl(0 0% 20%)" }}
         >
           {product.name}
         </p>
         <p
-          className="font-cormorant text-[12px] lg:text-[13px] mt-1 font-semibold"
+          className="font-nf-label text-[12px] lg:text-[13px] mt-1 font-semibold"
           style={{ color: "hsl(155 18% 48%)" }}
         >
           {product.price}

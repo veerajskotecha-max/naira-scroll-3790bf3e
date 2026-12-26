@@ -145,7 +145,7 @@ const TermsOfService = () => {
       <section
         className="w-full flex flex-col items-center justify-center text-center"
         style={{
-          paddingTop: "clamp(100px, 12vw, 160px)",
+          paddingTop: "clamp(156px, 15vw, 210px)",
           paddingBottom: "clamp(48px, 6vw, 80px)",
           backgroundColor: "#F4F1ED",
         }}
@@ -157,7 +157,7 @@ const TermsOfService = () => {
           Terms & Conditions
         </h1>
         <p
-          className="font-cormorant mt-4 max-w-[520px] mx-auto px-6 leading-relaxed"
+          className="font-nf-label mt-4 max-w-[520px] mx-auto px-6 leading-relaxed"
           style={{ fontSize: "clamp(15px, 1.4vw, 17px)", color: "hsl(0 0% 40%)" }}
         >
           These terms govern the use of the NAIRA website and services, including purchasing products and interacting with our platform.
@@ -188,7 +188,7 @@ const TermsOfService = () => {
                 {section.title}
               </h2>
               <div
-                className="font-cormorant leading-[1.8] space-y-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 [&_li]:leading-[1.7]"
+                className="font-nf-label leading-[1.8] space-y-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 [&_li]:leading-[1.7]"
                 style={{ fontSize: "clamp(14px, 1.2vw, 16px)", color: "hsl(0 0% 30%)" }}
               >
                 {section.content}

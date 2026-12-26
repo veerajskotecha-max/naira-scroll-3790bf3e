@@ -34,7 +34,7 @@ const Journal = () => (
       ]}
     />
 
-    <div className="bg-[#FBF3EC] pt-[107px] text-[#1A1614] md:pt-[114px] lg:pt-[132px]">
+    <div className="overflow-x-clip bg-[#FBF3EC] pt-[107px] text-[#1A1614] md:pt-[114px] lg:pt-[132px]">
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
         <Reveal as="header" className="relative border-b border-[#1A1614]/10 py-12 md:py-16">
           {/* quiet blush wash behind the masthead */}
@@ -42,7 +42,7 @@ const Journal = () => (
             aria-hidden
             className="pointer-events-none absolute -top-10 left-1/2 h-[280px] w-[130%] -translate-x-1/2 [background:radial-gradient(52%_60%_at_50%_30%,rgba(255,224,205,0.5)_0%,transparent_70%)]"
           />
-          <p className="relative text-[10px] tracking-[0.4em] text-[#9A7634]" style={jost}>
+          <p className="relative text-[12px] tracking-[0.16em] text-[#9A7634]" style={jost}>
             NAIRA FLORE · THE JOURNAL
           </p>
           <h1 className="relative mt-4 text-[34px] leading-[1.05] md:text-[54px]" style={velista}>
@@ -78,7 +78,7 @@ const Journal = () => (
                   </span>
 
                   <span className="block">
-                    <span className="block text-[10px] tracking-[0.24em] text-[#1A1614]/40" style={jost}>
+                    <span className="block text-[12px] tracking-[0.16em] text-[#1A1614]/40" style={jost}>
                       {new Date(a.published).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
                       <span className="px-2">·</span>
                       {a.readTime}
@@ -93,7 +93,7 @@ const Journal = () => (
                       {a.excerpt}
                     </span>
                     <span
-                      className="mt-4 inline-block border-b border-[#1A1614]/40 pb-1 text-[10px] tracking-[0.24em] text-[#1A1614]/70 transition-colors duration-300 group-hover:border-[#1A1614] group-hover:text-[#1A1614]"
+                      className="mt-4 inline-block border-b border-[#1A1614]/40 pb-1 text-[12px] tracking-[0.16em] text-[#1A1614]/70 transition-colors duration-300 group-hover:border-[#1A1614] group-hover:text-[#1A1614]"
                       style={jost}
                     >
                       READ THE GUIDE

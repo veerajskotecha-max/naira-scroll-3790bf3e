@@ -92,7 +92,7 @@ const StepRow = ({
           </div>
 
           <span
-            className="font-cormorant text-[13px] font-semibold tracking-[0.15em] uppercase mb-2"
+            className="font-nf-label text-[13px] font-semibold tracking-[0.15em] uppercase mb-2"
             style={{ color: "hsl(160 15% 45%)" }}
           >
             Step {step.number}
@@ -167,7 +167,7 @@ const ScrollSteps = () => {
         {/* Heading */}
         <div className="text-center mb-10 md:mb-14">
           <p
-            className="text-[11px] md:text-[12px] font-medium uppercase tracking-[0.15em] mb-3"
+            className="text-[12px] font-medium uppercase tracking-[0.15em] mb-3"
             style={{ color: "hsl(160 15% 45%)" }}
           >
             HOW IT WORKS

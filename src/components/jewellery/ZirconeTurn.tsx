@@ -222,7 +222,7 @@ const ZirconeTurn = ({ idAttr, showViewAll = true, inheritBackdrop = false }: { 
             <div className="pointer-events-none absolute inset-0 [background:radial-gradient(62%_46%_at_50%_42%,rgba(255,224,205,0.45)_0%,transparent_66%)]" />
           )}
 
-          <p className="relative z-20 mb-3 text-center text-[10px] leading-relaxed tracking-[0.4em] text-[#B0843A] md:mb-6 md:text-[11px] md:tracking-[0.5em]" style={jost}>
+          <p className="relative z-20 mb-3 text-center text-[12px] leading-relaxed tracking-[0.16em] text-[#B0843A] md:mb-6 md:tracking-[0.16em]" style={jost}>
             THE ZIRCONE EDIT · DEMI-FINE
           </p>
 
@@ -244,7 +244,7 @@ const ZirconeTurn = ({ idAttr, showViewAll = true, inheritBackdrop = false }: { 
 
             {/* callout — band (left) — dot lands on ring band */}
             <div data-call-l className="absolute left-1 right-[calc(50%+27vw)] top-[62%] z-20 flex -translate-y-1/2 items-center md:left-6 md:right-[calc(50%+13vw)] lg:left-10">
-              <span className="border border-[#C99A4C]/60 bg-[#FBF3EC]/95 px-2 py-1 text-[10px] leading-[1.35] tracking-[0.07em] text-[#8A6A2F] md:whitespace-nowrap md:px-4 md:py-2 md:text-[12px] md:tracking-[0.2em]" style={jost}>
+              <span className="border border-[#C99A4C]/60 bg-[#FBF3EC]/95 px-2 py-1 text-[12px] leading-[1.35] tracking-[0.07em] text-[#8A6A2F] md:whitespace-nowrap md:px-4 md:py-2 md:tracking-[0.16em]" style={jost}>
                 18K GOLD FINISHED
               </span>
               <span data-line-l className="block h-px flex-1 bg-[#C99A4C]" aria-hidden />
@@ -255,7 +255,7 @@ const ZirconeTurn = ({ idAttr, showViewAll = true, inheritBackdrop = false }: { 
             <div data-call-r className="absolute left-[calc(50%+26vw)] right-1 top-[42%] z-20 flex -translate-y-1/2 items-center md:left-[calc(50%+5vw)] md:right-6 md:top-[46%] lg:right-10">
               <span className="block h-1 w-1 shrink-0 rounded-full bg-[#C99A4C] md:h-1.5 md:w-1.5" aria-hidden />
               <span data-line-r className="block h-px flex-1 bg-[#C99A4C]" aria-hidden />
-              <span className="border border-[#C99A4C]/60 bg-[#FBF3EC]/95 px-2 py-1 text-[10px] leading-[1.35] tracking-[0.07em] text-[#8A6A2F] md:whitespace-nowrap md:px-4 md:py-2 md:text-[12px] md:tracking-[0.2em]" style={jost}>
+              <span className="border border-[#C99A4C]/60 bg-[#FBF3EC]/95 px-2 py-1 text-[12px] leading-[1.35] tracking-[0.07em] text-[#8A6A2F] md:whitespace-nowrap md:px-4 md:py-2 md:tracking-[0.16em]" style={jost}>
                 BRILLIANT-CUT ZIRCONE
               </span>
             </div>
@@ -267,18 +267,18 @@ const ZirconeTurn = ({ idAttr, showViewAll = true, inheritBackdrop = false }: { 
           <div data-finale className="relative z-20 mt-3 text-center md:mt-8">
             <p className="mt-1 text-[13px] italic text-[#1A1614]/55 md:text-[13px]" style={editorial}>Rhodium finished · brilliant-cut zircone · 4-prong</p>
             <div className="mt-2 flex flex-wrap items-center justify-center gap-3 md:mt-4 md:gap-4">
-              <button onClick={() => setQv(solitaire)} className="press-scale inline-flex min-h-[44px] items-center border border-[#1A1614] px-6 text-[10px] tracking-[0.3em] hover:bg-[#1A1614] hover:text-[#FBF3EC] md:px-7" style={jost}>
+              <button onClick={() => setQv(solitaire)} className="press-scale inline-flex min-h-[44px] items-center border border-[#1A1614] px-6 text-[12px] tracking-[0.16em] hover:bg-[#1A1614] hover:text-[#FBF3EC] md:px-7" style={jost}>
                 ENQUIRE
               </button>
               {showViewAll && (
-                <Link to="/jewellery" className="inline-flex min-h-[44px] items-center text-[10px] tracking-[0.25em] text-[#8A6A2F] underline decoration-[#B0843A] underline-offset-[6px]" style={jost}>
+                <Link to="/jewellery" className="inline-flex min-h-[44px] items-center text-[12px] tracking-[0.16em] text-[#8A6A2F] underline decoration-[#B0843A] underline-offset-[6px]" style={jost}>
                   VIEW ALL →
                 </Link>
               )}
             </div>
           </div>
 
-          <span data-hint className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] tracking-[0.4em] text-[#1A1614]/35 md:bottom-5" style={jost}>SCROLL · IT TURNS</span>
+          <span data-hint className="pointer-events-none absolute bottom-2 hidden md:block left-1/2 -translate-x-1/2 text-[12px] tracking-[0.16em] text-[#1A1614]/35 md:bottom-5" style={jost}>SCROLL · IT TURNS</span>
         </div>
 
       </div>

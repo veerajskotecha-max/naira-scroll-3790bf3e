@@ -201,7 +201,7 @@ const JewelFilterBar = ({
           className={
             quiet
               ? `inline-flex min-h-[44px] items-center gap-2 text-[12.5px] transition-colors ${activeCount ? "font-medium text-nf-ink" : "text-nf-ink/75 hover:text-nf-ink"}`
-              : `press-scale inline-flex min-h-[44px] items-center gap-2 border px-3.5 text-[10px] tracking-nf-18 transition-colors sm:px-4 sm:text-[10.5px] ${
+              : `press-scale inline-flex min-h-[44px] items-center gap-2 border px-3.5 text-[12px] tracking-[0.12em] transition-colors sm:px-4 ${
                   activeCount ? "border-nf-ink bg-nf-ink text-nf-ivory" : "border-nf-ink/25 text-nf-ink/70 hover:border-nf-ink/60"
                 }`
           }
@@ -219,7 +219,7 @@ const JewelFilterBar = ({
           className={
             quiet
               ? "relative inline-flex min-h-[44px] items-center gap-1.5 text-[12.5px] text-nf-ink/75 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-nf-ink"
-              : "relative inline-flex min-h-[44px] items-center gap-2 border border-nf-ink/25 px-3 text-[10px] tracking-nf-14 text-nf-ink/80 focus-within:border-nf-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[color:var(--nf-focus-ring)] sm:text-[10.5px]"
+              : "relative inline-flex min-h-[44px] items-center gap-2 border border-nf-ink/25 px-3 text-[12px] tracking-[0.12em] text-nf-ink/80 focus-within:border-nf-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[color:var(--nf-focus-ring)]"
           }
           style={jost}
         >

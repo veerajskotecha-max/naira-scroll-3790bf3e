@@ -42,7 +42,7 @@ const ComingSoon = ({
 
       <main className="flex flex-1 items-center justify-center px-6 pb-24 pt-32">
         <div className="w-full max-w-[560px] animate-fade-in text-center">
-          <p className="text-[10px] tracking-[0.45em] text-[#B0843A]" style={jost}>
+          <p className="text-[12px] tracking-[0.16em] text-[#B0843A]" style={jost}>
             {eyebrow.toUpperCase()}
           </p>
 
@@ -63,7 +63,7 @@ const ComingSoon = ({
           <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <Link
               to={primaryTo}
-              className="inline-flex items-center justify-center gap-2 bg-[#1A1614] px-8 py-3.5 text-[11px] tracking-[0.22em] text-[#FBF3EC] transition-colors duration-300 hover:bg-[#B0843A]"
+              className="inline-flex items-center justify-center gap-2 bg-[#1A1614] px-8 py-3.5 text-[12px] tracking-[0.16em] text-[#FBF3EC] transition-colors duration-300 hover:bg-[#B0843A]"
               style={jost}
             >
               {primaryLabel.toUpperCase()}
@@ -71,7 +71,7 @@ const ComingSoon = ({
             </Link>
             <Link
               to="/jewellery"
-              className="inline-flex items-center justify-center gap-2 border border-[#1A1614]/25 px-8 py-3.5 text-[11px] tracking-[0.22em] text-[#1A1614] transition-colors duration-300 hover:border-[#1A1614] hover:bg-[#1A1614] hover:text-[#FBF3EC]"
+              className="inline-flex items-center justify-center gap-2 border border-[#1A1614]/25 px-8 py-3.5 text-[12px] tracking-[0.16em] text-[#1A1614] transition-colors duration-300 hover:border-[#1A1614] hover:bg-[#1A1614] hover:text-[#FBF3EC]"
               style={jost}
             >
               <ShoppingBag size={13} />

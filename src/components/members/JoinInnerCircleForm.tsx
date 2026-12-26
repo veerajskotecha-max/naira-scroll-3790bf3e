@@ -73,7 +73,7 @@ const JoinInnerCircleForm = ({
         style={jost}
       />
       {message && (
-        <p className="text-[11px] text-[#B0843A]" style={jost}>
+        <p className="text-[12px] text-[#876629]" style={jost}>
           {message}
         </p>
       )}
@@ -84,7 +84,7 @@ const JoinInnerCircleForm = ({
       >
         <span className="absolute inset-0 translate-y-full bg-[#99B4AF] transition-transform duration-500 ease-out group-hover:translate-y-0" />
         <span
-          className="relative inline-flex items-center justify-center gap-2 text-[11px] font-light uppercase tracking-[0.32em] text-[#FFF8F5]"
+          className="relative inline-flex items-center justify-center gap-2 text-[12px] uppercase tracking-[0.2em] text-[#FFF8F5]"
           style={jost}
         >
           {state === "busy" && <Loader2 size={13} className="animate-spin" />}

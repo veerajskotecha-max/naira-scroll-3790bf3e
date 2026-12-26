@@ -85,7 +85,7 @@ const Testimonials = () => {
           style={{ transitionDuration: "0.6s" }}
         >
           <p
-            className="text-[11px] md:text-[12px] font-medium uppercase tracking-[0.22em]"
+            className="text-[12px] font-medium uppercase tracking-[0.16em]"
             style={{ color: "hsl(186 35% 28%)" }}
           >
             Worn by Her · Loved Forever
@@ -110,7 +110,7 @@ const Testimonials = () => {
               </span>
             </h2>
             <p
-              className="font-cormorant text-[15px] md:text-[16px] leading-relaxed italic"
+              className="font-nf-label text-[15px] md:text-[16px] leading-relaxed italic"
               style={{ color: "hsl(0 0% 40%)" }}
             >
               Real women. Real stories. Each piece worn, lived, cherished.
@@ -191,7 +191,7 @@ const Testimonials = () => {
                       <span className="italic">Everywhere</span>
                     </h2>
                     <p
-                      className="font-cormorant text-[15px] xl:text-[16px] italic leading-relaxed max-w-[360px]"
+                      className="font-nf-label text-[15px] xl:text-[16px] italic leading-relaxed max-w-[360px]"
                       style={{ color: "hsla(0,0%,100%,0.88)" }}
                     >
                       Real women. Real stories. Each piece worn, lived, cherished.
@@ -261,7 +261,7 @@ const CollageTile = ({
       />
       <div className="absolute inset-x-0 bottom-0 p-3 xl:p-4 translate-y-1 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
         <p
-          className="font-cormorant text-[14px] xl:text-[16px] italic leading-tight"
+          className="font-nf-label text-[14px] xl:text-[16px] italic leading-tight"
           style={{ color: "hsl(0 0% 100%)" }}
         >
           {tile.outfit}
@@ -271,7 +271,7 @@ const CollageTile = ({
       {/* Subtle italic quote overlay (no box) */}
       {tile.quote && (
         <span
-          className={`pointer-events-none absolute top-3 font-cormorant italic text-[13px] xl:text-[14px] ${
+          className={`pointer-events-none absolute top-3 font-nf-label italic text-[13px] xl:text-[14px] ${
             tile.quoteAlign === "right" ? "right-3 text-right" : "left-3"
           }`}
           style={{

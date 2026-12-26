@@ -106,7 +106,7 @@ const ContactUs = () => {
         <div className="absolute inset-0 pointer-events-none" style={floralBg(0.06)} />
         <div className={`relative z-10 ${maxW} text-center`}>
           <p
-            className="text-[11px] md:text-[12px] font-medium uppercase tracking-[0.2em] mb-4"
+            className="text-[12px] font-medium uppercase tracking-[0.16em] mb-4"
             style={{ color: "hsl(160 15% 45%)" }}
           >
             GET IN TOUCH
@@ -121,7 +121,7 @@ const ContactUs = () => {
             </span>
           </h1>
           <p
-            className="font-cormorant text-[15px] md:text-[16px] lg:text-[17px] leading-[1.8] max-w-[560px] mx-auto"
+            className="font-nf-label text-[15px] md:text-[16px] lg:text-[17px] leading-[1.8] max-w-[560px] mx-auto"
             style={{ color: "hsl(0 0% 45%)" }}
           >
             We'd love to hear from you. Whether you have questions about our collections, custom designs, or orders, our
@@ -158,7 +158,7 @@ const ContactUs = () => {
                 {card.lines.map((line, i) => (
                   <p
                     key={i}
-                    className="font-cormorant text-[14px] md:text-[15px] leading-[1.7]"
+                    className="font-nf-label text-[14px] md:text-[15px] leading-[1.7]"
                     style={{ color: "hsl(0 0% 45%)" }}
                   >
                     {line}
@@ -176,7 +176,7 @@ const ContactUs = () => {
         <div className={`relative z-10 ${maxW}`}>
           <div className="text-center mb-10 md:mb-14">
             <p
-              className="text-[11px] md:text-[12px] font-medium uppercase tracking-[0.2em] mb-4"
+              className="text-[12px] font-medium uppercase tracking-[0.16em] mb-4"
               style={{ color: "hsl(160 15% 45%)" }}
             >
               SEND A MESSAGE
@@ -201,7 +201,7 @@ const ContactUs = () => {
                 value={form.name}
                 onChange={handleChange}
                 required
-                className="border-[hsl(30_20%_88%)] bg-[hsl(0_0%_100%)] py-3 h-12 font-cormorant text-[15px] placeholder:text-[hsl(0_0%_60%)] focus-visible:ring-[hsl(143_14%_55%)]"
+                className="border-[hsl(30_20%_88%)] bg-[hsl(0_0%_100%)] py-3 h-12 font-nf-label text-[15px] placeholder:text-[hsl(0_0%_60%)] focus-visible:ring-[hsl(143_14%_55%)]"
               />
               <Input
                 name="email"
@@ -211,7 +211,7 @@ const ContactUs = () => {
                 value={form.email}
                 onChange={handleChange}
                 required
-                className="border-[hsl(30_20%_88%)] bg-[hsl(0_0%_100%)] py-3 h-12 font-cormorant text-[15px] placeholder:text-[hsl(0_0%_60%)] focus-visible:ring-[hsl(143_14%_55%)]"
+                className="border-[hsl(30_20%_88%)] bg-[hsl(0_0%_100%)] py-3 h-12 font-nf-label text-[15px] placeholder:text-[hsl(0_0%_60%)] focus-visible:ring-[hsl(143_14%_55%)]"
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -221,7 +221,7 @@ const ContactUs = () => {
                 placeholder="Phone Number"
                 value={form.phone}
                 onChange={handleChange}
-                className="border-[hsl(30_20%_88%)] bg-[hsl(0_0%_100%)] py-3 h-12 font-cormorant text-[15px] placeholder:text-[hsl(0_0%_60%)] focus-visible:ring-[hsl(143_14%_55%)]"
+                className="border-[hsl(30_20%_88%)] bg-[hsl(0_0%_100%)] py-3 h-12 font-nf-label text-[15px] placeholder:text-[hsl(0_0%_60%)] focus-visible:ring-[hsl(143_14%_55%)]"
               />
               <Input
                 name="subject"
@@ -230,7 +230,7 @@ const ContactUs = () => {
                 value={form.subject}
                 onChange={handleChange}
                 required
-                className="border-[hsl(30_20%_88%)] bg-[hsl(0_0%_100%)] py-3 h-12 font-cormorant text-[15px] placeholder:text-[hsl(0_0%_60%)] focus-visible:ring-[hsl(143_14%_55%)]"
+                className="border-[hsl(30_20%_88%)] bg-[hsl(0_0%_100%)] py-3 h-12 font-nf-label text-[15px] placeholder:text-[hsl(0_0%_60%)] focus-visible:ring-[hsl(143_14%_55%)]"
               />
             </div>
             <Textarea
@@ -241,13 +241,13 @@ const ContactUs = () => {
               onChange={handleChange}
               required
               rows={5}
-              className="border-[hsl(30_20%_88%)] bg-[hsl(0_0%_100%)] py-3 font-cormorant text-[15px] placeholder:text-[hsl(0_0%_60%)] focus-visible:ring-[hsl(143_14%_55%)]"
+              className="border-[hsl(30_20%_88%)] bg-[hsl(0_0%_100%)] py-3 font-nf-label text-[15px] placeholder:text-[hsl(0_0%_60%)] focus-visible:ring-[hsl(143_14%_55%)]"
             />
 
             <div className="text-center pt-2">
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 font-cormorant text-[13px] md:text-[14px] font-medium uppercase tracking-[0.1em] px-10 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+                className="inline-flex items-center gap-2 font-nf-label text-[13px] md:text-[14px] font-medium uppercase tracking-[0.1em] px-10 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
                 style={{ backgroundColor: "hsl(143 14% 63%)", color: "hsl(0 0% 100%)" }}
               >
                 <Send size={15} />
@@ -256,12 +256,12 @@ const ContactUs = () => {
             </div>
 
             {submitted && (
-              <p className="text-center font-cormorant text-[15px]" style={{ color: "hsl(143 14% 50%)" }}>
+              <p className="text-center font-nf-label text-[15px]" style={{ color: "hsl(143 14% 50%)" }}>
                 Thank you. WhatsApp is opening with your message, just press send there.
               </p>
             )}
 
-            <p className="text-center font-cormorant text-[13px] md:text-[14px]" style={{ color: "hsl(0 0% 55%)" }}>
+            <p className="text-center font-nf-label text-[13px] md:text-[14px]" style={{ color: "hsl(0 0% 55%)" }}>
               Our team usually responds within 24–48 hours.
             </p>
           </form>
@@ -287,7 +287,7 @@ const ContactUs = () => {
             </span>
           </h2>
           <p
-            className="font-cormorant text-[15px] md:text-[16px] leading-[1.8] max-w-[440px] mx-auto mb-8"
+            className="font-nf-label text-[15px] md:text-[16px] leading-[1.8] max-w-[440px] mx-auto mb-8"
             style={{ color: "hsl(0 0% 45%)" }}
           >
             Chat with our team on WhatsApp for faster support.
@@ -296,7 +296,7 @@ const ContactUs = () => {
             href="https://wa.me/919561557935"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 font-cormorant text-[13px] md:text-[14px] font-medium uppercase tracking-[0.1em] px-10 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+            className="inline-flex items-center gap-2 font-nf-label text-[13px] md:text-[14px] font-medium uppercase tracking-[0.1em] px-10 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
             style={{ backgroundColor: "hsl(143 14% 63%)", color: "hsl(0 0% 100%)" }}
           >
             <MessageCircle size={16} />
@@ -325,14 +325,14 @@ const ContactUs = () => {
             </span>
           </h2>
           <p
-            className="font-cormorant text-[15px] md:text-[16px] leading-[1.8] max-w-[440px] mx-auto mb-8"
+            className="font-nf-label text-[15px] md:text-[16px] leading-[1.8] max-w-[440px] mx-auto mb-8"
             style={{ color: "hsl(0 0% 45%)" }}
           >
             Visit our FAQ page to find answers to common questions.
           </p>
           <Link
             to="/faqs"
-            className="inline-flex items-center gap-2 font-cormorant text-[13px] md:text-[14px] font-medium uppercase tracking-[0.1em] px-10 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+            className="inline-flex items-center gap-2 font-nf-label text-[13px] md:text-[14px] font-medium uppercase tracking-[0.1em] px-10 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
             style={{
               border: "1.5px solid hsl(143 14% 63%)",
               color: "hsl(143 14% 50%)",

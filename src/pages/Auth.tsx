@@ -128,7 +128,7 @@ const Auth = () => {
       />
       <main className="min-h-[100svh] bg-[#FBF3EC] pt-[123px] text-[#1A1614] md:pt-[144px]">
         <section className="mx-auto flex max-w-md flex-col items-center px-6 py-14 text-center md:py-20">
-          <p className="text-[10px] tracking-[0.45em] text-[#B0843A]" style={jost}>
+          <p className="text-[12px] tracking-[0.16em] text-[#B0843A]" style={jost}>
             NAIRA FLORE MEMBERS
           </p>
           <h1 className="mt-4 text-[clamp(2rem,7vw,3.2rem)] leading-[1.05]" style={velista}>
@@ -182,7 +182,7 @@ const Auth = () => {
                   onChange={(e) => setAdConsent(e.target.checked)}
                   className="mt-[3px] h-[14px] w-[14px] accent-[#B0843A]"
                 />
-                <span className="text-[11px] leading-[1.6] text-[#1A1614]/60">
+                <span className="text-[12px] leading-[1.6] text-[#1A1614]/60">
                   Show me Naira Flore pieces on social media. Your email, and your phone number if you
                   add one, are scrambled before they leave this site and shared with Meta only to match
                   you. You can turn this off any time in your account.
@@ -190,12 +190,12 @@ const Auth = () => {
               </label>
             )}
             {error && (
-              <p className="text-[11px] text-[#A44A34]" style={jost}>
+              <p className="text-[12px] text-[#A44A34]" style={jost}>
                 {error}
               </p>
             )}
             {notice && (
-              <p className="text-[11px] text-[#4B7A63]" style={jost}>
+              <p className="text-[12px] text-[#4B7A63]" style={jost}>
                 {notice}
               </p>
             )}
@@ -206,7 +206,7 @@ const Auth = () => {
             >
               <span className="absolute inset-0 translate-y-full bg-[#99B4AF] transition-transform duration-500 ease-out group-hover:translate-y-0" />
               <span
-                className="relative inline-flex items-center justify-center gap-2 text-[11px] font-light uppercase tracking-[0.32em] text-[#FFF8F5]"
+                className="relative inline-flex items-center justify-center gap-2 text-[12px] font-light uppercase tracking-[0.16em] text-[#FFF8F5]"
                 style={jost}
               >
                 {busy && <Loader2 size={13} className="animate-spin" />}
@@ -217,7 +217,7 @@ const Auth = () => {
 
           <div className="my-6 flex w-full items-center gap-3">
             <span className="h-px flex-1 bg-[#1A1614]/10" />
-            <span className="text-[10px] tracking-[0.3em] text-[#1A1614]/40" style={jost}>
+            <span className="text-[12px] tracking-[0.16em] text-[#1A1614]/40" style={jost}>
               OR
             </span>
             <span className="h-px flex-1 bg-[#1A1614]/10" />
@@ -225,7 +225,7 @@ const Auth = () => {
 
           <button
             onClick={google}
-            className="w-full border border-[#1A1614]/20 px-6 py-4 text-[11px] uppercase tracking-[0.28em] text-[#1A1614] transition-colors hover:bg-[#1A1614]/[0.04]"
+            className="w-full border border-[#1A1614]/20 px-6 py-4 text-[12px] uppercase tracking-[0.16em] text-[#1A1614] transition-colors hover:bg-[#1A1614]/[0.04]"
             style={jost}
           >
             Continue with Google
@@ -237,13 +237,13 @@ const Auth = () => {
               setError(null);
               setNotice(null);
             }}
-            className="relative mt-8 border-b border-[#B0843A] pb-1 text-[10px] tracking-[0.3em] text-[#8A6A2F] after:absolute after:-inset-x-2 after:-inset-y-3 after:content-['']"
+            className="relative mt-8 border-b border-[#B0843A] pb-1 text-[12px] tracking-[0.16em] text-[#8A6A2F] after:absolute after:-inset-x-2 after:-inset-y-3 after:content-['']"
             style={jost}
           >
             {mode === "signin" ? "REGISTER NOW" : "I ALREADY HAVE AN ACCOUNT"}
           </button>
 
-          <Link to="/innercircle" className="mt-3 inline-flex min-h-[44px] items-center text-[10px] tracking-[0.3em] text-[#1A1614]/45" style={jost}>
+          <Link to="/innercircle" className="mt-3 inline-flex min-h-[44px] items-center text-[12px] tracking-[0.16em] text-[#1A1614]/45" style={jost}>
             ABOUT THE INNER CIRCLE
           </Link>
         </section>

@@ -153,7 +153,7 @@ const CoutureExperience = () => {
                   <step.icon size={22} style={{ color: "hsl(16 40% 62%)" }} />
                 </div>
                 <span
-                  className="font-cormorant text-[13px] font-semibold tracking-[0.08em] mb-1.5"
+                  className="font-nf-label text-[13px] font-semibold tracking-[0.08em] mb-1.5"
                   style={{ color: "hsl(16 40% 62%)" }}
                 >
                   {step.number}
@@ -165,7 +165,7 @@ const CoutureExperience = () => {
                   {step.title}
                 </h3>
                 <p
-                  className="font-cormorant text-[13px] md:text-[14px] leading-relaxed max-w-[260px]"
+                  className="font-nf-label text-[13px] md:text-[14px] leading-relaxed max-w-[260px]"
                   style={{ color: "hsl(0 0% 48%)" }}
                 >
                   {step.description}
@@ -186,7 +186,7 @@ const CoutureExperience = () => {
           >
             <Link
               to="/customize"
-              className="inline-flex items-center font-cormorant text-[14px] font-medium uppercase tracking-[0.08em] px-10 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+              className="inline-flex items-center font-nf-label text-[14px] font-medium uppercase tracking-[0.08em] px-10 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
               style={{
                 backgroundColor: "hsl(20 18% 28%)",
                 color: "hsl(0 0% 100%)",
@@ -273,7 +273,7 @@ const CoutureExperience = () => {
                   {card.title}
                 </h3>
                 <p
-                  className="font-cormorant text-[13px] md:text-[14px] leading-relaxed"
+                  className="font-nf-label text-[13px] md:text-[14px] leading-relaxed"
                   style={{ color: "hsl(0 0% 48%)" }}
                 >
                   {card.description}

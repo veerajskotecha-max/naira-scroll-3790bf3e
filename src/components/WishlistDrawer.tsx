@@ -86,7 +86,7 @@ const WishlistDrawer = () => {
             <p className="mt-5 font-cormorant text-[22px] font-semibold" style={{ color: "hsl(0 0% 18%)" }}>
               Your wishlist is empty
             </p>
-            <p className="mt-2 font-cormorant text-[15px] leading-[1.7] max-w-[240px]" style={{ color: "hsl(0 0% 50%)" }}>
+            <p className="mt-2 font-nf-label text-[15px] leading-[1.7] max-w-[240px]" style={{ color: "hsl(0 0% 50%)" }}>
               Tap the heart on a piece you love and it will wait for you here.
             </p>
             <Link
@@ -100,7 +100,7 @@ const WishlistDrawer = () => {
             <Link
               to="/jewellery"
               onClick={leave}
-              className="mt-4 inline-flex items-center min-h-[44px] px-2 font-cormorant text-[14px] underline underline-offset-4 transition-colors duration-200"
+              className="mt-4 inline-flex items-center min-h-[44px] px-2 font-nf-label text-[14px] underline underline-offset-4 transition-colors duration-200"
               style={{ color: "hsl(0 0% 45%)" }}
             >
               Browse all products
@@ -121,7 +121,7 @@ const WishlistDrawer = () => {
                 />
                 <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
                   <div>
-                    <p className="font-cormorant text-[15px] font-semibold truncate group-hover:underline" style={{ color: "hsl(0 0% 15%)" }}>
+                    <p className="font-nf-label text-[15px] font-semibold truncate group-hover:underline" style={{ color: "hsl(0 0% 15%)" }}>
                       <Link
                         to={pathOf(item, handles)}
                         onClick={leave}
@@ -136,7 +136,7 @@ const WishlistDrawer = () => {
                         {item.price}
                       </p>
                     ) : (
-                      <p className="font-cormorant text-[15px] font-bold mt-1" style={{ color: "hsl(186 35% 28%)" }}>
+                      <p className="font-nf-label text-[15px] font-bold mt-1" style={{ color: "hsl(186 35% 28%)" }}>
                         {item.price}
                       </p>
                     )}

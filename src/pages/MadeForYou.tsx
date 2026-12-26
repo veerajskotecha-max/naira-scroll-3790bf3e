@@ -60,7 +60,7 @@ const MadeForYou = () => {
             }}
           >
             <p
-              className="text-[11px] md:text-[12px] font-medium uppercase tracking-[0.2em] mb-4"
+              className="text-[12px] font-medium uppercase tracking-[0.16em] mb-4"
               style={{ color: "hsl(30 30% 82%)" }}
             >
               CUSTOMISE
@@ -77,7 +77,7 @@ const MadeForYou = () => {
               </span>
             </h1>
             <p
-              className="font-cormorant text-[14px] md:text-[16px] lg:text-[17px] leading-relaxed max-w-[480px] mx-auto mb-8"
+              className="font-nf-label text-[14px] md:text-[16px] lg:text-[17px] leading-relaxed max-w-[480px] mx-auto mb-8"
               style={{ color: "hsl(0 0% 82%)" }}
             >
               Over 2,500 custom pieces handcrafted for brides, celebrations,
@@ -123,7 +123,7 @@ const MadeForYou = () => {
         />
         <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10 lg:px-20 text-center">
           <p
-            className="text-[11px] md:text-[12px] font-medium uppercase tracking-[0.15em] mb-2"
+            className="text-[12px] font-medium uppercase tracking-[0.15em] mb-2"
             style={{ color: "hsl(160 15% 45%)" }}
           >
             GET STARTED
@@ -138,7 +138,7 @@ const MadeForYou = () => {
             </span>
           </h2>
           <p
-            className="font-cormorant text-[15px] md:text-[16px] leading-[1.8] max-w-[480px] mx-auto mb-6"
+            className="font-nf-label text-[15px] md:text-[16px] leading-[1.8] max-w-[480px] mx-auto mb-6"
             style={{ color: "hsl(0 0% 22%)" }}
           >
             Ready to bring your outfit to life? Chat with our design team
@@ -148,7 +148,7 @@ const MadeForYou = () => {
             href="https://wa.me/919561557935"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center font-cormorant text-[13px] md:text-[14px] font-medium uppercase tracking-[0.1em] px-12 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+            className="inline-flex items-center font-nf-label text-[13px] md:text-[14px] font-medium uppercase tracking-[0.1em] px-12 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
             style={{
               backgroundColor: "hsl(143 14% 63%)",
               color: "hsl(0 0% 100%)",
@@ -175,14 +175,14 @@ const MadeForYou = () => {
             Have Questions?
           </h2>
           <p
-            className="font-cormorant text-[14px] md:text-[16px] leading-relaxed mb-8"
+            className="font-nf-label text-[14px] md:text-[16px] leading-relaxed mb-8"
             style={{ color: "hsl(0 0% 40%)" }}
           >
             Find answers on customisation, shipping and returns in our FAQ section.
           </p>
           <Link
             to="/faqs"
-            className="inline-flex items-center font-cormorant text-[13px] md:text-[14px] font-medium uppercase tracking-[0.1em] px-10 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+            className="inline-flex items-center font-nf-label text-[13px] md:text-[14px] font-medium uppercase tracking-[0.1em] px-10 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
             style={{
               backgroundColor: "hsl(0 0% 12%)",
               color: "hsl(0 0% 100%)",

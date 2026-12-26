@@ -18,6 +18,10 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
+    /* Headings all over the shop ask for this name. It was never defined, which
+       voids the whole declaration, and they fell back to the system's sans. */
+    --font-cormorant: 'Velista', 'Cormorant Garamond';
+
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
 

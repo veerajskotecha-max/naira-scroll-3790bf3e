@@ -86,7 +86,7 @@ const NairaBox3D = ({ className = "" }: { className?: string }) => {
       />
       <p
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 bottom-[8%] text-center font-nf-label text-[10px] uppercase tracking-nf-16 text-[color:rgb(var(--nf-ink-rgb)/0.45)] transition-opacity duration-500 ${live && !opened ? "opacity-100" : "opacity-0"}`}
+        className={`pointer-events-none absolute inset-x-0 bottom-[8%] text-center font-nf-label text-[12px] uppercase tracking-[0.12em] text-[color:rgb(var(--nf-ink-rgb)/0.6)] transition-opacity duration-500 ${live && !opened ? "opacity-100" : "opacity-0"}`}
       >
         Tap to open
       </p>

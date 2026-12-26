@@ -95,14 +95,14 @@ const JournalArticle = () => {
 
       <div className="bg-[#FBF3EC] pt-[107px] text-[#1A1614] md:pt-[114px] lg:pt-[132px]">
         <article className="mx-auto max-w-[760px] px-4 sm:px-6">
-          <nav aria-label="Breadcrumb" className="pt-8 text-[10px] tracking-[0.24em] text-[#1A1614]/45" style={jost}>
+          <nav aria-label="Breadcrumb" className="pt-8 text-[12px] tracking-[0.16em] text-[#1A1614]/45" style={jost}>
             <Link to="/" className="hover:text-[#1A1614]">HOME</Link>
             <span className="px-2">/</span>
             <Link to="/journal" className="hover:text-[#1A1614]">JOURNAL</Link>
           </nav>
 
           <Reveal as="header" className="border-b border-[#1A1614]/10 pb-8 pt-6">
-            <p className="text-[10px] tracking-[0.24em] text-[#1A1614]/40" style={jost}>
+            <p className="text-[12px] tracking-[0.16em] text-[#1A1614]/40" style={jost}>
               {new Date(article.published).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
               <span className="px-2">·</span>
               {article.readTime}
@@ -162,21 +162,21 @@ const JournalArticle = () => {
                   aria-hidden
                   className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 [background:radial-gradient(closest-side,rgba(201,154,76,0.16)_0%,transparent_75%)]"
                 />
-                <p className="text-[10px] tracking-[0.32em] text-[#9A7634]" style={jost}>NAIRA PETITE</p>
+                <p className="text-[12px] tracking-[0.16em] text-[#9A7634]" style={jost}>NAIRA PETITE</p>
                 <p className="mt-3 text-[16px] leading-[1.7] md:text-[18px]" style={editorial}>
                   Hand-set zircone in an 18K gold finish, finished at our atelier.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Link
                     to="/jewellery/collections/rings"
-                    className="border border-[#1A1614] px-5 py-2.5 text-[10px] tracking-[0.24em] transition-colors duration-300 hover:bg-[#1A1614] hover:text-[#FBF3EC]"
+                    className="border border-[#1A1614] px-5 py-2.5 text-[12px] tracking-[0.16em] transition-colors duration-300 hover:bg-[#1A1614] hover:text-[#FBF3EC]"
                     style={jost}
                   >
                     SHOP RINGS
                   </Link>
                   <Link
                     to="/jewellery"
-                    className="border border-[#1A1614]/25 px-5 py-2.5 text-[10px] tracking-[0.24em] transition-colors duration-300 hover:border-[#1A1614]"
+                    className="border border-[#1A1614]/25 px-5 py-2.5 text-[12px] tracking-[0.16em] transition-colors duration-300 hover:border-[#1A1614]"
                     style={jost}
                   >
                     ALL JEWELLERY
@@ -187,7 +187,7 @@ const JournalArticle = () => {
 
             <Reveal>
               <nav aria-label="More guides" className="mt-14 border-t border-[#1A1614]/10 pt-8">
-                <h2 className="text-[10px] tracking-[0.32em] text-[#1A1614]/45" style={jost}>MORE FROM THE JOURNAL</h2>
+                <h2 className="text-[12px] tracking-[0.16em] text-[#1A1614]/45" style={jost}>MORE FROM THE JOURNAL</h2>
                 <ul className="mt-4 space-y-3">
                   {more.map((a) => (
                     <li key={a.slug} className="group">

@@ -51,7 +51,7 @@ const NewArrivals = ({
             New Arrivals
           </h2>
           <p
-            className="font-cormorant text-[14px] md:text-[15px] lg:text-[16px]"
+            className="font-nf-label text-[14px] md:text-[15px] lg:text-[16px]"
             style={{ color: "hsl(0 0% 43%)" }}
           >
             The latest pieces, straight from our studio.
@@ -85,7 +85,7 @@ const NewArrivals = ({
         <div className="flex justify-center mt-10 md:mt-12 lg:mt-14">
           <Link
             to="/jewellery"
-            className="inline-flex items-center gap-2 font-cormorant text-[15px] font-medium uppercase tracking-[0.08em] px-10 py-3.5 rounded-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg relative z-20"
+            className="inline-flex items-center gap-2 font-nf-label text-[15px] font-medium uppercase tracking-[0.08em] px-10 py-3.5 rounded-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg relative z-20"
             style={{
               backgroundColor: "hsl(186 35% 28%)",
               color: "hsl(0 0% 100%)",

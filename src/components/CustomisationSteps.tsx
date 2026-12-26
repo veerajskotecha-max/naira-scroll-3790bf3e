@@ -92,7 +92,7 @@ const CustomisationSteps = () => {
           style={{ transitionDuration: "0.6s" }}
         >
           <p
-            className="text-[11px] md:text-[12px] font-medium uppercase tracking-[0.15em] mb-3"
+            className="text-[12px] font-medium uppercase tracking-[0.15em] mb-3"
             style={{ color: "hsl(16 30% 55%)" }}
           >
             STEPS TO EASY CUSTOMISATION
@@ -154,7 +154,7 @@ const CustomisationSteps = () => {
               >
                 {/* Step number badge */}
                 <span
-                  className="absolute top-3 right-3 font-cormorant text-[11px] font-semibold tracking-[0.06em]"
+                  className="absolute top-3 right-3 font-nf-label text-[12px] font-semibold tracking-[0.06em]"
                   style={{
                     color: isActive ? "hsl(16 40% 55%)" : "hsl(0 0% 78%)",
                     transition: "color 0.4s ease",
@@ -188,7 +188,7 @@ const CustomisationSteps = () => {
                   {card.title}
                 </h3>
                 <p
-                  className="font-cormorant text-[13px] md:text-[14px] leading-relaxed"
+                  className="font-nf-label text-[13px] md:text-[14px] leading-relaxed"
                   style={{ color: "hsl(0 0% 48%)" }}
                 >
                   {card.description}
@@ -210,7 +210,7 @@ const CustomisationSteps = () => {
         >
           <Link
             to="/customize"
-            className="inline-flex items-center font-cormorant text-[14px] font-medium uppercase tracking-[0.08em] px-10 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+            className="inline-flex items-center font-nf-label text-[14px] font-medium uppercase tracking-[0.08em] px-10 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
             style={{
               backgroundColor: "hsl(20 18% 28%)",
               color: "hsl(0 0% 100%)",

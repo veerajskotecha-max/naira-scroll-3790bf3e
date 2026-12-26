@@ -121,7 +121,7 @@ describe("the square and round bracelets' page: the colours", () => {
     openPage();
     const line = document.querySelector("[data-prepaid]")?.textContent ?? "";
     expect(line).toContain("Pay online at checkout: extra 5% off");
-    expect(line).toContain("Not added to a Buy 2 or Buy 3 offer or another code.");
+    expect(line).toContain("Also on top of a Buy 2 or Buy 3 offer.");
   });
 
   /* Picking a round colour changes the heading, the count and price, the

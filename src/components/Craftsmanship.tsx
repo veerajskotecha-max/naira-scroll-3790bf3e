@@ -118,14 +118,14 @@ const Craftsmanship = () => {
               }}
             >
               <p
-                className="font-cormorant text-[14px] md:text-[15px] lg:text-[16px] leading-relaxed mt-6 max-w-[460px]"
+                className="font-nf-label text-[14px] md:text-[15px] lg:text-[16px] leading-relaxed mt-6 max-w-[460px]"
                 style={{ color: "hsl(0 0% 42%)" }}
               >
                 Heritage is often assumed to be a thing of the past.
                 But Naira brings together traditional techniques with modern design.
               </p>
               <p
-                className="font-cormorant text-[14px] md:text-[15px] lg:text-[16px] leading-relaxed mt-4 max-w-[460px]"
+                className="font-nf-label text-[14px] md:text-[15px] lg:text-[16px] leading-relaxed mt-4 max-w-[460px]"
                 style={{ color: "hsl(0 0% 42%)" }}
               >
                 Every piece has intricate details, soft and luxurious fabrics,
@@ -147,7 +147,7 @@ const Craftsmanship = () => {
             >
               <Link
                 to="/customize"
-                className="inline-flex items-center font-cormorant text-[14px] font-medium uppercase tracking-[0.08em] px-8 py-3 rounded-md border transition-all duration-300 hover:-translate-y-0.5"
+                className="inline-flex items-center font-nf-label text-[14px] font-medium uppercase tracking-[0.08em] px-8 py-3 rounded-md border transition-all duration-300 hover:-translate-y-0.5"
                 style={{
                   borderColor: "hsl(0 0% 25%)",
                   color: "hsl(0 0% 20%)",

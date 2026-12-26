@@ -99,7 +99,7 @@ const look = () => {
         await p.keyboard.press('Escape');
         await p.waitForTimeout(350);
       }
-      await p.locator('.ca-jewel > button, .ca-slides li:first-child button').click();
+      await p.locator('.ca-jewel > button:not(.ca-jewel__real), .ca-slides li:first-child button').click();
       await p.waitForTimeout(450);
       note(x + ' photos', await p.evaluate(look));
       await p.keyboard.press('Escape');

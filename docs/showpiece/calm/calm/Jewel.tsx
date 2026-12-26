@@ -1,14 +1,18 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as Touch } from "react";
 import { fetchInTurn } from "./bits";
-import { beyond, calm, clamp, inOut, mix, stonesOf, stretch } from "./film";
+import { calm, clamp, inOut, mix, NONE, stonesOf, stretch } from "./film";
 import type { Piece, Shape } from "./types";
 
 export type JewelHandle = {
   /** The stones turn to this colour, one after the other. */
   show: (piece: Piece) => void;
 };
-/** The stones between `from` and `till` have the colour of `to`. It began at the gap `start`; the thumb came down on the stone `first` and is on the stone `at`. `seen`: from which gap to which there is any stone on the screen. `way`: where it goes once she has let go, or that nobody has touched it yet. `now`: what is drawn. */
-type Turn = { to: Piece; gaps: Shape[]; start: number; first: number; at: number; from: number; till: number; seen: [number, number]; way?: "on" | "back" | "shown"; since?: number; now?: string };
+/** One clean border goes along the piece, always between two stones: on its right (`by` 1) or on its left (-1) everything has the colour of `to`. `edge`: where it is, counted in gaps; the thumb came down on the stone `first` and is on the stone `at`. `seen`: from which gap to which there is any stone on the screen. `way`: where the border goes once she has let go, or that nobody has touched it yet. `now`: what is drawn. */
+type Turn = { to: Piece; gaps: Shape[]; by: number; first: number; at: number; edge: number; seen: [number, number]; way?: "on" | "back" | "shown"; since?: number; now?: number };
+/** Where the border comes in, and where it is when all of it has turned. */
+const endsOf = ({ by, seen: [left, right] }: Pick<Turn, "by" | "seen">) => (by > 0 ? [right, left] : [left, right]);
+/** The thumb has gone on from where it came down, in the way it began. */
+const onward = (t: Turn) => (t.first - t.at) * t.by > 0;
 
 /** Where the close-up stands on the first screen. */
 export const standOf = (piece: Piece) => {
@@ -16,16 +20,13 @@ export const standOf = (piece: Piece) => {
   return { "--least": w[0], "--most": w[1], "--k": k, "--ax": ax, "--x": x, "--mid": mid } as CSSProperties;
 };
 
-const NONE = "polygon(0 0,0 0,0 0)";
-const UNDER = 0.8; // so many dots one colour goes on beneath the next, or a hairline shows between them
-const BAND = 1.25; // when the page shows what a thumb can do: so many stones to both sides
-const PASS = 1900; // and how long that takes
+const PASS = 2100; // so long it takes when the page shows by itself what a thumb can do
 let taught = false;
 
 /*
-  The close-up on white, from edge to edge. Drawn along it, a thumb turns its
-  stones to the next colour one by one; drawn back, they turn back; let go, the
-  rest of them follow. A tap opens the photographs.
+  The close-up on white, from edge to edge. A thumb drawn along it pulls the
+  next colour in from the side it comes from, stone by stone; drawn back, it
+  goes out again; let go, the rest follows. A tap opens the photographs.
 */
 const Jewel = forwardRef<JewelHandle, {
   piece: Piece;
@@ -33,10 +34,14 @@ const Jewel = forwardRef<JewelHandle, {
   family: Piece[];
   /** This is the colour she settled on. */
   onColour: (piece: Piece) => void;
+  /** This is the colour to speak of while they turn: that of most of its stones, or the one they are going to. */
+  onLean: (piece: Piece) => void;
   onTap: () => void;
+  /** She wants to know how large it really is. */
+  onReal: () => void;
   /** The photo is there. */
   onIn: () => void;
-}>(({ piece, family, onColour, onTap, onIn }, ref) => {
+}>(({ piece, family, onColour, onLean, onTap, onReal, onIn }, ref) => {
   const box = useRef<HTMLDivElement>(null);
   const coats = useRef(new Map<string, HTMLImageElement>());
   const drawn = useRef(new Set<string>());
@@ -49,18 +54,27 @@ const Jewel = forwardRef<JewelHandle, {
   const swiped = useRef(false);
   const [there, setThere] = useState(false);
   const [used, setUsed] = useState(taught);
-  const tell = useRef({ onColour, onIn });
-  tell.current = { onColour, onIn };
+  const tell = useRef({ onColour, onLean, onIn });
+  tell.current = { onColour, onLean, onIn };
+  const leant = useRef(piece);
+  const lean = (to: Piece) => {
+    if (leant.current === to) return;
+    leant.current = to;
+    tell.current.onLean(to);
+  };
+  /* What is there now is what the page is about. */
+  const agree = () => {
+    if (shown.current !== piece) tell.current.onColour(shown.current);
+  };
 
   const photo = (p: Piece) => coats.current.get(p.handle);
-  /* A stone has the one colour or the other, never both. */
+  /* A stone has the one colour or the other, never both. The first colour stays whole beneath: they have the same outline, and one shadow. */
   const reveal = (t: Turn) => {
-    const [under, over] = [photo(shown.current), photo(t.to)];
-    const [from, till] = [Math.round(t.from), Math.round(t.till)];
-    if (!under || !over || t.now === `${from} ${till}`) return;
-    t.now = `${from} ${till}`;
-    over.style.clipPath = stretch(t.gaps, from, till);
-    under.style.clipPath = beyond(t.gaps, from, till, Math.max(UNDER, 1.7 / devicePixelRatio) / under.clientWidth);
+    const over = photo(t.to);
+    const edge = Math.round(t.edge);
+    if (!over || t.now === edge) return;
+    t.now = edge;
+    over.style.clipPath = t.by > 0 ? stretch(t.gaps, edge, t.gaps.length - 1) : stretch(t.gaps, 0, edge);
   };
   /* All of it has turned: the first colour goes. Or none of it has, and the second does. */
   const settle = (on: boolean) => {
@@ -80,25 +94,26 @@ const Jewel = forwardRef<JewelHandle, {
     l.last = now;
     /* The other colour's photo is still on its way: its load wakes this again. */
     if (!drawn.current.has(t.to.handle)) return;
+    const [start, end] = endsOf(t);
     if (t.way === "shown") {
+      /* Fewer than half of the stones that are in sight, a moment's rest, and out again: so the name beneath is right all the while. */
       t.since ??= now;
       const k = (now - t.since) / PASS;
       if (k >= 1) return settle(false);
-      const at = mix(t.seen[0] - BAND, t.seen[1] + BAND, inOut(k));
-      [t.from, t.till] = [clamp(at - BAND, ...t.seen), clamp(at + BAND, ...t.seen)];
+      const many = Math.floor((Math.abs(end - start) - 1) / 2);
+      t.edge = start + Math.sign(end - start) * many * inOut(clamp(k < 0.5 ? k / 0.42 : (1 - k) / 0.42));
       reveal(t);
       return wake();
     }
-    const [a, b] = t.way === "on" ? t.seen : t.way ? [t.start, t.start] : [Math.min(t.first, t.at), Math.max(t.first, t.at) + 1];
-    const step = (dt / 88) * Math.max(1, Math.abs(a - t.from), Math.abs(b - t.till));
-    t.from += clamp(a - t.from, -step, step);
-    t.till += clamp(b - t.till, -step, step);
+    const goal = t.way === "on" ? end : t.way ? start : t.by > 0 ? t.at : t.at + 1;
+    const step = (dt / 88) * Math.max(1, Math.abs(goal - t.edge));
+    t.edge += clamp(goal - t.edge, -step, step);
     reveal(t);
-    if (t.from !== a || t.till !== b) return wake();
+    lean(t.way === "on" || (!t.way && Math.abs(t.edge - start) * 2 > Math.abs(end - start)) ? t.to : shown.current);
+    if (t.edge !== goal) return wake();
     if (t.way) {
-      const { to, way } = t;
-      settle(way === "on");
-      if (way === "on") tell.current.onColour(to);
+      settle(t.way === "on");
+      agree();
     }
   };
   const run = useRef(frame);
@@ -111,9 +126,10 @@ const Jewel = forwardRef<JewelHandle, {
   };
   useEffect(() => () => cancelAnimationFrame(loop.current.raf), []);
 
-  const begin = (is: Pick<Turn, "to" | "start" | "first" | "at" | "seen" | "way">) => {
-    turn.current = { ...is, gaps: is.to.jewel!.gaps!, from: is.start, till: is.start };
+  const begin = (is: Pick<Turn, "to" | "by" | "first" | "seen" | "way">) => {
+    turn.current = { ...is, gaps: is.to.jewel!.gaps!, at: is.first, edge: endsOf(is)[0] };
     setWorn([shown.current, is.to]);
+    if (is.way === "on") lean(is.to);
     wake();
   };
   /* Where the stones are on the screen: the middle of each. */
@@ -139,7 +155,7 @@ const Jewel = forwardRef<JewelHandle, {
   /* Whatever is under way ends where it was going. */
   const cut = () => {
     const t = turn.current;
-    if (t) settle(t.way === "on" || (!t.way && t.at !== t.first));
+    if (t) settle(t.way === "on" || (!t.way && onward(t)));
   };
   const learned = () => {
     taught = true;
@@ -156,19 +172,22 @@ const Jewel = forwardRef<JewelHandle, {
         shown.current = p;
         return setWorn([p]);
       }
-      const seen = inSight();
-      begin({ to: p, start: seen[0], first: seen[0], at: seen[0], seen, way: "on" });
+      /* A colour that lies further to the right comes from the right. */
+      begin({ to: p, by: family.indexOf(p) > family.indexOf(shown.current) ? 1 : -1, first: 0, seen: inSight(), way: "on" });
     },
   }));
   /* The page has been given another colour from elsewhere. */
   useLayoutEffect(() => {
-    if (piece === shown.current || turn.current?.to === piece) return;
-    cut();
-    shown.current = piece;
-    setWorn([piece]);
+    if (turn.current?.to === piece) return;
+    if (piece !== shown.current) {
+      cut();
+      shown.current = piece;
+      setWorn([piece]);
+    }
+    if (!turn.current) lean(piece);
   }, [piece]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* Once, and only if nobody has touched it: the next colour runs along the piece and is gone again. */
+  /* Once, and only if nobody has touched it: the next colour comes in as if a thumb drew it, and goes out again. */
   useEffect(() => {
     if (!there || taught || calm()) return;
     const next = beside(1);
@@ -176,8 +195,7 @@ const Jewel = forwardRef<JewelHandle, {
     const t = window.setTimeout(async () => {
       await fetchInTurn([next.jewel!.src], () => on);
       if (!on || taught || turn.current || drag.current || window.scrollY > 40) return;
-      const seen = inSight();
-      begin({ to: next, start: seen[0], first: seen[0], at: seen[0], seen, way: "shown" });
+      begin({ to: next, by: 1, first: 0, seen: inSight(), way: "shown" });
     }, 900);
     return () => {
       on = false;
@@ -205,12 +223,12 @@ const Jewel = forwardRef<JewelHandle, {
         return onColour(shown.current);
       }
       cut();
+      agree();
       d.on = true;
       d.by = by;
       e.currentTarget.setPointerCapture(e.pointerId);
       const seen = inSight();
-      const first = nearest(d.x, d.y, seen);
-      begin({ to: beside(by), start: by > 0 ? first + 1 : first, first, at: first, seen });
+      begin({ to: beside(by), by, first: nearest(d.x, d.y, seen), seen });
       navigator.vibrate?.(5);
     }
     const t = turn.current;
@@ -229,7 +247,7 @@ const Jewel = forwardRef<JewelHandle, {
     if (!d.on || !t || t.way) return;
     /* A quick stroke counts however short it was, unless it went back at the end. */
     const quick = e.type === "pointerup" && e.timeStamp - d.last.t < 70 && -d.speed * d.by > 0.25;
-    t.way = t.at !== t.first || quick ? "on" : "back";
+    t.way = onward(t) || quick ? "on" : "back";
     if (t.way === "on") navigator.vibrate?.(8);
     wake();
   };
@@ -252,6 +270,7 @@ const Jewel = forwardRef<JewelHandle, {
       onContextMenu={(e) => drag.current && e.preventDefault()}
     >
       <button type="button" onClick={() => !swiped.current && onTap()} aria-label={`${piece.name}. Open the photographs`}>
+        {piece.jewel!.shade && <img src={piece.jewel!.shade} alt="" draggable={false} fetchPriority="high" style={{ aspectRatio: `1 / ${piece.jewel!.ar}` }} />}
         {worn.map((p, i) => (
           <img
             key={p.handle}
@@ -287,8 +306,12 @@ const Jewel = forwardRef<JewelHandle, {
         ))}
       </button>
       <p className="ca-jewel__hint" data-gone={used || !there || undefined} aria-hidden="true">
-        Slide along the stones to change colour
+        Slide along the bracelet to change colour
       </p>
+      {/* Where the hint was, once she has done it. */}
+      <button type="button" className="ca-jewel__real" data-on={(used && there) || undefined} {...(used && there ? {} : { inert: "" })} onClick={() => !swiped.current && onReal()}>
+        Shown larger. <u>See its real size</u>
+      </button>
     </div>
   );
 });

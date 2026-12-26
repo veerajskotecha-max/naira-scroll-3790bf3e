@@ -43,6 +43,33 @@ export const Cut = ({ piece, small, className = "", ...rest }: { piece: Piece; s
   </span>
 );
 
+const CM = [1, 2, 3, 4, 5, 6, 7];
+/** The piece standing on a ruler, about as large on a phone as it is in the hand, in the middle if there is room at its sides; the ruler begins where it does and goes on to the edge. And, if asked for, what there is to know about its parts, each beside a line to the part itself. */
+export const Ruler = ({ piece, pins }: { piece: Piece; pins?: boolean }) => (
+  <div className="ca-ruler" style={{ "--room": `${(pins && piece.room) || 0}px`, "--cms": piece.real!.cm } as CSSProperties}>
+    <div data-run={piece.whole.run} aria-hidden="true">
+      <Pic src={piece.whole.src} loading={pins ? "lazy" : undefined} style={{ aspectRatio: `1 / ${piece.whole.ar}` }} />
+    </div>
+    {pins && piece.pins && (
+      <ul className="ca-pins" style={{ aspectRatio: `1 / ${piece.whole.ar}` }}>
+        {piece.pins.map(({ at: [x, y], go, by, to, say }) => (
+          <li key={say} data-go={go} data-to={to} style={{ "--x": x, "--y": y, "--by": `${by}px` } as CSSProperties}>
+            <i aria-hidden="true" />
+            <span>{say}</span>
+          </li>
+        ))}
+      </ul>
+    )}
+    <ol aria-hidden="true">
+      {CM.map((n) => (
+        <li key={n} style={{ "--n": n } as CSSProperties}>
+          {n}
+        </li>
+      ))}
+    </ol>
+  </div>
+);
+
 export const Cross = () => (
   <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
     <path d="M4 4l12 12M16 4L4 16" />
@@ -53,6 +80,13 @@ export const Tick = ({ on }: { on: boolean }) => (
   <svg className="ca-tick" data-on={on || undefined} viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
     <path d="M1.5 1.5h17v17h-17z" />
     <path d="M5.4 10.3l3.2 3.2 6-6.6" />
+  </svg>
+);
+/** Opens what lies under a line, and closes it: a plus that loses its upright stroke. */
+export const Sign = () => (
+  <svg className="ca-sign" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+    <path d="M3 10h14" />
+    <path d="M10 3v14" />
   </svg>
 );
 export const Arrow = ({ back }: { back?: boolean }) => (
@@ -89,12 +123,13 @@ export const Price = ({ piece, many = 1 }: { piece: Pick<Piece, "price" | "was">
   </>
 );
 
-const lower = (s?: string) => s?.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+/** For the middle of a line. */
+export const lower = (s?: string) => s?.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
 /** Its name on one line, and what comes under it: "Crystal Baguette Bracelet, silver" leaves its metal to the second, and two earrings are a pair. */
 export const linesOf = (p: Piece) => {
   const [name, metal] = p.name.split(", ");
   const size = (p.size ?? p.fits)?.split(", ").slice(0, 2).join(", ");
-  const first = metal ? metal[0].toUpperCase() + metal.slice(1) : p.pair && "A pair";
+  const first = p.tone ?? (p.pair && "A pair");
   return { name, metal, under: first ? [first, lower(size)].filter(Boolean).join(", ") : size };
 };
 

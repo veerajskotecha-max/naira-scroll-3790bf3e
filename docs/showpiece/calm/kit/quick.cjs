@@ -1,0 +1,23 @@
+/* What an impatient thumb does on the calm page: fast swipes, double taps, colour changes while the photographs open, Back everywhere */
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }); const p = await c.newPage(); p.setDefaultTimeout(5000); const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  const ok = (n, y) => console.log(y ? 'ok  ' : 'BAD ', n); const wait = (t) => p.waitForTimeout(t); const cdp = await c.newCDPSession(p); const T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const stroke = async (x0, y0, x1, y1, n = 6, gap = 8) => { await T('touchStart', x0, y0); for (let i = 1; i <= n; i++) { await T('touchMove', x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n); await wait(gap); } await T('touchEnd'); };
+  await p.goto('http://127.0.0.1:4814/#navy-baguette-bracelet'); await p.waitForSelector('.ca-jewel[data-in]'); await wait(300);
+  const h1 = () => p.textContent('h1'); const seen = [];
+  for (let i = 0; i < 8; i++) { await stroke(330, 320, 70, 324); await wait(120); } await wait(900); seen.push(await h1()); ok('eight quick strokes end on one whole colour: ' + seen[0], (await p.locator('.ca-jewel img:not([src*="shade"])').count()) === 1 && (await p.evaluate(() => document.querySelector('h1').textContent.length > 5)));
+  const same = await p.evaluate(() => { const name = document.querySelector('h1').textContent; const on = document.querySelector('.ca-stones [aria-checked="true"], .ca-stones [aria-pressed="true"], .ca-stones [aria-current]'); const src = document.querySelector('.ca-jewel img:not([src*="shade"])').getAttribute('src'); return { name, on: on?.getAttribute('aria-label') ?? on?.textContent, src }; }); console.log('     ', JSON.stringify(same)); ok('name, small stone and photo agree', !!same.on && same.name.startsWith(same.on.split(',')[0]) && same.src.includes((/silver/.test(same.on) ? 'silver' : same.on).toLowerCase()));
+  for (const i of [1, 4, 2, 6, 0, 5]) { await p.locator('.ca-stones button').nth(i).tap(); await wait(40); } await wait(900); ok('six quick taps on small stones: the last one counts', /Crystal/.test(await h1()) && (await p.locator('.ca-jewel img:not([src*="shade"])').count()) === 1);
+  await p.locator('.ca-first .ca-buy').tap(); await wait(30); await p.locator('.ca-first .ca-buy').tap({ force: true }).catch(() => {}); await wait(800); ok('a double tap on Add to bag puts in one', (await p.locator('.ca-bag__rows > li').count()) === 1);
+  await p.goBack(); await wait(500); ok('Back closes the bag', !(await p.locator('.ca-bag').count()));
+  await p.locator('.ca-first .ca-buy').tap(); await wait(600); ok('the button now opens the bag, still one', (await p.locator('.ca-bag__rows > li').count()) === 1); await p.goBack(); await wait(400);
+  await p.locator('.ca-jewel > button:not(.ca-jewel__real)').tap(); await wait(60); await p.goBack(); await wait(500); ok('photographs opened and closed at once', !(await p.locator('.ca-view').count()));
+  await p.evaluate(() => document.querySelector('.ca-wear').scrollIntoView()); await wait(700); const ear = p.locator('.ca-row').first().locator('button'); for (const i of [1, 3, 0, 2]) { await ear.nth(i).tap(); await wait(50); } await wait(700);
+  ok('four quick picks: photo, line and mark agree', await p.evaluate(() => { const on = document.querySelector('.ca-row [aria-checked="true"]'); const name = (on.getAttribute('aria-label') || on.textContent).split(',')[0]; return document.querySelector('.ca-wear').innerText.includes(name); }));
+  await p.locator('.ca-wear .ca-buy').tap(); await wait(700); const sum = await p.locator('.ca-bag footer').innerText(); ok('the three are in the bag: ' + sum.replace(/\s+/g, ' ').slice(0, 90), (await p.locator('.ca-bag__rows > li').count()) >= 3);
+  await p.locator('.ca-next li button').first().tap(); await wait(20); await p.locator('.ca-next li button').first().tap({ force: true }).catch(() => {}); await wait(700); const n = await p.locator('.ca-bag__rows > li').count(); console.log('      lines now', n);
+  await p.goBack(); await wait(400); await p.setViewportSize({ width: 844, height: 390 }); await wait(400); ok('turned on its side nothing sticks out', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await p.screenshot({ path: 'quick-side.png' });
+  console.log(errs.length ? 'ERR ' + errs.join(' | ') : 'no errors'); await b.close();
+})();

@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import Bag, { type Gift } from "./Bag";
-import { fetchInTurn, linesOf, Price } from "./bits";
+import { fetchInTurn, linesOf, lower, Price } from "./bits";
 import { calm } from "./film";
 import Fit, { Fits, type Others } from "./Fit";
 import Head from "./Head";
 import Jewel, { type JewelHandle } from "./Jewel";
 import Photos from "./Photos";
-import Slides from "./Slides";
+import Slides, { type SlidesHandle } from "./Slides";
 import Stones from "./Stones";
-import { Grid, Her, Know, Real, Said } from "./Story";
-import { percent, rateAt } from "./sums";
+import { Boxed, Foot, Grid, Her, Know, Real, Said, Stays } from "./Story";
+import { percent, rateAt, rupees } from "./sums";
 import { PLACES, type Asks, type Cart, type Piece, type Place, type Words } from "./types";
 import Wear, { wearable, type Look, type Pools, type Trio } from "./Wear";
 import "./calm.css";
@@ -21,9 +21,10 @@ const saving = () => (navigator as Navigator & { connection?: { saveData?: boole
 /*
   The whole of a product page. The first screen is the jewel, its name, its
   price and one button. Then: she wears it; how large it is; what to wear with
-  it; what there is to look up; what customers say; and the next pieces.
+  it; whether it stays as it is; what there is to look up; the box it comes in;
+  what customers say; the next pieces; and who is behind the shop.
 */
-const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more, othersOf, children, onColour, onOpen, onMenu, onCheckout, checkoutNote }: {
+const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more, othersOf, box, children, onColour, onOpen, onMenu, onCheckout, checkoutNote }: {
   piece: Piece;
   /** The piece and its other colours. */
   family: Piece[];
@@ -40,6 +41,8 @@ const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more,
   more: Piece[];
   /** The bracelets for a slimmer and for a wider wrist. */
   othersOf: (piece: Piece) => Others;
+  /** The shop's photograph of the box every piece comes in. */
+  box?: string;
   children?: ReactNode;
   onColour: (piece: Piece) => void;
   onOpen: (piece: Piece) => void;
@@ -54,10 +57,11 @@ const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more,
   const [shown, setShown] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
   const jewel = useRef<JewelHandle>(null);
+  const slides = useRef<SlidesHandle>(null);
   const buy = useRef<HTMLButtonElement>(null);
   const addAll = useRef<HTMLButtonElement>(null);
   const wear = useRef<HTMLDivElement>(null);
-  const ruler = useRef<HTMLDivElement>(null);
+  const real = useRef<HTMLDivElement>(null);
   /* What she tried on belongs to the page it was on. */
   useLayoutEffect(() => {
     setLook(bare());
@@ -67,7 +71,7 @@ const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more,
   useEffect(() => {
     if (!ready || saving()) return;
     let on = true;
-    const t = window.setTimeout(() => void fetchInTurn([piece.her.near, ...family.flatMap((p) => [p.jewel?.src]), ...family.map((p) => p.her.near)], () => on), 400);
+    const t = window.setTimeout(() => void fetchInTurn([family.length > 1 ? undefined : piece.whole.src, piece.her.near, ...family.flatMap((p) => [p.jewel?.src]), ...family.map((p) => p.her.near)], () => on), 400);
     return () => {
       on = false;
       clearTimeout(t);
@@ -102,16 +106,21 @@ const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more,
   const { requestClose: closeFit, closeThen: leaveFit } = useBackToClose("caFit", !!fit, askFit);
   const view = useCallback((on: boolean) => setShown((was) => (on ? was ?? 0 : null)), []);
   const { requestClose: closePhotos } = useBackToClose("caPhotos", shown !== null, view);
-  const photo = (of: "worn" | "close") => setShown(Math.max(0, (piece.photos ?? []).findIndex((p) => p.of === of)));
+  const photo = (of: "worn" | "close" | "whole") => setShown(Math.max(0, (piece.photos ?? []).findIndex((p) => p.of === of)));
 
   const add = (pieces: Piece[]) => {
     navigator.vibrate?.(10);
     cart.add(pieces);
     setBag(true);
   };
-  const mine = held.has(piece.handle);
-  const buyIt = () => (mine ? setBag(true) : add([piece]));
-  const { name, metal } = linesOf(piece);
+  /* While the stones turn, the first screen speaks of the colour that most of them have. */
+  const [most, setMost] = useState(piece);
+  const now = family.includes(most) ? most : piece;
+  const mine = held.has(now.handle);
+  const buyIt = () => (mine ? setBag(true) : add([now]));
+  const { name, metal } = linesOf(now);
+  /* The review she has just read a sentence of, beside the metal, comes last down here. */
+  const heard = useMemo(() => [...said].sort((a, b) => Number(!!piece.quote && a.text.includes(piece.quote.text)) - Number(!!piece.quote && b.text.includes(piece.quote.text))), [said, piece.quote]);
   const count = cart.lines.reduce((n, l) => n + l.quantity, 0);
   const goTo = (el: HTMLElement | null) => el?.firstElementChild?.scrollIntoView({ behavior: calm() ? ("instant" as ScrollBehavior) : "smooth" });
 
@@ -121,27 +130,27 @@ const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more,
       <main>
         <section className="ca-first" aria-label={piece.name}>
           {family.length > 1 ? (
-            <Jewel key={page} ref={jewel} piece={piece} family={family} onColour={onColour} onTap={() => photo("close")} onIn={() => setReady(true)} />
+            <Jewel key={page} ref={jewel} piece={piece} family={family} onColour={onColour} onLean={setMost} onTap={() => photo("close")} onReal={() => goTo(real.current)} onIn={() => setReady(true)} />
           ) : (
-            <Slides key={page} piece={piece} onTap={setShown} onIn={() => setReady(true)} />
+            <Slides key={page} ref={slides} piece={piece} onTap={photo} onIn={() => setReady(true)} />
           )}
           <div className="ca-first__foot">
-            {family.length > 1 && <Stones family={family} piece={piece} onShow={(p) => jewel.current?.show(p)} onColour={onColour} />}
+            {family.length > 1 && <Stones family={family} piece={now} onShow={(p) => jewel.current?.show(p)} onColour={onColour} />}
             <h1 className="ca-h">
               {name}
               {metal && <span className="ca-sr">, {metal}</span>}
             </h1>
             <p className="ca-price">
-              <Price piece={piece} />
-              {piece.pair && <small>the pair</small>}
+              <Price piece={now} />
+              {(now.pair || now.tone) && <small>{now.pair ? "the pair" : lower(now.tone)}</small>}
             </p>
             <p className="ca-small">
-              {piece.metal},{" "}
-              {piece.check ? (
-                <Fits piece={piece} small onFit={() => setFit(piece)} />
+              {now.metal},{" "}
+              {now.check ? (
+                <Fits piece={now} small onFit={() => setFit(now)} />
               ) : (
-                <button type="button" className="ca-link" onClick={() => goTo(ruler.current)}>
-                  {piece.fits?.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}
+                <button type="button" className="ca-link" onClick={() => slides.current?.real()}>
+                  {lower(now.measure ?? now.fits)}
                 </button>
               )}
             </p>
@@ -149,26 +158,30 @@ const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more,
               {mine ? "View your bag" : "Add to bag"}
             </button>
             <button type="button" className="ca-first__more" onClick={() => goTo(wear.current)}>
-              Cash on delivery · Any 3, extra {percent(rateAt(3))} off
+              Free delivery · Cash on delivery · Extra {percent(rateAt(3))} off any 3
             </button>
           </div>
         </section>
         <Her piece={piece} onPhoto={() => photo("worn")} />
-        <div ref={ruler}>{piece.real && <Real piece={piece} onFit={piece.check && (() => setFit(piece))} />}</div>
+        <div ref={real}>{piece.real && <Real piece={piece} onFit={piece.check && (() => setFit(piece))} />}</div>
         <div ref={wear}>{trio && <Wear ref={addAll} piece={piece} trio={trio} pools={pools} look={look} bag={cart.lines} onLook={onLook} onAdd={add} onBag={() => setBag(true)} />}</div>
+        {piece.stays && <Stays stays={piece.stays} quote={piece.quote} asks={asks} />}
         <Know key={page} piece={piece} asks={asks} />
-        <Said key={`said-${page}`} said={said} />
+        {box && <Boxed src={box} />}
+        <Said key={`said-${page}`} said={heard} />
         <section className="ca-more" aria-label="More pieces">
           <h2 className="ca-h">More pieces</h2>
           <Grid pieces={more} onOpen={onOpen} />
         </section>
+        <Foot asks={asks} />
         {children}
       </main>
       <div className="ca-dock" data-on={dock || undefined} {...(dock ? {} : { inert: "" })}>
         <p>
-          <b>{metal ? `${name}, ${metal}` : name}</b>
+          <b>{name}</b>
           <span className="ca-price">
-            <Price piece={piece} />
+            {rupees(now.price)}
+            {now.tone && <small>{lower(now.tone)}</small>}
           </span>
         </p>
         <button type="button" className="ca-buy" onClick={buyIt}>
@@ -176,7 +189,7 @@ const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, more,
         </button>
       </div>
       <Photos shown={shown} piece={piece} onClose={closePhotos} />
-      <Bag open={bag} onClose={closeBag} cart={cart} ideas={ideas} chain={chain} onFit={setFit} onOpen={(p) => closeThen(() => onOpen(p))} onCheckout={onCheckout && (() => void releaseEntry().then(onCheckout))} note={checkoutNote} />
+      <Bag open={bag} onClose={closeBag} cart={cart} ideas={ideas} first={more} chain={chain} onFit={setFit} onOpen={(p) => closeThen(() => onOpen(p))} onCheckout={onCheckout && (() => void releaseEntry().then(onCheckout))} note={checkoutNote} />
       <Fit open={fit} asks={asks} othersOf={othersOf} onClose={closeFit} onOpen={(p) => leaveFit(() => (bag ? closeThen(() => onOpen(p)) : onOpen(p)))} />
     </div>
   );

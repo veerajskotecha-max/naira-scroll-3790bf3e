@@ -16,6 +16,8 @@ export type Jewel = {
   stand: Stand;
   /** The gaps between its stones, first to last, one line of as many points for each. Every colour of a family has the same ones, so a thumb can turn it to the next colour stone by stone. */
   gaps?: Shape[];
+  /** Its shadow, where that is a picture of its own. Every colour of a family stands in the same one, so it stays while they change. */
+  shade?: string;
 };
 /** How it stands on the first screen: how wide the photo is at least and at most, in widths of the page; how wide it is in heights of the free room; which point across it stands at which point across the page; and which height of it, in its own widths, stands in the middle of the room. */
 export type Stand = { w: [number, number]; k: number; ax: number; x: number; mid: number };
@@ -30,8 +32,8 @@ export type Lobe = { src: string; w: number; ar: number; at: [number, number]; s
 export type Bust = { w: number; lobe: [number, number, number]; lips: [number, number]; side: number; line: [number, number][]; hand?: number };
 /** Her arm or hand with the piece on it, cut out: its outline from the middle of the piece, 1 where only the photo ends. `left`: it is her left one. `short`: hardly more than the hand. */
 export type Hand = { src: string; w: number; ar: number; at: [number, number]; r: [number, number]; line: [number, number, number][]; left?: boolean; short?: boolean };
-/** Her wearing it, on white; `near`: the same photograph from close by, five high and four wide; and its part in the picture of all three, one of these, by its place. */
-export type Her = { on: string; near?: string; ar: number; fx: number; fy: number; lobe?: Lobe; bust?: Bust; arm?: Hand };
+/** Her wearing it, on white; `near`: the same photograph from close by, of which the lower part is shown, so many of its widths high (`tall`); and its part in the picture of all three, one of these, by its place. */
+export type Her = { on: string; near?: string; tall?: number; ar: number; fx: number; fy: number; lobe?: Lobe; bust?: Bust; arm?: Hand };
 
 /** The whole piece, cut out and trimmed to its edges, and the same small. `run`: photographed without its ends, so it goes out softly on that side. */
 export type Whole = { src: string; thumb: string; ar: number; run?: "up" | "down" };
@@ -41,7 +43,7 @@ export type Real = { cm: number; say: string[] };
 /** A fact beside a line to the part it is about: where that is on the cut-out, which way the line goes from there and how far, in dots; over an upright line the words begin at it, stand over its middle or end at it. */
 export type Pinned = { at: [number, number]; go: "up" | "right" | "left"; by: number; to?: "mid" | "end"; say: string };
 
-export type Photo = { src: string; ar: number; say: string; of: "worn" | "close" | "whole" };
+export type Photo = { src: string; shade?: string; ar: number; say: string; of: "worn" | "close" | "whole" };
 
 export type Piece = {
   handle: string;
@@ -55,12 +57,18 @@ export type Piece = {
   whole: Whole;
   /** A ring's size, or a bracelet's, said wherever it is offered. */
   size?: string;
+  /** It has a size that cannot be found out here: a ring. */
+  sized?: boolean;
   /** The price is that of two. */
   pair?: boolean;
   made?: string;
-  /** What it is coated with, in as few words as can be. */
+  /** "Gold tone", "Silver tone": said where two pieces have the same name. */
+  tone?: string;
+  /** What it is coated with and for how long that is assured, in as few words as can be. */
   metal?: string;
   fits?: string;
+  /** The same in fewer words, where they stand on one line with others. */
+  measure?: string;
   /** How to find out at home whether it fits: the wrists it is made for, and what the ends of a banknote do that is wrapped round one. */
   check?: { size: string; less: string; just: string; more: string };
   /* From here on: only pieces with a page of their own. */
@@ -70,11 +78,14 @@ export type Piece = {
   pins?: Pinned[];
   room?: number;
   blurb?: string;
+  /** How to wear it, in the shop's words. */
+  tip?: string;
+  /** What a customer wrote about this very metal: a whole sentence of it, what was bought, and when. */
+  quote?: { text: string; on: string; when: string };
+  /** What everybody asks about coated metal, a close-up of that metal, the shop's own answer, and what there is to add to it, sentence by sentence. */
+  stays?: { ask: string; photo: string; say: string[]; more: string[][] };
   about?: string;
   details?: string[];
-  pvd?: string;
-  care?: string;
-  coat?: string;
   photos?: Photo[];
   /** What to wear with it, best first. */
   with?: Partial<Record<Place, string[]>>;

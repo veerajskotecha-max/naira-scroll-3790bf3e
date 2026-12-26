@@ -1,70 +1,83 @@
-import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { PREPAID_RATE } from "@/lib/prepaid";
 import { formatDeliveryDate } from "@/lib/serviceability";
 import { clientsLabel, SHOP_RATING } from "@/lib/trust";
-import { Arrow, Cut, linesOf, Pic, Price, Stars } from "./bits";
+import { Arrow, Cut, linesOf, Pic, Ruler, Sign, Stars } from "./bits";
 import { calm } from "./film";
 import Pin, { dayFor, usePin } from "./Pin";
-import { percent } from "./sums";
+import { percent, rupees } from "./sums";
 import type { Asks, Piece, Words } from "./types";
 
 /** She wears it: the photograph from close by, as wide as the page. A tap opens the whole of it. */
 export const Her = ({ piece, onPhoto }: { piece: Piece; onPhoto: () => void }) => (
   <section className="ca-her" aria-label="She wears it">
     <button type="button" onClick={onPhoto} aria-label={`${piece.name}, worn. Open the photographs`}>
-      <Pic key={piece.her.near} src={piece.her.near} />
+      <Pic key={piece.her.near} src={piece.her.near} style={{ aspectRatio: `1 / ${piece.her.tall}` }} />
     </button>
-    {piece.blurb && <p>{piece.blurb}</p>}
+    <p className="ca-mid">{piece.blurb}</p>
+    {piece.tip && <p className="ca-more-of-it">{piece.tip}</p>}
   </section>
 );
 
-const CM = [1, 2, 3, 4, 5, 6, 7];
-/** The piece on a ruler, about as large on a phone as it is in the hand, and what there is to know about its parts, each beside a line to the part itself. */
-export const Real = ({ piece, onFit }: { piece: Piece; onFit?: () => void }) => {
-  const real = piece.real!;
-  return (
-    <section className="ca-real" aria-label="Its real size">
-      <h2 className="ca-h">In its real size</h2>
-      <p className="ca-small">About true on most phones</p>
-      <div className="ca-ruler" style={{ "--room": `${piece.room ?? 0}px`, "--cms": real.cm } as CSSProperties}>
-        <div data-run={piece.whole.run} aria-hidden="true">
-          <Pic src={piece.whole.src} loading="lazy" style={{ aspectRatio: `1 / ${piece.whole.ar}` }} />
-        </div>
-        {piece.pins && (
-          <ul className="ca-pins" style={{ aspectRatio: `1 / ${piece.whole.ar}` }}>
-            {piece.pins.map(({ at: [x, y], go, by, to, say }) => (
-              <li key={say} data-go={go} data-to={to} style={{ "--x": x, "--y": y, "--by": `${by}px` } as CSSProperties}>
-                <i aria-hidden="true" />
-                <span>{say}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <ol aria-hidden="true">
-          {CM.map((n) => (
-            <li key={n} style={{ left: `calc(var(--cm) * ${n})` }}>
-              {n}
-              {n === 1 && <span>cm</span>}
-            </li>
-          ))}
-        </ol>
-      </div>
-      <p>
-        {real.say.map((s) => (
-          <span key={s}>{s} </span>
-        ))}
+/** Sentences, each on lines of its own. */
+const Each = ({ say }: { say: string[] }) => (
+  <>
+    {say.map((s) => (
+      <span key={s} className="ca-each">
+        {s}{" "}
+      </span>
+    ))}
+  </>
+);
+
+/** The piece on a ruler, with what there is to know about its parts, and its size in words. */
+export const Real = ({ piece, onFit }: { piece: Piece; onFit?: () => void }) => (
+  <section className="ca-real" aria-label="Its real size">
+    <h2 className="ca-h">In its real size</h2>
+    <p className="ca-small">Close to life size on most phones</p>
+    <Ruler piece={piece} pins />
+    <p className="ca-mid">
+      <Each say={piece.real!.say} />
+    </p>
+    {onFit && (
+      <p className="ca-small">
+        <button type="button" className="ca-link" onClick={onFit}>
+          Check your wrist first
+        </button>
+        : a wrong size cannot be exchanged
       </p>
-      {onFit && (
-        <p className="ca-small">
-          We do not exchange a wrong size, so{" "}
-          <button type="button" className="ca-link" onClick={onFit}>
-            check your wrist
-          </button>
-        </p>
-      )}
-    </section>
-  );
-};
+    )}
+  </section>
+);
+
+/** What everybody asks about coated metal, answered in the open, under the metal itself; and what a customer says of it after wearing it. */
+export const Stays = ({ stays: { ask, photo, say, more }, quote, asks }: { stays: NonNullable<Piece["stays"]>; quote?: Piece["quote"]; asks: Asks }) => (
+  <section className="ca-stays" aria-label={ask}>
+    <h2 className="ca-h">{ask}</h2>
+    <Pic key={photo} src={photo} loading="lazy" />
+    <p className="ca-mid">
+      <Each say={say} />
+    </p>
+    {quote && (
+      <figure>
+        <blockquote>“{quote.text}”</blockquote>
+        <figcaption className="ca-small">
+          {quote.on}, {quote.when}
+        </figcaption>
+      </figure>
+    )}
+    {more.map((s) => (
+      <p key={s[0]} className="ca-more-of-it">
+        {s.join(" ")}
+      </p>
+    ))}
+    <p>
+      <a className="ca-link" href={asks.href} target="_blank" rel="noopener noreferrer">
+        Ask us on WhatsApp
+      </a>
+    </p>
+  </section>
+);
 
 /** `say`: the one thing to know without opening it. */
 const Fold = ({ title, say, children }: { title: string; say?: string; children: ReactNode }) => {
@@ -78,10 +91,7 @@ const Fold = ({ title, say, children }: { title: string; say?: string; children:
             {title}
             {say && <small>{say}</small>}
           </span>
-          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-            <path d="M3 10h14" />
-            <path d="M10 3v14" />
-          </svg>
+          <Sign />
         </button>
       </h3>
       <div id={id} className="ca-open" data-open={open || undefined} {...(open ? {} : { inert: "" })}>
@@ -112,17 +122,12 @@ export const Know = ({ piece, asks }: { piece: Piece; asks: Asks }) => {
         })}
       </dl>
     </Fold>
-    <Fold title="Care and plating" say="Plating assured for 3 years">
-      <p>{piece.care}</p>
-      {piece.pvd && <p>{piece.pvd}</p>}
-      <p>The plating is assured for 3 years.</p>
-    </Fold>
     <Fold title="Delivery" say={day ? `Free, with you by ${formatDeliveryDate(day.by)}` : "Free, in 3–5 working days"}>
       <p>Free, insured and gift-boxed, from Mumbai to all of India in 3–5 working days. Cash on delivery on most pincodes, or pay online for an extra {percent(PREPAID_RATE)} off.</p>
       <Pin />
     </Fold>
-    <Fold title="Returns and exchange" say="Faulty? Tell us within 7 days">
-      <p>If it arrives faulty, tell us within 7 days. We repair it, replace it or give store credit.{piece.size || piece.check ? " We do not exchange a wrong size, so do check yours." : ""}</p>
+    <Fold title="Returns and exchange" say="Only if it arrives faulty, within 7 days">
+      <p>If it arrives faulty, tell us within 7 days. We repair it, replace it or give store credit.{piece.size || piece.check ? " A wrong size cannot be exchanged, so do check yours first." : ""}</p>
       <p>
         <a href={asks.href} target="_blank" rel="noopener noreferrer">
           WhatsApp {asks.number}
@@ -133,7 +138,15 @@ export const Know = ({ piece, asks }: { piece: Piece; asks: Asks }) => {
   );
 };
 
-/** The shop's rating, and what customers wrote, one at a time, the most fitting first. */
+/** How it comes: the shop's own photograph of the box, as wide as the page. */
+export const Boxed = ({ src }: { src: string }) => (
+  <section className="ca-boxed" aria-label="How it comes">
+    <Pic src={src} alt="The pink gift box in its tissue paper" loading="lazy" />
+    <p className="ca-mid">It comes gift-boxed, from Mumbai.</p>
+  </section>
+);
+
+/** The shop's rating, and what customers wrote, one at a time. */
 export const Said = ({ said }: { said: Words[] }) => {
   const rail = useRef<HTMLUListElement>(null);
   const [at, setAt] = useState(0);
@@ -145,12 +158,12 @@ export const Said = ({ said }: { said: Words[] }) => {
     <section className="ca-said" aria-label="What customers say">
       <Stars value={SHOP_RATING} />
       <p className="ca-small">
-        The shop is rated {SHOP_RATING} out of 5, trusted by {clientsLabel} customers
+        <span>Our shop is rated {SHOP_RATING} out of 5.</span> <span>Trusted by {clientsLabel} clients, served at our exhibitions.</span>
       </p>
       <ul ref={rail} tabIndex={0} aria-label="What customers wrote, swipe for more" onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}>
         {said.map((r) => (
           <li key={r.text.slice(0, 40)}>
-            <p>{r.text}</p>
+            <p>“{r.text}”</p>
             <small>
               <span className="ca-sr">{r.stars} out of 5. </span>
               {r.on}, {r.when}
@@ -173,17 +186,41 @@ export const Said = ({ said }: { said: Words[] }) => {
   );
 };
 
+/** Side by side stand the two that are closest to one another in height; the rows come in the order of the pieces. */
+const paired = (pieces: Piece[]) => {
+  const high = ({ whole: { ar } }: Piece) => Math.min(ar, 1.04);
+  const all = pieces.map((piece, i) => ({ piece, i })).sort((a, b) => high(a.piece) - high(b.piece) || a.i - b.i);
+  const rows = Array.from({ length: Math.ceil(all.length / 2) }, (_, n) => all.slice(n * 2, n * 2 + 2).sort((a, b) => a.i - b.i));
+  return rows.sort((a, b) => b.length - a.length || a[0].i - b[0].i).flatMap((row) => row.map(({ piece }) => piece));
+};
+
 /** Pieces two by two: the whole piece on white, its name, its price. */
 export const Grid = ({ pieces, now, onOpen }: { pieces: Piece[]; now?: string; onOpen: (piece: Piece) => void }) => (
   <ul className="ca-grid">
-    {pieces.map((p) => (
+    {paired(pieces).map((p) => (
       <li key={p.handle}>
         <button type="button" onClick={() => onOpen(p)} aria-current={(p.family ?? p.handle) === now || undefined}>
           <Cut piece={p} loading="lazy" />
           <b>{p.family ? "Baguette Bracelet" : linesOf(p).name}</b>
-          <small>{p.family ? "Seven colours" : <Price piece={p} />}</small>
+          <small>
+            {rupees(p.price)}
+            {p.family && ", seven colours"}
+          </small>
         </button>
       </li>
     ))}
   </ul>
+);
+
+/** Who is behind the shop, and where a question goes: the last thing on the page. */
+export const Foot = ({ asks }: { asks: Asks }) => (
+  <footer className="ca-foot">
+    <p>Naira Flore, Mumbai</p>
+    <p className="ca-small">
+      Questions?{" "}
+      <a className="ca-link" href={asks.href} target="_blank" rel="noopener noreferrer">
+        WhatsApp {asks.number}
+      </a>
+    </p>
+  </footer>
 );

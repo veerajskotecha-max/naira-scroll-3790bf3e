@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Cross } from "@/components/calm/bits";
 import Page from "@/components/calm/Page";
 import { Grid } from "@/components/calm/Story";
+import { evenWas } from "@/components/calm/sums";
 import { PLACES, type Cart, type Line, type Piece } from "@/components/calm/types";
 import { useOver } from "@/components/calm/useOver";
 import type { Pools } from "@/components/calm/Wear";
@@ -13,7 +14,7 @@ import wrote from "./reviews.json";
   The trial: the real components on a made-up bag. Nothing here talks to the
   shop; the bag is forgotten when the page is closed.
 */
-const all = data as unknown as Piece[];
+const all = evenWas(data as unknown as Piece[]);
 const by = new Map(all.map((p) => [p.handle, p]));
 const pick = (handles: string[] = []) => handles.map((h) => by.get(h)).filter((p): p is Piece => !!p);
 const chain = { name: "Toggle Link Chain", photo: "p/chain-thumb.webp" };
@@ -164,6 +165,7 @@ const Trial = () => {
         said={said}
         more={more}
         othersOf={othersOf}
+        box="p/gift-box.webp"
         onColour={colour}
         onOpen={open}
         onMenu={() => setList(true)}

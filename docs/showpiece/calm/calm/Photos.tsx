@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent as Touch } from "react";
 import { Cross, Pic } from "./bits";
 import { calm } from "./film";
+import { standOf } from "./Jewel";
 import type { Piece } from "./types";
 import { useOver } from "./useOver";
 
@@ -45,13 +46,13 @@ const Photos = ({ shown, piece, onClose }: { /** Which one to begin with, or nul
     from.current = null;
     if (!was || here === null) return;
     const li = rail.current!.children[was.i];
-    const img = li.querySelector("img");
-    if (!img) return;
-    const { width, height } = img.getBoundingClientRect();
+    const imgs = [...li.querySelectorAll("img")];
+    if (!imgs.length) return;
+    const { width, height } = imgs[0].getBoundingClientRect();
     li.scrollTo({ left: ((was.x - was.r.x) / was.r.width) * width - was.x, top: ((was.y - was.r.y) / was.r.height) * height - was.y, behavior: now });
     if (calm()) return;
-    const is = img.getBoundingClientRect();
-    img.animate([{ transformOrigin: "0 0", transform: `translate(${was.r.x - is.x}px,${was.r.y - is.y}px) scale(${was.r.width / is.width})` }, { transformOrigin: "0 0", transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
+    const is = imgs[0].getBoundingClientRect();
+    imgs.forEach((img) => img.animate([{ transformOrigin: "0 0", transform: `translate(${was.r.x - is.x}px,${was.r.y - is.y}px) scale(${was.r.width / is.width})` }, { transformOrigin: "0 0", transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" }));
   }, [near]); // eslint-disable-line react-hooks/exhaustive-deps
   if (here === null) return null;
   const go = (by: number) => {
@@ -125,8 +126,9 @@ const Photos = ({ shown, piece, onClose }: { /** Which one to begin with, or nul
         }}
       >
         {photos.map((p, i) => (
-          <li key={p.src} style={{ "--ar": p.ar, ...(p.of === "close" && { "--most": piece.jewel!.stand.w[0], "--ax": piece.jewel!.stand.ax, "--x": piece.jewel!.stand.x }) } as CSSProperties} data-of={p.of} data-near={(near && i === at) || undefined}>
+          <li key={p.src} style={{ "--ar": p.ar, ...(p.of === "close" && standOf(piece)) } as CSSProperties} data-of={p.of} data-near={(near && i === at) || undefined}>
             <button type="button" onClick={(e) => tap(e, i)} aria-label={`${p.say}. ${near ? "Step back" : "Go nearer"}`}>
+              {Math.abs(i - at) < 2 && p.shade && <Pic src={p.shade} />}
               {Math.abs(i - at) < 2 && <Pic src={p.src} />}
             </button>
           </li>

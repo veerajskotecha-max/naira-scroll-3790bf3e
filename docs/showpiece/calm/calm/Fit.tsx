@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Cross, Cut, linesOf, Tick } from "./bits";
+import { Cross, Cut, linesOf, Sign } from "./bits";
 import { calm } from "./film";
 import { tell, useTold, type Ends } from "./fits";
 import type { Asks, Piece } from "./types";
@@ -69,10 +69,10 @@ const Fit = ({ open, asks, othersOf, onOpen, onClose }: { open: Piece | null; as
           {([["over", less, slim], ["just", just, piece], ["apart", more, wide]] as const).map(([ends, say, p]) => {
             const on = told === ends;
             return (
-              <li key={ends}>
+              <li key={ends} data-open={on || undefined}>
                 <button
                   type="button"
-                  aria-pressed={on}
+                  aria-expanded={on}
                   onClick={() => {
                     navigator.vibrate?.(6);
                     tell(piece, ends);
@@ -80,7 +80,7 @@ const Fit = ({ open, asks, othersOf, onOpen, onClose }: { open: Piece | null; as
                 >
                   <Note ends={ends} />
                   <span>{say}</span>
-                  <Tick on={on} />
+                  <Sign />
                 </button>
                 <div className="ca-open" data-open={on || undefined} aria-live="polite">
                   <div>
@@ -109,7 +109,7 @@ const Fit = ({ open, asks, othersOf, onOpen, onClose }: { open: Piece | null; as
             );
           })}
         </ul>
-        <p className="ca-small">No note? A thread and a ruler do the same. We do not exchange a wrong size, so do check it.</p>
+        <p className="ca-small">No note? A thread and a ruler do the same. A wrong size cannot be exchanged, so do check it.</p>
       </div>
     </div>
   );

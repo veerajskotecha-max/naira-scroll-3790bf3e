@@ -13,7 +13,7 @@ const fs = require('fs');
   await p.waitForSelector('.ca-jewel[data-in]');
   fs.mkdirSync('t', { recursive: true }); const shots = [];
   const shot = async (n) => { const f = `t/${n}.png`; await p.screenshot({ path: f, clip: { x: 0, y: 0, width: w, height: h * .84 } }); shots.push(f); };
-  const say = () => p.evaluate(() => ({ h1: document.querySelector('h1').textContent, imgs: document.querySelectorAll('.ca-jewel img').length, hash: location.hash, hint: document.querySelector('.ca-jewel__hint')?.dataset.gone ?? 'there', now: [...document.querySelectorAll('.ca-stones button')].findIndex((e) => e.dataset.now !== undefined) }));
+  const say = () => p.evaluate(() => ({ h1: document.querySelector('h1').textContent, imgs: document.querySelectorAll('.ca-jewel img:not([src*="shade"])').length, hash: location.hash, hint: document.querySelector('.ca-jewel__hint')?.dataset.gone ?? 'there', now: [...document.querySelectorAll('.ca-stones button')].findIndex((e) => e.dataset.now !== undefined) }));
   /* 1: the page shows by itself what a thumb can do */
   await p.waitForTimeout(1500); await shot('a1'); await p.waitForTimeout(420); await shot('a2'); console.log('shown', await say());
   await p.waitForTimeout(1800); console.log('after', await say());

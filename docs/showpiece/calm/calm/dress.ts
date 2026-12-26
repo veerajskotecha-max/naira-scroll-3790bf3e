@@ -22,7 +22,8 @@ const MANNERS: [low: number, under: boolean][] = [
 const FADE = 2.2; // how much of its sides fades where her photo is narrower than the box
 const LEAN = [0, 8, -8, 14, -14]; // otherwise as she held it, or nearly
 const OVER = 1.3; // so much of her ear is over the point where it is pierced
-const NOSE = [1.9, 4]; // and so far over her lips her nose ends, and begins: the picture never does in between
+const NOSE = [2.1, 5.5]; // and so far over her lips her nose ends, and the bridge of it is reached: the picture never ends in between
+const LOBE = 0.35; // it begins under her nose where so much of her ear is left over the point where it is pierced
 const RAD = Math.PI / 180;
 
 /** A cut-out on the screen: its left top corner, its width and height; mirrored or not; and turned about a point of it, in degrees. */
@@ -66,7 +67,8 @@ export const dress = (bust: Bust, ar: number, lobe: Lobe, arm: Hand, W: number, 
   const low = Math.max(...bust.line.map(([, y]) => y));
   const [ex, ey] = bust.lobe;
   const over = ey - Math.max(lobe.at[1] * lobe.w * lobe.ar + 0.4, OVER);
-  const top = eye?.top ?? Math.max(0, over < bust.lips[1] - NOSE[0] ? Math.min(over, bust.lips[1] - NOSE[1]) : over);
+  const nose = bust.lips[1] - NOSE[0];
+  const top = eye?.top ?? Math.max(0, over >= nose ? over : ey - nose >= LOBE ? nose : Math.min(over, bust.lips[1] - NOSE[1]));
   const half = Math.max(lobe.at[0], 1 - lobe.at[0]) * lobe.w * 0.7;
   /* Where the necklace goes behind her neck, on the arm's side, her hand may cover it. */
   const chain = side > 0 ? bust.line : [...bust.line].reverse();

@@ -49,10 +49,17 @@ const shell = http.createServer((q, s) => s.writeHead(200, { "content-type": "te
   await T("touchEnd");
   await p.waitForTimeout(1100);
   ok("the thumb turns the stones", /Rouge/i.test(await h1()));
+  await p.waitForTimeout(1200);
+  await f.tap(".ca-jewel__real");
+  await p.waitForTimeout(1100);
+  ok("the line leads to its real size", Math.abs(await q(() => document.querySelector(".ca-real h2").getBoundingClientRect().top) - 76) < 4);
+  await shot("real");
+  await q(() => scrollTo(0, 0));
+  await p.waitForTimeout(500);
   await f.tap(".ca-stones button:nth-of-type(1)").catch(() => f.tap('.ca-stones [aria-label^="Navy"]'));
   await p.waitForTimeout(1000);
   ok("a tap on a small stone", /Navy/i.test(await h1()));
-  await f.tap(".ca-jewel > button");
+  await f.tap(".ca-jewel > button:not(.ca-jewel__real)");
   await p.waitForTimeout(600);
   ok("the photographs open", await q(() => !!document.querySelector(".ca-view")));
   await shot("photographs");
@@ -81,6 +88,11 @@ const shell = http.createServer((q, s) => s.writeHead(200, { "content-type": "te
   await shot("another");
   const H = await q(() => document.scrollingElement.scrollHeight);
   for (let y = 0; y < H; y += +h * 0.8) { await q((y) => scrollTo(0, y), y); await p.waitForTimeout(90); }
+  await q(() => document.querySelector(".ca-boxed").scrollIntoView({ block: "center" }));
+  await p.waitForTimeout(500);
+  const box = await q(() => { const i = document.querySelector(".ca-boxed img"); return [i.naturalWidth, i.naturalHeight, i.src.split("/").pop(), Math.round(i.getBoundingClientRect().width)]; });
+  ok("the gift box is there: " + box.join(" "), box[0] === 1170 && box[1] === 1064);
+  await shot("boxed");
   ok("no picture missing", await q(() => [...document.images].every((i) => !i.complete || i.naturalWidth > 0)));
   for (const [t, k] of told) console.log(`${k}x ${t}`);
   await b.close();

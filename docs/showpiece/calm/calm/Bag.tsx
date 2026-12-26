@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { formatDeliveryDate } from "@/lib/serviceability";
 import { CHAIN_GIFT } from "@/lib/giftOffer";
+import { PREPAID_RATE } from "@/lib/prepaid";
 import { clientsLabel, SHOP_RATING } from "@/lib/trust";
 import { Cross, Cut, linesOf, Price } from "./bits";
 import { calm } from "./film";
 import { Fits } from "./Fit";
+import { useTold } from "./fits";
 import { dayFor, usePin } from "./Pin";
+import { Grid } from "./Story";
 import { nextRate, percent, rupees, sumOf } from "./sums";
 import type { Cart, Piece } from "./types";
 import { useOver } from "./useOver";
@@ -19,12 +22,14 @@ export type Gift = { name: string; photo: string };
   one total, one button. Between them the one next step there is, a piece that
   makes the offer better.
 */
-const Bag = ({ open, onClose, cart, ideas, chain, onFit, onOpen, onCheckout, note }: {
+const Bag = ({ open, onClose, cart, ideas, first, chain, onFit, onOpen, onCheckout, note }: {
   open: boolean;
   onClose: () => void;
   cart: Cart;
   /** What goes with it, best first; pieces already in the bag are left out here. */
   ideas: Piece[];
+  /** What an empty bag shows: pieces to look at. */
+  first: Piece[];
   chain: Gift;
   onFit: (piece: Piece) => void;
   onOpen: (piece: Piece) => void;
@@ -36,6 +41,7 @@ const Bag = ({ open, onClose, cart, ideas, chain, onFit, onOpen, onCheckout, not
   const box = useRef<HTMLDivElement>(null);
   const shut = useRef<HTMLButtonElement>(null);
   const day = dayFor(usePin());
+  const toldOf = useTold();
   /* A second tap of the same finger must not land on what has come to stand under it. */
   const free = useRef(0);
   useEffect(() => {
@@ -57,7 +63,10 @@ const Bag = ({ open, onClose, cart, ideas, chain, onFit, onOpen, onCheckout, not
   const others = ideas.filter((p) => !held.has(p.handle));
   /* Once no further piece makes the offer better there is the free chain: then only pieces are shown that bring it by themselves. */
   const bring = rate === null && !sum.chain ? others.filter((p) => p.price >= sum.chainShort) : [];
-  const offers = (bring.length ? bring : others).slice(0, 8);
+  /* And with that there is nothing left to say. */
+  const offers = sum.pieces && !sum.chain ? (bring.length ? bring : others).slice(0, 8) : [];
+  /* The first bracelet whose size she has not checked yet. */
+  const unsure = cart.lines.map((l) => l.piece).find((p) => p.check && !toldOf(p));
   /* Its name is never broken in two. */
   const gift = chain.name.replace(/ /g, "\u00a0");
 
@@ -86,16 +95,23 @@ const Bag = ({ open, onClose, cart, ideas, chain, onFit, onOpen, onCheckout, not
     >
       <div className="ca-sheet ca-bag">
         <header>
-          <h2 className="ca-h">Your bag</h2>
+          <div>
+            <h2 className="ca-h">Your bag</h2>
+            <small>{sum.pieces ? `Delivered free ${day ? `by ${formatDeliveryDate(day.by)}` : "in 3–5 working days"}` : "There is nothing in it yet"}</small>
+          </div>
           <button ref={shut} type="button" className="ca-x" onClick={onClose} aria-label="Close your bag">
             <Cross />
           </button>
         </header>
         <div className="ca-bag__scroll">
-          {!sum.pieces && <p className="ca-bag__none">There is nothing in it yet.</p>}
+          {!sum.pieces && (
+            <div className="ca-bag__none">
+              <Grid pieces={first} onOpen={onOpen} />
+            </div>
+          )}
           <ul className="ca-bag__rows" aria-label="In your bag">
             {cart.lines.map(({ piece: p, quantity }) => {
-              const { name, metal, under } = linesOf(p);
+              const { name, under } = linesOf(p);
               return (
                 <li key={p.handle}>
                   <div>
@@ -103,8 +119,11 @@ const Bag = ({ open, onClose, cart, ideas, chain, onFit, onOpen, onCheckout, not
                       <Cut piece={p} small />
                     </button>
                     <div>
-                      <b>{metal ? `${name}, ${metal}` : name}</b>
-                      <small>{p.check ? <Fits piece={p} onFit={() => onFit(p)} /> : under}</small>
+                      <b>{name}</b>
+                      <small>
+                        {p.check && p.tone && `${p.tone}, `}
+                        {p.check ? <Fits piece={p} small={!!p.tone} onFit={() => onFit(p)} /> : under}
+                      </small>
                       <button type="button" className="ca-link" onClick={(e) => remove(p, e.currentTarget.closest("li")!)} aria-label={`Remove ${p.name}`}>
                         Remove
                       </button>
@@ -135,18 +154,28 @@ const Bag = ({ open, onClose, cart, ideas, chain, onFit, onOpen, onCheckout, not
               </li>
             )}
           </ul>
+          {(unsure || cart.lines.some((l) => l.piece.sized)) && (
+            <p className="ca-small ca-bag__size">
+              {unsure ? (
+                <>
+                  <button type="button" className="ca-link" onClick={() => onFit(unsure)}>
+                    Check your wrist first
+                  </button>
+                  : a wrong size cannot be exchanged
+                </>
+              ) : (
+                "Check your ring size first: a wrong size cannot be exchanged"
+              )}
+            </p>
+          )}
           {offers.length > 0 && (
             <section className="ca-next" aria-label="Pieces that go with it">
               <h3>
-                {rate !== null && sum.pieces > 0
+                {rate !== null
                   ? `Add one more, extra ${percent(rate)} off ${allOf(sum.pieces + 1)}`
                   : bring.length
                     ? `Add one of these, and a ${gift} worth ${rupees(CHAIN_GIFT.worth)} is free`
-                    : sum.pieces && !sum.chain
-                      ? `From ${rupees(CHAIN_GIFT.minimum)}, a ${gift} worth ${rupees(CHAIN_GIFT.worth)} is free`
-                      : sum.pieces
-                        ? "Goes with them"
-                        : "A few to start with"}
+                    : `From ${rupees(CHAIN_GIFT.minimum)}, a ${gift} worth ${rupees(CHAIN_GIFT.worth)} is free`}
               </h3>
               <ul key={sum.pieces} tabIndex={0} aria-label="Swipe for more">
                 {offers.map((p) => (
@@ -171,6 +200,13 @@ const Bag = ({ open, onClose, cart, ideas, chain, onFit, onOpen, onCheckout, not
             </section>
           )}
         </div>
+        {!sum.pieces && (
+          <footer>
+            <button type="button" className="ca-buy" onClick={onClose}>
+              Keep looking
+            </button>
+          </footer>
+        )}
         {sum.pieces > 0 && (
           <footer>
             <div className="ca-sum" aria-live="polite">
@@ -183,23 +219,22 @@ const Bag = ({ open, onClose, cart, ideas, chain, onFit, onOpen, onCheckout, not
                 </p>
               )}
               <p className="ca-sum__total">
-                <span>
-                  Total <small>with free delivery{day && ` by ${formatDeliveryDate(day.by)}`}</small>
-                </span>
+                <span>Total</span>
                 <span>{rupees(sum.total)}</span>
               </p>
-              <p className="ca-small">
-                <span>Paid online, extra 5% off</span>
+              <p>
+                <span>
+                  Pay online <small>extra {percent(PREPAID_RATE)} off</small>
+                </span>
                 <span>{rupees(sum.online)}</span>
               </p>
             </div>
             <p className="ca-trust">
               <span>
                 <i aria-hidden="true">★</i> <span className="ca-sr">The shop is rated </span>
-                {SHOP_RATING}/5 · trusted by {clientsLabel}
-                <span> customers</span>
+                {SHOP_RATING}/5 · trusted by {clientsLabel} clients
               </span>
-              <span>UPI, cards, COD</span>
+              <span>UPI, cards or cash on delivery</span>
             </p>
             <button
               type="button"

@@ -14,6 +14,7 @@
   --side: 20px;
   --head: 52px;
   --cm: 60px;
+  --page: min(100vw, 480px);
   --nf-sage: var(--ink);
   --nf-blush: var(--ink);
   position: relative;
@@ -30,8 +31,8 @@
   text-size-adjust: 100%;
 }
 .ca *, .ca *::before, .ca *::after { box-sizing: border-box; border-radius: 0; }
-.ca :where(p, h1, h2, h3, ul, ol, dl, dd, dt) { margin: 0; padding: 0; font: inherit; list-style: none; }
-.ca :where(button) { appearance: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; touch-action: manipulation; }
+.ca :where(p, h1, h2, h3, ul, ol, dl, dd, dt, figure, blockquote, figcaption) { margin: 0; padding: 0; font: inherit; list-style: none; }
+.ca :where(button) { -webkit-appearance: none; appearance: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; touch-action: manipulation; }
 .ca :where(button):disabled { cursor: default; }
 .ca :where(b) { font-weight: 400; }
 .ca :where(i) { font-style: normal; }
@@ -41,9 +42,14 @@
 .ca :where(button, input, a, [tabindex]):focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; }
 .ca-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ---- Type: the name, a heading, the text, and what is small ---- */
-.ca-h { font: 400 16px/23px var(--big); letter-spacing: .06em; text-align: center; text-transform: uppercase; text-wrap: balance; font-variant-ligatures: none; }
+/* ---- Type: the name, a heading, a sentence that stands alone, the text, and what is small ---- */
+/* Its capitals have hair-thin strokes, too thin for a phone at this size: a third of a dot is added all round. */
+.ca-h { font: 400 16px/24px var(--big); letter-spacing: .06em; text-align: center; text-transform: uppercase; text-wrap: balance; font-variant-ligatures: none; -webkit-text-stroke: .3px currentColor; }
+.ca-mid { font-size: 17px; line-height: 26px; text-wrap: balance; }
 .ca-small, .ca :where(small) { color: var(--muted); font-size: 13px; line-height: 19px; }
+.ca-each { display: block; text-wrap: balance; }
+/* What follows on a sentence that stands alone: always as wide as this, wherever it is. */
+.ca-more-of-it { max-width: 296px; margin-inline: auto; color: var(--muted); text-wrap: balance; }
 .ca-price { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ca-price > small { margin-left: 8px; }
 .ca-price s { margin-left: 8px; color: var(--muted); text-decoration-thickness: 1px; }
@@ -68,15 +74,15 @@
 .ca-head[data-away] { transform: translateY(-101%); }
 .ca-head > button { position: relative; display: grid; place-items: center; width: 48px; height: 48px; }
 .ca-head > button > span:not(.ca-mark) { position: absolute; left: 50%; top: 21px; translate: -50% 0; font: 500 12px/14px var(--sans); }
-.ca-head > .ca-head__name { width: 120px; }
-.ca-mark { display: block; width: 84px; }
+.ca-head > .ca-head__name { width: 136px; }
+.ca-mark { display: block; width: 104px; }
 .ca-mark svg { display: block; width: 100%; height: auto; overflow: visible; stroke: none; }
 .ca-mark canvas { display: none; }
 
 /* ---- First screen ---- */
-.ca-first { display: flex; flex-direction: column; height: calc(100vh - 28px); min-height: 540px; max-height: 900px; padding-top: var(--head); }
+.ca-first { display: flex; flex-direction: column; height: calc(100vh - 56px); min-height: 520px; max-height: 900px; padding-top: var(--head); }
 /* The next photograph is seen to begin at the foot of the screen. */
-@supports (height: 100svh) { .ca-first { height: calc(100svh - 28px); } }
+@supports (height: 100svh) { .ca-first { height: calc(100svh - 56px); } }
 .ca-first .ca-h { font-size: 21px; line-height: 28px; letter-spacing: .045em; }
 .ca-jewel { position: relative; flex: 1; min-height: 0; container-type: size; opacity: 0; transition: opacity 520ms ease; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .ca-jewel[data-in] { opacity: 1; }
@@ -87,31 +93,49 @@
 @supports (width: 1cqw) {
   .ca-jewel img { --w: clamp(var(--least) * 100cqw, var(--k) * var(--tall, 100cqh), var(--most) * 100cqw); left: calc(var(--x) * 100cqw - var(--ax) * var(--w)); top: calc(.5 * var(--tall, 100cqh) - var(--mid) * var(--w)); }
 }
+@supports (width: 1cqw) {
+  /* On a tall phone the bracelet stands a little above the middle, nearer to the header than to its name. */
+  .ca-jewel--turns img { top: calc(.5 * 100cqh - var(--mid) * var(--w) - max(0px, (100cqh - 260px) * .13)); }
+}
 /* A piece of one colour: its photographs side by side. */
 .ca-slides { position: absolute; inset: 0; display: flex; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .ca-slides::-webkit-scrollbar { display: none; }
-.ca-slides li { position: relative; flex: 0 0 100%; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; }
-.ca-slides li:first-child img { opacity: 1; transition: none; }
-.ca-slides li[data-of="worn"] img { left: 0; top: 0; width: 100%; height: calc(100% - 44px); object-fit: cover; }
-.ca-slides li[data-of="whole"] img { left: 14%; top: 8%; width: 72%; height: calc(84% - 30px); object-fit: contain; }
+.ca-slides > li { position: relative; flex: 0 0 100%; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; }
+.ca-slides > li:first-child img { opacity: 1; transition: none; }
+/* It lies a little below the middle, as on a shelf; one that is higher than the screen allows goes out softly at the top. */
+.ca-slides li[data-of="real"] > div { position: absolute; inset: 0 0 52px; display: flex; flex-direction: column; justify-content: flex-end; -webkit-mask-image: linear-gradient(transparent, #000 88px); mask-image: linear-gradient(transparent, #000 88px); }
+.ca-slides li[data-of="real"]:not([data-run]) > div::before { content: ""; flex: 7; }
+.ca-slides li[data-of="real"]:not([data-run]) > div::after { content: ""; flex: 3; }
+.ca-slides .ca-ruler { flex: none; margin-top: 0; }
+/* Where one photograph ends and the next begins there is no hard edge while they move. */
+.ca-slides li > i { position: absolute; right: 0; top: 0; bottom: 0; width: 72px; background: linear-gradient(90deg, rgb(255 255 255 / 0), #fff); opacity: 0; pointer-events: none; }
+.ca-slides .ca-ruler img { position: static; width: 100%; }
+/* It shrinks towards its middle, or, where it is too wide for that, so that it is never cut at the left while it is still 2.1 times as large (LARGE in Slides.tsx). */
+.ca-slides .ca-ruler > div { transform-origin: min(50%, var(--from) / 1.1) 100%; will-change: transform; }
 @supports (width: 1cqw) {
-  /* The lines under the photographs have a strip of their own, or they run into the jewel on a low phone. */
-  .ca-slides li[data-of="close"] img { --tall: calc(100cqh - 34px); }
+  /* The two words under the photographs have a strip of their own, or they run into the jewel on a low phone. */
+  .ca-slides li[data-of="close"] img { --tall: calc(100cqh - 48px); }
+  /* A strand that goes on above the screen goes out softly there. */
+  .ca-slides li[data-of="close"][data-run] > button { -webkit-mask-image: linear-gradient(transparent, #000 40px); mask-image: linear-gradient(transparent, #000 40px); }
   /* The rail goes on a little below, behind the name, so that a shadow is not cut off. */
   .ca-slides { bottom: -56px; }
-  .ca-slides li[data-of="worn"] img { height: calc(100cqh - 44px); }
-  .ca-slides li[data-of="whole"] img { top: 8cqh; height: calc(84cqh - 30px); }
+  .ca-slides li[data-of="real"] > div { bottom: 108px; }
 }
-.ca-slides__at { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; }
-.ca-slides__at button { display: grid; place-items: center; width: 44px; height: 44px; }
-.ca-slides__at button::before { content: ""; width: 28px; height: 1px; background: #C9C2BC; transition: background-color 200ms ease; }
-.ca-slides__at [aria-current]::before { background: var(--ink); }
-.ca-slides__at button:focus-visible { outline-offset: -6px; }
-.ca-jewel__hint { position: absolute; left: 0; right: 0; bottom: 6px; color: var(--muted); font-size: 13px; line-height: 19px; text-align: center; pointer-events: none; transition: opacity 400ms ease; }
+.ca-slides__at { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; }
+.ca-slides__at button { position: relative; height: 44px; padding: 0 13px; color: var(--muted); font-size: 13px; line-height: 44px; transition: color 200ms ease; }
+.ca-slides__at button::after { content: ""; position: absolute; left: 13px; right: 13px; bottom: 9px; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform 260ms var(--out); }
+.ca-slides__at [aria-current] { color: var(--ink); }
+.ca-slides__at [aria-current]::after { transform: none; }
+.ca-slides__at button:focus-visible { outline-offset: -4px; }
+.ca-jewel__hint { position: absolute; left: 0; right: 0; bottom: 14px; color: var(--muted); font-size: 13px; line-height: 19px; text-align: center; pointer-events: none; transition: opacity 400ms ease; }
 .ca-jewel__hint[data-gone] { opacity: 0; }
+.ca-jewel > .ca-jewel__real { inset: auto auto 1px 50%; height: 44px; padding: 0 14px; color: var(--muted); font-size: 13px; line-height: 45px; white-space: nowrap; cursor: pointer; opacity: 0; translate: -50% 0; }
+/* It comes only after her thumb has gone. */
+.ca-jewel > .ca-jewel__real[data-on] { opacity: 1; transition: opacity 500ms ease 1400ms; }
+.ca-jewel__real u { text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: #BDB6B0; }
 .ca-first__foot { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 var(--side) 14px; }
 .ca-first__foot .ca-price { margin-top: 4px; }
-.ca-first__foot > .ca-small { margin-top: 3px; }
+.ca-first__foot > .ca-small { margin: 3px -8px 0; text-align: center; text-wrap: balance; }
 .ca-first__foot .ca-buy { margin-top: 16px; }
 .ca-first__more { position: relative; margin-top: 11px; color: var(--muted); font-size: 13px; line-height: 19px; }
 .ca-first__more::after { content: ""; position: absolute; inset: -11px -20px -14px; }
@@ -124,57 +148,59 @@
 .ca-stones button:focus-visible { outline-offset: -4px; }
 
 /* ---- She wears it ---- */
-.ca-her { padding-bottom: 88px; text-align: center; }
+.ca-her { padding-bottom: 96px; text-align: center; }
 .ca-her > button { display: block; width: 100%; cursor: zoom-in; }
 .ca-her > button:focus-visible { outline-offset: -4px; }
-.ca-her img { width: 100%; aspect-ratio: 1 / 1.25; object-fit: cover; }
-.ca-her > p { margin-top: 20px; padding: 0 var(--side); text-wrap: balance; }
+.ca-her img { width: 100%; object-fit: cover; object-position: 50% 100%; }
+.ca-her > .ca-mid { margin-top: 22px; padding: 0 var(--side); }
+.ca-her > .ca-more-of-it { margin-top: 6px; }
 
 /* ---- On the ruler ---- */
-.ca-real { padding-bottom: 88px; scroll-margin-top: 76px; text-align: center; }
-.ca-ruler { position: relative; container-type: inline-size; margin: calc(26px + var(--room, 0px)) 0 0 var(--side); padding-bottom: 32px; text-align: left; }
+.ca-real { padding-bottom: 96px; scroll-margin-top: 76px; text-align: center; }
+.ca-ruler { --from: max(var(--side), (var(--page) - var(--cm) * var(--cms)) / 2); position: relative; margin: calc(26px + var(--room, 0px)) 0 0 var(--from); padding-bottom: 32px; text-align: left; }
 .ca-ruler > div { width: calc(var(--cm) * var(--cms)); min-height: 40px; }
 .ca-ruler img { width: 100%; }
 .ca-ruler [data-run="up"] img { -webkit-mask-image: linear-gradient(transparent 3%, #000 30%); mask-image: linear-gradient(transparent 3%, #000 30%); }
 .ca-ruler ol { position: absolute; left: 0; right: 0; bottom: 0; height: 32px; color: var(--muted); font-size: 12px; line-height: 18px; background:
   repeating-linear-gradient(90deg, #A39C96 0 1px, transparent 1px var(--cm)) 0 0 / 100% 11px no-repeat,
   repeating-linear-gradient(90deg, #C9C2BC 0 1px, transparent 1px calc(var(--cm) / 10)) 0 0 / 100% 5px no-repeat; }
-.ca-ruler ol li { position: absolute; top: 14px; transform: translateX(-50%); }
-.ca-ruler ol span { position: absolute; left: calc(100% + 3px); }
+/* No number is cut by the edge of the page. */
+.ca-ruler ol li { position: absolute; left: calc(var(--cm) * var(--n)); top: 14px; width: 20px; max-width: clamp(0px, (var(--page) - var(--from) - var(--cm) * var(--n) - 14px) * 99, 20px); margin-left: -10px; overflow: hidden; text-align: center; }
+.ca-ruler ol::after { content: "cm"; position: absolute; left: calc(var(--cm) + 7px); top: 14px; }
 .ca-real > .ca-small { margin-top: 4px; }
-.ca-real > .ca-ruler + p { max-width: 40ch; margin: 22px auto 0; padding: 0 var(--side); }
-.ca-real > p > span { display: block; text-wrap: balance; }
-.ca-real > .ca-small:last-child { margin-top: 12px; }
+.ca-real > .ca-ruler + p { margin-top: 20px; padding: 0 var(--side); }
+.ca-real > .ca-ruler ~ .ca-small { margin-top: 10px; padding: 0 var(--side); text-wrap: balance; }
 .ca-pins { position: absolute; left: 0; top: 0; width: calc(var(--cm) * var(--cms)); color: var(--ink); font-size: 13px; line-height: 17px; }
-.ca-pins li { --left: calc(var(--x) * var(--cms) * var(--cm)); --all: calc(100vw - 36px); position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); }
-@supports (width: 1cqw) { .ca-pins li { --all: calc(100cqw - 16px); } }
+/* `--left`: how far the spot is from the left edge of the page. The words keep 16px from either edge. */
+.ca-pins li { --left: calc(var(--from) + var(--x) * var(--cms) * var(--cm)); position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); }
 .ca-pins li::before { content: ""; position: absolute; left: -1.5px; top: -1.5px; width: 4px; height: 4px; background: var(--ink); transform: rotate(45deg); }
 .ca-pins i { position: absolute; background: #8C847E; }
 .ca-pins span { position: absolute; width: max-content; text-wrap: balance; }
 .ca-pins [data-go="up"] i { left: 0; bottom: 0; width: 1px; height: var(--by); }
-.ca-pins [data-go="up"] span { left: 0; bottom: calc(var(--by) + 4px); max-width: calc(var(--all) - var(--left)); }
+.ca-pins [data-go="up"] span { left: 0; bottom: calc(var(--by) + 4px); max-width: calc(var(--page) - var(--left) - 16px); }
 .ca-pins [data-go="up"][data-to="mid"] span { max-width: 214px; text-align: center; translate: -50% 0; }
-.ca-pins [data-go="up"][data-to="end"] span { left: auto; right: 0; max-width: calc(var(--left) + 1px); text-align: right; }
+.ca-pins [data-go="up"][data-to="end"] span { left: auto; right: 0; max-width: calc(var(--left) - 15px); text-align: right; }
 .ca-pins [data-go="right"] i { left: 0; top: 0; width: var(--by); height: 1px; }
-.ca-pins [data-go="right"] span { left: calc(var(--by) + 8px); max-width: calc(var(--all) - var(--left) - var(--by) - 8px); translate: 0 -50%; }
+.ca-pins [data-go="right"] span { left: calc(var(--by) + 8px); max-width: calc(var(--page) - var(--left) - var(--by) - 24px); translate: 0 -50%; }
 .ca-pins [data-go="left"] i { right: 0; top: 0; width: var(--by); height: 1px; }
-.ca-pins [data-go="left"] span { right: calc(var(--by) + 8px); max-width: calc(var(--left) - var(--by) - 8px); text-align: right; translate: 0 -50%; }
+.ca-pins [data-go="left"] span { right: calc(var(--by) + 8px); max-width: calc(var(--left) - var(--by) - 24px); text-align: right; translate: 0 -50%; }
 
 /* ---- Wear it with ---- */
-.ca-wear { padding-bottom: 88px; scroll-margin-top: 24px; }
-.ca-wear > .ca-small { margin: 4px 0 16px; text-align: center; }
-.ca-three { position: relative; width: 100%; aspect-ratio: 1 / 1.12; overflow: hidden; }
+.ca-wear { padding-bottom: 112px; scroll-margin-top: 24px; }
+.ca-wear > .ca-h { margin-bottom: 16px; }
+.ca-wear > .ca-small { margin: 14px 0 2px; text-align: center; }
+.ca-three { position: relative; width: 100%; aspect-ratio: 1 / 1.2; overflow: hidden; }
 .ca-three > div { position: absolute; inset: 0; background: #fff; }
 .ca-three > div:first-child { animation: ca-in 320ms ease; }
 .ca-three > div[data-over] { animation: ca-in 260ms ease; }
 .ca-three img { position: absolute; left: 0; top: 0; }
 .ca-three i { position: absolute; inset: 0; }
-.ca-row { display: flex; gap: 2px; padding: 0 calc(var(--side) - 6px); overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+.ca-row { display: flex; padding: 0 calc(var(--side) - 6px); overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
 .ca-row::-webkit-scrollbar { display: none; }
-.ca-row button { position: relative; flex: none; width: 70px; height: 82px; }
-.ca-row .ca-cut { width: 70px; height: 70px; transform: translateY(8px); transition: transform 260ms var(--out); }
+.ca-row button { position: relative; flex: 0 0 calc((var(--page) - var(--side) + 6px) / 5.52); height: 82px; }
+.ca-row .ca-cut { width: 100%; height: 70px; transform: translateY(8px); transition: transform 260ms var(--out); }
 .ca-row [aria-checked="true"] .ca-cut { transform: none; }
-.ca-row button::after { content: ""; position: absolute; left: 23px; bottom: 4px; width: 24px; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform 260ms var(--out); }
+.ca-row button::after { content: ""; position: absolute; left: calc(50% - 12px); bottom: 4px; width: 24px; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform 260ms var(--out); }
 .ca-row [aria-checked="true"]::after { transform: none; }
 .ca-row button:focus-visible { outline-offset: -3px; }
 .ca-lines { margin: 14px var(--side) 0; border-top: 1px solid var(--line); }
@@ -197,16 +223,27 @@
 .ca-wear .ca-sum { min-height: 54px; margin: 14px var(--side) 16px; }
 .ca-wear > .ca-buy { width: calc(100% - var(--side) * 2); margin: 0 var(--side); }
 
+/* ---- Whether it stays as it is ---- */
+.ca-stays { padding-bottom: 64px; text-align: center; }
+.ca-stays > img { width: 100%; aspect-ratio: 1.3; margin: 18px 0 22px; object-fit: cover; }
+.ca-stays > .ca-mid { padding: 0 var(--side); }
+.ca-stays > figure { margin: 20px auto 22px; }
+.ca-stays blockquote { max-width: 296px; margin-inline: auto; text-wrap: balance; }
+.ca-stays figcaption { margin-top: 5px; padding: 0 14px; text-wrap: balance; }
+.ca-stays > .ca-more-of-it { margin-top: 12px; }
+.ca-stays > p:last-child { margin-top: 14px; }
+
 /* ---- To look up ---- */
 .ca-open { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 300ms var(--drawer), visibility 0s 300ms; }
 .ca-open[data-open] { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 300ms var(--drawer); }
 .ca-open > div { min-height: 0; overflow: hidden; }
-.ca-know { margin: 0 var(--side) 88px; border-top: 1px solid var(--line); }
+.ca-know { margin: 0 var(--side) 80px; border-top: 1px solid var(--line); }
 .ca-fold { border-bottom: 1px solid var(--line); }
 .ca-fold h3 button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 68px; padding: 11px 0; }
 .ca-fold h3 small { display: block; margin-top: 1px; }
-.ca-fold svg path:last-child { transform-origin: 50% 50%; transition: transform 240ms var(--out); }
-.ca-fold[data-open] svg path:last-child { transform: scaleY(0); }
+.ca-sign { flex: none; }
+.ca-sign path:last-child { transform-origin: 50% 50%; transition: transform 240ms var(--out); }
+[aria-expanded="true"] > .ca-sign path:last-child { transform: scaleY(0); }
 .ca-fold__in { display: grid; gap: 12px; padding: 0 0 26px; color: var(--muted); }
 .ca-fold dl { display: grid; gap: 7px; }
 .ca-fold dl > div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; }
@@ -214,20 +251,27 @@
 .ca-fold a { display: inline-block; margin: -11px 0; padding: 11px 0; color: var(--ink); }
 .ca-pin > div { display: flex; align-items: baseline; border-bottom: 1px solid #A39C96; color: var(--ink); }
 .ca-pin > div:focus-within { border-color: var(--ink); }
-.ca-pin input { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; background: none; color: inherit; font: 400 17px/24px var(--sans); letter-spacing: .06em; text-align: right; appearance: none; }
+.ca-pin input { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; background: none; color: inherit; font: 400 17px/24px var(--sans); letter-spacing: .06em; text-align: right; -webkit-appearance: none; appearance: none; }
 .ca-pin input::placeholder { color: var(--muted); letter-spacing: 0; opacity: 1; }
 .ca .ca-pin input:focus-visible { outline: none; }
 .ca-pin p { scroll-margin: 90px 0; color: var(--ink); }
 .ca-pin p:not(:empty) { margin-top: 10px; }
 
+/* ---- How it comes ---- */
+.ca-boxed { padding-bottom: 72px; text-align: center; }
+.ca-boxed > img { width: 100%; aspect-ratio: 1.1; object-fit: cover; }
+.ca-boxed > p { margin-top: 20px; padding: 0 var(--side); }
+
 /* ---- What customers say ---- */
-.ca-said { padding-bottom: 88px; text-align: center; }
+.ca-said { padding-bottom: 96px; text-align: center; }
 .ca-stars, .ca .ca-stars svg { fill: currentColor; stroke: none; }
 .ca-said > .ca-stars { display: block; margin: 0 auto 10px; }
+.ca-said > .ca-small { padding: 0 var(--side); }
+.ca-said > .ca-small > span { display: block; text-wrap: balance; }
 .ca-said ul { display: flex; align-items: center; margin-top: 24px; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .ca-said ul::-webkit-scrollbar { display: none; }
 .ca-said li { position: relative; flex: 0 0 100%; padding: 0 28px; scroll-snap-align: center; scroll-snap-stop: always; }
-.ca-said li p { font-size: 17px; line-height: 27px; text-wrap: pretty; }
+.ca-said li p { font-size: 17px; line-height: 26px; text-wrap: pretty; }
 .ca-said li small { display: block; margin-top: 14px; text-wrap: balance; }
 .ca-said__go { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .ca-said__go button { display: grid; place-items: center; width: 56px; height: 48px; color: var(--ink); transition: opacity 200ms ease; }
@@ -243,9 +287,12 @@
 .ca-grid .ca-cut > img { inset: 0; width: 100%; height: 100%; translate: none; }
 .ca-grid button:active .ca-cut { transform: scale(.975); }
 .ca-grid b, .ca-grid small { display: block; }
-.ca-grid b { font-size: 14px; line-height: 19px; }
+.ca-grid b { font-size: 14px; line-height: 19px; text-wrap: balance; }
 .ca-grid small { font-variant-numeric: tabular-nums; }
-.ca-grid s { margin-left: 6px; }
+
+/* ---- Who is behind the shop ---- */
+.ca-foot { margin: 48px var(--side) 0; padding: 26px 0 40px; border-top: 1px solid var(--line); text-align: center; }
+.ca-foot .ca-small { margin-top: 4px; }
 
 /* ---- The bar at the foot ---- */
 .ca-dock { position: fixed; z-index: 25; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: 480px; margin: 0 auto; padding: 8px var(--side) max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #fff; transform: translateY(101%); visibility: hidden; transition: transform 260ms var(--drawer), visibility 0s 260ms; }
@@ -263,7 +310,7 @@
 .ca-over[data-going] .ca-sheet { transform: translateY(100%); transition: transform 240ms var(--drawer); }
 .ca-x { display: grid; place-items: center; width: 48px; height: 48px; }
 .ca-fit { padding: 26px 0 max(22px, env(safe-area-inset-bottom)); }
-.ca-fit > .ca-x { position: absolute; right: 4px; top: 4px; }
+.ca-fit > .ca-x { position: absolute; right: 4px; top: 14px; }
 .ca-fit > p { max-width: 44ch; margin: 12px auto 0; padding: 0 var(--side); text-align: center; text-wrap: balance; }
 .ca-fit ul { margin: 20px var(--side) 18px; border-top: 1px solid var(--line); }
 .ca-fit li { border-bottom: 1px solid var(--line); }
@@ -271,7 +318,7 @@
 .ca-fit li > button > span { flex: 1; line-height: 20px; text-wrap: balance; }
 .ca-fit li > button svg:first-child { flex: none; overflow: visible; }
 .ca-fit li ellipse { fill: #EFEAE6; stroke: none; }
-.ca-fit li > button svg:first-child path { stroke-width: 2.4; }
+.ca-fit li > button svg:first-child path { stroke-width: 1.5; }
 .ca-fit__so { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 0 0 14px 78px; line-height: 20px; }
 .ca-fit__so .ca-cut { flex: none; width: 64px; height: 56px; margin-left: -78px; }
 .ca-fit__so u { display: block; text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -279,35 +326,41 @@
 
 /* ---- The bag ---- */
 .ca-bag { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
-.ca-bag > header { flex: none; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 4px 0 var(--side); }
+.ca-bag > header { flex: none; display: flex; align-items: center; justify-content: space-between; height: 66px; padding: 0 4px 0 var(--side); }
+.ca-bag > header :is(.ca-h, small) { display: block; text-align: left; }
 .ca-bag__scroll { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
-.ca-bag__none { padding: 10px var(--side) 30px; color: var(--muted); }
-.ca-bag .ca-cut > img { left: 0; width: 100%; object-position: 0 50%; }
-.ca-bag .ca-cut:not([data-run]) > img { top: 0; height: 100%; }
-.ca-bag .ca-cut[data-run] > img { object-position: 0 0; }
+.ca-bag__none { padding: 6px 0 40px; }
+:is(.ca-bag__rows, .ca-next) .ca-cut > img { left: 0; width: 100%; object-position: 0 50%; }
+:is(.ca-bag__rows, .ca-next) .ca-cut:not([data-run]) > img { top: 0; height: 100%; }
+:is(.ca-bag__rows, .ca-next) .ca-cut[data-run] > img { object-position: 0 0; }
 .ca-bag__rows { margin: 0 var(--side); }
 .ca-bag__rows > li { border-bottom: 1px solid var(--line); }
 .ca-bag__rows > li > div { display: grid; grid-template-columns: 88px 1fr auto; gap: 16px; padding: 12px 0; }
 .ca-bag__rows .ca-cut { width: 88px; height: 80px; }
-.ca-bag__rows > li > div > div { align-self: center; }
+.ca-bag__rows > li > div > div { padding-top: 8px; }
 .ca-bag__rows b { display: block; line-height: 20px; text-wrap: balance; }
 .ca-bag__rows small { display: block; }
 .ca-bag__rows .ca-price { padding-top: 8px; text-align: right; }
 .ca-bag__rows .ca-price s { display: block; margin: 0; font-size: 13px; line-height: 19px; }
 .ca-bag__rows > li > div > div > .ca-link { margin-top: 5px; }
+.ca-bag__size { padding: 14px var(--side) 0; text-wrap: balance; }
 .ca-next { padding: 22px 0 24px; }
 .ca-next h3 { padding: 0 var(--side); text-wrap: balance; }
 .ca-next ul { display: flex; gap: 16px; margin-top: 16px; padding: 0 var(--side); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 .ca-next ul::-webkit-scrollbar { display: none; }
-.ca-next li { flex: 0 0 112px; }
+.ca-next li { flex: 0 0 96px; }
 .ca-next li button { display: flex; flex-direction: column; width: 100%; height: 100%; padding-bottom: 8px; font-size: 13px; line-height: 18px; }
-.ca-next .ca-cut { width: 100%; height: 80px; margin-bottom: 10px; }
+.ca-next .ca-cut { width: 100%; height: 64px; margin-bottom: 8px; }
 /* Every name stands on two lines, so the prices are in one row. */
-.ca-next b { max-width: 98px; min-height: 36px; text-wrap: balance; }
+.ca-next b { min-height: 36px; text-wrap: balance; }
 .ca-next li span:not(.ca-cut) { margin-top: 2px; color: var(--muted); }
 .ca-next u { margin-top: 5px; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .ca-bag > footer { flex: none; padding: 14px var(--side) max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
-.ca-trust { display: flex; justify-content: space-between; gap: 10px; margin: 12px 0 10px; color: var(--muted); font-size: 13px; line-height: 18px; white-space: nowrap; }
+/* The total stands by itself. */
+.ca-bag .ca-sum .ca-sum__total { margin: 10px 0 6px; }
+.ca-bag .ca-sum .ca-sum__total:first-child { margin-top: 0; }
+.ca-trust { margin: 12px 0; color: var(--muted); font-size: 13px; line-height: 19px; text-align: center; }
+.ca-trust > span { display: block; }
 .ca-trust i { color: var(--ink); }
 .ca-bag footer > .ca-small { margin-top: 10px; text-align: center; }
 
@@ -322,10 +375,11 @@
 .ca-view li { --high: 100vh; --w: min(100vw, (var(--high) - 60px) / var(--ar)); position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; }
 @supports (height: 100dvh) { .ca-view li { --high: 100dvh; } }
 .ca-view li[data-of="whole"] { --w: min(92vw, (var(--high) - 160px) / var(--ar)); }
-.ca-view li[data-of="close"] { --w: min(var(--most) * 100vw, (var(--high) - 60px) / var(--ar)); --left: calc(var(--x) * 100vw - var(--ax) * var(--w)); }
+/* The close-up stands as on the page (.ca-jewel img), with the height of the whole screen: never smaller than she just saw it. */
+.ca-view li[data-of="close"] { --w: clamp(var(--least) * 100vw, var(--k) * (var(--high) - 160px), var(--most) * 100vw); --left: calc(var(--x) * 100vw - var(--ax) * var(--w)); --top: calc(var(--high) / 2 - var(--mid) * var(--w)); }
 .ca-view li button { position: absolute; inset: 0; display: block; overflow: hidden; cursor: zoom-in; touch-action: pan-x pinch-zoom; }
 .ca-view li button:focus-visible { outline-offset: -5px; }
-.ca-view li img { position: absolute; left: var(--left, calc(50vw - var(--w) / 2)); top: max(26px, calc(var(--high) / 2 - var(--w) * var(--ar) / 2)); width: var(--w); height: calc(var(--w) * var(--ar)); }
+.ca-view li img { position: absolute; left: var(--left, calc(50vw - var(--w) / 2)); top: var(--top, max(26px, calc(var(--high) / 2 - var(--w) * var(--ar) / 2))); width: var(--w); height: calc(var(--w) * var(--ar)); }
 .ca-view li[data-near] { --near: calc(var(--w) * 2); overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .ca-view li[data-near] button { position: relative; inset: auto; width: var(--near); height: calc(var(--near) * var(--ar)); overflow: visible; cursor: zoom-out; }
 .ca-view li[data-near] img { left: 0; top: 0; width: 100%; height: 100%; }
@@ -337,19 +391,27 @@
 @keyframes ca-up { from { transform: translateY(100%); } }
 
 /* A centimetre is a little shorter on the phones that count 360 dots across. */
-@media (max-width: 374px) { .ca { --cm: 56px; } .ca-first .ca-h { font-size: 19px; } .ca-trust { font-size: 12px; } }
+@media (max-width: 374px) { .ca { --cm: 56px; } .ca-first .ca-h { font-size: 19px; } }
 /* The narrowest phones, and the lowest. */
 @media (max-width: 345px) {
   .ca { --side: 16px; }
   .ca-first .ca-h { font-size: 18px; letter-spacing: .035em; }
   .ca-stones button { width: 41px; }
-  .ca-trust span > span:last-child { display: none; }
+  /* Here the words need all the room there is beside the piece, so it stands at the left. */
+  .ca-ruler { --from: var(--side); }
+  .ca-first__foot > .ca-small, .ca-first__foot > .ca-small .ca-link, .ca-first__more { font-size: 12px; }
 }
-@media (max-height: 600px) { .ca-stones { margin-bottom: 4px; } .ca-first__foot .ca-buy { margin-top: 10px; } }
+@media (max-height: 600px) {
+  .ca-first { height: calc(100vh - 28px); }
+  @supports (height: 100svh) { .ca-first { height: calc(100svh - 28px); } }
+  .ca-stones { margin-bottom: 4px; }
+  .ca-first__foot .ca-buy { margin-top: 10px; }
+  .ca-jewel__hint { bottom: 4px; }
+}
 /* On a computer the piece goes out softly into the white on both sides. */
 @media (min-width: 481px) {
   .ca-jewel--turns, .ca-slides li[data-of="close"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
-  .ca-view li { --w: min(560px, (var(--high) - 60px) / var(--ar)); --left: calc(50vw - var(--w) / 2); }
+  .ca-view li, .ca-view li[data-of="close"] { --w: min(560px, (var(--high) - 60px) / var(--ar)); --left: calc(50vw - var(--w) / 2); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ca *, .ca *::before, .ca *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; transition-delay: 0s !important; }

@@ -1,5 +1,5 @@
 import { forwardRef, memo, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Cut, linesOf, Price, Tick } from "./bits";
+import { Cut, linesOf, Tick } from "./bits";
 import { dress, seated, type Sitting } from "./dress";
 import { nextRate, percent, rupees, sumOf } from "./sums";
 import { PLACES, type Line, type Piece, type Place } from "./types";
@@ -129,8 +129,8 @@ const Wear = forwardRef<HTMLButtonElement, {
   return (
     <section className="ca-wear" aria-label="Wear it with">
       <h2 className="ca-h">Wear it with</h2>
-      <p className="ca-small">Tap a piece to see it on her</p>
       <OnHer trio={trio} />
+      <p className="ca-small">Tap a piece to see it on her</p>
       {rows.map((place) => (
         <div key={place} className="ca-row" role="radiogroup" aria-label={ROW[place]}>
           {pools[place]!.map((p) => (
@@ -152,7 +152,7 @@ const Wear = forwardRef<HTMLButtonElement, {
         </div>
       ))}
       <ul className="ca-lines">
-        {PLACES.map((place) => {
+        {[own, ...PLACES.filter((p) => p !== own)].map((place) => {
           const p = trio[place];
           const { name, under } = linesOf(p);
           const here = held.has(p.handle);
@@ -165,7 +165,7 @@ const Wear = forwardRef<HTMLButtonElement, {
                   <b>{name}</b>
                   <small>{under}</small>
                 </span>
-                <span className="ca-price">{here ? "In your bag" : <Price piece={p} />}</span>
+                <span className="ca-price">{here ? "In your bag" : rupees(p.price)}</span>
               </button>
             </li>
           );

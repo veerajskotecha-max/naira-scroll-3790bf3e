@@ -42,6 +42,12 @@ export const nextRate = (pieces: number) => {
   return next && next.minQuantity === pieces + 1 && next.rate > now ? next.rate : null;
 };
 
+/** A crossed-out price in a family of colours only if every colour has one. Or it comes and goes under the thumb, at the same price. */
+export const evenWas = <T extends Priced & { family?: string }>(pieces: T[]): T[] => {
+  const some = new Set(pieces.filter((p) => p.family && !(p.was && p.was > p.price)).map((p) => p.family));
+  return pieces.map((p) => (p.was && some.has(p.family) ? { ...p, was: null } : p));
+};
+
 export const percent = (rate: number) => `${Math.round(rate * 100)}%`;
 export const rupees = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 export const all = (pieces: number) => (pieces === 2 ? "both" : `all ${pieces}`);

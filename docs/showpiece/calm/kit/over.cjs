@@ -23,7 +23,7 @@ const fs = require('fs');
     await p.locator('.ca-next li button').nth(2).tap(); await wait(600); await shot('5bag-four');
     await p.locator('.ca-bag footer .ca-buy').tap(); await wait(300); await shot('6bag-checkout'); await close();
     if (await p.locator('.ca-first .ca-link').count()) { await p.locator('.ca-first .ca-link').tap(); await wait(600); await shot('7fit'); await p.locator('.ca-fit li button').nth(2).tap(); await wait(500); await shot('8fit-apart'); await close(); }
-    await p.locator('.ca-jewel > button').tap(); await wait(600); await shot('9photo-close'); await p.keyboard.press('ArrowRight'); await wait(700); await shot('9photo-whole'); await p.keyboard.press('ArrowLeft'); await wait(500); await p.keyboard.press('ArrowLeft'); await wait(700); await shot('9photo-worn'); await p.touchscreen.tap(w / 2, h / 2); await wait(600); await shot('9photo-near'); await close();
+    await p.locator('.ca-jewel > button:not(.ca-jewel__real)').tap(); await wait(600); await shot('9photo-close'); await p.keyboard.press('ArrowRight'); await wait(700); await shot('9photo-whole'); await p.keyboard.press('ArrowLeft'); await wait(500); await p.keyboard.press('ArrowLeft'); await wait(700); await shot('9photo-worn'); await p.touchscreen.tap(w / 2, h / 2); await wait(600); await shot('9photo-near'); await close();
     await p.locator('.ca-head button').first().tap(); await wait(700); await shot('A menu'); await close();
     await p.evaluate(() => scrollTo(0, 1500)); await wait(500); await shot('B dock');
     await p.evaluate(() => document.querySelector('.ca-wear').scrollIntoView()); await wait(900); await shot('C wear-with-bag');

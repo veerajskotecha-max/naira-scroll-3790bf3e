@@ -7,23 +7,27 @@ import type { Piece } from "./types";
   On a computer all photographs of a piece are there at once, two by two: what
   she has chosen, she wears it, and the others. Where the stones turn, that
   stage stands above them, as wide as both. The last photograph, how it arrives,
-  is there when it makes them even. One in another colour says which. A click
-  opens the photograph.
+  is there when it makes them even. One in another colour says which; one of her
+  wearing another colour than was chosen is left out. A click opens the
+  photograph.
 */
-const Shots = ({ piece, first, stage, onTap, onIn }: {
+const Shots = ({ piece, first, colour, stage, onTap, onIn }: {
   piece: Piece;
+  /** The colour or metal she has chosen. */
+  colour?: string;
   /** The photograph of the colour or metal she has chosen. */
   first?: string;
   stage?: ReactNode;
   onTap: (n: number) => void;
   onIn?: () => void;
 }) => {
-  const all = (piece.photos ?? []).map((p, n) => ({ ...p, n })).filter((p) => !stage || p.of !== "close");
+  const colours = new Set(piece.choice?.flatMap((c) => c.of.map((o) => o.say)));
+  const strange = (say: string) => [...colours].some((c) => c !== colour && say.toLowerCase().endsWith(`, in ${c.toLowerCase()}`));
+  const all = (piece.photos ?? []).map((p, n) => ({ ...p, n })).filter((p) => (!stage || p.of !== "close") && !(colour && p.of === "more" && strange(p.say)));
   const rank = (p: (typeof all)[number], i: number) => (p.src === first ? 0 : !stage && !i && !first ? 1 : p.of === "worn" ? 2 : 3);
   const list = all.map((p, i) => ({ ...p, rank: rank(p, i) })).sort((a, b) => a.rank - b.rank);
-  /* Beside the stage, how it arrives is only there when it makes them even. */
-  if (stage && list.length % 2) list.pop();
-  const colours = new Set(piece.choice?.flatMap((c) => c.of.map((o) => o.say)));
+  /* Beside the stage, or in another colour than the first, how it arrives is only there when it makes them even: so she is seen next to what was chosen. */
+  if ((stage || first) && list.length > 2 && list.length % 2) list.pop();
   return (
     <ul className="ca-shots" data-odd={list.length % 2 ? "" : undefined} aria-label={`Photographs of the ${piece.name}`}>
       {stage && <li data-of="stage">{stage}</li>}

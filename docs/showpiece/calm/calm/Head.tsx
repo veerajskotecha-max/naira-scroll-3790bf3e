@@ -5,8 +5,8 @@ import { useWide } from "./useWide";
 /** The kinds of pieces, for the header of a wide page. */
 export type Ways = { of: readonly string[]; now?: string; onPick: (kind: string) => void };
 
-/** Menu, name, bag. It leaves as the page is read downwards and comes back on the first move up. On a computer it stays, with the kinds of pieces at its left. */
-const Head = ({ count, stay, ways, onBag, onMenu, onHome }: { count: number; ways?: Ways; /** It does not leave: there is something in the bag. */ stay?: boolean; onBag: () => void; onMenu: () => void; onHome: () => void }) => {
+/** Menu, name, what she looks for, bag. It leaves as the page is read downwards and comes back on the first move up. On a computer it stays, with the kinds of pieces at its left. */
+const Head = ({ count, stay, ways, onBag, onMenu, onFind, onHome }: { count: number; ways?: Ways; /** It does not leave: there is something in the bag. */ stay?: boolean; onBag: () => void; onMenu: () => void; /** The menu, ready to be typed into. */ onFind: () => void; onHome: () => void }) => {
   const wide = useWide() && !!ways;
   const [away, setAway] = useState(false);
   const last = useRef(0);
@@ -24,7 +24,7 @@ const Head = ({ count, stay, ways, onBag, onMenu, onHome }: { count: number; way
     return () => window.removeEventListener("scroll", on);
   }, []);
   return (
-    <header className="ca-head" data-away={(away && !stay && !wide) || undefined} data-wide={wide || undefined} onFocus={() => setAway(false)}>
+    <header className="ca-head" data-away={(away && !stay && !wide) || undefined} data-wide={wide || undefined} data-stay={stay || undefined} onFocus={() => setAway(false)}>
       {wide ? (
         <nav className="ca-head__ways" aria-label="Kinds of pieces">
           {ways!.of.map((k, i) => (
@@ -43,15 +43,13 @@ const Head = ({ count, stay, ways, onBag, onMenu, onHome }: { count: number; way
       <button type="button" className="ca-head__name" onClick={onHome} aria-label="Naira, to the top of the page">
         <NairaWordmark still className="ca-mark" />
       </button>
-      {wide && (
-        <button type="button" className="ca-head__find" onClick={onMenu}>
-          <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true">
-            <circle cx="8.6" cy="8.6" r="5.6" />
-            <path d="M12.8 12.8 17 17" />
-          </svg>
-          Search
-        </button>
-      )}
+      <button type="button" className="ca-head__find" onClick={onFind} aria-label="Search">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+          <circle cx="8.6" cy="8.6" r="5.9" />
+          <path d="M13 13l4.4 4.4" />
+        </svg>
+        {wide && "Search"}
+      </button>
       <button type="button" className="ca-head__bag" onClick={onBag} aria-label={count ? `Open your bag, ${count} ${count === 1 ? "piece" : "pieces"}` : "Open your bag, empty"}>
         {/* With something in it the bag is full, and says how many. */}
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" data-full={count > 0 || undefined}>

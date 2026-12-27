@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const [w, h] = process.argv.slice(2)
   const t = (say, v) => { n++; v ? ok++ : console.log('  WRONG', say); }; const go = async (x) => { await p.goto('about:blank'); await p.goto(`http://127.0.0.1:${at}/#${x}`); await p.waitForSelector('.ca-jewel[data-in], .ca-slides', { timeout: 6000 }); await p.waitForTimeout(500); }; const top = (s) => p.locator(s).first().evaluate((e) => e.getBoundingClientRect().top);
   const text = (s) => p.locator(s).first().innerText();
   await go('cushion-halo-ring');
-  await p.locator('.ca-first button', { hasText: 'Trusted by' }).tap(); await p.waitForTimeout(900); t('rating leads to the reviews', Math.abs(await top('.ca-said')) < h * .45);
+  await p.locator('.ca-first button', { hasText: 'clients' }).tap(); await p.waitForTimeout(900); t('rating leads to the reviews', Math.abs(await top('.ca-said')) < h * .45);
   await p.locator('.ca-said .ca-put').tap(); t('all six reviews', (await p.locator('.ca-said__words > li').count()) === 6);
   await p.locator('.ca-said__photos button').first().tap(); await p.waitForTimeout(400); t('customer photo opens', await p.locator('.ca-sent').isVisible()); await p.goBack(); await p.waitForTimeout(500); t('Back closes it', !(await p.locator('.ca-sent').count()) && p.url().endsWith('#cushion-halo-ring'));
   t('dock is there', await p.locator('.ca-dock[data-on]').count()); t('dock has both', (await p.locator('.ca-dock button').allInnerTexts()).join() === 'Buy now,Add to bag');

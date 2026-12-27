@@ -1,0 +1,11 @@
+"""One motif smaller where it is, the chain or skin round it closing up: pinch(I, at, axes, f, turn) – inside the ellipse everything is f as large, outside it runs out to nothing"""
+import cv2,numpy as np
+def pinch(I,at,ax,f,turn=0,out=2.1,Z=3):
+    H,W=I.shape[:2]; c,s=np.cos(np.radians(turn)),np.sin(np.radians(turn)); r=int(max(ax)*out+3); x0,y0=max(0,int(at[0]-r)),max(0,int(at[1]-r)); x1,y1=min(W,int(at[0]+r)+1),min(H,int(at[1]+r)+1); x,y=np.meshgrid((np.arange((x1-x0)*Z)+.5)/Z-.5+x0,(np.arange((y1-y0)*Z)+.5)/Z-.5+y0); X,Y=x-at[0],y-at[1]; u,v=(X*c+Y*s)/ax[0],(-X*s+Y*c)/ax[1]; d=np.maximum(np.hypot(u,v),1e-6); t=np.clip((d-f)/(out-f),0,1); g=np.where(d<f,d/f,1+(out-1)*t); g=np.where(d>=out,d,g); q=g/d
+    o=cv2.remap(I.astype(np.float32),(at[0]+X*q).astype(np.float32),(at[1]+Y*q).astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); o=cv2.resize(o,(x1-x0,y1-y0),interpolation=cv2.INTER_AREA).clip(0,255).round().astype(I.dtype); J=I.copy(); J[y0:y1,x0:x1]=o; return J
+def hang(I,anchor,mid,ax,f,turn=0,out=2.1,Z=3):
+    """a pendant f as large, held where it hangs (anchor); the ellipse mid/ax holds the pendant with its shadow and the anchor"""
+    H,W=I.shape[:2]; r=int((max(ax)+np.hypot(anchor[0]-mid[0],anchor[1]-mid[1]))*out+3); x0,y0=max(0,int(anchor[0]-r)),max(0,int(anchor[1]-r)); x1,y1=min(W,int(anchor[0]+r)+1),min(H,int(anchor[1]+r)+1); x,y=np.meshgrid((np.arange((x1-x0)*Z)+.5)/Z-.5+x0,(np.arange((y1-y0)*Z)+.5)/Z-.5+y0); X,Y=x-anchor[0]+1e-4,y-anchor[1]+1e-4; d=np.maximum(np.hypot(X,Y),1e-6); c,s=np.cos(np.radians(turn)),np.sin(np.radians(turn)); R=lambda a,b: ((a*c+b*s)/ax[0],(-a*s+b*c)/ax[1])
+    px,py=R(X/d,Y/d); qx,qy=R(anchor[0]-mid[0],anchor[1]-mid[1]); A=px*px+py*py; B=px*qx+py*qy; C=qx*qx+qy*qy-1; t=(-B+np.sqrt(np.maximum(B*B-A*C,1e-9)))/A   # how far the ellipse reaches in each direction
+    n=d/t; g=np.where(n<f,n/f,1+(out-1)*np.clip((n-f)/(out-f),0,1)); g=np.where(n>=out,n,g); q=g/n
+    o=cv2.remap(I.astype(np.float32),(anchor[0]+X*q).astype(np.float32),(anchor[1]+Y*q).astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); o=cv2.resize(o,(x1-x0,y1-y0),interpolation=cv2.INTER_AREA).clip(0,255).round().astype(I.dtype); J=I.copy(); J[y0:y1,x0:x1]=o; return J

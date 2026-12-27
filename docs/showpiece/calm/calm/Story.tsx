@@ -3,8 +3,9 @@ import { useBackToClose } from "@/hooks/useBackToClose";
 import { PREPAID_RATE } from "@/lib/prepaid";
 import { formatDeliveryDate } from "@/lib/serviceability";
 import { clientsLabel, SHOP_RATING } from "@/lib/trust";
-import { Cross, Pic, Ruler, Sign, Stars, unparted } from "./bits";
+import { Cross, indian, linesOf, Pic, Ruler, Sign, Stars, unparted } from "./bits";
 import { calm } from "./film";
+import type { Ways } from "./Head";
 import { dayFor, usePin } from "./Pin";
 import { percent } from "./sums";
 import type { Asks, Piece, Words } from "./types";
@@ -62,7 +63,7 @@ const Lengths = ({ long: [cm, more] }: { long: [number, number] }) => {
 };
 
 /** The piece on a ruler, with what there is to know about its parts, and its size in words. */
-export const Real = ({ piece, asks, onFit }: { piece: Piece; asks: Asks; onFit?: () => void }) => {
+export const Real = ({ piece, asks, wider, onFit, onOpen }: { piece: Piece; asks: Asks; /** Those for a larger wrist, the closest first. */ wider?: Piece[]; onFit?: () => void; onOpen?: (piece: Piece) => void }) => {
   /* Only a phone is about as wide as every other; how large it is on a computer nobody knows. */
   const wide = useWide();
   const life = !!piece.real!.cm && !wide;
@@ -72,16 +73,30 @@ export const Real = ({ piece, asks, onFit }: { piece: Piece; asks: Asks; onFit?:
       {life && <p className="ca-small">Close to life size on most phones</p>}
       {piece.real!.cm ? <Ruler piece={piece} pins /> : piece.long && <Lengths long={piece.long} />}
       <p className="ca-mid">
-        <Each say={piece.real!.say} />
+        <Each say={piece.real!.say.map(indian)} />
       </p>
       {onFit && (
         <p className="ca-small">
           <button type="button" className="ca-link" onClick={onFit}>
             Check your wrist against it
           </button>
+          , as a wrong size cannot be exchanged
         </p>
       )}
-      {(piece.sized || piece.choice?.some((c) => c.name === "Size")) && <p className="ca-small">Lay a ring that fits you on a ruler and compare</p>}
+      {!!wider?.length && onOpen && (
+        <p className="ca-small ca-wider">
+          Larger wrist?
+          {wider.map((p) => (
+            <span key={p.handle}>
+              <button type="button" className="ca-link" onClick={() => onOpen(p)}>
+                {linesOf(p).name}
+              </button>
+              {/[\d.]+(?=\s?cm)/.test(p.fits ?? "") ? `, up to ${/[\d.]+(?=\s?cm)/.exec(p.fits!)![0]} cm` : ", flexible, slips over the hand"}
+            </span>
+          ))}
+        </p>
+      )}
+      {(piece.sized || piece.choice?.some((c) => c.name === "Size")) && <p className="ca-small">Lay a ring that fits you on a ruler and compare. A wrong size cannot be exchanged.</p>}
       {piece.also && (
         <p className="ca-small">
           {piece.also}{" "}
@@ -105,9 +120,12 @@ export const Stays = ({ stays: { ask, photo, say } }: { stays: NonNullable<Piece
   </section>
 );
 
-/** `say`: the one thing to know without opening it. */
-const Fold = ({ title, say, children }: { title: string; say?: string; children: ReactNode }) => {
+/** `say`: the one thing to know without opening it. `show`: she has asked for it, so it is open. */
+const Fold = ({ title, say, show, children }: { title: string; say?: string; show?: boolean; children: ReactNode }) => {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (show) setOpen(true);
+  }, [show]);
   const id = useId();
   return (
     <div className="ca-fold" data-open={open || undefined}>
@@ -130,11 +148,12 @@ const Fold = ({ title, say, children }: { title: string; say?: string; children:
 };
 
 /** What is left to look up. */
-export const Know = ({ piece, asks }: { piece: Piece; asks: Asks }) => {
+export const Know = ({ piece, asks, show, plain }: { piece: Piece; asks: Asks; /** She has come here by its name at the top. */ show?: boolean; /** On a computer its details stand there in the open. */ plain?: boolean }) => {
+  /* Worn on a wrist or a finger: a wrong size stays with her, and she is told so before she opens anything. */
+  const sized = !!(piece.sized || piece.check || piece.choice?.some((c) => c.name === "Size"));
   const day = dayFor(usePin());
-  return (
-  <section className="ca-know" aria-label="More about it">
-    <Fold title="Details" say={piece.made}>
+  const details = (
+    <>
       <p>{piece.about}</p>
       <dl>
         {(piece.details ?? []).map((d) => {
@@ -147,7 +166,20 @@ export const Know = ({ piece, asks }: { piece: Piece; asks: Asks }) => {
           );
         })}
       </dl>
-    </Fold>
+    </>
+  );
+  return (
+  <section className={plain ? "ca-know ca-fold" : "ca-know"} data-plain={plain || undefined} aria-label="More about it">
+    {plain ? (
+      <>
+        <h2 className="ca-h">Details</h2>
+        <div className="ca-fold__in">{details}</div>
+      </>
+    ) : (
+      <Fold title="Details" say={piece.made} show={show}>
+        {details}
+      </Fold>
+    )}
     {!!piece.stays?.more.length && (
       <Fold title="Looking after it" say={piece.stays.more.at(-1)![0].replace(/\.$/, "")}>
         {piece.stays.more.map((s) => (
@@ -155,9 +187,9 @@ export const Know = ({ piece, asks }: { piece: Piece; asks: Asks }) => {
         ))}
       </Fold>
     )}
-    <Fold title="Delivery and returns" say={piece.pre ? "Free, ships within 2 weeks" : day ? `Free, with you by ${formatDeliveryDate(day.by)}` : "Free, in 3–5 working days"}>
+    <Fold title="Delivery and returns" say={`${piece.pre ? "Free, ships within 2 weeks" : day ? `Free, with you by ${formatDeliveryDate(day.by)}` : "Free, in 3–5 working days"}. ${sized ? "A wrong size cannot be exchanged" : "7 days if it arrives faulty"}`}>
       <p>Free, insured and gift-boxed, to all of India{piece.pre ? ". Your piece is finished by hand and ships within 2 weeks" : " in 3–5 working days"}. Cash on delivery on most pincodes, or pay online for an extra {percent(PREPAID_RATE)} off.</p>
-      <p>If it arrives faulty, tell us within 7 days. We repair it, replace it or give store credit.{piece.sized || piece.check || piece.choice?.some((c) => c.name === "Size") ? " A wrong size cannot be exchanged, so do check yours first." : ""}</p>
+      <p>If it arrives faulty, tell us within 7 days. We repair it, replace it or give store credit.{sized ? " A wrong size cannot be exchanged, so do check yours first." : ""}</p>
       <p>
         <a href={asks.href} target="_blank" rel="noopener noreferrer">
           WhatsApp {asks.number}
@@ -257,13 +289,49 @@ export const Press = ({ src, ar }: { src: string; ar: number }) => (
 );
 
 /** Who is behind the shop, and where a question goes: the last thing on the page. */
-export const Foot = ({ asks }: { asks: Asks }) => (
+/** Where to go on from the end of a page, and who is behind the shop. */
+const HELP = [
+  ["Delivery & returns", "/exchange-return-policy"],
+  ["Track an order", "/track-order"],
+  ["Contact", "/contact"],
+  ["FAQs", "/faqs"],
+  ["Privacy", "/privacy"],
+  ["Terms", "/terms"],
+] as const;
+/** The shop's own pages: what happens to a faulty piece, where an order is, who is behind it. */
+export const Help = ({ asks, only = HELP.length }: { asks: Asks; /** So many of them. */ only?: number }) => (
+  <ul className="ca-help" aria-label="Help">
+    {HELP.slice(0, only).map(([say, to]) => (
+      <li key={to}>
+        <a href={`${asks.home ?? ""}${to}`} {...(asks.home ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+          {say}
+        </a>
+      </li>
+    ))}
+  </ul>
+);
+
+export const Foot = ({ asks, ways }: { asks: Asks; /** The kinds of pieces; the first is the whole shop. */ ways?: Ways }) => (
   <footer className="ca-foot">
+    {ways && (
+      <nav aria-label="Go on to">
+        {ways.of.map((k, i) => (
+          <button key={k} type="button" aria-current={k === ways.now || undefined} onClick={() => ways.onPick(k)}>
+            {i ? k : "Shop all"}
+          </button>
+        ))}
+      </nav>
+    )}
+    <Help asks={asks} />
     <p>Naira Flore, Nashik</p>
     <p className="ca-small">
       Questions?{" "}
       <a className="ca-link" href={asks.href} target="_blank" rel="noopener noreferrer">
         WhatsApp {asks.number}
+      </a>
+      {" or "}
+      <a className="ca-link" href="https://www.instagram.com/nairaflore/" target="_blank" rel="noopener noreferrer">
+        Instagram
       </a>
     </p>
   </footer>

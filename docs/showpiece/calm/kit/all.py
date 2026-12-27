@@ -116,6 +116,8 @@ PRICES=[('p1','Under ₹1,000',0,1000),('p2','₹1,000 to ₹1,500',1000,1500),(
 def data():
     out=[]
     for h in O: M[h]['shop']['tones']=tones(h); M[h]['shop']['words']=[*M[h]['shop']['words'],*[k for k,_,a,b in PRICES if a<=M[h]['price']<b]]
+    # these three cannot be seen on her at once: the chain hangs where the cuff's arm would lie
+    for h in ('crystal-pear-ear-cuff','pear-point-open-cuff'): M[h]['with']['neck']=[x for x in M[h]['with']['neck'] if x!='bold-nocturne-chain']
     # what goes with it is of the same metal, if there is any
     for h in O:
         m=METAL&set(M[h]['shop']['tones'])

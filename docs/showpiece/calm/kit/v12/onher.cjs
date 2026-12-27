@@ -1,6 +1,6 @@
 /* node w1/wearall.cjs <part> <of> <out> : the try-on of every page, one after the other in one browser */
 const { chromium } = require('playwright'); const fs = require('fs');
-(async () => { const [part, of, out] = [+process.argv[2], +process.argv[3], process.argv[4]]; fs.mkdirSync(out, { recursive: true }); const M = JSON.parse(fs.readFileSync('app3/src/more.json')).filter((p) => !p.out && !p.pre).map((p) => p.handle); const list = (process.argv[5] ? process.argv.slice(5) : M).filter((_, i) => i % of === part);
+(async () => { const [part, of, out] = [+process.argv[2], +process.argv[3], process.argv[4]]; fs.mkdirSync(out, { recursive: true }); const M = JSON.parse(fs.readFileSync('app3/src/more.json')).map((p) => p.handle); const list = (process.argv[5] ? process.argv.slice(5) : M).filter((_, i) => i % of === part);
   const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }); const p = await c.newPage(); const bad = []; p.on('pageerror', (e) => bad.push(e.message)); p.on('requestfailed', (r) => bad.push(r.url())); const none = [];
   await p.goto(`http://127.0.0.1:${process.env.AT || 4821}/#${list[0]}`); 
   for (const h of list) { await p.evaluate((h) => { location.hash = h; }, h); await p.waitForTimeout(120); const w = p.locator('.ca-wear'); if (!(await w.count())) { none.push(h); continue; }

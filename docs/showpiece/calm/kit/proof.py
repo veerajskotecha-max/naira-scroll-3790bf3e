@@ -2,6 +2,7 @@
 import json,re,sys
 P='app3/src/'; miss=[]
 FIX={
+ 'kiss-knot-bangle':[('18K gold coated steel','18K gold or rhodium coated steel'),('Waterproof, gold coated, assured for 3 years','Waterproof, 18K gold or rhodium coated, assured for 3 years'),('Will it stay gold?','Will it keep its colour?'),('Plating: PVD 18K gold coating, anti-tarnish','Plating: PVD 18K gold or PVD rhodium coating, anti-tarnish')],
  'heartbead-bracelet':[('Pearl, 18K gold coated','Steel beads, gold coated clasp and heart'),('Waterproof, gold coated, assured for 3 years','Waterproof, rhodium and gold coated, assured for 3 years'),('Will it stay gold?','Will it keep its colour?'),('Wear it on the days you want rhodium coated with one small gold note.','Wear it on the days you want a cool line with one small gold note.')],
  'granule-dome-ring':[('Solid gold granulation throughout','Raised granulation throughout')],
  'halo-curve-ring':[('This solid gold coated band','This gold coated band'),('Solid gold coated band','Gold coated band'),(' shaped to follow the stone rather than correct it',' shaped to follow the stone'),('opaque with chatoyant banding','opaque, with a moving sheen')],
@@ -92,3 +93,14 @@ S=json.load(open(P+'shop.json'))
 for c in S['cards']:
     if set(c['of'])&set(PEARL): c['words']=[w for w in c['words'] if w!='Waterproof']
 json.dump(S,open(P+'shop.json','w'),ensure_ascii=False,separators=(',',':'))
+# What is under the coat, where the shop's own text says it: it stands beside the coat, not only further down. Where the text names another metal, or none, nothing is added.
+A,B=[json.load(open(P+f)) for f in ('more.json','calm.json')]; k={p['handle']:p for p in B}; steel=0
+for p in A:
+    q={**k.get(p['handle'],{}),**p}; mat=[d for d in q.get('details') or [] if re.match(r'(Material|Metal|Base)',d)]
+    if p['handle']=='heartbead-bracelet' or not any(re.search('stainless steel',d,re.I) and not re.search('alloy|brass|copper|sterling',d,re.I) for d in mat): continue
+    for c in (p,k.get(p['handle'],{})):
+        for key in ('metal','made'):
+            v=c.get(key)
+            if v and 'coated' in v and 'steel' not in v.lower(): i=v.rindex('coated')+6; c[key]=v[:i]+' steel'+v[i:]; steel+=1
+for f,D in (('more.json',A),('calm.json',B)): json.dump(D,open(P+f,'w'),ensure_ascii=False,separators=(',',':'))
+print('steel said:',steel)

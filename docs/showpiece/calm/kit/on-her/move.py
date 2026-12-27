@@ -19,7 +19,7 @@ Q={'asscher-solitaire-pendant':dict(thin=6,w=25.8,half=9,chain=[(.284,.328),(.30
 'bow-and-heart-gift-set':dict(half=9,mir=1,chain=[(.309,.435),(.386,.565),(.45,.635),(.513,.695),(.60,.755),(.632,.765),(.66,.755),(.692,.70),(.726,.60),(.745,.497)],dots=[(.61,.772,.022),(.652,.772,.022),(.632,.808,.03)]),
 'cushion-bezel-set':dict(half=9,mir=1,chain=[(.469,.428),(.53,.505),(.605,.585),(.724,.70),(.83,.788),(.886,.709),(.937,.606),(.974,.497)],dots=[(.838,.823,.033),(.832,.798,.012)]),
 'first-light-set':dict(half=9,chain=[(.273,.49),(.294,.548),(.387,.624),(.472,.694),(.508,.715),(.549,.688),(.6255,.624),(.711,.5416),(.7566,.484)],dots=[(.508,.722,.03)]),
-'round-bezel-set':dict(half=9,mir=1,chain=[(.351,.513),(.411,.588),(.513,.664),(.615,.7116),(.704,.739),(.7515,.7157),(.816,.643),(.85,.554)],dots=[(.709,.768,.035)]),
+'round-bezel-set':dict(low=3.1,half=9,mir=1,chain=[(.351,.513),(.411,.588),(.513,.664),(.615,.7116),(.704,.739),(.7515,.7157),(.816,.643),(.85,.554)],dots=[(.709,.768,.035)]),
 'trillion-bezel-set':dict(half=9,chain=[(.307,.403),(.312,.4855),(.367,.588),(.426,.67),(.481,.729),(.51,.729),(.5455,.698),(.639,.602),(.724,.513),(.787,.417)],dots=[(.498,.74,.03)]),
 'twin-heart-necklace':dict(w=23.6,half=9,chain=[(.333,.362),(.318,.43),(.344,.51),(.396,.588),(.444,.642),(.533,.618),(.611,.547),(.70,.487),(.767,.421),(.811,.367)],dots=[(.467,.649,.038)])}
 DON='charm-box-chain'; DW=24.0; DL=[(x/896,y/1200) for x,y in ((305,498),(293,515),(287,540),(286,570),(290,600),(300,630),(308,658),(352,765),(375,805),(395,838),(416,848),(438,842),(470,818),(500,785),(530,748),(625,638),(655,598),(680,557),(695,525),(703,500),(702,485),(695,474),(684,468))]
@@ -63,10 +63,13 @@ def move(h):
     r=1+(r-1)*(1-cv2.GaussianBlur(bad.astype(np.float32),(0,0),.8))[...,None]
     D=bare().astype(np.float32); Hd,Wd=D.shape[:2]; (lx,ly),(rx,ry)=q.get('ends') or (((.336,.372),(.752,.362)) if q.get('ch') else ((.322,.405),(.775,.40))); a,b=L[0][0],L[0][-1]
     mid=((a[0]+b[0])/2,(a[1]+b[1])/2); sx=(rx-lx)*Wd/(b[0]-a[0]); sy=q['w']/W*Wd/DW if q.get('w') else sx; tilt=((ry-ly)*Hd-(b[1]-a[1])*sy)/(b[0]-a[0]); M=np.float64([[sx,0,(lx+rx)/2*Wd-sx*mid[0]],[tilt,sy,(ly+ry)/2*Hd-sy*mid[1]-tilt*mid[0]]])
-    s=min(sx,sy); f=cv2.GaussianBlur(r,(0,0),max(.01,(1/s-1)*.42)) if s<.92 else r; V=D*cv2.warpAffine(f.astype(np.float32),M,(Wd,Hd),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_CONSTANT,borderValue=(1,1,1))
+    # `low`: so many cm of chain more on each side let it hang lower; the pendant itself is only moved
+    low=q.get('low',0)*Wd/DW; c0,c1=[float((np.float64([[x*W,y*H] for x,y in q['chain']])@M[:,:2].T+M[:,2])[:,1].__getattribute__(k)()) for k in ('min','max')]; go=np.interp(np.arange(Hd),[c0,c1+low-.004*Hd],[0,1])*low
+    def down(U,border): return U if not low else cv2.remap(U,np.tile(np.arange(Wd,dtype=np.float32),(Hd,1)),np.tile((np.arange(Hd)-go).astype(np.float32)[:,None],(1,Wd)),cv2.INTER_CUBIC,borderMode=cv2.BORDER_CONSTANT,borderValue=border)
+    s=min(sx,sy); f=cv2.GaussianBlur(r,(0,0),max(.01,(1/s-1)*.42)) if s<.92 else r; V=D*down(cv2.warpAffine(f.astype(np.float32),M,(Wd,Hd),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_CONSTANT,borderValue=(1,1,1)),(1,1,1))
     # stones and metal keep their own colour; only the soft shadow takes that of the skin it falls on
-    A=cv2.GaussianBlur(np.clip((np.abs(r-1).max(2)-.14)/.2,0,1),(0,0),.7)[...,None]; P=np.concatenate([I*A,A],2).astype(np.float32); P=cv2.GaussianBlur(P,(0,0),max(.01,(1/s-1)*.42)) if s<.92 else P; P=cv2.warpAffine(P,M,(Wd,Hd),flags=cv2.INTER_LINEAR); V=np.clip(V*(1-P[...,3:])+P[...,:3],0,255).astype(np.uint8); cv2.imwrite(f'n1/on/{h}.png',V)
-    ln=np.vstack(L+[np.array([[x*W,(y+r*W/H)*H]]) for x,y,r in q.get('dots',[])]); ln=ln@M[:,:2].T+M[:,2]; pts=[]
+    A=cv2.GaussianBlur(np.clip((np.abs(r-1).max(2)-.14)/.2,0,1),(0,0),.7)[...,None]; P=np.concatenate([I*A,A],2).astype(np.float32); P=cv2.GaussianBlur(P,(0,0),max(.01,(1/s-1)*.42)) if s<.92 else P; P=down(cv2.warpAffine(P,M,(Wd,Hd),flags=cv2.INTER_LINEAR),(0,0,0,0)); V=np.clip(V*(1-P[...,3:])+P[...,:3],0,255).astype(np.uint8); cv2.imwrite(f'n1/on/{h}.png',V)
+    ln=np.vstack(L+[np.array([[x*W,(y+r*W/H)*H]]) for x,y,r in q.get('dots',[])]); ln=ln@M[:,:2].T+M[:,2]; ln[:,1]+=np.clip((ln[:,1]-c0)/(c1-.004*Hd-c0),0,1)*low; pts=[]
     for t in np.linspace(.03,.97,14):
         x=ln[:,0].min()+t*np.ptp(ln[:,0]); k=np.abs(ln[:,0]-x)<.03*Wd
         if k.any(): pts.append([round(x/Wd,4),round(float(ln[k,1].max())/Hd,4)])

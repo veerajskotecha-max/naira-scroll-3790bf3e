@@ -187,10 +187,8 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onFit, onOpen, onChecko
                     </button>
                     <div>
                       <b>{name}</b>
-                      <small>
-                        {p.check && p.tone && `${p.tone}, `}
-                        {p.check ? <Fits piece={p} small={!!p.tone} onFit={() => onFit(p)} /> : under}
-                      </small>
+                      {p.check && (p.chosen ?? p.tone) && <small>{p.chosen ?? p.tone}</small>}
+                      <small>{p.check ? <Fits piece={p} onFit={() => onFit(p)} /> : under}</small>
                       {unsure.includes(p) && <small className="ca-bag__keep">No exchange for a wrong size</small>}
                       <div className="ca-many" role="group" aria-label={`How many of ${p.name}`}>
                         <button type="button" onClick={() => cart.set(p.handle, quantity - 1)} disabled={quantity < 2} aria-label="One less">

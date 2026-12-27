@@ -1,0 +1,5 @@
+/* AT=4824 node r25/first.cjs <w> <h> <out.png> <handles...> : first screens side by side */
+const { chromium } = require('playwright'); const [w, h] = process.argv.slice(2, 4).map(Number); const out = process.argv[4]; const M = process.argv.slice(5); const at = process.env.AT || 4824;
+(async () => { const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true }); const p = await c.newPage(); const shots = [];
+  for (const x of M) { await p.goto('about:blank'); await p.goto(`http://127.0.0.1:${at}/#${x}`); await p.waitForTimeout(1300); shots.push((await p.screenshot()).toString('base64')); }
+  const q = await (await b.newContext({ viewport: { width: (w + 14) * M.length, height: h } })).newPage(); await q.setContent(`<body style="margin:0;background:#888;display:flex;gap:14px">${shots.map((s) => `<img width=${w} src="data:image/png;base64,${s}">`).join('')}`); await q.screenshot({ path: out }); await b.close(); })();

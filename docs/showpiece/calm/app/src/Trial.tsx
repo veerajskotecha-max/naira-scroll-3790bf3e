@@ -15,6 +15,8 @@ import films from "./reels.json";
 import wrote from "./reviews.json";
 import shop from "./shop.json";
 import tryon from "./tryon.json";
+import worn from "./worn.json";
+import type { Option } from "@/components/calm/types";
 
 /*
   The trial: the real components on a made-up bag. Nothing here talks to the
@@ -29,6 +31,11 @@ const all = (rest as unknown as Piece[]).map((p) => {
     if (!was) return on ? { ...p, her: { ...p.her, ...on } } : p;
     was = on ? { ...was, her: { ...was.her, ...on } } : was;
     return was.jewel ? { ...was, ...p, her: { ...was.her, ...p.her } } : { ...p, whole: was.whole, her: { ...was.her, near: p.her.near, tall: p.her.tall, in: p.her.in, fx: p.her.fx, fy: p.her.fy }, with: p.with ?? was.with };
+  })
+  /* The same photographs of her with its other colours. */
+  .map((p) => {
+    const of = (worn as unknown as Record<string, Record<string, Partial<Option>>>)[p.handle];
+    return of && p.choice ? { ...p, choice: p.choice.map((c) => ({ ...c, of: c.of.map((o) => (of[o.say] && c.name !== "Size" ? { ...o, ...of[o.say] } : o)) })) } : p;
   })
   /* The further photographs of a piece come after the first ones, and last how it arrives. */
   .map((p) => ({ ...p, photos: [...(p.photos ?? []), ...(further[p.handle] ?? []), ...further[""]!] }));
@@ -71,11 +78,24 @@ const label = new Map([...shop.words.map((w) => [w.key, w.label]), ...shop.marks
 const list = cards.flatMap((c) => c.of.map((p, i) => entryOf(p, [c.kind, p.colour ?? "", p.made ?? "", ...c.each[i].map((t) => label.get(t) ?? ""), ...c.words.filter((w) => !/^p\d/.test(w)).map((w) => label.get(w) ?? ""), ...(p.choice ?? []).flatMap((x) => (x.name === "Size" ? [] : x.of.map((o) => o.say)))])));
 /* One piece for each kind in the menu. */
 const faces = pick(["cushion-halo-ring", "woven-gold-hoops", "bold-nocturne-chain", "prism-riviere-bracelet", "baguette-eternity-band"]).map((p) => p.tile?.piece);
+/* What is looked for most readily, and where in the shop it stands. */
+type Tip = [string, Kind, string[], string[]?];
+/* In the menu, under each kind: the words are short there. */
+const SUBS: Record<Kind, Tip[]> = {
+  All: [["Hearts", "All", ["Hearts"]], ["Pearls", "All", [], ["pearl"]], ["Under ₹1,000", "All", ["p1"]]],
+  Earrings: [["Hoops", "Earrings", ["Hoops"]], ["Studs", "Earrings", ["Studs"]], ["Drops", "Earrings", ["Drops"]]],
+  Necklaces: [["Pendants", "Necklaces", ["Pendants"]], ["Chains", "Necklaces", ["Chains"]], ["Sets", "Necklaces", ["Sets"]]],
+  Bracelets: [["Tennis", "Bracelets", ["Tennis"]], ["Bangles & cuffs", "Bracelets", ["Bangles"]]],
+  Rings: [["Adjustable", "Rings", ["Adjustable"]], ["Bands", "Rings", ["Bands"]]],
+};
+const TIPS: Tip[] = [["Hoops & huggies", "Earrings", ["Hoops"]], ["Studs", "Earrings", ["Studs"]], ["Pendants", "Necklaces", ["Pendants"]], ["Chains", "Necklaces", ["Chains"]], ["Tennis bracelets", "Bracelets", ["Tennis"]], ["Bangles & cuffs", "Bracelets", ["Bangles"]], ["Adjustable rings", "Rings", ["Adjustable"]], ["Hearts", "All", ["Hearts"]], ["Pearls", "All", [], ["pearl"]], ["Under ₹1,000", "All", ["p1"]]];
+const kindOf = new Map(cards.flatMap((c) => c.of.map((p) => [p.handle, c.kind as Kind] as const)));
 const wide = pick(["clover-garland-necklace", "emerald-carre-bracelet", "pearl-legacy-necklace", "prism-riviere-bracelet", "baguette-tennis-necklace", "baguette-eternity-band", "kiss-knot-bangle", "emerald-halo-c-hoops", "duo-link-necklace", "cushion-halo-ring", "rouge-riviere-bracelet", "pear-fringe-wave-necklace"]);
+const HOME = "https://www.nairaflore.com"; // where the shop's own pages are
 /* The shop's own number and first line, as in its bag. */
-const asksOf = (p: Piece) => ({ href: `https://wa.me/919561557935?text=${encodeURIComponent(`Hello Naira Flore, I have a question about the ${p.name}.`)}`, number: "+91 95615 57935" });
+const asksOf = (p: Piece) => ({ href: `https://wa.me/919561557935?text=${encodeURIComponent(`Hello Naira Flore, I have a question about the ${p.name}.`)}`, number: "+91 95615 57935", home: HOME });
 
-const ASKS = { href: `https://wa.me/919561557935?text=${encodeURIComponent("Hello Naira Flore, I have a question.")}`, number: "+91 95615 57935" };
+const ASKS = { href: `https://wa.me/919561557935?text=${encodeURIComponent("Hello Naira Flore, I have a question.")}`, number: "+91 95615 57935", home: HOME };
 
 /* What was written about the same kind of piece comes first. */
 const kind: Record<string, (p: Piece) => boolean> = {
@@ -85,7 +105,33 @@ const kind: Record<string, (p: Piece) => boolean> = {
   "Baguette bracelet and two pairs of hoops": (p) => p.place !== "neck" && !/ring$/i.test(p.name),
 };
 const saidOf = (p: Piece) => [...wrote].sort((a, b) => Number(kind[b.on]?.(p) ?? 0) - Number(kind[a.on]?.(p) ?? 0));
-const othersOf = (p: Piece) => ({ slim: p.slim ? by.get(p.slim) : undefined, wide: p.wide ? by.get(p.wide) : undefined });
+/* For a wrist it does not fit: the one like it in the same colour and the next size, the stones that adjust, and the flexible bangle, which takes any wrist its hand goes through. */
+const HUES: Record<string, RegExp> = { green: /emerald|verdant|vert-/, blue: /navy|sapphire|midnight/, red: /rouge/, pink: /pink|blush/, violet: /amethyst/, lilac: /lilac|amethyst/, clear: /crystal/, black: /noir/ };
+const topOf = (p: Piece) => Number(/[–-]([\d.]+)\s?cm/.exec(p.fits ?? "")?.[1] ?? 0);
+const othersOf = (p: Piece) => {
+  if (!p.check) return { slim: [], wide: [] };
+  const whole = by.get(p.of ?? p.handle)!;
+  const tone = whole.choice?.flatMap((c) => c.of).find((o) => p.chosen?.startsWith(o.say))?.tone ?? Object.keys(HUES).find((t) => HUES[t].test(p.handle));
+  const cut = /baguette|carre|riviere|filament|ovale/;
+  const shape = cut.exec(p.handle)?.[0];
+  const stones = !!shape || /lumiere/.test(p.handle);
+  const like = (larger: boolean) =>
+    all
+      .filter((q) => stones && tone && q.check && q !== whole && !q.out && !q.pre && !q.choice && HUES[tone]?.test(q.handle) && (larger ? topOf(q) > topOf(p) : topOf(q) < topOf(p)))
+      .sort((a, b) => Number(b.handle.includes(shape ?? "-")) - Number(a.handle.includes(shape ?? "-")) || Math.abs(a.price - p.price) - Math.abs(b.price - p.price))
+      .slice(0, 1);
+  const adjusts = pick([!stones ? "clover-garland-bracelet" : /silver$/.test(p.handle) ? "confetti-carre-bracelet-silver" : "confetti-carre-bracelet"]);
+  return { slim: [...like(false), ...(stones ? adjusts : [])], wide: [...like(true), ...adjusts, ...pick(["kiss-knot-bangle"])] };
+};
+
+/* What the list she comes from is called: its kind, and what it was narrowed down to. */
+const listOf = (kind: Kind, view: View) => {
+  const words = shop.words.filter((w) => view.words.includes(w.key));
+  const styles = words.filter((w) => w.group === "style");
+  const rest = [...shop.marks.filter((m) => view.tones.includes(m.key)).map((m) => m.say), ...words.filter((w) => w.group !== "style").map((w) => w.label)];
+  const name = kind === "All" ? "Shop all" : styles.length === 1 ? styles[0].label : kind;
+  return rest.length === 1 ? `${name}, ${rest[0].toLowerCase()}` : rest.length ? `${name}, filtered` : name;
+};
 
 const useTrialCart = (): Cart => {
   const [lines, setLines] = useState<Line[]>([]);
@@ -104,16 +150,21 @@ const useTrialCart = (): Cart => {
 };
 
 /* A real address for every piece and every kind, so the phone's back button works in the trial too. */
-type Spot = { handle?: string; kind: Kind };
+/* `from`: the pieces she came from; `asked`: what she had typed to find it. */
+type Spot = { handle?: string; kind: Kind; from?: Kind; asked?: string };
 const here = (): Spot => {
   const h = decodeURIComponent(location.hash.replace(/^#/, ""));
-  return by.has(h) ? { handle: h, kind: "All" } : { kind: KINDS.find((k) => k.toLowerCase() === h) ?? "All" };
+  const { from, asked } = (history.state ?? {}) as Partial<Spot>;
+  return by.has(h) ? { handle: h, kind: "All", from, asked } : { kind: KINDS.find((k) => k.toLowerCase() === h) ?? "All" };
 };
 
 const Trial = () => {
   const cart = useTrialCart();
   const [at, setAt] = useState(here);
   const [menu, setMenu] = useState(false);
+  const [seek, setSeek] = useState(false); // the menu was opened to look for something
+  const [again, setAgain] = useState<string>(); // what she had looked for, when she comes back to it
+  const back = useRef<string>();
   const [view, setView] = useState<View>(plain);
   const { requestClose: shutMenu, closeThen } = useBackToClose("caList", menu, setMenu);
   const piece = at.handle ? by.get(at.handle)! : null;
@@ -144,6 +195,12 @@ const Trial = () => {
     const on = (e: PopStateEvent) => {
       spot.current = (e.state as { y?: number } | null)?.y ?? 0;
       setAt(here());
+      /* Back to what she had looked for, as she left it. */
+      if (!back.current) return;
+      setAgain(back.current);
+      back.current = undefined;
+      setSeek(false);
+      setMenu(true);
     };
     addEventListener("popstate", on);
     return () => removeEventListener("popstate", on);
@@ -156,9 +213,9 @@ const Trial = () => {
   }, [page]);
   const nowAt = useRef(at);
   nowAt.current = at;
-  const go = useCallback((to: string) => {
+  const go = useCallback((to: string, asked?: string) => {
     history.replaceState({ ...(history.state ?? {}), y: window.scrollY }, "");
-    history.pushState(null, "", `#${to}`);
+    history.pushState({ from: nowAt.current.handle ? undefined : nowAt.current.kind, asked }, "", `#${to}`);
     spot.current = 0;
     setAt(here());
   }, []);
@@ -167,7 +224,7 @@ const Trial = () => {
     setAt(here());
   }, []);
   const open = useCallback(
-    (p: Piece) => {
+    (p: Piece, asked?: string) => {
       const to = by.get(p.of ?? p.handle)!;
       closeThen(() => {
         /* It is the page she is on, or another colour of it: then it only goes to its top. */
@@ -176,7 +233,7 @@ const Trial = () => {
           if (to !== was) colour(to);
           return window.scrollTo(0, 0);
         }
-        go(to.handle);
+        go(to.handle, asked);
       });
     },
     [closeThen, colour, go],
@@ -199,23 +256,49 @@ const Trial = () => {
     },
     [go],
   );
-  const ways = useMemo<Ways>(() => ({ of: KINDS, onPick: (k) => kind(k as Kind) }), [kind]);
+  const own = piece ? kindOf.get(piece.handle) ?? "All" : at.kind;
+  const ways = useMemo<Ways>(() => ({ of: KINDS, now: own, onPick: (k) => kind(k as Kind) }), [kind, own]);
+  /* Up to the pieces of its kind; or back to the very spot in the shop, or to the search, that she came from. */
+  const up = useCallback(() => {
+    const { from, asked } = nowAt.current;
+    back.current = asked;
+    if (asked || from === own || from === "All") history.back();
+    else kind(own);
+  }, [kind, own]);
+  const trailed = at.asked ? `Results for “${at.asked}”` : at.from === own || at.from === "All" ? listOf(at.from, view) : undefined;
+  const [tips, subs] = useMemo(() => {
+    const way = ([say, k, words, tones = []]: Tip) => ({
+      say,
+      go: () =>
+        closeThen(() => {
+          kind(k);
+          setView((v) => ({ ...plain, on: v.on, words, tones }));
+        }),
+    });
+    return [TIPS.map(way), Object.fromEntries(KINDS.map((k) => [k, SUBS[k].map(way)]))];
+  }, [closeThen, kind]);
+  /* What she has looked at, for as long as the page is open. */
+  const [visited, setVisited] = useState<Piece[]>([]);
+  useEffect(() => {
+    if (piece) setVisited((was) => [piece, ...was.filter((p) => (p.family ?? p.handle) !== page)].slice(0, 7));
+  }, [piece, page]);
+  const ask = (to: boolean) => () => (setAgain(undefined), setSeek(to), setMenu(true));
   const note = "This is a trial, so nothing is ordered. In the shop, the payment page opens here.";
   const foot = <p className="ca-small trial-note">A trial. Nothing here is live and nothing can be ordered.</p>;
 
   return (
     <>
       {piece ? (
-        <Page key={page} piece={piece} family={family} pools={pools} ideas={ideas} chain={chain} cart={cart} asks={asksOf(piece)} said={said} reels={mine} press={PRESS} more={more} othersOf={othersOf} ways={ways} onColour={colour} onOpen={open} onMenu={() => setMenu(true)} onHome={() => kind("All")} checkoutNote={note}>
+        <Page key={page} piece={piece} family={family} pools={pools} ideas={ideas} chain={chain} cart={cart} asks={asksOf(piece)} said={said} reels={mine} press={PRESS} more={more} othersOf={othersOf} ways={ways} up={up} trailed={trailed} onColour={colour} onOpen={open} onMenu={ask(false)} onFind={ask(true)} onHome={() => kind("All")} checkoutNote={note}>
           {foot}
         </Page>
       ) : (
-        <Shop cards={cards} words={shop.words} marks={shop.marks} wide={wide} kind={at.kind} view={view} cart={cart} ideas={ideas} chain={chain} asks={ASKS} othersOf={othersOf} onKind={kind} onView={setView} onOpen={open} onMenu={() => setMenu(true)} checkoutNote={note}>
+        <Shop cards={cards} words={shop.words} marks={shop.marks} wide={wide} kind={at.kind} view={view} cart={cart} ideas={ideas} chain={chain} asks={ASKS} othersOf={othersOf} onKind={kind} onView={setView} onOpen={open} onMenu={ask(false)} onFind={ask(true)} checkoutNote={note}>
           {foot}
         </Shop>
       )}
       <div className="ca">
-        <Menu open={menu} of={KINDS} faces={faces} list={list} onOpen={open} now={piece ? undefined : at.kind} asks={piece ? asksOf(piece) : ASKS} onClose={shutMenu} onPick={(k) => closeThen(() => kind(k as Kind))} />
+        <Menu open={menu} seek={seek} again={again} of={KINDS} faces={faces} list={list} tips={tips} subs={subs} seen={visited.filter((p) => p !== piece).slice(0, 6)} onOpen={open} now={own} asks={piece ? asksOf(piece) : ASKS} onClose={shutMenu} onPick={(k) => closeThen(() => kind(k as Kind))} />
       </div>
     </>
   );

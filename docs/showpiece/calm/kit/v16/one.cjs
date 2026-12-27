@@ -1,0 +1,3 @@
+/* AT=4824 node r25/one.cjs <w> <h> <handle> <part of the page> <out.png> */
+const { chromium } = require('playwright'); const [w, h, x, part, out] = process.argv.slice(2);
+(async () => { const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: +w, height: +h }, isMobile: w < 600, hasTouch: w < 600, deviceScaleFactor: 1.4 })).newPage(); await p.goto(`http://127.0.0.1:${process.env.AT || 4824}/#${x}`); await p.waitForSelector('.ca-parts'); await p.waitForTimeout(700); if (part) await p.locator('.ca-parts button', { hasText: part }).click(); await p.waitForTimeout(1800); await p.screenshot({ path: out }); await b.close(); })();

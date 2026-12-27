@@ -64,7 +64,7 @@ const Slides = forwardRef<SlidesHandle, { piece: Piece; onTap: (of: "close" | "w
   return (
     <div className="ca-jewel" data-in={there || undefined} style={standOf(piece)}>
       <ul ref={rail} className="ca-slides" data-her={worn || undefined} onScroll={(e) => lay(e.currentTarget)}>
-        <li data-of="close" data-run={piece.whole.run} data-wide={close.stand.w[0] >= 1 || undefined}>
+        <li data-of="close" data-run={piece.whole.run} data-wide={(close.stand.w[0] >= 1 && !close.stand.level) || undefined}>
           <button type="button" onClick={() => onTap(whole ? "whole" : "close")} onFocus={(e) => e.currentTarget.matches(":focus-visible") && go(0)} aria-label={`${piece.name}${whole ? "" : ", close up"}. Open the photographs`}>
             <Pic
               key={close.src}

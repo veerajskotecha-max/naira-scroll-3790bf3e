@@ -1,0 +1,24 @@
+/* AT=4824 node r25/errand.cjs <w> <h> <out> : typical errands, each step photographed (q/look1.jpg style sheets by r25/errand.py) */
+const { chromium } = require('playwright'); const fs = require('fs'); const [w, h] = process.argv.slice(2, 4).map(Number); const out = process.argv[4]; const at = process.env.AT || 4824; const phone = w < 600;
+(async () => { fs.mkdirSync(out, { recursive: true }); const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: phone, hasTouch: phone, deviceScaleFactor: Number(process.env.S || 1) }); const p = await c.newPage(); p.setDefaultTimeout(5000); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); let n = 0; const list = [];
+  const shot = async (say) => { await p.waitForTimeout(750); const f = `${String(++n).padStart(2, '0')}.png`; await p.screenshot({ path: `${out}/${f}` }); list.push([f, say]); };
+  const tap = async (s, o) => { const l = (typeof s === 'string' ? p.locator(s, o) : s).first(); await (phone ? l.tap() : l.click()); }; const step = async (say, fn) => { try { await fn(); await shot(say); } catch (e) { list.push([null, say + ' FAILED ' + e.message.slice(0, 160)]); console.log('FAILED', say, e.message.slice(0, 200)); } };
+  const roll = async (y) => { await p.evaluate((y) => window.scrollBy(0, y), y); await p.waitForTimeout(350); };
+  await step('1. The shop opens', async () => { await p.goto(`http://127.0.0.1:${at}/`); await p.waitForSelector('.ca-tiles img'); });
+  await step('2. Read on, two screens down', async () => { await roll(h * 2); });
+  await step('3. A little back up: the kinds are at hand', async () => { await roll(-120); });
+  await step('4. Tap Rings', async () => { await tap(phone ? '.ca-kinds button:has-text("Rings")' : '.ca-head__ways button:has-text("Rings")'); });
+  await step('5. Open the filter', async () => { await tap('.ca-look > button:has-text("Filter")'); });
+  await step('6. Choose green, and under a price', async () => { await tap('.ca-sift__tones button:has-text("Green")'); await tap('.ca-sift footer .ca-buy'); });
+  await step('7. Open the first piece', async () => { await tap('.ca-tiles .ca-tile a, .ca-tiles .ca-tile button'); await p.waitForSelector('.ca-slides, .ca-shots, .ca-jewel'); });
+  await step('8. Back: the same place, the same filter', async () => { await p.goBack(); });
+  await step('9. Everything again', async () => { await tap('.ca-asked button'); });
+  await step('10. The end of the list', async () => { await p.evaluate(() => { const f = document.querySelector('.ca-foot'); window.scrollTo(0, f.getBoundingClientRect().top + scrollY - innerHeight * .55); }); });
+  await step('11. The menu', async () => { await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400); await tap(phone ? '[aria-label="Menu"]' : '.ca-head__find'); });
+  await step('12. Look for "heart"', async () => { await p.locator('.ca-menu input').fill('heart'); });
+  await step('13. Open what was found', async () => { await tap('.ca-found li button'); await p.waitForSelector('.ca-slides, .ca-shots, .ca-jewel'); });
+  for (const [k, say] of [[1, '14. Reading down the page: one screen'], [1, '15. Two'], [1, '16. Three'], [1, '17. Four'], [1, '18. Five'], [1, '19. Six'], [1, '20. Seven'], [1, '21. Eight'], [1, '22. Nine'], [1, '23. Ten']]) await step(say, async () => { await roll(h * .86 * k); });
+  await step('24. To the top, add to the bag', async () => { await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300); await tap('.ca-first__foot .ca-buy:not(.ca-buy--line), .ca-buying .ca-buy:not(.ca-buy--line)'); });
+  await step('25. Close the bag', async () => { await tap('.ca-bag .ca-x, [aria-label="Close your bag"], [aria-label="Close the bag"]'); });
+  await step('26. To the shop by the name', async () => { await tap('.ca-head__name'); });
+  fs.writeFileSync(`${out}/list.json`, JSON.stringify(list)); console.log(n, 'pictures', errs.slice(0, 4)); await b.close(); })();

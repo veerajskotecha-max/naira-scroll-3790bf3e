@@ -6,7 +6,7 @@ import type { Asks, Piece } from "./types";
 import { useOver } from "./useOver";
 
 /** The bracelets for a wrist that this one is too large for, and too small for. */
-export type Others = { slim?: Piece; wide?: Piece };
+export type Others = { slim: Piece[]; wide: Piece[] };
 
 /* A wrist with the note round it, seen along the arm: its ends lie over one another, meet, or stay apart. The note goes round clockwise, in degrees from the top, and its last end lies on the outside. */
 const round = (from: number, to: number) =>
@@ -66,7 +66,7 @@ const Fit = ({ open, asks, othersOf, onOpen, onClose }: { open: Piece | null; as
           Made for wrists of {size.replace("–", " to ")}. Wrap a ₹500 note, which is 15 cm long, round yours. What do its ends do?
         </p>
         <ul>
-          {([["over", less, slim], ["just", just, piece], ["apart", more, wide]] as const).map(([ends, say, p]) => {
+          {([["over", less, slim], ["just", just, null], ["apart", more, wide]] as const).map(([ends, say, others]) => {
             const on = told === ends;
             return (
               <li key={ends} data-open={on || undefined}>
@@ -85,19 +85,21 @@ const Fit = ({ open, asks, othersOf, onOpen, onClose }: { open: Piece | null; as
                 <div className="ca-open" data-open={on || undefined} aria-live="polite">
                   <div>
                     {on &&
-                      (p === piece ? (
+                      (!others ? (
                         <p className="ca-fit__so">This one fits you.</p>
-                      ) : p ? (
-                        <button type="button" className="ca-fit__so" onClick={() => onOpen(p)}>
-                          <Cut piece={p} small />
-                          <span>
-                            Too {ends === "over" ? "large" : "small"} for you. This one fits:
-                            <u>
-                              {linesOf(p).name}
-                              {p.check && `, ${p.fits![0].toLowerCase()}${p.fits!.slice(1)}`}
-                            </u>
-                          </span>
-                        </button>
+                      ) : others.length ? (
+                        <>
+                          <p className="ca-fit__so">Too {ends === "over" ? "large" : "small"} for you. These are made for {ends === "over" ? "slimmer" : "larger"} wrists:</p>
+                          {others.map((p) => (
+                            <button key={p.handle} type="button" className="ca-fit__so" onClick={() => onOpen(p)}>
+                              <Cut piece={p} small />
+                              <span>
+                                <u>{linesOf(p).name}</u>
+                                {/\d/.test(p.fits ?? "") ? p.fits : p.size}
+                              </span>
+                            </button>
+                          ))}
+                        </>
                       ) : (
                         <p className="ca-fit__so">
                           Too {ends === "over" ? "large" : "small"} for you. <a {...chat}>Ask us on WhatsApp</a>

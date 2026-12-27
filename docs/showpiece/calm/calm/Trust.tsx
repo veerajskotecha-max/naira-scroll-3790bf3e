@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { CHAIN_GIFT } from "@/lib/giftOffer";
 import { clientsLabel, SHOP_RATING } from "@/lib/trust";
+import { PREPAID_RATE } from "@/lib/prepaid";
 import { deliveryRangeFromNow, formatDeliveryDate } from "@/lib/serviceability";
 import Pin, { dayFor, usePin } from "./Pin";
 import { unparted } from "./bits";
@@ -9,11 +10,11 @@ import type { Asks, Piece } from "./types";
 
 /** The shop's rating right by the name; a tap leads to what customers wrote. */
 export const Rated = ({ onTap }: { onTap: () => void }) => (
-  <button type="button" className="ca-rated" onClick={onTap} aria-label={`Rated ${SHOP_RATING} out of 5, trusted by ${clientsLabel} clients. See the reviews`}>
+  <button type="button" className="ca-rated" onClick={onTap} aria-label={`The shop is rated ${SHOP_RATING} out of 5, trusted by ${clientsLabel} clients. See the reviews`}>
     <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
       <path d="M8 .9l2.1 4.9 5.3.5-4 3.5 1.2 5.2L8 12.2 3.4 15l1.2-5.2-4-3.5 5.3-.5z" />
     </svg>
-    {SHOP_RATING}/5 <span>·</span> <u>Trusted by {clientsLabel} clients</u>
+    {SHOP_RATING}/5 shop rating <span>·</span> <u>{clientsLabel} clients</u>
   </button>
 );
 
@@ -85,7 +86,7 @@ const Steps = ({ price, pieces }: { price: number; /** With this one, and what i
           </li>
         ))}
       </ul>
-      <p className="ca-small">Price each for this piece. Mix any, no code needed.</p>
+      <p className="ca-small">Price each for this piece, incl.{"\u00a0"}GST. Mix any, no code needed.</p>
     </section>
   );
 };
@@ -120,14 +121,17 @@ const Sure = ({ icon, title, say }: { icon: keyof typeof ICONS; title: string; s
   two and three cost, the four promises, when it would be with her, and whom
   she can ask.
 */
-const Trust = ({ piece, assured, pieces, asks, onFit, children }: { piece: Piece; /** Its three years are named by the buttons already. */ assured?: boolean; pieces: number; asks: Asks; /** To the check of her wrist. */ onFit?: () => void; children?: ReactNode }) => (
+const Trust = ({ piece, assured, pieces, asks, onFit, children }: { piece: Piece; /** Its three years are named by the buttons already. */ assured?: boolean; pieces: number; asks: Asks; /** To the check of her wrist. */ onFit?: () => void; children?: ReactNode }) => {
+  const sized = piece.place === "hand" && !!(piece.sized || piece.check || piece.fits || piece.choice?.some((c) => c.name === "Size"));
+  return (
   <div className="ca-sure">
     {!piece.out && !piece.pre && <Steps price={piece.price} pieces={pieces} />}
     <ul className="ca-sure__four">
       <Sure icon="box" title="Free delivery" say="Insured and gift-boxed" />
-      <Sure icon="cash" title="Cash on delivery" say="On most pincodes" />
+      <Sure icon="cash" title="Cash on delivery" say={`Or online, ${percent(PREPAID_RATE)} off`} />
       {assured ? <Sure icon="skin" title="Skin-safe" say={everyday(piece)} /> : <Sure icon="gem" title="3-year assurance" say="On the plating" />}
-      <Sure icon="back" title="7 days if faulty" say="Repair, swap or credit" />
+      {/* What comes in sizes: that a wrong one stays with her is said before she buys. */}
+      <Sure icon="back" title="7 days if faulty" say={sized ? "Not for a wrong size" : "Repair, swap or credit"} />
     </ul>
     {!piece.out && !piece.pre && <Pin />}
     {children}
@@ -137,7 +141,6 @@ const Trust = ({ piece, assured, pieces, asks, onFit, children }: { piece: Piece
         <button type="button" className="ca-link" onClick={onFit}>
           See which one fits
         </button>
-        <br />A wrong size cannot be exchanged.
       </p>
     )}
     <p className="ca-small ca-sure__who">
@@ -147,6 +150,7 @@ const Trust = ({ piece, assured, pieces, asks, onFit, children }: { piece: Piece
       </a>
     </p>
   </div>
-);
+  );
+};
 
 export default Trust;

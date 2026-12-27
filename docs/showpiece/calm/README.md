@@ -1,4 +1,4 @@
-# The calm shop: Shop All, every product page, offers and bag on white (27 Dec 2026, version 15)
+# The calm shop: Shop All, every product page, offers and bag on white (27 Dec 2026, version 16)
 
 The third trial. The owner turned down the tidied pages ("this is basic") and then the coloured trial in `../colour` ("this getting too gaudy"), and left the choice to us: "U decide but make it 10/10". This one stands between them. **A trial only. Nothing of this is in the live code, and nothing goes there without a new yes.** The owner's copy, open to anyone with the link since the owner shared it (so nothing private may be on it): https://claude.ai/artifact/3otRADKyQyYdLdm1oFGmR8
 
@@ -27,6 +27,24 @@ The owner asked: is the live page the higher one? Rated blind, side by side, it 
 
 **Pieces on her:** in versions 11 to 14 bracelets stood as large as in the live photographs and earrings a little larger than life. **Version 15 went back to the real measurements** (see "True sizes on her"). **Her arm is cut out of another photograph**, and every reviewer saw it. What joined it to the picture (`kit/on-her/sheets.py`): the colour of the edge is taken from further inside the skin, the edge is as soft as the lens makes it, a warm light shade lies under it instead of a dark halo, the tone of the arm follows the neck, nails and metal keep their own light. The pictures of her stand on a warm white wall; hair against pure white looks cut out.
 
+## Version 16 (27 Dec 2026, night)
+
+A second note allowed by the owner: try-on for all 222 pieces, every size judged one by one, easy to find one's way, go on until it is finished. For the trial only.
+
+- **Try-on on every page**, also of what is sold out or only ordered (the piece itself then never gets into the bag, the sum is that of the others). Two pieces without a photograph on her (Triad ring, Soleil pendant) are composed from the shop's own product photographs at their stated millimetres (`kit/v16/triad.py`, `soleil.py`), three bracelets from the photograph of their sister in another colour.
+- **The colour she chose is the colour she wears.** Where the shop has no photograph of that colour on her, its own photograph in the other colour is recoloured inside the outline of the piece (`vcut.py`, `vmask.py`, `vcolour.py`, `vpack.py`; `app/src/worn.json`). Five pictures on white are made the same way. **This is the one exception to "no photograph is recoloured", and the owner is told so.**
+- **Every size again, one by one** (`resize.py`, `bow.py`, `rings.py`, `rings2.py`, `link.py`, `narrow.py`, `pend.py`, `clover.py`, `silkcuff.py`; `studs.py` for the five sets). Measured along the piece's own axis; a slanted band measured straight across looks a fifth too wide, and that is how reviewers go wrong. A wrist is taken as 5.6 cm.
+- **A set is worn as a set:** a necklace that brings its own earrings shows her in them, and only the bracelet or ring is left to choose (`kitOf` in `Wear.tsx`). No picture shows two of her hands.
+- **Every bracelet whole in the picture** (`middle.py`: framed by its own middle and reach).
+- **Finding one's way:** the menu lists the kinds under each heading (Hoops, Studs, Drops …); a page's way back carries the name of the list one came from ("Adjustable rings, silver", "Results for …") and leads to the same spot; at the end of a narrowed list "See all 22 adjustable rings"; the heading of the shop follows what is chosen; on a computer the parts of a product page are named on the first screen and what a search finds is shown in large pictures; the live shop's help pages in the foot and the menu.
+- **Sizes in words:** ring sizes with the Indian number beside the US one (the shop's own "US 6 (Indian 12)", inner circumference in millimetres less forty), millimetres on asking; "Larger wrist?" under every tight bracelet; a wrong size rule beside every check. The Prism Rivière is 18 cm long and cannot fit a wrist of 19: only its length is said (`prism.py`, after `chain.sh`).
+- **Photographs in the chosen colour come first**, those of its other colours after them, the gift box last.
+- **After the ninth and tenth rating:** ten bracelets measured again and set right, arm outlines tidied (`tidyarm.py`), hands that the photograph itself cuts marked as such instead of rounded (`hide.py`); the slip whole on the crescent pendant (`crescent.py`); the green Baguette Tennis Bracelet on her as green as its own photograph.
+- **A larger wrist is helped, not turned away:** the same colour in the next size first, then the adjustable and the flexible ones, each with its range (`othersOf` in `Trial.tsx`; `wider.cjs` checks all 34 that offer one). "A wrong size cannot be exchanged" stands beside the buttons, on phones lower than 740px among the promises.
+- **On a computer** every card also says its size, the details stand open under their own heading, a sold-out piece carries a framed tag.
+- **A photograph never shows its neighbour.** Many photographs lie one under the other in a longer file (`file#top,tall,high`); a box taller than the photograph's own shape lets the next one in. Found on the large photographs of the wide Shop All, in the search and on two cards; now they keep their shape and are cut at the sides. `bleed.cjs` and `bleedall.cjs` look at every picture on every page.
+- **Checks:** `kit/v16/near.cjs` every try-on from close by, `apart.cjs` sold-out and pre-order pages, `inthat.cjs` every other colour, `nav.cjs` and `ways.cjs` the ways through the shop, `over.cjs` words that leave the page, `rate.cjs` with `round.py` the pictures for a blind rating.
+
 ## Version 15 (27 Dec 2026, evening)
 
 - **First photographs whole:** halo drops with their drop, solitaire rings with their band, choker and layered bracelet as whole pieces, the zigzag ring without a grey stub. The Baguette Tennis Necklace has no photograph of the complete necklace in the shop; it shows the longest true piece there is.
@@ -46,7 +64,7 @@ The owner asked: is the live page the higher one? Rated blind, side by side, it 
 - **The bag:** the two rewards come first and move up with the pieces; adding a suggestion brings them back into sight. "₹1,888 after 10% off" says that the free chain counts what is left after the offer. Checkout stays at the foot with both sums, online first. Fastrr's own 5% for paying online comes on top of the offer.
 
 **Version 14** took from round 6 what a page can do: her photograph beside the turning stones is as large as the free white allows and follows the height of the phone; the three pieces of the set have their pictures; the offer steps have air; "Skin-safe" says plainly whether water is fine for this very piece ("Daily wear and water" or "Every day, kept dry", from the shop's own care text). `kit/v13/tabhit.cjs` photographs the strip where the words under a picture stand and searches it for colour, on every page: it found one necklace that ran through its own words on every phone, and the hair of a neighbouring picture that shows when a sheet is drawn very small (hence the `clip-path` in `calm.css`). The marks have stood still between 7 and 8 for four rounds. What the reviewers name first every time cannot be made on a page: real photographs of the sets worn, reviews and customers' photographs of the very piece, what the three years give, and a way out when the size is wrong.
-- **Photographs:** where a photograph had a dark, creased or torn ground it was cleaned around the piece, never inside its outline (`mend.py`, `again.py`, `wipes.py`: run once, not again). Blue shadows on violet and pink stones came from whitening and were set right (`violet.py`). No photograph is recoloured into another colour. **What was out of focus came back** (version 13, `kit/v13/whole2.py`): cutting the pieces out had cost some of them the blurred part, so that a solitaire ring stood without its band and a bracelet without its clasp, or left a grey smear there; what is plainly gold in the shop's photograph and hangs together with the piece belongs to it again, and pixels that were right are kept. Shadows are a neutral grey (`tiles.py`).
+- **Photographs:** where a photograph had a dark, creased or torn ground it was cleaned around the piece, never inside its outline (`mend.py`, `again.py`, `wipes.py`: run once, not again). Blue shadows on violet and pink stones came from whitening and were set right (`violet.py`). No photograph is recoloured into another colour (until version 16, see there). **What was out of focus came back** (version 13, `kit/v13/whole2.py`): cutting the pieces out had cost some of them the blurred part, so that a solitaire ring stood without its band and a bracelet without its clasp, or left a grey smear there; what is plainly gold in the shop's photograph and hangs together with the piece belongs to it again, and pixels that were right are kept. Shadows are a neutral grey (`tiles.py`).
 
 ## True sizes on her
 
@@ -89,6 +107,21 @@ Four rounds, each by two critics who had not seen the page before (one shops, on
 | 4 | 8, 6.5 | 7.5, 6.5 |
 | 5 | 7.5, 6 | 8, 6.5 |
 | 6 | 7, 5.5 | 7.5, 5.5 |
+
+**The whole shop, blind** (from round 7; one reviewer with the pictures of a phone, one with those of a computer, a complete errand from the first page to the bag; finding one's way has its own mark):
+
+| Round | On | Finding one's way | Shop All | Product page | Try-on | Bag | Whole |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 7 | phone | 8 | 7.5 | 8 | 7.5 | 8 | 7 |
+| 7 | computer | 8 | 8 | 7.5 | 7 | 7.5 | 7 |
+| 8 | phone | 8.5 | 8 | 8 | 7 | 8.5 | 7.5 |
+| 8 | computer | 8 | 7.5 | 7.5 | 6.5 | 7.5 | 7.5 |
+| 9 | phone | 8.5 | 7.5 | 7.5 | 7.5 | 8 | 7.5 |
+| 9 | computer | 8 | 7.5 | 7.5 | 8 | 7 | 7.5 |
+| 10 | phone | 8.5 | 7.5 | 8 | 7.5 | 8 | 7.5 |
+| 10 | computer | 8.5 | 8 | 7.5 | 7.5 | 8 | 7.5 |
+
+What round 10 found was put right afterwards and has not been rated again. The marks have stood still for four rounds: 10 out of 10 was not reached.
 
 Both kinds of reviewer say that the page alone ends at about 8.5. The rest needs the shop: more reviews of the very piece, real photographs of the sets on her, one exchange of a wrong size, what the 3 years on the gold give the customer.
 

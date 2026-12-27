@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { canBe, chosenOf, Cross, firstPicks, INSIDE, Pic, Price } from "./bits";
+import { canBe, chosenOf, Cross, firstPicks, INDIAN, INSIDE, Pic, Price } from "./bits";
 import { calm } from "./film";
 import type { Option, Piece } from "./types";
 import { useOver } from "./useOver";
@@ -23,7 +23,7 @@ export const Marks = <T extends { say: string; mark?: string; out?: boolean }>({
 );
 
 /** What there is to choose of a piece: its colour or metal by a photograph of it, its size in figures. What cannot be had is struck through. */
-const Choose = ({ piece, picks, missing, how, onHow, onPick }: { piece: Piece; picks: Picks; /** She was asked for it. */ missing?: boolean; /** How to find out her size is shown under the sizes. */ how?: boolean; /** The way there stands right under the sizes, and each says its millimetres. */ onHow?: () => void; onPick: (picks: Picks) => void }) => (
+const Choose = ({ piece, picks, missing, how, onHow, onPick }: { piece: Piece; picks: Picks; /** She was asked for it. */ missing?: boolean; /** How to find out her size is shown under the sizes. */ how?: boolean; /** The way there stands right under the sizes; with it each says its millimetres, too. */ onHow?: () => void; onPick: (picks: Picks) => void }) => (
   <>
     {piece.choice!.map((c, at) => {
       /* Another colour is always there to be looked at; a size it does not come in is let go. */
@@ -34,16 +34,18 @@ const Choose = ({ piece, picks, missing, how, onHow, onPick }: { piece: Piece; p
       };
       if (c.name !== "Size") return <Marks key={c.name} label={c.name} of={c.of.map((o) => ({ ...o, out: o.out || !canBe(piece, [], at, o.say) }))} now={picks[at]} onPick={(o: Option) => take(o.say)} />;
       return (
-        <div key={c.name} className="ca-ring" data-how={how || !!onHow || undefined} data-mm={(!how && !!onHow) || undefined}>
+        <div key={c.name} className="ca-ring" data-how={how || undefined}>
           <div className="ca-sizes" role="radiogroup" aria-label="Ring size" data-missing={(missing && !picks[at]) || undefined}>
             <span aria-hidden="true">
               US
-              <small>mm</small>
+              <small>Ind</small>
+              {how && <small>mm</small>}
             </span>
             {c.of.map((o) => (
-              <button key={o.say} type="button" role="radio" aria-checked={picks[at] === o.say} aria-label={`${o.say}, ${INSIDE[o.say]} millimetres inside`} disabled={!canBe(piece, picks, at, o.say)} onClick={() => take(o.say)}>
+              <button key={o.say} type="button" role="radio" aria-checked={picks[at] === o.say} aria-label={`${o.say}, Indian ${INDIAN[o.say]}, ${INSIDE[o.say]} millimetres inside`} disabled={!canBe(piece, picks, at, o.say)} onClick={() => take(o.say)}>
                 {o.say.replace("US ", "")}
-                <small aria-hidden="true">{INSIDE[o.say]}</small>
+                <small aria-hidden="true">{INDIAN[o.say]}</small>
+                {how && <small aria-hidden="true">{INSIDE[o.say]}</small>}
               </button>
             ))}
           </div>

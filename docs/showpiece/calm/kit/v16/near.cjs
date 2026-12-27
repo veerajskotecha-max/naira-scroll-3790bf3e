@@ -1,0 +1,11 @@
+/* AT=4824 node r25/near.cjs <part> <of> <out> [handles] : each piece on her from close by, twice as sharp, with how many dots a centimetre of hers has */
+const { chromium } = require('playwright'); const fs = require('fs');
+(async () => { const [part, of, out] = [+process.argv[2], +process.argv[3], process.argv[4]]; fs.mkdirSync(out, { recursive: true }); const M = JSON.parse(fs.readFileSync('app3/src/more.json')).map((p) => p.handle); const T = JSON.parse(fs.readFileSync('app3/src/tryon.json')); const list = (process.argv[5] ? process.argv.slice(5) : M).filter((_, i) => i % of === part); const J = {}; const bad = [];
+  const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 4, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })).newPage();
+  await p.goto(`http://127.0.0.1:${process.env.AT || 4824}/#${list[0]}`);
+  for (const h of list) { await p.evaluate((h) => { location.hash = h; }, h); await p.waitForTimeout(150); const w = p.locator('.ca-wear'); if (!(await w.count())) { bad.push(h); continue; }
+    await w.evaluate((e) => scrollTo(0, scrollY + e.getBoundingClientRect().top - 60)); try { await p.waitForFunction(() => { const t = document.querySelector('.ca-three'); return t && t.querySelectorAll('img').length > 2 && [...t.querySelectorAll('img')].every((i) => i.complete && i.naturalWidth); }, null, { timeout: 4000 }); } catch { bad.push('no picture ' + h); continue; }
+    await p.waitForTimeout(80);
+    const box = await p.evaluate(() => { const t = document.querySelector('.ca-three'); const r = t.getBoundingClientRect(); const L = [...t.querySelectorAll(':scope > div:last-child > :is(img, span)')].map((e) => { const o = getComputedStyle(e).transformOrigin.split(' ').map(parseFloat); const m = new DOMMatrix(getComputedStyle(e).transform); return { w: parseFloat(e.style.width), h: parseFloat(e.style.height), hand: e.hasAttribute('data-hand'), x: m.e, y: m.f, o, m: [m.a, m.b, m.c, m.d] }; }); return { r: [r.x, r.y, r.width, r.height], L }; });
+    await p.locator('.ca-three').screenshot({ path: `${out}/${h}.jpg`, type: 'jpeg', quality: 90 }); J[h] = box; }
+  fs.writeFileSync(`${out}/box-${part}.json`, JSON.stringify(J)); console.log(part, list.length, 'bad', bad.join(' ')); await b.close(); })();

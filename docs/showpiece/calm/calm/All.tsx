@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CHAIN_GIFT } from "@/lib/giftOffer";
-import { canBe, Cross, firstPicks, holds, linesOf, looksOf, Pic, Price, roomy, Tick, want } from "./bits";
+import { canBe, Cross, firstPicks, holds, linesOf, looksOf, Pic, Price, roomy, Tick, want, wantedOf } from "./bits";
 import { Marks } from "./Choose";
 import { calm } from "./film";
 import { Foot } from "./Story";
 import { percent, rateAt, rupees } from "./sums";
 import Tile, { Put } from "./Tile";
+import type { Ways } from "./Head";
 import type { Asks, Piece } from "./types";
 import { useOver } from "./useOver";
 import { useWide } from "./useWide";
@@ -47,14 +48,14 @@ const having = (card: Card, tones: string[]) => (tones.length ? card.of.filter((
 const inLook = (piece: Piece, say?: string, asked?: boolean): Piece => {
   const o = say ? looksOf(piece)?.find((x) => x.say === say) : undefined;
   /* She wears another one there: not what was asked for. */
-  return o?.tile ? { ...piece, tile: { piece: o.tile, on: !asked || !piece.her.in || piece.her.in === say ? piece.tile?.on : undefined } } : piece;
+  return o?.tile ? { ...piece, tile: { piece: o.tile, on: o.her?.on ?? (!asked || !piece.her.in || piece.her.in === say ? piece.tile?.on : undefined) } } : piece;
 };
 
 const One = ({ card, tones, i, on, off, held, onOpen, onAdd }: { card: Card; tones: string[]; i: number; on: boolean; off: boolean; held: Set<string>; onOpen: (piece: Piece) => void; onAdd: (piece: Piece, /** What she sees cannot be had: it asks which one instead. */ ask?: boolean) => void }) => {
   const [picked, setPiece] = useState(having(card, tones)[0] ?? card.of[0]);
-  /* The colour or metal of a single piece: the one asked for, then the one she taps. Its page opens in it. */
+  /* The colour or metal of a single piece: the one asked for or last looked at, then the one she taps. Its page opens in it. */
   const looks = looksOf(picked);
-  const [look, setLook] = useState(() => (tones.length ? looks?.find((o) => o.tone && tones.includes(o.tone) && o.tile)?.say : undefined));
+  const [look, setLook] = useState(() => (tones.length ? looks?.find((o) => o.tone && tones.includes(o.tone) && o.tile) : looks?.find((o) => o.say === wantedOf(picked) && o.tile && !o.out))?.say);
   /* Until then the one in its photograph, or, if that is sold out or down to its last size, one that can be had. */
   const own = looks?.find((o) => o.tile === picked.tile?.piece);
   const at = picked.choice?.findIndex((c) => c.name !== "Size") ?? -1;
@@ -62,7 +63,7 @@ const One = ({ card, tones, i, on, off, held, onOpen, onAdd }: { card: Card; ton
   const piece = useMemo(() => inLook(picked, shown, !!look), [picked, shown, look]);
   const many = card.of.length;
   /* Where she wears it in another one than is shown on white, it is that one that is spoken of. */
-  const now = on && !look && looks?.some((o) => o.say === picked.her.in) ? picked.her.in : shown;
+  const now = on && !look && !looks?.find((o) => o.say === shown)?.her && looks?.some((o) => o.say === picked.her.in) ? picked.her.in : shown;
   /* What she only wears there and is sold out has not been chosen: nothing stands under a line then. */
   const none = !look && !!now && at >= 0 && !canBe(picked, [], at, now);
   const go = (to: (piece: Piece) => void) => () => {
@@ -96,10 +97,10 @@ const Sift = ({ open, view, words, marks, count, onView, onClose }: { open: bool
     ["price", "Price"],
   ].map(([g, say]) => ({ say, of: words.filter((w) => w.group === g) })).filter((g) => g.of.length);
   return (
-    <div ref={box} tabIndex={-1} className="ca-over" data-going={!open || undefined} role="dialog" aria-modal="true" aria-label="Filter" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={box} tabIndex={-1} className="ca-over" data-going={!open || undefined} role="dialog" aria-modal="true" aria-label="Filter and sort" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="ca-sheet ca-sift">
         <header>
-          <h2 className="ca-h">Filter</h2>
+          <h2 className="ca-h">Filter and sort</h2>
           <button type="button" className="ca-x" onClick={onClose} aria-label="Close">
             <Cross />
           </button>
@@ -169,7 +170,8 @@ const Sift = ({ open, view, words, marks, count, onView, onClose }: { open: bool
   one of her photographs as wide as the page (not where she wears all of them
   already).
 */
-const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, onKind, onView, onSift, onOpen, onAdd, onBag }: {
+const All = ({ ways, cards, words, marks, wide, kind, view, held, count, asks, sift, onKind, onView, onSift, onOpen, onAdd, onBag }: {
+  ways: Ways;
   /** Best sellers first. */
   cards: Card[];
   words: Word[];
@@ -201,13 +203,22 @@ const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, o
   }, [here, view, words]);
   const pieces = shown.reduce((n, c) => n + having(c, view.tones).length, 0);
   const asked = view.words.length + view.tones.length + Number(view.stock) + Number(view.sort !== "best");
-  /* What is chosen, each to be taken off with a tap. */
+  const offered = useMemo(() => words.filter((w) => here.some((c) => c.words.includes(w.key))), [words, here]);
+  /* Hoops or studs, once she is among the earrings: in sight at the top, and not only in the filter. */
+  const styles = kind === "All" ? [] : offered.filter((w) => w.group === "style");
+  /* With one of them chosen the page is called after it. */
+  const sorts = styles.filter((w) => view.words.includes(w.key));
+  const sort = sorts.length === 1 ? sorts[0] : undefined;
+  /* What else is chosen, each to be taken off with a tap. */
   const chosen: { say: string; mark?: string; less: View }[] = [
     ...marks.filter((m) => view.tones.includes(m.key)).map((m) => ({ say: m.say, mark: m.mark, less: { ...view, tones: view.tones.filter((t) => t !== m.key) } })),
-    ...words.filter((w) => view.words.includes(w.key)).map((w) => ({ say: w.label, less: { ...view, words: view.words.filter((x) => x !== w.key) } })),
+    ...words.filter((w) => view.words.includes(w.key) && !styles.includes(w)).map((w) => ({ say: w.label, less: { ...view, words: view.words.filter((x) => x !== w.key) } })),
     ...(view.stock ? [{ say: "In stock", less: { ...view, stock: false } }] : []),
     ...(view.sort !== "best" ? [{ say: SORTS.find(([k]) => k === view.sort)![1], less: { ...view, sort: "best" as Sort } }] : []),
   ];
+  /* At the end of a short list there is a way on: the same without what narrowed it down, or everything of its kind. */
+  const looser: View | null = chosen.length ? { ...plain, on: view.on, words: sorts.map((w) => w.key) } : sorts.length ? { ...plain, on: view.on } : null;
+  const beyond = looser ? here.filter((c) => fits(c, looser, words)).reduce((n, c) => n + c.of.length, 0) : 0;
   /* Her photographs are fetched once she has asked for them, or when the page has come to rest. */
   const [her, setHer] = useState(view.on);
   useEffect(() => {
@@ -217,6 +228,10 @@ const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, o
   }, [view.on]);
   /* What was filtered is seen from its first piece on. */
   const grid = useRef<HTMLUListElement>(null);
+  const rise = () => {
+    const top = grid.current!.getBoundingClientRect().top + window.scrollY - (room ? 150 : 50);
+    if (window.scrollY > top) window.scrollTo(0, top);
+  };
   const was = useRef(view);
   useEffect(() => {
     if (sift) {
@@ -226,8 +241,7 @@ const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, o
     const v = was.current;
     was.current = view;
     if (v.words === view.words && v.tones === view.tones && v.stock === view.stock && v.sort === view.sort) return;
-    const top = grid.current!.getBoundingClientRect().top + window.scrollY - 50;
-    if (window.scrollY > top) window.scrollTo(0, top);
+    rise();
   }, [sift]); // eslint-disable-line react-hooks/exhaustive-deps
   /* From the pieces to her and back, what one is looking at stays where it is: her wide photographs are only between the pieces. */
   const hold = useRef<[Element, number]>();
@@ -242,8 +256,24 @@ const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, o
     onView({ ...view, on });
   };
   const mid = asked ? [] : wide.filter((p) => kind === "All" || here.some((c) => c.of.includes(p)));
-  const offered = useMemo(() => words.filter((w) => here.some((c) => c.words.includes(w.key))), [words, here]);
   const tones = useMemo(() => marks.filter((m) => here.some((c) => c.tones.includes(m.key))), [marks, here]);
+
+  const only = (one?: Word) => {
+    onView({ ...view, words: [...view.words.filter((k) => !styles.some((w) => w.key === k)), ...(one ? [one.key] : [])] });
+    rise();
+  };
+  const subs = styles.length > 1 && (
+    <div className="ca-subs" role="group" aria-label={`Kinds of ${kind.toLowerCase()}`}>
+      <button type="button" aria-pressed={!styles.some((w) => view.words.includes(w.key))} onClick={() => only()}>
+        All {kind.toLowerCase()}
+      </button>
+      {styles.map((w) => (
+        <button key={w.key} type="button" aria-pressed={view.words.includes(w.key)} onClick={() => only(w)}>
+          {w.label}
+        </button>
+      ))}
+    </div>
+  );
 
   /* What the photographs show, and the filter: at the foot of a phone, where the thumb is; above the pieces on a computer. */
   const bar = (
@@ -255,13 +285,14 @@ const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, o
           </button>
         ))}
       </div>
-      <button type="button" onClick={() => onSift(true)} aria-label={asked ? `Filter, ${asked} chosen` : "Filter"}>
+      {room && subs}
+      <button type="button" onClick={() => onSift(true)} aria-label={chosen.length ? `Filter and sort, ${chosen.length} chosen` : "Filter and sort"}>
         <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
           <path d="M1 5.5h9.2M14.8 5.5H17M1 12.5h2.2M7.8 12.5H17" />
           <circle cx="12.5" cy="5.5" r="2.3" />
           <circle cx="5.5" cy="12.5" r="2.3" />
         </svg>
-        Filter{asked > 0 && ` (${asked})`}
+        {room ? "Filter and sort" : "Filter & sort"}{chosen.length > 0 && ` (${chosen.length})`}
       </button>
       {count > 0 && !room && (
         <button type="button" className="ca-look__bag" onClick={onBag} aria-label={`Open your bag, ${count} ${count === 1 ? "piece" : "pieces"}`}>
@@ -274,16 +305,22 @@ const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, o
   return (
     <>
       <main className="ca-all">
-        <h1 className="ca-h">{kind === "All" ? "Shop all" : kind}</h1>
-        <p className="ca-small ca-all__offer">
-          <span>Free delivery, cash on delivery</span>{" "}
-          <span>
-            Extra {percent(rateAt(2))} off any 2, {percent(rateAt(3))} off any 3
-          </span>{" "}
-          <span>
-            Free {rupees(CHAIN_GIFT.worth)} chain on orders from {rupees(CHAIN_GIFT.minimum)}
-          </span>
-        </p>
+        <h1 className="ca-h">
+          {kind === "All" ? "Shop all" : sort?.label ?? kind}
+          <small aria-label={`${pieces} pieces`}>{pieces}</small>
+        </h1>
+        {/* On a phone what she has filtered comes first. */}
+        {(room || !chosen.length) && (
+          <p className="ca-small ca-all__offer">
+            {(room || kind === "All") && <span>Free delivery, cash on delivery</span>}{" "}
+            <span>
+              Extra {percent(rateAt(2))} off any 2, {percent(rateAt(3))} off any 3
+            </span>{" "}
+            <span>
+              Free {rupees(CHAIN_GIFT.worth)} chain on orders from {rupees(CHAIN_GIFT.minimum)}
+            </span>
+          </p>
+        )}
         {room ? (
           bar
         ) : (
@@ -295,6 +332,7 @@ const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, o
             ))}
           </nav>
         )}
+        {!room && subs}
         {!shown.length && (
           <p className="ca-all__none">
             Nothing like that yet.{" "}
@@ -303,7 +341,7 @@ const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, o
             </button>
           </p>
         )}
-        {asked > 0 && shown.length > 0 && (
+        {chosen.length > 0 && shown.length > 0 && (
           <div className="ca-asked">
             <p className="ca-small" role="status">
               {pieces} {pieces === 1 ? "piece" : "pieces"}
@@ -349,7 +387,14 @@ const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, o
             ];
           })}
         </ul>
-        <Foot asks={asks} />
+        {looser && shown.length > 0 && beyond > pieces && (
+          <p className="ca-all__end">
+            <button type="button" className="ca-link" onClick={() => (onView(looser), rise())}>
+              See all {beyond} {looser.words.length && sort ? sort.label.toLowerCase() : kind === "All" ? "pieces" : kind.toLowerCase()}
+            </button>
+          </p>
+        )}
+        <Foot asks={asks} ways={ways} />
       </main>
       {!room && bar}
       <Sift open={sift} view={view} words={offered} marks={tones} count={pieces} onView={onView} onClose={() => onSift(false)} />

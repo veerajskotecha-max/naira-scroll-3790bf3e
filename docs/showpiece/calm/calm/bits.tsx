@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ImgHTMLAttributes } from "react";
 import { rupees } from "./sums";
-import type { Piece, Whole } from "./types";
+import type { Option, Piece, Whole } from "./types";
 
 /** Several photographs may stand under one another in one file: "file.webp#top,tall,high" is the part that begins at `top`, `tall` high, of `high` in all, counted in widths. */
 export const partOf = (src?: string) => {
@@ -192,12 +192,18 @@ export const useDrawn = <T,>(next: T, src: string | undefined): T => {
   return drawn;
 };
 
+/** Her with the piece in the colour or metal chosen, where there is a picture of that. */
+export const herIn = (her: Piece["her"], o?: Option): Piece["her"] =>
+  !o?.her
+    ? her
+    : { ...her, on: o.her.on, near: o.her.near, in: o.her.in, lobe: her.lobe && { ...her.lobe, src: o.her.src }, arm: her.arm && { ...her.arm, src: o.her.src }, bust: her.bust?.over ? { ...her.bust, over: { ...her.bust.over, src: o.her.src } } : her.bust };
 /** The piece as it was chosen: a line of its own in the bag, with its own photo. */
 export const chosenOf = (piece: Piece, picks: (string | undefined)[]): Piece => {
   if (!piece.choice) return piece;
   const said = picks.filter(Boolean) as string[];
-  const seen = piece.choice.map((c, i) => c.of.find((o) => o.say === picks[i])).find((o) => o?.whole);
-  return { ...piece, handle: `${piece.handle}~${said.join(" / ")}`, of: piece.handle, chosen: said.join(", "), whole: seen?.whole ?? piece.whole, small: seen?.whole ? undefined : piece.small, choice: undefined };
+  const as = piece.choice.map((c, i) => c.of.find((o) => o.say === picks[i]));
+  const seen = as.find((o) => o?.whole);
+  return { ...piece, her: herIn(piece.her, as.find((o) => o?.her)), handle: `${piece.handle}~${said.join(" / ")}`, of: piece.handle, chosen: said.join(", "), whole: seen?.whole ?? piece.whole, small: seen?.whole ? undefined : piece.small, choice: undefined };
 };
 /** Whether this can be had, with what has been chosen of the others. */
 export const canBe = (piece: Piece, picks: (string | undefined)[], at: number, say: string) => {
@@ -209,12 +215,18 @@ export const canBe = (piece: Piece, picks: (string | undefined)[], at: number, s
 /** The colour or metal a piece was looked at in, in the shop: its page and its choice begin with it. */
 const wanted = new Map<string, string>();
 export const want = (piece: Piece, say: string) => void wanted.set(piece.handle, say);
+/** And which one that was. */
+export const wantedOf = (piece: Piece) => wanted.get(piece.handle);
 /** Its colours or metals, where the shop has a photograph of more than one. */
 export const looksOf = (piece: Piece) => piece.choice?.find((c) => c.name !== "Size" && c.of.filter((o) => o.tile).length > 1)?.of;
 /** A ring in one size: a wrong one stays with her. */
 export const sizedOf = (piece: Piece) => piece.sized || /US \d/.test(piece.chosen ?? "");
 /** How wide a ring of a US size is across the inside, in millimetres. */
 export const INSIDE: Record<string, string> = { "US 5": "15.7", "US 6": "16.5", "US 7": "17.3", "US 8": "18.1", "US 9": "18.9" };
+/** The same sizes as they are counted in India: how far round the inside, in millimetres, less forty. The shop says so of its US 6. */
+export const INDIAN: Record<string, string> = { "US 5": "9", "US 6": "12", "US 7": "14", "US 8": "17", "US 9": "19" };
+/** "US 5 to 9", with the Indian sizes behind it. */
+export const indian = (s: string) => (/indian/i.test(s) ? s : s.replace(/US (\d) to (?:US )?(\d)/, (all, a, b) => `${all} (Indian ${INDIAN[`US ${a}`]} to ${INDIAN[`US ${b}`]})`));
 /** What was chosen, in plain words: the shop calls a green stone "Emerald", and it is a zirconia. */
 export const plainly = (piece: Piece, chosen: string, tone?: string) =>
   tone && /^(Ruby|Emerald|Amethyst)/.test(chosen) && /zirconia/i.test(piece.made ?? "") ? chosen.replace(/^\w+/, (w) => `${w.toLowerCase()} ${tone} zirconia`) : chosen;

@@ -11,6 +11,8 @@ export type Look = Record<Place, { handle?: string; off?: boolean }>;
 
 /** Whether there is a picture of her with it that goes together with the others. */
 export const wearable = ({ her }: Piece) => !!(her.lobe || her.bust || her.arm);
+/** Whether it is a set, a necklace that comes with its own earrings: they are what she wears at her ear then. */
+export const kitOf = ({ place, her }: Piece) => place === "neck" && !!her.lobe;
 /* A small stud, for looking whether a necklace and an arm go into one picture. */
 const STUD = { src: "", w: 1.6, ar: 1, at: [0.5, 0.5] as [number, number], side: 1, low: 1.2, high: 1.1 };
 /** Whether two pieces can be seen on her together: a cuff needs the whole of her ear, a wide bangle a place beside the necklace. */
@@ -19,6 +21,8 @@ export const suits = (a: Piece, b: Piece) => {
   const bust = neck?.her.bust;
   if (ear?.her.lobe && bust) return ear.her.lobe.high * (bust.face ?? 1) + 0.15 <= bust.lobe[1];
   if (ear?.her.lobe && hand) return ear === a || ear.her.lobe.high < 1.2;
+  /* One of her hands is at the necklace already: a hand with a ring would come from the same side. */
+  if (bust?.hand && hand?.her.arm?.short) return false;
   return !bust || !hand?.her.arm || !!dress(bust, bust.ar ?? neck!.her.ar, STUD, hand.her.arm, 360, 432);
 };
 /* Her photo with the necklace, or the necklace over it; the earring; the arm. */
@@ -107,7 +111,7 @@ const OnHer = memo(({ trio }: { trio: Trio }) => {
     };
   }, [near, key, size]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div ref={box} className="ca-three" role="img" aria-label={`She wears the ${ear.name}, the ${neck.name} and the ${hand.name}`}>
+    <div ref={box} className="ca-three" role="img" aria-label={`She wears ${ear === neck ? "" : `the ${ear.name}, `}the ${neck.name} and the ${hand.name}`}>
       {laid.map(({ key: k, trio: t, seat }, i) => {
         const [from, to] = seat.sides ?? [0, 0];
         return (
@@ -140,7 +144,7 @@ const COUNT = ["", "", "both", "all three", "all four", "all five", "all six", "
 export const allOf = (n: number) => COUNT[n] || `all ${n}`;
 
 /*
-  Wear it with. Her photograph in all three, under it the pieces to choose from
+  Try it on. Her photograph in all three, under it the pieces to choose from
   for the two places that are still free, one place at a time, then the three
   she has on, each at
   its own price, one line for what the offer takes off, one total, one button.
@@ -160,29 +164,33 @@ const Wear = forwardRef<HTMLButtonElement, {
 }>(({ piece, trio, pools, look, bag, lack, onLook, onAdd, onBag }, button) => {
   const held = new Set(bag.map((l) => l.piece.handle));
   const own = piece.place;
+  /* A set takes two of the places by itself. */
+  const places = PLACES.filter((p) => p === own || trio[p] !== trio[own]);
+  /* She sees it on her all the same; but it is sold out, or ordered ahead and paid on its own. */
+  const apart = piece.out ? "Sold out" : piece.pre ? "Pre-order" : null;
   /* The set begins with two: this one and the less dear of the others. The third is hers to add. */
-  const extra = PLACES.filter((p) => p !== own).sort((a, b) => (pools[b]?.[0]?.price ?? 0) - (pools[a]?.[0]?.price ?? 0))[0];
-  const isOff = (p: Place) => look[p].off ?? (p === extra && !bag.length);
-  const picks = PLACES.map((p) => trio[p]).filter((p) => !held.has(p.handle) && !isOff(p.place));
+  const extra = places.length > 2 ? places.filter((p) => p !== own).sort((a, b) => (pools[b]?.[0]?.price ?? 0) - (pools[a]?.[0]?.price ?? 0))[0] : null;
+  const isOff = (p: Place) => (p === own && !!apart) || (look[p].off ?? (p === extra && !bag.length && !apart));
+  const picks = places.map((p) => trio[p]).filter((p) => !held.has(p.handle) && !isOff(p.place));
   const inBag = bag.map((l) => ({ ...l.piece, quantity: l.quantity }));
   const before = sumOf(inBag);
   const after = sumOf([...inBag, ...picks]);
   const next = nextRate(after.pieces);
   const total = (s: typeof after) => s.total + s.off;
   /* The one she has not ticked, and how much more it would be with it. */
-  const left = PLACES.filter((p) => !held.has(trio[p].handle) && isOff(p));
+  const left = places.filter((p) => !held.has(trio[p].handle) && isOff(p) && !(p === own && apart));
   const with3 = left.length === 1 && picks.length ? sumOf([...inBag, ...picks, trio[left[0]]]) : null;
   /* With nothing left to add, the figures are those of her bag; else what these bring to it. */
   const done = !picks.length && before.pieces > 0;
   const first = picks.includes(trio[piece.place]) && lack;
   const on = PLACES.every((p) => wearable(trio[p]));
   /* The others for a place are fetched once she has looked at this one. */
-  const rows = PLACES.filter((p) => p !== own && pools[p]?.length);
+  const rows = places.filter((p) => p !== own && pools[p]?.length);
   const [at, setAt] = useState<Place | null>(null);
   const place = rows.find((p) => p === at) ?? rows.find((p) => p !== extra) ?? rows[0];
   return (
-    <section className="ca-wear" aria-label="Wear it with">
-      <h2 className="ca-h">Wear it with</h2>
+    <section className="ca-wear" aria-label="Try it on">
+      <h2 className="ca-h">Try it on</h2>
       {on ? <OnHer trio={trio} /> : <Beside trio={trio} />}
       <div className="ca-change">
         {rows.map((p) => (
@@ -212,21 +220,22 @@ const Wear = forwardRef<HTMLButtonElement, {
         </div>
       )}
       <ul className="ca-lines">
-        {[own, ...PLACES.filter((p) => p !== own)].map((place) => {
+        {[own, ...places.filter((p) => p !== own)].map((place) => {
           const p = trio[place];
           const { name, under } = linesOf(p);
           const here = held.has(p.handle);
           const on = here || !isOff(place);
+          const not = !here && place === own ? apart : null;
           return (
-            <li key={place} data-off={!on || undefined}>
-              <button type="button" role="checkbox" aria-checked={on} disabled={here} onClick={() => onLook(place, { ...look[place], off: on })}>
+            <li key={place} data-off={!on || undefined} data-apart={!!not || undefined}>
+              <button type="button" role="checkbox" aria-checked={on} disabled={here || !!not} onClick={() => onLook(place, { ...look[place], off: on })}>
                 <Tick on={on} />
                 <Cut piece={p} small loading="lazy" />
                 <span>
                   <b>{name}</b>
-                  <small>{under}</small>
+                  <small>{not === "Pre-order" ? "Ordered on its own, above" : under}</small>
                 </span>
-                <span className="ca-price">{here ? "In your bag" : rupees(p.price)}</span>
+                <span className="ca-price">{here ? "In your bag" : not ?? rupees(p.price)}</span>
               </button>
             </li>
           );

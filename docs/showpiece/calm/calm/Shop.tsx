@@ -16,7 +16,7 @@ import "./calm.css";
 const STAYS = 5200; // so long what a piece has done for the bag is said
 
 /** The whole shop, with the bag, the sizes and the filter over it. */
-const Shop = ({ cards, words, marks, wide, kind, view, cart, ideas, chain, asks, othersOf, children, onKind, onView, onOpen, onMenu, onCheckout, checkoutNote }: {
+const Shop = ({ cards, words, marks, wide, kind, view, cart, ideas, chain, asks, othersOf, children, onKind, onView, onOpen, onMenu, onFind, onCheckout, checkoutNote }: {
   cards: Card[];
   words: Word[];
   marks: { say: string; key: string; mark: string }[];
@@ -33,6 +33,7 @@ const Shop = ({ cards, words, marks, wide, kind, view, cart, ideas, chain, asks,
   onView: (view: View) => void;
   onOpen: (piece: Piece) => void;
   onMenu: () => void;
+  onFind: () => void;
   onCheckout?: () => void;
   checkoutNote?: ReactNode;
 }) => {
@@ -72,8 +73,8 @@ const Shop = ({ cards, words, marks, wide, kind, view, cart, ideas, chain, asks,
   const now = calm() ? ("instant" as ScrollBehavior) : "smooth";
   return (
     <div className="ca">
-      <Head count={sum.pieces} ways={ways} onBag={() => setBag(true)} onMenu={onMenu} onHome={() => window.scrollTo({ top: 0, behavior: now })} />
-      <All cards={cards} words={words} marks={marks} wide={wide} kind={kind} view={view} held={held} count={news && !bag ? 0 : sum.pieces} asks={asks} sift={sift} onKind={onKind} onView={onView} onSift={(on) => (on ? setSift(true) : closeSift())} onOpen={onOpen} onAdd={add} onBag={() => setBag(true)} />
+      <Head count={sum.pieces} ways={ways} onBag={() => setBag(true)} onMenu={onMenu} onFind={onFind} onHome={() => window.scrollTo({ top: 0, behavior: now })} />
+      <All ways={ways} cards={cards} words={words} marks={marks} wide={wide} kind={kind} view={view} held={held} count={news && !bag ? 0 : sum.pieces} asks={asks} sift={sift} onKind={onKind} onView={onView} onSift={(on) => (on ? setSift(true) : closeSift())} onOpen={onOpen} onAdd={add} onBag={() => setBag(true)} />
       {children}
       <div className="ca-news" data-on={(news > 0 && !bag && sum.pieces > 0) || undefined} role="status" {...(news > 0 && !bag ? {} : { inert: "" })}>
         <p>

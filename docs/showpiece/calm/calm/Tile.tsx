@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { canBe, holds, linesOf, Pic, Price } from "./bits";
+import { canBe, holds, INDIAN, linesOf, Pic, Price } from "./bits";
 import type { Piece } from "./types";
 
 /** What a tap on the button under a piece does, said in words. */
@@ -16,9 +16,22 @@ export const sayOf = (piece: Piece, held: boolean, look?: string, worn?: boolean
 export const noteOf = (piece: Piece) => {
   if (piece.out) return null;
   if (piece.pre) return "Ships within 2 weeks";
-  if (piece.check) return piece.fits ?? null;
+  if (piece.fits) return piece.fits;
   const adjusts = piece.size?.match(/^adjusts, (US \d to \d)/);
-  return adjusts ? `Adjustable, ${adjusts[1]}` : piece.sized && /^US \d/.test(piece.size ?? "") ? `${piece.size!.match(/^US \d/)![0]} only` : null;
+  /* A bracelet without a stated wrist says how long or how wide inside it is. */
+  const round = piece.place === "hand" && /cm (long|inside|across)|mm inside/.test(piece.size ?? "") ? piece.size!.replace(/^[a-z]/, (c) => c.toUpperCase()) : null;
+  return round ? round : adjusts ? `Adjustable, ${adjusts[1]}` : piece.sized && /^US \d/.test(piece.size ?? "") ? `${piece.size!.match(/^US \d/)![0]} only` : null;
+};
+
+/** What a computer has room for besides: the Indian ring sizes, and of everything else how large it is. */
+export const moreOf = (piece: Piece) => {
+  if (piece.out || piece.pre) return null;
+  const us = (a: string, b: string) => `Indian ${INDIAN[`US ${a}`]} to ${INDIAN[`US ${b}`]}`;
+  const adjusts = piece.size?.match(/^adjusts, US (\d) to (\d)/);
+  if (adjusts) return `, ${us(adjusts[1], adjusts[2])}`;
+  const sizes = piece.choice?.find((c) => c.name === "Size")?.of.map((o) => o.say.replace("US ", ""));
+  if (sizes) return `US ${sizes[0]} to ${sizes.at(-1)}, ${us(sizes[0], sizes.at(-1)!)}`;
+  return noteOf(piece) ? null : piece.measure?.replace(/^[a-z]/, (c) => c.toUpperCase()) ?? null;
 };
 
 /** Puts a piece in the bag without leaving the page, or asks for its size first. Once it is in there it is ticked off. */
@@ -67,6 +80,7 @@ const Tile = ({ piece, name, many, on, off, eager, held, look, worn, note: said,
   const say = name ?? linesOf(piece).name;
   const gone = piece.out ? "Sold out" : piece.pre ? "Pre-order" : null;
   const note = said ?? noteOf(piece);
+  const extra = said ? null : moreOf(piece);
   return (
     <div className="ca-tile" data-on={(on && !!piece.tile?.on) || undefined} style={{ "--i": i ?? 0 } as CSSProperties}>
       <button type="button" className="ca-tile__open" onClick={onOpen} aria-label={`${say}${many ? `, ${many}` : ""}${gone ? `, ${gone.toLowerCase()}` : ""}`}>
@@ -79,7 +93,12 @@ const Tile = ({ piece, name, many, on, off, eager, held, look, worn, note: said,
           <Price piece={piece} />
           {gone && !onAdd && <em>{gone}</em>}
         </small>
-        {note && <small>{note}</small>}
+        {(note || extra) && (
+          <small data-extra={!note || undefined}>
+            {note}
+            {extra && (!note || extra[0] === ",") && <span>{extra}</span>}
+          </small>
+        )}
       </button>
       {children}
       {onAdd && <Put piece={piece} held={!!held} look={look} worn={worn} name={say} onAdd={gone ? onOpen : onAdd} />}

@@ -7,7 +7,7 @@ const all = (rest as any[]).map((p) => { const w = C.get(p.handle) as any; retur
 const by = new Map(all.map((p) => [p.handle, p])); const can = (p: any) => p.her.lobe || p.her.bust || p.her.arm;
 const W = +(process.env.W || 390), part = +(process.env.PART || 0), of = +(process.env.OF || 1);
 let n = 0; const bad: Record<string, Set<string>> = {}; const cms: number[] = []; const cut: Record<string, Set<string>> = {}; let bare: string[] = [];
-all.forEach((p, i) => { if (i % of !== part) return; if (!can(p)) return void bare.push(p.handle); if (p.out || p.pre) return;
+all.forEach((p, i) => { if (i % of !== part) return; if (!can(p)) return void bare.push(p.handle);
   const pool = (k: string) => (p.place === k ? [p] : (p.with?.[k] ?? []).map((h: string) => by.get(h)).filter((q: any) => q && can(q) && suits(p, q) && !q.out && !q.pre && !q.choice).slice(0, 8));
   const [E, N, H] = ["ear", "neck", "hand"].map(pool); if (!E.length || !N.length || !H.length) return void bare.push(p.handle + " (no partners)");
   for (const e of E) for (const b of N) for (const a of H) { n++; const B = b.her.bust, L = e.her.lobe; const look = dress(B, B.ar ?? b.her.ar, L, a.her.arm, W, W * 1.2); const k = `${e.handle} + ${b.handle}`;

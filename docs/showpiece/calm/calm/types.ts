@@ -26,7 +26,7 @@ export type Jewel = {
   shade?: string;
 };
 /** How it stands on the first screen: how wide the photo is at least and at most, in widths of the page; how wide it is in heights of the free room; which point across it stands at which point across the page; and which height of it, in its own widths, stands in the middle of the room. */
-export type Stand = { w: [number, number]; k: number; ax: number; x: number; mid: number };
+export type Stand = { w: [number, number]; k: number; ax: number; x: number; mid: number; /** It lies level across the photo: on a low phone it keeps to the middle and does not go up. */ level?: boolean };
 
 /*
   What it takes to put three pieces on her at once. All of it in centimetres of
@@ -56,7 +56,11 @@ export type Photo = { src: string; shade?: string; ar: number; say: string; of: 
 /** One thing to choose: a colour with one of its stones, a metal, a size. `tile`: the piece in it, on white. */
 export type Option = {
   /** Its colour as the filter knows it. */
-  tone?: string; say: string; mark?: string; tile?: string; whole?: Whole; out?: boolean };
+  tone?: string; say: string; mark?: string; tile?: string; whole?: Whole; out?: boolean;
+  /** Her in this one: the photograph, the one from nearer, the cut-out for the picture of all three. */
+  her?: { on: string; near: string; src: string; in: string };
+  /** The close-up in this one, taken as the first one is. */
+  jewel?: string };
 export type Choice = { name: "Colour" | "Metal" | "Size"; of: Option[] };
 
 export type Piece = {
@@ -148,4 +152,4 @@ export type Words = { text: string; on: string; when: string; stars: number; pho
 /** One of the shop's own films: a still of it, and the pieces that are in it. */
 export type Reel = { film: string; /** Where the film does not lie as a file of its own: this brings it, and says where it then is. */ bring?: () => Promise<string>; cover: string; of: Piece[] };
 /** Where a question goes: the link that opens the chat, and the number to read. */
-export type Asks = { href: string; number: string };
+export type Asks = { href: string; number: string; /** Where the shop's own pages are: returns, an order on its way, privacy. */ home?: string };

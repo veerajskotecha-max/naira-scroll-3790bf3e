@@ -55,6 +55,10 @@
 .ca-price > small { margin-left: 8px; }
 .ca-price s { margin-left: 8px; color: var(--muted); text-decoration-thickness: 1px; }
 .ca-price em { margin-left: 8px; font-style: normal; }
+.ca-price em.ca-gone { display: inline-block; margin-left: 10px; padding: 0 8px; border: 1px solid var(--ink); font-size: 13px; line-height: 22px; vertical-align: 2px; }
+.ca-strict { display: block; color: var(--ink); font-weight: 400; }
+@media (max-width: 599px) and (max-height: 739px) { .ca-first__foot .ca-strict { display: none; } }
+.ca-tile small > span, .ca-tile small[data-extra] { display: none; }
 .ca-link { position: relative; font-size: 13px; line-height: 19px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: #BDB6B0; }
 /* However small the words, a thumb finds them. */
 .ca-link::after { content: ""; position: absolute; inset: -13px -12px; }
@@ -65,7 +69,8 @@
 /* Two ways on, side by side: the one most take is black and a little wider. */
 .ca-two { display: flex; gap: 10px; width: 100%; }
 .ca-two > .ca-buy { flex: 1.35; width: auto; min-width: 0; margin: 0; }
-.ca-two > .ca-buy--line { flex: 1; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.ca-buy--line { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.ca-two > .ca-buy--line { flex: 1; }
 
 .ca-pic { opacity: 0; transition: opacity 320ms ease; }
 .ca-pic[data-in] { opacity: 1; }
@@ -73,7 +78,7 @@
 .ca-cut { position: relative; display: block; }
 .ca-cut > img { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; object-fit: contain; }
 /* Drawn small, a picture would take in a hair of the next one on its sheet. */
-.ca-cut > img, .ca-slides li[data-of="close"] img { clip-path: inset(.8% 0); }
+.ca-cut > img, .ca-alone > img, .ca-tile__photo img, .ca-slides li[data-of="close"] img, .ca-shots > li:is([data-of="whole"], [data-of="close"]) img { clip-path: inset(max(.8%, 1.5px) 0); }
 .ca-cut[data-run="up"] > img { top: 0; height: 92%; object-position: 50% 0; -webkit-mask-image: linear-gradient(transparent 2%, #000 26%); mask-image: linear-gradient(transparent 2%, #000 26%); }
 /* A piece on white, shown without the white round it: as large as it can stand, its shadow going on over the edge. */
 /* Its white must not lie over what stands beside it: the box is a layer of its own, so it is multiplied as well. */
@@ -86,23 +91,26 @@
 .ca-cut[data-wide] > img { top: 50%; height: auto; translate: 0 -50%; }
 
 /* ---- Header ---- */
-.ca-head { position: fixed; z-index: 30; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; max-width: var(--col); height: var(--head); margin: 0 auto; padding: 0 5px; background: #fff; transition: transform 260ms var(--out); }
+.ca-head { position: fixed; z-index: 30; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; max-width: var(--col); height: var(--head); margin: 0 auto; padding: 0 5px; background: #fff; transition: transform 260ms var(--out); }
 .ca-head[data-away] { transform: translateY(-101%); }
 .ca-head > button { position: relative; display: grid; place-items: center; width: 48px; height: 48px; }
 .ca-head svg[data-full] { width: 25px; height: 25px; translate: -1px -1px; }
 .ca-head svg[data-full] path:first-child { fill: var(--ink); }
 .ca-head > button > span:not(.ca-mark) { position: absolute; left: 0; right: 2px; top: 18px; color: #fff; font: 500 12px/15px var(--sans); text-align: center; font-variant-numeric: tabular-nums; animation: ca-in 260ms ease; }
-.ca-head > .ca-head__name { width: 136px; }
+.ca-head > .ca-head__name { grid-column: 2; width: 132px; }
+/* What she looks for stands beside her bag, where the thumb of a right hand is. */
+.ca-head > :is(.ca-head__find, .ca-head__bag) { grid-row: 1; grid-column: 3; justify-self: end; }
+.ca-head > .ca-head__find { width: 44px; margin-right: 44px; }
 .ca-mark { display: block; width: 104px; }
 .ca-mark svg { display: block; width: 100%; height: auto; overflow: visible; stroke: none; }
 .ca-mark canvas { display: none; }
 
 /* ---- First screen ---- */
-.ca-first { display: flex; flex-direction: column; height: calc(100vh - 44px); min-height: 520px; max-height: 900px; padding-top: var(--head); }
-/* What comes next is seen to begin at the foot of the screen. */
-@supports (height: 100svh) { .ca-first { height: calc(100svh - 44px); } }
+.ca-first { display: flex; flex-direction: column; min-height: min(calc(100vh - 44px), 900px); padding-top: var(--head); }
+/* The parts of the page stand at the foot of the screen. */
+@supports (height: 100svh) { .ca-first { min-height: min(calc(100svh - 44px), 900px); } }
 .ca-first .ca-h { font-size: 21px; line-height: 28px; letter-spacing: .045em; }
-.ca-jewel { position: relative; flex: 1; min-height: 0; container-type: size; opacity: 0; transition: opacity 520ms ease; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ca-jewel { position: relative; flex: 1 0 206px; min-height: 0; container-type: size; opacity: 0; transition: opacity 520ms ease; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .ca-jewel[data-in] { opacity: 1; }
 .ca-jewel--turns { touch-action: pan-y pinch-zoom; }
 .ca-jewel > button, .ca-slides button { position: absolute; inset: 0; cursor: zoom-in; touch-action: inherit; }
@@ -168,7 +176,9 @@
 .ca-jewel__real u { text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: #BDB6B0; }
 .ca-first__foot { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 var(--side) 14px; }
 .ca-first__foot > .ca-price { margin-top: 3px; font-size: 17px; line-height: 24px; }
-.ca-first__foot > .ca-price > :is(s, em, small) { font-size: 14px; }
+.ca-first__foot > .ca-price > :is(s, em, small) { display: inline-block; font-size: 14px; }
+/* A colour with a long name goes under its price. */
+.ca-first__foot > .ca-price { white-space: normal; text-align: center; }
 .ca-rated { position: relative; margin: 4px 0 7px; color: var(--muted); font-size: 14px; line-height: 20px; }
 .ca-rated svg { display: inline-block; margin: 0 5px 2px 0; vertical-align: middle; fill: var(--ink); stroke: none; }
 .ca-rated span { margin: 0 3px; }
@@ -182,10 +192,10 @@
 .ca-pays[data-quiet] svg { filter: grayscale(1); opacity: .72; }
 /* She wears it, small, over the white beside the stones that turn. */
 .ca-first { position: relative; }
-.ca-peek { --tall: clamp(56px, 140px + (100svh - 780px) * .45, 164px); position: absolute; left: var(--side); top: calc(var(--head) + 4px); width: calc(var(--tall) * .82); animation: ca-in 420ms ease; }
+.ca-peek { --tall: clamp(56px, 116px + (100svh - 780px) * .45, 148px); position: absolute; left: var(--side); top: calc(var(--head) + 30px); width: calc(var(--tall) * .82); animation: ca-in 420ms ease; }
 .ca-peek .ca-worn { display: block; height: var(--tall); }
 .ca-peek > span:last-child { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 16px; text-align: center; }
-@media (max-width: 345px), (max-height: 660px) { .ca-peek { --tall: clamp(56px, 140px + (100svh - 780px) * .45, 76px); top: calc(var(--head) + 2px); min-width: 50px; } .ca-peek > span:last-child { margin-top: 1px; } }
+@media (max-width: 345px), (max-height: 660px) { .ca-peek { --tall: clamp(54px, 116px + (100svh - 780px) * .45, 64px); top: calc(var(--head) + 28px); min-width: 50px; } .ca-peek > span:last-child { margin-top: 1px; } }
 .ca-worn { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; container-type: size; }
 .ca .ca-worn > img { --w: max(100cqw, 100cqh / var(--ar)); --h: calc(var(--w) * var(--ar)); position: absolute; width: var(--w); height: var(--h); left: clamp(100cqw - var(--w), 50cqw - var(--fx) * var(--w), 0px); top: clamp(100cqh - var(--h), 50cqh - var(--fy) * var(--h), 0px); }
 .ca-first__foot > .ca-small { margin: 3px -8px 0; text-align: center; text-wrap: balance; }
@@ -200,6 +210,20 @@
 .ca-stones[data-sliding] img { transition-duration: 90ms; }
 .ca-stones [data-now] img { --up: 1; }
 .ca-stones button:focus-visible { outline-offset: -4px; }
+
+/* ---- Where she is, and the parts of the page ---- */
+.ca-trail { position: relative; z-index: 2; flex: none; height: 26px; padding: 0 calc(var(--side) - 8px); background: #fff; }
+.ca-trail button { position: relative; display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 8px; color: var(--muted); font-size: 13px; line-height: 26px; }
+.ca-trail button::after { content: ""; position: absolute; inset: -8px 0 -10px; }
+.ca-trail svg { fill: none; stroke: currentColor; stroke-width: 1.1; }
+.ca-parts { position: sticky; z-index: 20; top: 0; display: flex; justify-content: space-between; height: 44px; padding: 0 calc(var(--side) - 7px); overflow: auto hidden; background: #fff; box-shadow: 0 1px 0 var(--line), 0 -1px 0 var(--line); scrollbar-width: none; transition: top 260ms var(--out); }
+.ca-parts::-webkit-scrollbar { display: none; }
+.ca-head:not([data-away]) ~ main > .ca-parts { top: var(--head); }
+.ca-parts button { position: relative; flex: none; height: 44px; padding: 0 7px; color: var(--muted); font-size: 14px; line-height: 44px; transition: color 200ms ease; }
+.ca-parts button::after { content: ""; position: absolute; left: 7px; right: 7px; bottom: 9px; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform 260ms var(--out); }
+.ca-parts [aria-current] { color: var(--ink); }
+.ca-parts [aria-current]::after { transform: none; }
+.ca-parts button:focus-visible { outline-offset: -4px; }
 
 /* ---- What she wants to be sure of ---- */
 .ca-sure { padding: 8px var(--side) 48px; }
@@ -245,6 +269,7 @@
 .ca-ruler ol li { position: absolute; left: calc(var(--cm) * var(--n)); top: 14px; width: 20px; max-width: clamp(0px, (var(--page) - var(--from) - var(--cm) * var(--n) - 14px) * 99, 20px); margin-left: -10px; overflow: hidden; text-align: center; }
 .ca-ruler ol::after { content: "cm"; position: absolute; left: calc(var(--cm) + 7px); top: 14px; }
 .ca-real > .ca-small { margin-top: 4px; }
+.ca-wider > span { display: block; line-height: 26px; }
 .ca-real > .ca-ruler + p { margin-top: 20px; padding: 0 var(--side); }
 .ca-real > .ca-ruler ~ .ca-small { margin-top: 10px; padding: 0 var(--side); text-wrap: balance; }
 .ca-pins { position: absolute; left: 0; top: 0; width: calc(var(--cm) * var(--cms)); color: var(--ink); font-size: 13px; line-height: 17px; }
@@ -328,6 +353,9 @@
 .ca-tick[data-on] path:first-child { fill: var(--ink); stroke: var(--ink); }
 .ca-tick[data-on] path:last-child { stroke-dashoffset: 0; }
 .ca-lines button:disabled .ca-tick { opacity: .35; }
+/* Sold out, or ordered on its own: there is nothing to tick, but she wears it. */
+.ca-lines [data-apart] .ca-cut { opacity: 1; }
+.ca-lines [data-apart] .ca-tick { visibility: hidden; }
 .ca-sum p { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
 .ca-sum .ca-sum__next { color: var(--muted); }
 .ca-sum .ca-sum__two { margin-top: 5px; text-wrap: balance; }
@@ -439,6 +467,8 @@
 /* The words stand where all others do, at the page's own margin on the outside. */
 .ca-tiles > li { --l: var(--side); --r: 10px; min-width: 0; }
 .ca-tiles > li[data-right] { --l: 10px; --r: var(--side); }
+/* The photographs bring white of their own: with less of it between the rows two of them are in sight at once. */
+.ca-all .ca-tiles { row-gap: 14px; }
 .ca-tile { position: relative; display: flex; flex-direction: column; height: 100%; }
 .ca-tile__open { display: block; width: 100%; padding-bottom: 10px; }
 .ca-tile__open + .ca-marks { margin-top: -8px; padding-bottom: 4px; }
@@ -449,6 +479,7 @@
 .ca-tile__photo > img { transition: opacity 320ms ease, transform 420ms var(--out); }
 /* She puts them on: the photographs change from the top left on, like a page that is turned. */
 .ca-tile__photo > .ca-tile__on, .ca-tile__photo > .ca-tile__on[data-in] { opacity: 0; transition: opacity 460ms ease calc(var(--i) * 32ms), transform 420ms var(--out); }
+.ca-tile__photo > .ca-tile__on { inset: 0 auto auto 50%; width: auto; min-width: 100%; max-width: none; translate: -50% 0; }
 .ca-tile[data-on] .ca-tile__on[data-in] { opacity: 1; }
 .ca-tile b, .ca-tile__open small { display: block; padding: 0 var(--r) 0 var(--l); }
 .ca-tile__open .ca-price + small { color: var(--muted); }
@@ -485,6 +516,7 @@
 /* ---- The whole shop ---- */
 .ca-all { padding-top: calc(var(--head) + 18px); padding-bottom: 62px; }
 .ca-all > .ca-h { font-size: 24px; line-height: 32px; letter-spacing: .05em; }
+.ca-all > .ca-h small { position: absolute; margin: 1px 0 0 5px; color: var(--muted); font: 400 13px/18px var(--sans); letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .ca-all__offer { margin-top: 4px; padding: 0 var(--side); text-align: center; }
 .ca-all__offer > span { display: block; }
 .ca-kinds { position: sticky; z-index: 20; top: 0; transition: top 260ms var(--out); display: flex; justify-content: space-between; margin-top: 8px; padding: 0 calc(var(--side) - 8px); overflow: auto hidden; background: #fff; scrollbar-width: none; }
@@ -498,6 +530,14 @@
 .ca-kinds [aria-current] { color: var(--ink); }
 .ca-kinds [aria-current]::after { transform: none; }
 .ca-kinds button:focus-visible { outline-offset: -4px; }
+/* Hoops or studs: under the kinds, a size smaller. They go on past the edge. */
+.ca-subs { display: flex; gap: 4px; margin: -9px 0 -4px; padding: 0 calc(var(--side) - 8px); overflow: auto hidden; scrollbar-width: none; }
+.ca-subs::-webkit-scrollbar { display: none; }
+.ca-subs button { position: relative; flex: none; height: 44px; padding: 0 8px; color: var(--muted); font-size: 13px; line-height: 44px; white-space: nowrap; transition: color 200ms ease; }
+.ca-subs button::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 10px; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform 260ms var(--out); }
+.ca-subs [aria-pressed="true"] { color: var(--ink); }
+.ca-subs [aria-pressed="true"]::after { transform: none; }
+.ca-subs button:focus-visible { outline-offset: -4px; }
 .ca-asked { display: flex; align-items: center; gap: 18px; margin: 0 0 6px; padding-left: var(--side); }
 .ca-asked > p { flex: none; }
 .ca-asked ul { display: flex; gap: 20px; padding-right: var(--side); overflow: auto hidden; scrollbar-width: none; }
@@ -506,6 +546,7 @@
 .ca-asked img { width: 16px; height: 16px; }
 .ca-asked button:focus-visible { outline-offset: -4px; }
 .ca-all__none { padding: 90px var(--side) 120px; text-align: center; }
+.ca-all__end { padding: 34px var(--side) 6px; text-align: center; font-size: 14px; }
 .ca-tiles__wide { position: relative; grid-column: 1 / -1; margin: 8px 0; }
 .ca-tiles__wide > button:first-child { display: block; width: 100%; }
 .ca-tiles__wide img { width: 100%; aspect-ratio: auto 1 / 1; }
@@ -521,6 +562,8 @@
 .ca-look [aria-checked="true"]::after { transform: none; }
 .ca-look > button { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .ca .ca-look .ca-look__bag { height: 38px; margin-left: 8px; margin-right: 8px; padding: 0 14px; background: var(--ink); color: #fff; font-weight: 500; line-height: 38px; font-variant-numeric: tabular-nums; animation: ca-put 260ms var(--out); }
+/* With the bag beside it, the words are enough. */
+.ca-look:not([data-wide]):has(> .ca-look__bag) > button > svg { display: none; }
 .ca-look__bag::before { content: ""; position: absolute; inset: -7px 0; }
 .ca-look button:focus-visible { outline-offset: -4px; }
 /* What the last piece has done for the bag. It comes, says it, and goes. */
@@ -551,18 +594,17 @@
 /* ---- To choose: size, metal, colour ---- */
 .ca-sizes { display: flex; align-items: center; justify-content: center; width: fit-content; margin: 0 auto; }
 .ca-sizes { position: relative; }
-.ca-sizes > span { position: absolute; right: calc(100% + 6px); top: 0; color: var(--muted); font-size: 13px; line-height: 44px; }
-.ca-sizes button { position: relative; width: 44px; height: 44px; text-align: center; transition: color 200ms ease; }
+.ca-sizes > span { position: absolute; right: calc(100% + 6px); top: 0; padding-top: 10px; color: var(--muted); font-size: 13px; line-height: 19px; }
+.ca-sizes button { position: relative; width: 44px; height: 56px; line-height: 19px; text-align: center; transition: color 200ms ease; }
 /* Each size stands in a box, so that it is seen to be a button; the chosen one is drawn in ink. */
 .ca-sizes button::after { content: ""; position: absolute; inset: 3px; border: 1px solid #D5CEC8; transition: border-color 200ms ease, box-shadow 200ms ease; }
 .ca-sizes [aria-checked="true"]::after { border-color: var(--ink); box-shadow: inset 0 0 0 .5px var(--ink); }
 .ca-sizes button:disabled::after { border-color: var(--line); }
 .ca-sizes button:disabled { color: #8C847E; text-decoration: line-through; text-decoration-thickness: 1px; }
 .ca-sizes button:focus-visible { outline-offset: -4px; }
-.ca-sizes small { display: none; }
-.ca-ring[data-how] .ca-sizes button { height: 56px; line-height: 19px; }
-.ca-ring[data-how] .ca-sizes > span { line-height: 19px; padding-top: 10px; }
-.ca-ring[data-how] .ca-sizes small { display: inline-block; width: 100%; font-size: 12px; line-height: 16px; animation: ca-in 260ms ease; }
+.ca-sizes small { display: inline-block; width: 100%; font-size: 12px; line-height: 16px; }
+.ca-ring[data-how] .ca-sizes button { height: 72px; }
+.ca-ring[data-how] .ca-sizes small + small { animation: ca-in 260ms ease; }
 .ca-ring .ca-open p { padding: 4px 0 6px; text-wrap: balance; }
 .ca-first__foot .ca-ring .ca-open, .ca-first__foot .ca-ring > .ca-small { text-align: center; }
 .ca-sizes[data-missing] { animation: ca-ask 360ms ease; }
@@ -606,24 +648,43 @@
 .ca-menu > ul { flex: 1; min-height: 0; padding: 2px 0; overflow: hidden auto; }
 .ca-found { flex: 1; min-height: 0; padding: 4px 0 12px; overflow: hidden auto; overscroll-behavior: contain; }
 .ca-found > p { padding: 4px var(--side) 6px; }
-.ca-found img { flex: none; width: 60px; height: 75px; }
-.ca .ca-found li > button { justify-content: flex-start; gap: 14px; height: 84px; padding: 0 var(--side) 0 12px; }
+.ca-found img { flex: none; width: 76px; height: auto; max-height: 95px; }
+.ca .ca-found li > button { justify-content: flex-start; gap: 14px; height: 104px; padding: 0 var(--side) 0 12px; }
+.ca-found li small { display: block; line-height: 19px; }
 .ca-found b { display: block; font-size: 14px; line-height: 19px; }
+.ca-tips { display: grid; grid-template-columns: 1fr 1fr; padding: 2px 0 14px; }
+.ca .ca-tips li > button { height: 44px; padding: 0 0 0 var(--side); font-size: 14px; white-space: nowrap; }
+.ca-tips li:nth-child(even) > button { padding-left: 8px; }
+.ca-found > .ca-tips + p { padding-top: 14px; }
 .ca-menu li > button { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 92px; padding: 0 14px 0 var(--side); text-align: left; }
 .ca-menu li > button:focus-visible { outline-offset: -4px; }
 .ca-menu .ca-h { font-size: 21px; line-height: 28px; }
 .ca-menu li img { flex: none; width: 74px; transition: transform 300ms var(--out); }
 .ca-menu li > button:active img { transform: scale(1.05); }
+.ca-menu li[data-subs] > button { height: 100px; }
+.ca-menu li[data-subs] .ca-h { margin-bottom: 36px; }
+.ca-menu li > p { position: absolute; left: calc(var(--side) - 8px); bottom: 5px; display: flex; }
+.ca-menu > ul > li { position: relative; }
+.ca-menu li > p button { min-width: 44px; height: 44px; padding: 0 8px; text-align: left; color: var(--muted); font-size: 14px; line-height: 44px; white-space: nowrap; }
 .ca-menu [aria-current] .ca-h { text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; }
 .ca-menu > footer { flex: none; padding: 12px var(--side) 0; border-top: 1px solid var(--line); }
 .ca-menu > footer p + p { margin-top: 3px; }
-@media (max-height: 700px) { .ca-menu > ul li > button { height: 76px; } .ca-menu > ul li img { width: 60px; } }
-@media (max-height: 600px) { .ca-menu > ul li > button { height: 64px; } .ca-menu > ul li img { width: 50px; } }
+@media (max-height: 700px) { .ca-menu > ul > li > button, .ca-menu > ul > li[data-subs] > button { height: 80px; } .ca-menu > ul li[data-subs] .ca-h { margin-bottom: 30px; } .ca-menu > ul li > p { bottom: -2px; } .ca-menu > ul li img { width: 54px; } }
 @keyframes ca-side { from { transform: translateX(-100%); } }
 
 /* ---- Who is behind the shop ---- */
 .ca-foot { margin: 56px var(--side) 0; padding: 26px 0 40px; border-top: 1px solid var(--line); text-align: center; }
+.ca-foot > nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 clamp(0px, (100vw - 360px) * .2, 14px); margin: -10px -8px 18px; }
+.ca-foot > nav button { height: 44px; padding: 0 7px; font-size: 14px; }
+.ca-foot > nav [aria-current] { color: var(--muted); }
 .ca-foot .ca-small { margin-top: 4px; }
+/* What happens to a faulty piece, where an order is: the shop's own pages, small, but always there. */
+.ca-help { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; }
+.ca-help a { position: relative; display: block; padding: 0 7px; font-size: 13px; line-height: 44px; color: var(--muted); }
+.ca-foot > .ca-help { max-width: 340px; margin: -8px auto 16px; }
+.ca-menu > footer > .ca-help { justify-content: flex-start; gap: 0 18px; margin: -8px 0 -4px; }
+.ca-menu > footer .ca-help a { padding: 0; font-size: 14px; color: var(--ink); }
+.ca-more .ca-more__all { display: block; margin: 26px auto 0; font-size: 14px; }
 
 /* ---- The bar at the foot ---- */
 .ca-dock { position: fixed; z-index: 25; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: var(--col); margin: 0 auto; padding: 8px var(--side) max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #fff; transform: translateY(101%); visibility: hidden; transition: transform 260ms var(--drawer), visibility 0s 260ms; }
@@ -658,7 +719,8 @@
 .ca-fit__so { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 0 0 14px 78px; line-height: 20px; }
 .ca-fit__so .ca-cut { flex: none; width: 64px; height: 56px; margin-left: -78px; }
 .ca-fit__so u { display: block; text-wrap: balance; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.ca-fit p.ca-fit__so { display: block; }
+.ca-fit p.ca-fit__so { display: block; min-height: 0; }
+.ca-fit p.ca-fit__so + .ca-fit__so { padding-top: 2px; }
 
 /* ---- The bag ---- */
 .ca-bag { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
@@ -781,11 +843,12 @@
   .ca-slides li[data-of="close"]:not([data-run]) img { --w: clamp((var(--least) - .42) * 172cqw, var(--k) * var(--tall, 100cqh), var(--most) * 100cqw); }
   /* Seven colours stay on one line. */
   .ca-first__foot .ca-marks button { width: 40px; }
-  /* A colour with a long name goes under its price. */
-  .ca-first__foot > .ca-price { white-space: normal; text-align: center; }
-  .ca-first__foot > .ca-price > :is(s, em, small) { display: inline-block; }
   .ca-stones button { width: 41px; }
   .ca-gains { gap: 12px; }
+  .ca-parts button { padding: 0 5px; font-size: 13px; }
+  .ca-parts button::after { left: 5px; right: 5px; }
+  .ca-parts { padding: 0 calc(var(--side) - 5px); }
+  .ca-foot > nav button { padding: 0 5px; font-size: 13px; }
   .ca-bag__rows > li > div { grid-template-columns: 80px 1fr auto; column-gap: 12px; }
   .ca-bag__rows .ca-cut { width: 80px; }
   .ca-gains b { font-size: 14px; }
@@ -796,22 +859,27 @@
 }
 /* On a low screen the pieces get the room that the bag's head and foot can spare. */
 @media (max-height: 700px) {
-  /* The millimetres come with "Find your size". */
-  .ca-first .ca-ring[data-mm] .ca-sizes button { height: 44px; line-height: 44px; }
-  .ca-first .ca-ring[data-mm] .ca-sizes > span { padding-top: 0; line-height: 44px; }
-  .ca-first .ca-ring[data-mm] .ca-sizes small { display: none; }
+  .ca-first .ca-sizes button { height: 50px; line-height: 17px; }
+  .ca-first .ca-sizes > span { padding-top: 8px; line-height: 17px; }
+  .ca-first .ca-sizes small { line-height: 15px; }
+  .ca-first .ca-ring[data-how] .ca-sizes button { height: 66px; }
+  .ca-jewel__hint { bottom: 2px; }
+  /* The words under the photographs stand closer to the name, and the photographs are so much larger. */
+  .ca-slides__at { bottom: -4px; }
+  .ca-slides[data-her] li[data-of="close"] img { --tall: calc(100cqh - 92px); }
+  .ca-slides li[data-of="worn"] > button { bottom: 96px; }
+  .ca-rated::after { top: -4px; }
+  .ca-first__foot { padding-bottom: 9px; }
   .ca-bag > header { height: 58px; padding-top: 0; }
   .ca-bag > footer { padding: 10px var(--side) 12px; }
   .ca-bag .ca-sum .ca-sum__total { margin: 4px 0 2px; }
   .ca-trust { margin: 8px 0 10px; }
 }
 @media (max-height: 600px) {
-  .ca-first { height: calc(100vh - 28px); }
-  @supports (height: 100svh) { .ca-first { height: calc(100svh - 28px); } }
+  .ca-jewel { flex-basis: 184px; }
   .ca-stones { margin-bottom: 4px; }
   .ca-first__foot > :is(.ca-two, .ca-buy) { margin-top: 10px; }
   .ca-pays { margin-top: 9px; }
-  .ca-jewel__hint { bottom: 4px; }
 }
 /* ---- Wider than a phone ---- */
 @media (min-width: 481px) {
@@ -825,6 +893,7 @@
   .ca { --col: 600px; --side: 28px; }
   .ca:has(> .ca-all) { --col: 100vw; }
   .ca-tiles { grid-template-columns: repeat(3, 1fr); gap: 36px 20px; }
+  .ca-all .ca-tiles { row-gap: 28px; }
   .ca-bag .ca-tiles { grid-template-columns: 1fr 1fr; gap: 30px 2px; }
   .ca-all .ca-tiles { padding: 0 var(--side); grid-auto-flow: dense; }
   .ca-all .ca-tiles > li, .ca-all .ca-tiles > li[data-right] { --l: 0px; --r: 0px; }
@@ -835,7 +904,8 @@
   .ca-tiles__wide[data-right] { grid-column: -3 / -1; }
   .ca-tiles__wide > button:first-child { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   .ca-tiles__wide .ca-wall { flex: 1; min-height: 0; overflow: hidden; }
-  .ca-tiles__wide .ca-wall img { position: absolute; inset: 0; height: 100%; }
+  /* It keeps its own shape and is cut at the sides: stretched any taller, its file would show the photograph next to it. */
+  .ca-tiles__wide .ca-wall img { position: absolute; inset: 0 auto auto 50%; width: auto; min-width: 100%; max-width: none; height: 100%; translate: -50% 0; }
   .ca-tiles__wide span { flex: none; padding: 11px 160px 0 0; }
   .ca-tiles__wide > .ca-put { right: 0; width: 150px; }
   .ca-kinds { justify-content: center; gap: 26px; }
@@ -852,14 +922,14 @@
   .ca { --col: 100vw; --side: clamp(28px, 3.4vw, 56px); --head: 68px; --wide: min(100vw, 1480px); --edge: max(var(--side), calc((100vw - var(--wide)) / 2 + var(--side))); }
 
   /* The header: the kinds at the left, the name in the middle, what she looks for and her bag at the right. */
-  .ca-head { display: grid; grid-template-columns: 1fr auto 1fr; padding: 0 var(--edge); border-bottom: 1px solid var(--line); }
+  .ca-head { padding: 0 var(--edge); border-bottom: 1px solid var(--line); }
   .ca-head__ways { display: flex; gap: clamp(14px, 1.9vw, 28px); }
   .ca-head__ways button { position: relative; height: 44px; font-size: 15px; line-height: 44px; }
   .ca-head__ways button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 9px; height: 1px; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; transition: transform 260ms var(--out); }
   .ca-head__ways [aria-current]::after { transform: none; }
-  .ca-head > .ca-head__name { grid-column: 2; width: 150px; }
+  .ca-head > .ca-head__name { width: 150px; }
   .ca-mark { width: 122px; }
-  .ca-head > :is(.ca-head__find, .ca-head__bag) { grid-row: 1; grid-column: 3; display: flex; align-items: center; justify-self: end; gap: 8px; width: auto; height: 44px; }
+  .ca-head > :is(.ca-head__find, .ca-head__bag) { display: flex; align-items: center; gap: 8px; width: auto; height: 44px; }
   .ca-head > .ca-head__find { margin-right: 88px; }
   .ca-head em { font-style: normal; }
   .ca-head > .ca-head__bag > span { left: 0; right: auto; top: 16px; width: 22px; }
@@ -869,16 +939,35 @@
   .ca-all > .ca-h { font-size: 32px; line-height: 40px; }
   .ca-all__offer { margin-top: 6px; font-size: 14px; }
   .ca-all .ca-tiles { grid-template-columns: repeat(3, 1fr); gap: 44px clamp(16px, 1.7vw, 26px); padding: 0 var(--edge); }
+  .ca-subs { gap: 12px; margin: 0 auto; padding: 0; }
+  .ca-look[data-wide] > .ca-subs button { height: 52px; font-size: 14px; line-height: 52px; }
+  .ca-look[data-wide] > .ca-subs button::after { bottom: 13px; }
   .ca-look[data-wide] { position: sticky; z-index: 20; left: auto; right: auto; top: var(--head); bottom: auto; margin: 22px 0 22px; padding: 0 calc(var(--edge) - 8px); border: solid var(--line); border-width: 0 0 1px; }
   .ca-asked { justify-content: flex-start; margin: -10px 0 14px; padding-left: var(--edge); }
+  /* The boxes are lower than the photographs, whose piece has white above and below it: so the next row is in sight. */
+  .ca-all .ca-tile__photo, .ca-more .ca-tile__photo { aspect-ratio: .97; }
+  .ca-tile__photo > img { inset: 50% auto auto 0; height: auto; aspect-ratio: .8; translate: 0 -50%; }
+  .ca-tile__photo > .ca-tile__on { inset: 50% auto auto 50%; height: 121.25%; translate: -50% -50%; }
   .ca-tile b, .ca-tiles__wide b { font-size: 15px; line-height: 21px; }
   .ca-tile small, .ca-tiles__wide small { font-size: 14px; line-height: 20px; }
   .ca-all__none { padding: 140px var(--side) 200px; }
+  .ca-all__end { padding-top: 48px; }
   .ca-news { left: auto; right: 24px; bottom: 24px; max-width: 420px; padding: 14px 16px 14px 20px; border: 1px solid var(--line); background: #fff; }
   .ca-news[data-low] { bottom: 24px; padding-bottom: 14px; }
 
   /* ---- The first screen: the photographs, and beside them what she buys with ---- */
-  .ca-buying { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 31vw, 440px); gap: clamp(32px, 4.4vw, 72px); max-width: var(--wide); margin: 0 auto; padding: calc(var(--head) + 24px) var(--side) 72px; }
+  .ca main > .ca-trail { height: auto; max-width: var(--wide); margin: 0 auto; padding: calc(var(--head) + 14px) calc(var(--side) - 8px) 0; }
+  .ca main > .ca-trail { display: flex; justify-content: space-between; }
+  /* The parts of the page stand in the same place above the photographs and, later, at the top. */
+  .ca-trail ul { display: flex; gap: 12px; }
+  .ca-trail ul button { font-size: 14px; }
+  .ca-parts { justify-content: flex-end; gap: 12px; height: 52px; margin-bottom: 64px; padding: 0 calc(var(--edge) - 8px); }
+  .ca-parts > .ca-back { display: flex; align-items: center; gap: 7px; margin-right: auto; font-size: 13px; }
+  .ca-parts > .ca-back::after { content: none; }
+  .ca-parts > .ca-back svg { fill: none; stroke: currentColor; stroke-width: 1.1; }
+  .ca-parts button { height: 52px; padding: 0 8px; line-height: 52px; }
+  .ca-parts button::after { left: 8px; right: 8px; bottom: 13px; }
+  .ca-buying { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 31vw, 440px); gap: clamp(32px, 4.4vw, 72px); max-width: var(--wide); margin: 0 auto; padding: 10px var(--side) 56px; }
   .ca-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
   .ca-shots > li { position: relative; aspect-ratio: .8; overflow: hidden; }
   .ca-shots > li > button { position: absolute; inset: 0; overflow: hidden; background: #fff; isolation: isolate; cursor: zoom-in; }
@@ -903,7 +992,7 @@
   .ca-buying .ca-first__foot > .ca-small { margin: 6px 0 0; font-size: 14px; line-height: 21px; text-align: left; }
   .ca-buying .ca-first__foot > .ca-marks { justify-content: flex-start; margin: 10px 0 0 -11px; }
   .ca-buying .ca-first__foot .ca-sizes { margin-left: 0; }
-  .ca-buying .ca-first__foot .ca-sizes > span { position: static; margin-right: 12px; }
+  .ca-buying .ca-first__foot .ca-sizes > span { position: static; align-self: flex-start; margin-right: 12px; }
   .ca-buying .ca-first__foot .ca-ring { margin-top: 12px; }
   .ca-buying .ca-first__foot .ca-ring .ca-open, .ca-buying .ca-first__foot .ca-ring > .ca-small { text-align: left; }
   /* The colours come after the price. */
@@ -931,7 +1020,11 @@
   .ca-wear h2 + .ca-three { width: 100%; }
   .ca-pairs { --page: 480px; display: grid; grid-template-columns: 480px 480px; justify-content: center; align-items: start; gap: clamp(40px, 6vw, 96px); padding: 0 var(--side) 84px; }
   .ca-pairs[data-one] { grid-template-columns: 560px; }
-  .ca-pairs[data-one] > div:first-child { display: none; }
+  .ca-pairs .ca-know[data-plain] { border: 0; }
+  .ca-pairs .ca-know[data-plain] > .ca-h { margin-bottom: 14px; text-align: center; }
+  .ca-pairs .ca-know[data-plain] > .ca-fold__in { border-bottom: 1px solid var(--line); }
+  .ca-tile small > span { display: inline; }
+  .ca-tile small[data-extra] { display: block; }
   .ca-pairs :is(.ca-real, .ca-stays) { padding-bottom: 28px; }
   .ca-pairs .ca-know { margin: 0; }
   .ca-pairs .ca-real, .ca-pairs .ca-stays { --side: 0px; }
@@ -950,7 +1043,7 @@
   .ca-reel li { min-height: 78px; }
   .ca-more > .ca-h { margin-bottom: 18px; }
   .ca-more > .ca-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px clamp(16px, 1.7vw, 26px); }
-  .ca-more .ca-tile__photo { aspect-ratio: .8; }
+  .ca-foot > .ca-help { max-width: none; }
   .ca-foot { margin: 40px auto 0; max-width: calc(var(--wide) - 2 * var(--side)); }
   .ca-dock { justify-content: flex-end; gap: 28px; padding: 10px var(--edge); }
   .ca-dock p { display: flex; align-items: baseline; gap: 18px; }
@@ -968,6 +1061,16 @@
   .ca-over[data-going] > :is(.ca-bag, .ca-sift, .ca-menu) { transform: translateX(100%); transition: transform 240ms var(--drawer); }
   .ca-over > :is(.ca-sheet) { --side: 28px; }
   .ca-menu > .ca-x { margin: 6px 0 0 auto; margin-right: 12px; }
+  /* What was found, in pictures large enough to choose by. */
+  .ca-over > .ca-menu { width: 640px; max-width: 92vw; }
+  .ca-found > ul:not(.ca-tips) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 14px; padding: 6px var(--side) 10px; }
+  .ca .ca-found > ul:not(.ca-tips) li > button { display: block; height: auto; padding: 0; }
+  .ca-found > ul:not(.ca-tips) img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+  .ca-tips { grid-template-columns: repeat(3, 1fr); }
+  .ca .ca-tips li:nth-child(n) > button { padding-left: var(--side); }
+  /* There is room under one another: four of them, whole, and none cut off at the edge. */
+  .ca-next ul { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; overflow: visible; }
+  .ca-next li:nth-child(n + 5) { display: none; }
   .ca-view__ways { position: absolute; z-index: 1; left: 0; right: 0; top: calc(50% - 32px); display: flex; justify-content: space-between; height: 0; padding: 0 22px; }
   .ca-view__ways button { display: grid; place-items: center; width: 64px; height: 64px; background: #fff; transition: opacity 200ms ease; }
   .ca-view__ways button:disabled { opacity: .25; }
@@ -985,7 +1088,7 @@
   .ca-put:not([data-gone]):hover { border-color: var(--ink); }
   .ca-link:hover, .ca :where(a):hover { color: var(--ink); }
   .ca-head__ways button:hover::after, .ca-kinds button:hover::after { transform: none; }
-  .ca :is(.ca-kinds, .ca-look, .ca-change, .ca-slides__at) button:hover { color: var(--ink); }
+  .ca :is(.ca-kinds, .ca-subs, .ca-parts, .ca-trail, .ca-look, .ca-change, .ca-slides__at) button:hover { color: var(--ink); }
   .ca .ca-look .ca-look__bag:hover { color: #fff; }
   .ca-tile__open:hover .ca-tile__on[data-in] { opacity: 1; transition: opacity 260ms ease; }
   .ca-tile__open:hover .ca-tile__photo:has(.ca-tile__on[data-in])::after { opacity: 1; transition: opacity 260ms ease; }

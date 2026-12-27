@@ -456,7 +456,7 @@ const CartDrawerNext = () => {
                       options={lineOptions(item)}
                       mark={
                         show && colourOfLine(item, catalogueByHandle.get(item.id))
-                          ? (({ kind, fill, photo }) => <Gem kind={kind} fill={fill} photo={photo} size={12} className="sp-linemark" />)(lineMark(item, catalogueByHandle.get(item.id)))
+                          ? (({ kind, fill, photo }) => <Gem kind={kind} fill={fill} photo={photo} size={16} className="sp-linemark" />)(lineMark(item, catalogueByHandle.get(item.id)))
                           : undefined
                       }
                       total={formatPrice(paid)}

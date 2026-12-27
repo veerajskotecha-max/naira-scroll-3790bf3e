@@ -64,9 +64,9 @@ const RULE = "border-[color:var(--nc-rule)]";
 
 const BagLine = ({ item, href, onLeave, options, mark, total, was, each, off, adding, busy, eager, onDecrease, onIncrease, onRemove }: Props) => (
   <li data-line={item.id} data-variant={item.variantId} data-adding={adding ? "" : undefined} className={`flex gap-3 border-t ${RULE} p-4 first:border-t-0`}>
-    <Link to={href} onClick={onLeave} tabIndex={-1} aria-hidden="true" className="shrink-0">
+    <Link to={href} onClick={onLeave} tabIndex={-1} aria-hidden="true" data-line-photo="" className="shrink-0">
       <img
-        src={shopifyImage(item.image, 200) || item.image}
+        src={shopifyImage(item.image, 320) || item.image}
         alt={item.name}
         className="h-[90px] w-[72px] bg-[var(--nc-linen)] object-cover max-[319px]:h-[80px] max-[319px]:w-[64px]"
         width={72}
@@ -75,7 +75,7 @@ const BagLine = ({ item, href, onLeave, options, mark, total, was, each, off, ad
         decoding="async"
       />
     </Link>
-    <div className="flex min-w-0 flex-1 flex-col">
+    <div data-line-say="" className="flex min-w-0 flex-1 flex-col">
       {/* The name's capitals start where the photograph does: its line is
           lifted by the 5px of air a 14px capital has above it in a 20px line. */}
       <div className="-mt-[5px] flex items-start justify-between gap-3">
@@ -120,7 +120,7 @@ const BagLine = ({ item, href, onLeave, options, mark, total, was, each, off, ad
       {/* The controls keep to the foot of the photograph, whatever sits above
           them. Under 320px the photo gives up 8px and Remove its lead-in, so
           the stepper and the word still share the row. */}
-      <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+      <div data-line-foot="" className="mt-auto flex items-center justify-between gap-2 pt-2">
         <CleanStepper
           quantity={item.quantity}
           onDecrease={onDecrease}

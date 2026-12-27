@@ -1,0 +1,80 @@
+/*
+  The bag built of blocks (the owner, 27 Dec 2026: make the cart a bit blocky,
+  like Shopify's own; look at Project Shades' and Nishorama's).
+
+    - Each piece is a framed box of its own: the photograph fills its left
+      side from edge to edge, and quantity and Remove are one strip along its
+      foot, in cells of 44px.
+    - The gift and the piece that goes with the bag are boxes of the same make,
+      each photograph flush, "Add" a cell of its own.
+    - The offer above and the total below stand on the near-white tint, as two
+      closed blocks with the white list between them.
+
+  Looks only: no figure, word or order of the bag is touched. Written after
+  bag.css, by the mark only the bag carries (.nf-clean.nf-palette).
+*/
+html[data-look="c"] .nf-clean.nf-palette { --bk-frame: #DCD4CE; }
+
+/* ---------- the offer, a closed block ---------- */
+html[data-look="c"] .nf-clean.nf-palette .sp-stack[data-stack="bag"] { --sp-ground: #F6F5F4; padding: 16px 16px 12px; background: #F6F5F4; }
+
+/* ---------- a piece ---------- */
+html[data-look="c"] .nf-clean.nf-palette [data-bag-list] > ul { gap: 8px; padding: 12px 16px; }
+html[data-look="c"] .nf-clean.nf-palette [data-line] { gap: 0; padding: 0; border: 1px solid var(--bk-frame); }
+html[data-look="c"] .nf-clean.nf-palette [data-line-photo] { position: relative; flex: none; width: 96px; border-right: 1px solid var(--bk-frame); background: #F6F5F4; }
+html[data-look="c"] .nf-clean.nf-palette [data-line-photo] img { position: absolute; inset: 0; width: 100%; height: 100%; }
+html[data-look="c"] .nf-clean.nf-palette [data-line-say] { min-height: 118px; padding: 12px 12px 0; }
+html[data-look="c"] .nf-clean.nf-palette [data-line-name] { font-weight: 500; }
+html[data-look="c"] .nf-clean.nf-palette [data-line-foot] { gap: 0; margin: auto -12px 0; padding: 0; border-top: 1px solid var(--bk-frame); }
+/* The air between the words and the strip, whatever is said above it. */
+html[data-look="c"] .nf-clean.nf-palette [data-line-say] > :nth-last-child(2) { margin-bottom: 10px; }
+html[data-look="c"] .nf-clean.nf-palette [data-line-foot] .nc-stepper { grid-template-columns: 44px 40px 44px; height: 44px; border: 0; border-right: 1px solid var(--bk-frame); }
+html[data-look="c"] .nf-clean.nf-palette [data-line-foot] .nc-stepper button { height: 44px; }
+html[data-look="c"] .nf-clean.nf-palette [data-line-foot] .nc-stepper button::before { inset: 0; }
+html[data-look="c"] .nf-clean.nf-palette [data-line-foot] .nc-stepper output { height: 44px; line-height: 44px; border-inline: 1px solid var(--bk-frame); font-weight: 500; }
+html[data-look="c"] .nf-clean.nf-palette [data-line-foot] > button { padding-right: 12px; }
+
+/* ---------- the gift ---------- */
+html[data-look="c"] .nf-clean.nf-palette .sp-gift { min-height: 74px; padding: 10px 10px 10px 74px; border: 1px solid var(--bk-frame); }
+html[data-look="c"] .nf-clean.nf-palette .sp-gift__photo { position: absolute; inset: 0 auto 0 0; width: 64px; height: auto; }
+
+/* ---------- what goes with the bag ---------- */
+html[data-look="c"] .nf-clean.nf-palette .sp-goes__row { padding: 10px 16px; }
+html[data-look="c"] .nf-clean.nf-palette .sp-goes__card { flex-basis: calc(100% - 32px); align-items: stretch; gap: 0; padding: 0; border: 1px solid var(--bk-frame); }
+html[data-look="c"] .nf-clean.nf-palette .sp-goes__card:only-child { flex-basis: 100%; }
+html[data-look="c"] .nf-clean.nf-palette .sp-goes__photo { width: 64px; height: 100%; min-height: 72px; }
+html[data-look="c"] .nf-clean.nf-palette .sp-goes__say { align-self: center; padding: 8px 10px 8px 12px; }
+html[data-look="c"] .nf-clean.nf-palette .sp-goes .nc-btn { height: auto; min-width: 68px; border: 0; border-left: 1px solid var(--bk-frame); background: #FFFFFF; font-size: 14px; font-weight: 500; }
+html[data-look="c"] .nf-clean.nf-palette .sp-goes .nc-btn::before { inset: 0; }
+
+/* ---------- the total ---------- */
+html[data-look="c"] .nf-clean.nf-palette [data-bag-foot] { padding-top: 14px; background: #F6F5F4; }
+html[data-look="c"] .nf-clean.nf-palette [data-bag-foot] [data-checkout] { height: 56px; font-size: 16px; font-weight: 500; }
+
+/* ---------- an empty bag ---------- */
+html[data-look="c"] .nf-clean.nf-palette ul:has(> [data-piece-card]) { display: grid; gap: 8px; border-top: 0; }
+html[data-look="c"] .nf-clean.nf-palette :is([data-piece-card], [data-piece-slot]) { gap: 0; padding: 0; border: 1px solid var(--bk-frame); }
+html[data-look="c"] .nf-clean.nf-palette [data-piece-card] { align-items: stretch; }
+html[data-look="c"] .nf-clean.nf-palette [data-piece-card] img { width: 72px; height: 90px; }
+html[data-look="c"] .nf-clean.nf-palette [data-piece-slot] > span { width: 72px; height: 90px; }
+html[data-look="c"] .nf-clean.nf-palette [data-piece-card] > div { align-self: center; padding: 0 12px; }
+html[data-look="c"] .nf-clean.nf-palette [data-piece-card] .nc-btn { height: auto; min-width: 72px; border: 0; border-left: 1px solid var(--bk-frame); }
+
+/* Every button of the bag is written as Checkout is. */
+html[data-look="c"] .nf-clean.nf-palette .nc-btn { letter-spacing: 0.03em; text-transform: none; }
+html[data-look="c"] .nf-clean.nf-palette [data-piece-card] .nc-btn { font-size: 14px; font-weight: 500; }
+html[data-look="c"] .nf-clean.nf-palette ul:has(> [data-piece-card]) + .nc-btn { height: 56px; font-size: 16px; font-weight: 500; }
+
+/* A small phone: the photograph and Add give the name their room. */
+@media (max-width: 375px) {
+  html[data-look="c"] .nf-clean.nf-palette .sp-goes__card { flex-basis: calc(100% - 20px); }
+  html[data-look="c"] .nf-clean.nf-palette .sp-goes__photo { width: 54px; }
+  html[data-look="c"] .nf-clean.nf-palette .sp-goes__say { padding-inline: 10px 6px; }
+  html[data-look="c"] .nf-clean.nf-palette .sp-goes .nc-btn { min-width: 56px; padding: 0 10px; }
+}
+
+/* The narrowest phones: a smaller photograph, so the strip keeps its cells. */
+@media (max-width: 345px) {
+  html[data-look="c"] .nf-clean.nf-palette [data-line-photo] { width: 84px; }
+  html[data-look="c"] .nf-clean.nf-palette [data-line-foot] .nc-stepper { grid-template-columns: 44px 32px 44px; }
+}

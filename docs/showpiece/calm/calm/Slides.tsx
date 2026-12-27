@@ -28,7 +28,7 @@ export const Worn = ({ piece }: { piece: Piece }) => (
   the whole of it. In another colour the old photo stays until the new one can
   be drawn. A tap opens the photograph that is there.
 */
-const Slides = forwardRef<SlidesHandle, { piece: Piece; onTap: (of: "close" | "worn" | "whole") => void; /** The first photo is there. */ onIn: () => void }>(({ piece: next, onTap, onIn }, ref) => {
+const Slides = forwardRef<SlidesHandle, { piece: Piece; onTap: (of: "close" | "worn" | "whole") => void; onAll: () => void; /** The first photo is there. */ onIn: () => void }>(({ piece: next, onTap, onAll, onIn }, ref) => {
   const piece = useDrawn(next, next.jewel!.src);
   const sized = !!piece.real?.cm;
   /* Its first photo shows all of it already: there is only its size to add. */
@@ -64,7 +64,7 @@ const Slides = forwardRef<SlidesHandle, { piece: Piece; onTap: (of: "close" | "w
   return (
     <div className="ca-jewel" data-in={there || undefined} style={standOf(piece)}>
       <ul ref={rail} className="ca-slides" data-her={worn || undefined} onScroll={(e) => lay(e.currentTarget)}>
-        <li data-of="close" data-run={piece.whole.run}>
+        <li data-of="close" data-run={piece.whole.run} data-wide={close.stand.w[0] >= 1 || undefined}>
           <button type="button" onClick={() => onTap(whole ? "whole" : "close")} onFocus={(e) => e.currentTarget.matches(":focus-visible") && go(0)} aria-label={`${piece.name}${whole ? "" : ", close up"}. Open the photographs`}>
             <Pic
               key={close.src}
@@ -100,11 +100,17 @@ const Slides = forwardRef<SlidesHandle, { piece: Piece; onTap: (of: "close" | "w
         </li>}
       </ul>
       <div className="ca-slides__at">
-        {words.length > 1 && words.map((say, n) => (
-          <button key={say} type="button" onClick={() => go(n)} aria-current={n === at || undefined}>
-            {say}
+        {words.length > 1 &&
+          words.map((say, n) => (
+            <button key={say} type="button" onClick={() => go(n)} aria-current={n === at || undefined}>
+              {say}
+            </button>
+          ))}
+        {(piece.photos?.length ?? 0) > words.length && (
+          <button type="button" className="ca-slides__all" onClick={onAll} aria-label={`All ${piece.photos!.length} photographs`}>
+            All {piece.photos!.length}
           </button>
-        ))}
+        )}
       </div>
     </div>
   );

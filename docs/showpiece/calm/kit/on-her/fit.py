@@ -21,7 +21,7 @@ for p in M:
         s=(bw*bh)**.5; f=min(1,WIDE/bw,TALL/bh,SIDE/s)
         if f>.985: f=min(1.22,WIDE/bw,TALL/bh,.62*336/s) if s<.56*336 else 1.
         if .97<f<1.03: f=1.
-    f=float({'bold-dome-huggies':.86,'prism-pear-drop-hoops':.87,'monochrome-enamel-hoops':.93}.get(h,f))
+    f=float({'bold-dome-huggies':.86,'prism-pear-drop-hoops':.87,'monochrome-enamel-hoops':.93,'chain-drop-dome-ring':.98}.get(h,f))
     out.append((round(f,3),round(bw),round(bh),bool(cut),h,((x0+x1)/2/W,(y0+y1)/2/H)))
 for a in(sorted([o for o in out if o[0]<1]),sorted([o for o in out if o[0]>1],reverse=True)): print(len(a)); print(*[o[:5] for o in a],sep='\n')
 if 'write' in sys.argv:

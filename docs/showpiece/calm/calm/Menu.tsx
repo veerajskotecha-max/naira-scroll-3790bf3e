@@ -3,6 +3,7 @@ import { Cross, linesOf, Pic, Price } from "./bits";
 import { find, type Entry } from "./find";
 import type { Asks, Piece } from "./types";
 import { useOver } from "./useOver";
+import { useWide } from "./useWide";
 
 const MOST = 40; // so many are shown; whoever has more than that types on
 
@@ -31,7 +32,11 @@ const Menu = ({ open, of, faces, list, now, asks, onPick, onOpen, onClose }: {
     }, 260);
     return () => clearTimeout(t);
   }, [open]);
+  const wide = useWide();
   useOver(there && open, box, onClose);
+  useEffect(() => {
+    if (there && open && wide) field.current?.focus();
+  }, [there, open, wide]);
   const found = useMemo(() => find(list, ask), [list, ask]);
   if (!there) return null;
   const asking = ask.trim().length > 1;

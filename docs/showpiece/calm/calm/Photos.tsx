@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent as Touch } from "react";
-import { Cross, Pic } from "./bits";
+import { Arrow, Cross, Pic } from "./bits";
 import { calm } from "./film";
 import { standOf } from "./Jewel";
 import type { Piece } from "./types";
@@ -138,6 +138,16 @@ const Photos = ({ shown, piece, onClose }: { /** Which one to begin with, or nul
         <span className="ca-sr">Photograph </span>
         {at + 1} / {photos.length}
       </p>
+      {photos.length > 1 && !near && (
+        <div className="ca-view__ways">
+          <button type="button" disabled={at === 0} onClick={() => go(-1)} aria-label="The one before">
+            <Arrow back />
+          </button>
+          <button type="button" disabled={at === photos.length - 1} onClick={() => go(1)} aria-label="The next one">
+            <Arrow />
+          </button>
+        </div>
+      )}
       <button type="button" className="ca-x" onClick={onClose} aria-label="Close the photographs">
         <Cross />
       </button>

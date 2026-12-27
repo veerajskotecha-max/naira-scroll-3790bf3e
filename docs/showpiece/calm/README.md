@@ -1,4 +1,4 @@
-# The calm shop: Shop All, every product page, offers and bag on white (27 Dec 2026)
+# The calm shop: Shop All, every product page, offers and bag on white (27 Dec 2026, version 15)
 
 The third trial. The owner turned down the tidied pages ("this is basic") and then the coloured trial in `../colour` ("this getting too gaudy"), and left the choice to us: "U decide but make it 10/10". This one stands between them. **A trial only. Nothing of this is in the live code, and nothing goes there without a new yes.** The owner's copy, open to anyone with the link since the owner shared it (so nothing private may be on it): https://claude.ai/artifact/3otRADKyQyYdLdm1oFGmR8
 
@@ -25,7 +25,16 @@ The owner asked: is the live page the higher one? Rated blind, side by side, it 
 - **"Wear it with" for every piece that can be bought:** 176 of 178 pages show her in three pieces, two show the pieces lying (there is no photograph of them on her).
 - Plain words beside the wrist check: "A wrong size cannot be exchanged." That is the shop's policy, not a choice of the page.
 
-**Pieces on her:** the owner found the Kiss Knot and the baguettes too small on her wrist, so her arm comes nearer (about a fifth) and bracelets stand as large as in the live photographs; earrings are measured against her ear. **Her arm is cut out of another photograph**, and every reviewer saw it. What joined it to the picture (`kit/on-her/sheets.py`): the colour of the edge is taken from further inside the skin, the edge is as soft as the lens makes it, a warm light shade lies under it instead of a dark halo, the tone of the arm follows the neck, nails and metal keep their own light. The pictures of her stand on a warm white wall; hair against pure white looks cut out.
+**Pieces on her:** in versions 11 to 14 bracelets stood as large as in the live photographs and earrings a little larger than life. **Version 15 went back to the real measurements** (see "True sizes on her"). **Her arm is cut out of another photograph**, and every reviewer saw it. What joined it to the picture (`kit/on-her/sheets.py`): the colour of the edge is taken from further inside the skin, the edge is as soft as the lens makes it, a warm light shade lies under it instead of a dark halo, the tone of the arm follows the neck, nails and metal keep their own light. The pictures of her stand on a warm white wall; hair against pure white looks cut out.
+
+## Version 15 (27 Dec 2026, evening)
+
+- **First photographs whole:** halo drops with their drop, solitaire rings with their band, choker and layered bracelet as whole pieces, the zigzag ring without a grey stub. The Baguette Tennis Necklace has no photograph of the complete necklace in the shop; it shows the longest true piece there is.
+- **Delivery date by the button** ("Free delivery, with you 30 Dec – 1 Jan", from the shop's own 3 to 5 working days), "Buy now" beside "Add to bag" on every page.
+- **More photographs** (`kit/v15/extra.py`, 198 of the shop's own further ones), each looked at; those of earrings cropped nearer to the ear.
+- **Shop All:** earrings as pairs, and small studs smaller than large bangles (`tiles.py`, `TRUE`: the stated length to the power .36, held between .7 and 1.06), a middle way between one even size and life size.
+- **A wide layout from 900px:** Shop All three and four on a line, the product page with a photo wall and the buying column that stays in sight, bag and filter as panels at the side, the menu written out in the header. `useWide.ts`.
+- **Checks:** `kit/v15/wideall.cjs` all 222 pages wide (1280 and 1440: nothing found), `buy.cjs` buying with a mouse, `firsts.py` all first photographs on one sheet. `flow.cjs` is a phone's walk and stops at the wide layout.
 
 ## The whole shop
 
@@ -48,6 +57,8 @@ The first correction made the mistake the other way round: where a piece was too
 How: out of the shop's own photograph, nothing is drawn. Stones, ribs and plates are laid again smaller, as many more as fit, each from the place on the band where it stands, so the light stays right (`kit/set/true.py`, `plates.py`, with `band.py`); the coil's outer turns come up to the middle one (`coil.py`); a ring's front is made smaller on her finger, its band still goes round (`ring.py`); pearls, clovers, crescent, Duo links and the 2 mm snake chain about their own middle (`strand.py`). The skin beside a piece closes up; where an old end lay it is filled evenly from beside it (`onto.py`, which also refuses a photo whose changed part ends in a visible edge). `seams.py` and `specks.py` look for straight edges and stray dots in all of them. Her face and body are not changed anywhere. All earrings are seen from the same distance, and none is cut off by the edge of the picture (`kit/seats.test.ts`, 8,064 looks).
 
 **Since then the owner asked for earrings as large as in the live photographs** ("ear rings some are small, check ref images on live"). The shop photographs them larger than the stated millimetres, and that is how shoppers know them. `kit/data.py` holds both factors, `LIVE` per piece and `FACE` for her; the ruler on the page still shows the true size.
+
+**Version 15: real measurements again.** A later note allowed by the owner: "Try-on sizes: use real measurements … Don't enlarge bracelets to match the live photos." It is the newest word, so it holds. Every piece on her is at the shop's stated millimetres; her arm with the bracelet on it is a little nearer to the camera than her neck (about 1.17), as an arm raised beside a face is. `kit/v15/size/`: `truearm.py` (baguettes, Kiss Knot, Carré and others), `petite.py`, `coil.py`, `ears.py write` (after `on-her/sheets.py`). Arms were cut again where their edge was torn (`edges.py`, `rough.py`), the elbow stump and the orange rims are gone. Never run the plain packing script on the pieces of `truearm.py` and `coil.py`: it undoes them.
 
 **The live shop still shows the larger ones**, in the shop's own worn photographs: Kiss Knot 1.6 times, Pearl Crescent's pearl 1.7, Duo Link 1.5 to 1.7, Pearl Legacy's pearls 1.5, the clovers 1.2 to 1.4, the snake chain 1.4, Molten about 1.6 too wide for her wrist, the Triple Coil's turns 19 mm apart instead of 12, Carré 1.1 to 1.2, the butterfly about 1.15. The ear close-ups show earrings 1.1 to 1.8 times larger; the trial says so beside them. The corrected pictures in `p/` could replace them. That needs its own yes.
 
@@ -112,6 +123,8 @@ Between "too plain" (1) and "too gaudy" (10), where 5 is right, round 4 gave 4.5
 ## The rest of the live shop
 
 Home, gifting, journal, policies, contact and the landing pages were gone through as well. The repairs (one heading face, readable texts instead of long capitals, no title under the header, no text below 12px, a journal no wider than the phone, a true line about the 5%) are on a branch of their own and wait for a yes. Nothing of them is live.
+
+A second branch on top of it prepares home and Returns: three of the four moving strips stand still (the offer strip in the header stays), one heading face, the ring shown is the ring the button opens (a gold one stood over "Rhodium finished"), and the Returns page speaks of jewellery first. Its examples of a fault and the line about sizes are a proposal for the owner to read. Also not live.
 
 ## The link
 

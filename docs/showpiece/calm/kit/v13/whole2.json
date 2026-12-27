@@ -890,5 +890,49 @@
 "petite-pear-solitaire-necklace|c": {
 "t": 12,
 "least": 80
+},
+"baguette-halo-drops|w": {
+"pts": [
+[
+[
+[
+0.684,
+0.715
+],
+[
+0.45,
+0.85
+],
+[
+0.9,
+0.6
+],
+[
+0.684,
+0.86
+]
+],
+[
+1,
+0,
+0,
+0
+]
+]
+]
+},
+"marquise-drop-choker|w": {
+"all": 1,
+"gap": 60,
+"close": 11,
+"least": 200,
+"under": 0
+},
+"verdant-cushion-studs|w": {
+"all": 1,
+"blue": 0
+},
+"solitaire-drop-huggies|w": {
+"all": 1
 }
 }

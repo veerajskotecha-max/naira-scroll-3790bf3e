@@ -13,7 +13,9 @@ WORN={'riviere-eternal-bracelet'}    # never photographed by itself
 FIX=json.load(open('fix.json')) if os.path.exists('fix.json') else {}   # by eye: {"handle": {"on": [x], "whole": {...}}}
 ORD={h:i for i,h in enumerate(O)}
 EAR=json.load(open('ears.json')); FRONT={'filigree-bloom-studs':(.86,.51),'pearl-blossom-earrings':(.76,.52),'quatrefoil-eclat-studs':(.68,.505)}   # seen from the front, both ears: how much of the photo, and where its middle is
-WEIGHT=lambda k: 440 if ORD[k]<68 else 535 if ORD[k]>=184 else None   # side of the square that is as large as the outline of the piece
+LONG=json.load(open('long.json'))   # how long one earring is, in millimetres: a small stud stands smaller than a large hoop, though not as much smaller as it is
+WEIGHT=lambda k: 440 if ORD[k]<68 else 490 if ORD[k]>=184 else None
+TRUE=lambda k: float(np.clip((LONG[k]/20)**.36,.7,1.06)) if k in LONG else 1.   # side of the square that is as large as the outline of the piece
 ROLE={'round-bezel-set':'c','cushion-bezel-set':'c','trillion-bezel-set':'c'}   # their photo of the whole shows the studs alone
 def hull(a,t=60):
     n,lab,st,_=cv2.connectedComponentsWithStats((a>t).astype(np.uint8)); s=0
@@ -50,7 +52,7 @@ def whole(k,out,role='w'):
     else: I=cv2.imread(f'w/{k}-{role}.png'); a=cv2.imread(f'w/{k}-{role}-a.png',0)
     I=feather(I,a); h,w=a.shape; x0,y0,x1,y1=box(a); f=FIX.get(k,{}); e=max(3,w//160)
     edge={'l':x0<=e,'t':y0<=e,'r':x1>=w-e,'b':y1>=h-e}; bw,bh=x1-x0,y1-y0; s=min(.80*W/bw,.70*H/bh,2.2*f.get("up",1)); t=WEIGHT(k)
-    if t and not(edge['l'] or edge['r']): s=min(s*(t/(hull(a)*s))**.85,.86*W/bw,.72*H/bh,2.7)
+    if t and not(edge['l'] or edge['r']): s=min(s*(t/(hull(a)*s))**.85,.86*W/bw,.72*H/bh,2.7)*TRUE(k)
     s*=f.get('k',1)
     if edge['l'] and edge['r']: s=max(s,W/w)
     tx=W/2-s*(x0+x1)/2; ty=H*.5-s*(y0+y1)/2

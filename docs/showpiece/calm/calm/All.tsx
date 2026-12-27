@@ -8,6 +8,7 @@ import { percent, rateAt, rupees } from "./sums";
 import Tile, { Put } from "./Tile";
 import type { Asks, Piece } from "./types";
 import { useOver } from "./useOver";
+import { useWide } from "./useWide";
 
 export const KINDS = ["All", "Earrings", "Necklaces", "Bracelets", "Rings"] as const;
 export type Kind = (typeof KINDS)[number];
@@ -190,6 +191,7 @@ const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, o
   onAdd: (piece: Piece, /** What she sees cannot be had: it asks which one instead. */ ask?: boolean) => void;
   onBag: () => void;
 }) => {
+  const room = useWide();
   const here = useMemo(() => cards.filter((c) => kind === "All" || c.kind === kind), [cards, kind]);
   const shown = useMemo(() => {
     const left = here.filter((c) => fits(c, view, words));
@@ -243,6 +245,32 @@ const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, o
   const offered = useMemo(() => words.filter((w) => here.some((c) => c.words.includes(w.key))), [words, here]);
   const tones = useMemo(() => marks.filter((m) => here.some((c) => c.tones.includes(m.key))), [marks, here]);
 
+  /* What the photographs show, and the filter: at the foot of a phone, where the thumb is; above the pieces on a computer. */
+  const bar = (
+    <div className="ca-look" data-wide={room || undefined}>
+      <div role="radiogroup" aria-label="What the photographs show">
+        {(["The piece", "On her"] as const).map((say, n) => (
+          <button key={say} type="button" role="radio" aria-checked={view.on === !!n} onClick={() => look(!!n)}>
+            {say}
+          </button>
+        ))}
+      </div>
+      <button type="button" onClick={() => onSift(true)} aria-label={asked ? `Filter, ${asked} chosen` : "Filter"}>
+        <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
+          <path d="M1 5.5h9.2M14.8 5.5H17M1 12.5h2.2M7.8 12.5H17" />
+          <circle cx="12.5" cy="5.5" r="2.3" />
+          <circle cx="5.5" cy="12.5" r="2.3" />
+        </svg>
+        Filter{asked > 0 && ` (${asked})`}
+      </button>
+      {count > 0 && !room && (
+        <button type="button" className="ca-look__bag" onClick={onBag} aria-label={`Open your bag, ${count} ${count === 1 ? "piece" : "pieces"}`}>
+          Bag ({count})
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <>
       <main className="ca-all">
@@ -256,13 +284,17 @@ const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, o
             Free {rupees(CHAIN_GIFT.worth)} chain on orders from {rupees(CHAIN_GIFT.minimum)}
           </span>
         </p>
-        <nav className="ca-kinds" aria-label="Kinds of pieces">
-          {KINDS.map((k) => (
-            <button key={k} type="button" aria-current={k === kind || undefined} onClick={() => onKind(k)}>
-              {k}
-            </button>
-          ))}
-        </nav>
+        {room ? (
+          bar
+        ) : (
+          <nav className="ca-kinds" aria-label="Kinds of pieces">
+            {KINDS.map((k) => (
+              <button key={k} type="button" aria-current={k === kind || undefined} onClick={() => onKind(k)}>
+                {k}
+              </button>
+            ))}
+          </nav>
+        )}
         {!shown.length && (
           <p className="ca-all__none">
             Nothing like that yet.{" "}
@@ -299,7 +331,7 @@ const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, o
                 <One card={card} tones={view.tones} i={i} on={view.on} off={!her} held={held} onOpen={onOpen} onAdd={onAdd} />
               </li>,
               photo && (
-                <li key={`${photo.handle}-wide`} className="ca-tiles__wide">
+                <li key={`${photo.handle}-wide`} className="ca-tiles__wide" data-right={((i - 7) / 12) % 2 === 1 || undefined}>
                   <button type="button" onClick={() => onOpen(photo)} aria-label={`${photo.name}, worn`}>
                     <i className="ca-wall">
                       <Pic src={photo.her.near} loading="lazy" />
@@ -319,28 +351,7 @@ const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, o
         </ul>
         <Foot asks={asks} />
       </main>
-      <div className="ca-look">
-        <div role="radiogroup" aria-label="What the photographs show">
-          {(["The piece", "On her"] as const).map((say, n) => (
-            <button key={say} type="button" role="radio" aria-checked={view.on === !!n} onClick={() => look(!!n)}>
-              {say}
-            </button>
-          ))}
-        </div>
-        <button type="button" onClick={() => onSift(true)} aria-label={asked ? `Filter, ${asked} chosen` : "Filter"}>
-          <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
-            <path d="M1 5.5h9.2M14.8 5.5H17M1 12.5h2.2M7.8 12.5H17" />
-            <circle cx="12.5" cy="5.5" r="2.3" />
-            <circle cx="5.5" cy="12.5" r="2.3" />
-          </svg>
-          Filter{asked > 0 && ` (${asked})`}
-        </button>
-        {count > 0 && (
-          <button type="button" className="ca-look__bag" onClick={onBag} aria-label={`Open your bag, ${count} ${count === 1 ? "piece" : "pieces"}`}>
-            Bag ({count})
-          </button>
-        )}
-      </div>
+      {!room && bar}
       <Sift open={sift} view={view} words={offered} marks={tones} count={pieces} onView={onView} onClose={() => onSift(false)} />
     </>
   );

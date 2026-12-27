@@ -12,6 +12,12 @@ CM.update({'petal-flower-studs':2.4,'tri-row-baguette-hoops':2.75,'pearl-drop-st
 # their close-up shows a part that says little, or loses some of it: the whole piece comes first
 WHOLE={'cascade-pear-drop-earrings','clover-drop-earrings','heart-solitaire-drop-studs','quartet-round-drop-earrings','baroque-shell-bracelet','north-star-bangle','baguette-tennis-necklace','riviere-eternal-bracelet','clover-trio-edit','halo-curve-ring',
  'lotus-pear-drop-studs','lumiere-oval-necklace','teardrop-lariat','star-point-band','pearl-ribbon-ring','round-bezel-set','cushion-bezel-set','trillion-bezel-set'}
+# the whole piece says more than its close-up, so it comes first; the close-up stays as the second
+FIRST={'open-heart-layered-bracelet','marquise-drop-choker'}
+# its close-up and the whole of it are one photograph: it is shown once
+PAIR={'verdant-cushion-studs','clover-petal-huggies','solitaire-drop-huggies','riviere-huggies-silver'}      # the close-up shows one of them
+SAME={'cushion-bezel-set','trillion-bezel-set','round-bezel-set','baguette-tennis-necklace','baguette-huggies','chain-drop-dome-ring'}
+MORE={h:[f'x{i+1}' for i in range(len(v))] for h,v in json.load(open(T+'trial/r24/extra.json')).items()}      # further photographs (r24/extra.py)
 STUDS={'round-bezel-set','cushion-bezel-set','trillion-bezel-set'}
 # the colour or metal she has on in the photo, read off each one
 WORN={'baguette-huggies':'Ruby','fish-drop-earrings':'Blue','petal-flower-studs':'Gold','baguette-tennis-necklace':'Crystal','marquise-drop-choker':'Gold','aquarelle-riviere-bracelet':'Royal Blue','baguette-tennis-bracelet':'Ruby','bougainvillea-vine-bracelet':'White','clover-garland-bracelet':'Pink','droplet-open-cuff':'Gold','kiss-knot-bangle':'Gold','north-star-bangle':'Silver','silk-mesh-cuff':'Gold','triple-coil-wrap-bangle':'Gold and Silver','baguette-eternity-band':'Emerald','chain-drop-dome-ring':'Gold','droplet-open-ring':'Silver','granule-dome-ring':'Gold and Silver','linked-trio-ring':'Gold','mesh-band-ring':'Gold','star-point-band':'Gold','tubogas-dome-ring':'Gold','watch-link-ring':'Gold'}
@@ -43,9 +49,9 @@ def refs(name,hs,w):
     for h in hs: o.append(f'p/{name}#{y/w:.5f},{h/w:.5f},{high/w:.5f}'); y+=h+GAP
     return o
 vs=lambda h:sorted((r for r in R[h] if r[0]=='v' and r in J[h]),key=lambda r:int(r[1:]))
-def parts(h): return (['whole'] if h in WHOLE else ['close','whole'])+(['her'] if R[h]['h'] is not None else [])+vs(h)
+def parts(h): return (['whole'] if h in WHOLE else ['close','whole'])+(['her'] if R[h]['h'] is not None else [])+vs(h)+MORE.get(h,[])
 new=[h for h in O if h not in PAGE]; NAME={h:f's-{i:03d}.webp' for i,h in enumerate(new)}
-size=lambda h,n:(1125 if n=='whole' or n[0]=='v' else round(J[h]['car']*W) if n=='close' else round(J[h]['har']*W))
+size=lambda h,n:(1125 if n=='whole' or n[0] in 'vx' else round(J[h]['car']*W) if n=='close' else round(J[h]['har']*W))
 STRIP={h:dict(zip(parts(h),refs(NAME[h],[size(h,n) for n in parts(h)],W))) for h in new}
 # pages from before: her photograph framed like all the others, the whole ear in it
 EVEN={'bold-dome-huggies','petite-bow-studs','prism-pear-drop-hoops','monochrome-enamel-hoops','bold-nocturne-drops','heart-solitaire-huggies','emerald-deco-hoops','emerald-halo-c-hoops','pearl-double-halo-studs'}
@@ -70,8 +76,13 @@ seq=[c[4][0] for c in cards]; seq+=[x for c in cards for x in c[4][1:]]
 GRID={}
 for i,h in enumerate(seq):
     k,j=divmod(i,N); n=min(N,len(seq)-k*N); GRID[h]=[refs(f'g-{k:02d}.webp',[650]*n,520)[j],refs(f'h-{k:02d}.webp',[650]*n,520)[j] if R[h]['h'] is not None else None]
+# the further photographs of the pages from before: four to a picture
+LATER=[(h,n) for h in O if h in PAGE for n in MORE.get(h,[])]+[('gift','box')]; SHEET={}
+for i,(h,n) in enumerate(LATER): k,j=divmod(i,4); SHEET[h,n]=refs(f'x-{k}.webp',[1125]*min(4,len(LATER)-4*k),W)[j]
+SHEET['box']=SHEET[LATER[-1]]
 def one(j):
     cv2.setNumThreads(1); kind,x=j
+    if kind=='x': stack([tile(*q) for q in LATER[4*x:4*x+4]],f'x-{x}.webp',84); return
     if kind=='e': stack([tile(x,'her')],HER[x][0],84); return
     if kind=='s': stack([tile(x,n) for n in parts(x)],NAME[x],84); return
     hs=seq[x*N:x*N+N]
@@ -127,23 +138,29 @@ def data():
             her={**({'in':WORN[h]} if h in WORN else {}),**({'near':HER[h][1],'tall':J[h]['har']} if h in HER else {})}; q['small']=whole(h,GRID[h][0],J[h],GRID[h][0]); out.append({**{k:q[k] for k in('handle','tile','small','mark','out','pre','choice','ok','like') if k in q},**({'her':her} if her else {})}); continue
         s=STRIP[h]; j=J[h]; q['whole']={**whole(h,s['whole'],j,GRID[h][0]),**({'part':True} if j['edge'] else {})}
         if h in CM: q['real']['cm']=CM[h]
-        first='whole' if h in WHOLE else 'close'; ar=1.25 if first=='whole' else j['car']; e='' if first=='whole' else j['cedge']; lr=[x for x in 'lr' if x in e]
+        first='whole' if h in WHOLE|FIRST else 'close'; ar=1.25 if first=='whole' else j['car']; e='' if first=='whole' else j['cedge']; lr=[x for x in 'lr' if x in e]
         st={'w':[1 if len(lr)>1 else .62,1.3],'k':round(1/ar,3),'ax':0 if lr==['l'] else 1 if lr==['r'] else .5,'mid':round(ar/2,3)} if lr else {'w':[.5,1.0],'k':round(.96/ar,3),'ax':.5,'mid':round(ar/2,3)} if h=='riviere-eternal-bracelet' else {'w':[.42,1.04],'k':round((1.12 if first=='whole' and 'b' not in j['edge'] else 1)/ar,3),'ax':.5,'mid':round(ar/2,3)}; st['x']=st['ax']; q['jewel']={'src':s[first],'ar':ar,'stand':st,**({'whole':True} if first=='whole' else {})}
         q['her']={'on':s.get('her',s['whole']),'near':s.get('her'),'tall':j.get('har'),'ar':j.get('har',1.25),'fx':.5,'fy':.5,**({'in':WORN[h]} if h in WORN else {})}
-        ph=[] if first=='whole' else [{'src':s['close'],'ar':j['car'],'say':'Close up','of':'close'}]
-        ph.append({'src':s['whole'],'ar':1.25,'say':'Further away' if q['whole'].get('part') else 'The whole piece','of':'whole'})
+        ph=[] if h in WHOLE else [{'src':s['close'],'ar':j['car'],'say':'Close up','of':'close'}]
+        if h not in SAME or h in WHOLE: ph.append({'src':s['whole'],'ar':1.25,'say':'Further away' if q['whole'].get('part') else 'The pair' if h in PAIR else 'The whole piece','of':'whole'})
+        if h in FIRST: ph.reverse()
         if 'her' in s: ph.append({'src':s['her'],'ar':j['har'],'say':'She wears it','of':'worn'})
-        ph+=[{'src':s[v],'ar':1.25,'say':next((o['say'] for c in q.get('choice',[]) for o in c['of'] if o.get('tile')==s[v]),'The studs' if h in STUDS else 'In another colour'),'of':'whole'} for v in vs(h)]; q['photos']=ph; q['stays'].pop('photo',None); out.append(q)
+        ph+=[{'src':s[v],'ar':1.25,'say':next((o['say'] for c in q.get('choice',[]) for o in c['of'] if o.get('tile')==s[v]),'The studs' if h in STUDS else 'In another colour'),'of':'whole'} for v in vs(h) if int(v[1:]) not in (R[h]['w'],R[h]['c'])]; q['photos']=ph; q['stays'].pop('photo',None); out.append(q)
     json.dump(out,open(T+'trial/app3/src/more.json','w'),ensure_ascii=False,separators=(',',':'))
     lab={w['key']:w for w in L['words']}; words=[{k:lab[w][k] for k in('key','label','group')} for w in lab]+[{'key':k,'label':v,'group':'price'} for k,v,_,_ in PRICES]
     cs=[{'key':c[3],'name':(fam[c[3]]['name'] if c[3] in fam else M[c[3]]['name']),'kind':M[c[3]]['shop']['cat'],'of':c[4],'words':sorted({w for x in c[4] for w in M[x]['shop']['words']}),'tones':sorted({t for x in c[4] for t in M[x]['shop']['tones']}),'each':[M[x]['shop']['tones'] for x in c[4]]} for c in cards]
     TN=[('gold','Gold'),('silver','Silver'),('rose','Rose gold'),('pearl','Pearl'),('clear','Clear'),('red','Red'),('pink','Pink'),('violet','Violet'),('blue','Blue'),('aqua','Aqua'),('green','Green'),('black','Black')]
     json.dump({'cards':cs,'words':words,'marks':[{'key':k,'say':v,'mark':MREF[k]} for k,v in TN if any(k in c['tones'] for c in cs)]},open(T+'trial/app3/src/shop.json','w'),ensure_ascii=False,separators=(',',':'))
     print(len(out),'pieces',len(cs),'cards',os.path.getsize(T+'trial/app3/src/more.json')//1024,'KB'); print([c['name'] for c in cs[:16]])
+def also():
+    X=json.load(open(T+'trial/r24/extra.json')); SAY=json.load(open(T+'trial/r24/say.json')); o={}
+    for h,v in X.items(): o[h]=[{'src':SHEET[h,f'x{i+1}'] if h in PAGE else STRIP[h][f'x{i+1}'],'ar':1.25,'say':('Another view' if t=='s' else 'On her once more')+(f", in {SAY[f'{h}:{n}']}" if f'{h}:{n}' in SAY else ''),'of':'more'} for i,(t,n) in enumerate(v)]
+    o['']=[{'src':SHEET['box'],'ar':1.25,'say':'How it arrives','of':'more'}]; json.dump(o,open(T+'trial/app3/src/also.json','w'),ensure_ascii=False,separators=(',',':')); print('further photographs',sum(map(len,o.values()))-1,'of',len(o)-1,'pieces')
 if __name__=='__main__':
+    if 'also' in sys.argv: also(); sys.exit()
     what=sys.argv[1:] or ['pictures','data']
     if 'pictures' in what:
-        stack(list(MK.values()),'marks.webp',88); K=(len(seq)+N-1)//N; jobs=[('g',i) for i in range(K)]+[('h',i) for i in range(K)]+[('s',h) for h in new]+[('e',h) for h in HER]
+        stack(list(MK.values()),'marks.webp',88); K=(len(seq)+N-1)//N; jobs=[('g',i) for i in range(K)]+[('h',i) for i in range(K)]+[('s',h) for h in new]+[('e',h) for h in HER]+[('x',i) for i in range((len(LATER)+3)//4)]
         only=os.environ.get('ONLY'); jobs=[x for x in jobs if not only or x[0] in only]
         with Pool(4) as p: p.map(one,jobs,chunksize=2)
         fs=[f for f in os.listdir(P) if re.match(r'(s-\d+|[gh]-\d+|marks)\.webp$',f)]; print(len(fs),'files',sum(os.path.getsize(P+f) for f in fs)//1048576,'MB')

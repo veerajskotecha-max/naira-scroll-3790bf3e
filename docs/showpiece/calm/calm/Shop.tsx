@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { CHAIN_GIFT } from "@/lib/giftOffer";
-import All, { type Card, type Kind, type View, type Word } from "./All";
+import All, { KINDS, type Card, type Kind, type View, type Word } from "./All";
 import Bag, { type Gift } from "./Bag";
 import { Quick } from "./Choose";
 import { heldOf, holds, ready } from "./bits";
 import { calm } from "./film";
 import Fit, { type Others } from "./Fit";
-import Head from "./Head";
+import Head, { type Ways } from "./Head";
 import { nextRate, percent, rupees, sumOf } from "./sums";
 import type { Asks, Cart, Piece } from "./types";
 import { allOf } from "./Wear";
@@ -68,10 +68,11 @@ const Shop = ({ cards, words, marks, wide, kind, view, cart, ideas, chain, asks,
     if (one) put(one);
     else setQuick(piece);
   };
+  const ways = useMemo<Ways>(() => ({ of: KINDS, now: kind, onPick: (k) => onKind(k as Kind) }), [kind, onKind]);
   const now = calm() ? ("instant" as ScrollBehavior) : "smooth";
   return (
     <div className="ca">
-      <Head count={sum.pieces} onBag={() => setBag(true)} onMenu={onMenu} onHome={() => window.scrollTo({ top: 0, behavior: now })} />
+      <Head count={sum.pieces} ways={ways} onBag={() => setBag(true)} onMenu={onMenu} onHome={() => window.scrollTo({ top: 0, behavior: now })} />
       <All cards={cards} words={words} marks={marks} wide={wide} kind={kind} view={view} held={held} count={news && !bag ? 0 : sum.pieces} asks={asks} sift={sift} onKind={onKind} onView={onView} onSift={(on) => (on ? setSift(true) : closeSift())} onOpen={onOpen} onAdd={add} onBag={() => setBag(true)} />
       {children}
       <div className="ca-news" data-on={(news > 0 && !bag && sum.pieces > 0) || undefined} role="status" {...(news > 0 && !bag ? {} : { inert: "" })}>

@@ -51,7 +51,7 @@ export type Real = { cm?: number; say: string[] };
 /** A fact beside a line to the part it is about: where that is on the cut-out, which way the line goes from there and how far, in dots; over an upright line the words begin at it, stand over its middle or end at it. */
 export type Pinned = { at: [number, number]; go: "up" | "right" | "left"; by: number; to?: "mid" | "end"; say: string };
 
-export type Photo = { src: string; shade?: string; ar: number; say: string; of: "worn" | "close" | "whole" };
+export type Photo = { src: string; shade?: string; ar: number; say: string; of: "worn" | "close" | "whole" | /** another view of it, or she wears it once more */ "more" };
 
 /** One thing to choose: a colour with one of its stones, a metal, a size. `tile`: the piece in it, on white. */
 export type Option = {

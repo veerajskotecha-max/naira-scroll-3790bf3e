@@ -4,9 +4,11 @@ import Menu from "@/components/calm/Menu";
 import Page from "@/components/calm/Page";
 import Shop from "@/components/calm/Shop";
 import { entryOf } from "@/components/calm/find";
+import type { Ways } from "@/components/calm/Head";
 import { PLACES, type Cart, type Line, type Piece, type Reel } from "@/components/calm/types";
 import type { Pools } from "@/components/calm/Wear";
 import { useBackToClose } from "@/hooks/useBackToClose";
+import also from "./also.json";
 import data from "./calm.json";
 import rest from "./more.json";
 import films from "./reels.json";
@@ -18,6 +20,7 @@ import tryon from "./tryon.json";
   The trial: the real components on a made-up bag. Nothing here talks to the
   shop; the bag is forgotten when the page is closed.
 */
+const further = also as unknown as Record<string, Piece["photos"]>;
 const first = new Map((data as unknown as Piece[]).map((p) => [p.handle, p]));
 /* What a piece with a page of its own from before does not have yet (its place in the shop, what there is to choose) is added to it; one that was only worn with others keeps its cut-out on her. */
 const all = (rest as unknown as Piece[]).map((p) => {
@@ -26,7 +29,9 @@ const all = (rest as unknown as Piece[]).map((p) => {
     if (!was) return on ? { ...p, her: { ...p.her, ...on } } : p;
     was = on ? { ...was, her: { ...was.her, ...on } } : was;
     return was.jewel ? { ...was, ...p, her: { ...was.her, ...p.her } } : { ...p, whole: was.whole, her: { ...was.her, near: p.her.near, tall: p.her.tall, in: p.her.in, fx: p.her.fx, fy: p.her.fy }, with: p.with ?? was.with };
-  });
+  })
+  /* The further photographs of a piece come after the first ones, and last how it arrives. */
+  .map((p) => ({ ...p, photos: [...(p.photos ?? []), ...(further[p.handle] ?? []), ...further[""]!] }));
 const by = new Map(all.map((p) => [p.handle, p]));
 const pick = (handles: string[] = []) => handles.map((h) => by.get(h)).filter((p): p is Piece => !!p);
 /* The films; on a piece's own page the ones it is in come first, then those with a piece worn in the same place. */
@@ -194,13 +199,14 @@ const Trial = () => {
     },
     [go],
   );
+  const ways = useMemo<Ways>(() => ({ of: KINDS, onPick: (k) => kind(k as Kind) }), [kind]);
   const note = "This is a trial, so nothing is ordered. In the shop, the payment page opens here.";
   const foot = <p className="ca-small trial-note">A trial. Nothing here is live and nothing can be ordered.</p>;
 
   return (
     <>
       {piece ? (
-        <Page key={page} piece={piece} family={family} pools={pools} ideas={ideas} chain={chain} cart={cart} asks={asksOf(piece)} said={said} reels={mine} press={PRESS} more={more} othersOf={othersOf} onColour={colour} onOpen={open} onMenu={() => setMenu(true)} onHome={() => kind("All")} checkoutNote={note}>
+        <Page key={page} piece={piece} family={family} pools={pools} ideas={ideas} chain={chain} cart={cart} asks={asksOf(piece)} said={said} reels={mine} press={PRESS} more={more} othersOf={othersOf} ways={ways} onColour={colour} onOpen={open} onMenu={() => setMenu(true)} onHome={() => kind("All")} checkoutNote={note}>
           {foot}
         </Page>
       ) : (

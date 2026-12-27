@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { CHAIN_GIFT } from "@/lib/giftOffer";
 import { clientsLabel, SHOP_RATING } from "@/lib/trust";
-import Pin from "./Pin";
+import { deliveryRangeFromNow, formatDeliveryDate } from "@/lib/serviceability";
+import Pin, { dayFor, usePin } from "./Pin";
+import { unparted } from "./bits";
 import { percent, rateAt, rupees } from "./sums";
 import type { Asks, Piece } from "./types";
 
@@ -52,6 +54,16 @@ export const Pays = ({ quiet }: { /** In grey, so that the stones stay the only 
     <span>or cash on delivery</span>
   </p>
 );
+
+/** When it would be with her, right under the buttons: the days of the whole country, or the one of her pincode once she has typed it. */
+export const When = () => {
+  const day = dayFor(usePin());
+  return (
+    <p className="ca-when">
+      Free delivery, with you <b>{day ? `by ${formatDeliveryDate(day.by)}` : unparted(deliveryRangeFromNow())}</b>
+    </p>
+  );
+};
 
 /** What this piece costs alone, with one more and with two more, and when the chain comes free. Once she has one in her bag, the one she has reached stands under a line. */
 const Steps = ({ price, pieces }: { price: number; /** With this one, and what is in her bag. */ pieces: number }) => {

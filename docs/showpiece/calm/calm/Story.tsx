@@ -9,12 +9,13 @@ import { dayFor, usePin } from "./Pin";
 import { percent } from "./sums";
 import type { Asks, Piece, Words } from "./types";
 import { useOver } from "./useOver";
+import { useWide } from "./useWide";
 
 /** She wears it: the photograph from close by, as wide as the page. A tap opens the whole of it. */
 /** She wears it. If it is another colour than was chosen, that is said. */
-export const Her = ({ piece, chosen, onPhoto }: { piece: Piece; chosen?: string; onPhoto: () => void }) => (
-  <section className="ca-her" aria-label="She wears it">
-    {piece.her.near && (
+export const Her = ({ piece, chosen, bare, onPhoto }: { piece: Piece; chosen?: string; /** Her photograph is among the others already. */ bare?: boolean; onPhoto: () => void }) => (
+  <section className="ca-her" data-bare={bare || undefined} aria-label={bare ? "About it" : "She wears it"}>
+    {piece.her.near && !bare && (
       <button type="button" onClick={onPhoto} aria-label={`${piece.name}, worn. Open the photographs`}>
         <Pic key={piece.her.near} src={piece.her.near} style={{ aspectRatio: `1 / ${piece.her.tall}` }} />
       </button>
@@ -61,32 +62,37 @@ const Lengths = ({ long: [cm, more] }: { long: [number, number] }) => {
 };
 
 /** The piece on a ruler, with what there is to know about its parts, and its size in words. */
-export const Real = ({ piece, asks, onFit }: { piece: Piece; asks: Asks; onFit?: () => void }) => (
-  <section className="ca-real" aria-label="Its real size">
-    <h2 className="ca-h">{piece.real!.cm ? "In its real size" : piece.long ? "How long it is" : "Its size"}</h2>
-    {!!piece.real!.cm && <p className="ca-small">Close to life size on most phones</p>}
-    {piece.real!.cm ? <Ruler piece={piece} pins /> : piece.long && <Lengths long={piece.long} />}
-    <p className="ca-mid">
-      <Each say={piece.real!.say} />
-    </p>
-    {onFit && (
-      <p className="ca-small">
-        <button type="button" className="ca-link" onClick={onFit}>
-          Check your wrist against it
-        </button>
+export const Real = ({ piece, asks, onFit }: { piece: Piece; asks: Asks; onFit?: () => void }) => {
+  /* Only a phone is about as wide as every other; how large it is on a computer nobody knows. */
+  const wide = useWide();
+  const life = !!piece.real!.cm && !wide;
+  return (
+    <section className="ca-real" aria-label="Its size">
+      <h2 className="ca-h">{life ? "In its real size" : piece.long && !piece.real!.cm ? "How long it is" : "Its size"}</h2>
+      {life && <p className="ca-small">Close to life size on most phones</p>}
+      {piece.real!.cm ? <Ruler piece={piece} pins /> : piece.long && <Lengths long={piece.long} />}
+      <p className="ca-mid">
+        <Each say={piece.real!.say} />
       </p>
-    )}
-    {(piece.sized || piece.choice?.some((c) => c.name === "Size")) && <p className="ca-small">Lay a ring that fits you on a ruler and compare</p>}
-    {piece.also && (
-      <p className="ca-small">
-        {piece.also}{" "}
-        <a className="ca-link" href={asks.href} target="_blank" rel="noopener noreferrer">
-          Ask us on WhatsApp
-        </a>
-      </p>
-    )}
-  </section>
-);
+      {onFit && (
+        <p className="ca-small">
+          <button type="button" className="ca-link" onClick={onFit}>
+            Check your wrist against it
+          </button>
+        </p>
+      )}
+      {(piece.sized || piece.choice?.some((c) => c.name === "Size")) && <p className="ca-small">Lay a ring that fits you on a ruler and compare</p>}
+      {piece.also && (
+        <p className="ca-small">
+          {piece.also}{" "}
+          <a className="ca-link" href={asks.href} target="_blank" rel="noopener noreferrer">
+            Ask us on WhatsApp
+          </a>
+        </p>
+      )}
+    </section>
+  );
+};
 
 /** What everybody asks about coated metal, answered in the open, under the metal itself; and what it wants in return. */
 export const Stays = ({ stays: { ask, photo, say } }: { stays: NonNullable<Piece["stays"]> }) => (

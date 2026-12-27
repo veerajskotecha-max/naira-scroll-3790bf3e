@@ -306,7 +306,7 @@ const Jewel = forwardRef<JewelHandle, {
         ))}
       </button>
       <p className="ca-jewel__hint" data-gone={used || !there || undefined} aria-hidden="true">
-        Slide along the bracelet to change colour
+        {family.length} colours: slide along the bracelet or tap a stone
       </p>
       {/* Where the hint was, once she has done it. */}
       <button type="button" className="ca-jewel__real" data-on={(used && there) || undefined} {...(used && there ? {} : { inert: "" })} onClick={() => !swiped.current && onReal()}>

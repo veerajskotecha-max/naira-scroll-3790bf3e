@@ -3,7 +3,7 @@ const { chromium } = require("playwright"); const fs = require("fs"); const [par
 const hs = only ?? JSON.parse(fs.readFileSync("../all/order.json")).filter((_, i) => i % of === part);
 (async () => { fs.mkdirSync(`${D}/words`, { recursive: true }); fs.mkdirSync(`${D}/long`, { recursive: true }); const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: .6, hasTouch: true, isMobile: true, reducedMotion: "reduce" }); const p = await c.newPage(); let now = ""; const t0 = Date.now(); let n = 0;
   p.on("pageerror", (e) => console.log(now, "ERROR", String(e).slice(0, 200))); p.on("requestfailed", (r) => /webp/.test(r.url()) && !/ABORTED/.test(r.failure().errorText) && console.log(now, "missing", r.url().slice(-40)));
-  await p.goto("http://127.0.0.1:4820/"); await p.waitForTimeout(400);
+  await p.goto(`http://127.0.0.1:${process.env.AT || 4822}/`); await p.waitForTimeout(400);
   for (const x of hs) { if (fs.existsSync(`${D}/long/${x}.jpg`)) continue; if (Date.now() - t0 > 100000) break; now = x; await p.evaluate((x) => { location.hash = x; }, x);
     await p.waitForFunction((x) => location.hash === "#" + x && document.querySelector(".ca-jewel[data-in]"), x, { timeout: 5000 }).catch(() => console.log(x, "no photo"));
     const r = await p.evaluate(async () => { document.querySelectorAll("img").forEach((i) => (i.loading = "eager")); const H = document.scrollingElement.scrollHeight; for (let y = 0; y < H; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 25)); } await Promise.all([...document.images].map((i) => i.complete || new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 1500); }))); scrollTo(0, 0); await new Promise((r) => setTimeout(r, 40));

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { addWorkingDays, formatDeliveryDate, getServiceability, isValidPincode } from "@/lib/serviceability";
 import { calm } from "./film";
 
@@ -32,6 +32,8 @@ const Pin = () => {
   const day = dayFor(code);
   /* The answer may lie under the edge of what it stands in. */
   const said = useRef<HTMLParagraphElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const [asked, setAsked] = useState(false);
   useEffect(() => {
     const box = said.current!;
     if (code.length === 6 && box.parentElement!.contains(document.activeElement)) box.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
@@ -39,12 +41,20 @@ const Pin = () => {
   return (
     <div className="ca-pin">
       <div>
-        <label htmlFor={id}>Your pincode</label>
-        <input id={id} value={code} onChange={(e) => say(e.target.value)} inputMode="numeric" autoComplete="postal-code" placeholder="6 digits" aria-invalid={wrong || undefined} aria-describedby={`${id}-s`} />
+        <label htmlFor={id}>With you in 3{"\u2060"}–{"\u2060"}5 working days</label>
+        <span>
+          <input ref={field} id={id} value={code} onChange={(e) => (say(e.target.value), setAsked(false))} inputMode="numeric" autoComplete="postal-code" placeholder="Pincode" aria-invalid={wrong || undefined} aria-describedby={`${id}-s`} />
+          {/* The answer comes by itself with the sixth digit; until then this says what is missing. */}
+          <button type="button" onClick={() => (code.length < 6 && (setAsked(true), field.current!.focus({ preventScroll: true })), undefined)}>
+            Check
+          </button>
+        </span>
       </div>
       <p ref={said} id={`${id}-s`} role="status">
         {code.length < 6
-          ? ""
+          ? asked
+            ? "Type the 6 digits of your pincode."
+            : ""
           : wrong
             ? "That is not a pincode in India."
             : day

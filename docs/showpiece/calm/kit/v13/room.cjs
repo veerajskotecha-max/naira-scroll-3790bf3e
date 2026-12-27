@@ -1,0 +1,6 @@
+/* where the first photo of every page stands: node r21/room.cjs <w> <h> <out.json> */
+const { chromium } = require('playwright'); const fs = require('fs'); const [w, h, out] = process.argv.slice(2);
+(async () => { const L = JSON.parse(fs.readFileSync('app3/src/more.json')).map((p) => p.handle); const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, reducedMotion: 'reduce' }); const R = {}; const q = [...L];
+  await Promise.all([0, 1, 2].map(async () => { const p = await c.newPage(); await p.goto(`http://127.0.0.1:${process.env.AT || 4821}/#${L[0]}`); for (let x; (x = q.shift());) { await p.evaluate((x) => { location.hash = x; }, x); await p.waitForTimeout(170);
+    R[x] = await p.evaluate(() => { const li = document.querySelector('.ca-slides > li:first-child'); if (!li) return null; const i = li.querySelector('img'); const f = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10); }; const t = document.querySelector('.ca-slides__at'); return { li: f(li), img: f(i), tabs: t ? f(t)[1] : null }; }); } }));
+  fs.writeFileSync(out, JSON.stringify(R)); console.log(Object.keys(R).length); await b.close(); })();

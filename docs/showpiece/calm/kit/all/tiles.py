@@ -33,13 +33,22 @@ def lay(I,M,w,h,a=None):
     o=np.asarray(o,np.float32); m=o.min(2); t=np.clip((m-238)/12,0,1); t=t*t*(3-2*t)
     if a is not None: t=t*(1-np.clip(cv2.warpAffine(a,M,(w,h),flags=cv2.INTER_LINEAR).astype(np.float32)/150,0,1))   # but never the piece itself: a pearl is almost white, too
     return (o+(255-o)*t[...,None]).clip(0,255).round().astype(np.uint8)
+def feather(I,a):
+    """the outer edge of a shadow is soft, not torn: only what is faint is smoothed, never the piece and never the dark line it stands on"""
+    h,w=a.shape; u=w/900; S=255-I.astype(np.float32); p=cv2.dilate((a>40).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32); f=1-p
+    C=S.max(2)-S.min(2); f*=1-np.clip((C-26)/14,0,1)      # nothing that has a colour of its own
+    # a shadow is a soft neutral grey, a breath warm; the set's light had left it blue
+    q=S.mean(2,keepdims=True)*np.float32([1.04,1.0,.96]); e=cv2.GaussianBlur(f,(0,0),1.2)[...,None]*f[...,None]; I=(255-(S+(q-S)*e)).clip(0,255).round().astype(np.uint8); S=255-I.astype(np.float32)
+    n=np.maximum(cv2.GaussianBlur(f,(0,0),11*u),1e-3); B=cv2.GaussianBlur(S*f[...,None],(0,0),11*u)/n[...,None]; B=cv2.GaussianBlur(B*f[...,None],(0,0),5*u)/np.maximum(cv2.GaussianBlur(f,(0,0),5*u),1e-3)[...,None]
+    t=np.clip((54-cv2.GaussianBlur(S.max(2)*f,(0,0),4*u)/np.maximum(cv2.GaussianBlur(f,(0,0),4*u),1e-3))/34,0,1); t=t*t*(3-2*t)*cv2.GaussianBlur(f,(0,0),1.5)*f
+    return (I+(255-B-I)*t[...,None]).clip(0,255).round().astype(np.uint8)
 def cutout(k):
     im=cv2.imread(f'../trial/app3/public/p/{CUTS[k]}-whole.webp',cv2.IMREAD_UNCHANGED); a=im[...,3].astype(np.float32)/255; I=im[...,:3].astype(np.float32)*a[...,None]+255*(1-a[...,None]); return cv2.copyMakeBorder(I.astype(np.uint8),40,40,40,40,cv2.BORDER_CONSTANT,value=(255,255,255)),cv2.copyMakeBorder(im[...,3],40,40,40,40,cv2.BORDER_CONSTANT,value=0)
 def whole(k,out,role='w'):
     if k in CUTS and role=='w': I,a=cutout(k)
     elif role=='w' and k in ROLE: I=cv2.imread(f'w/{k}-c.png'); a=cv2.imread(f'w/{k}-c-a.png',0)
     else: I=cv2.imread(f'w/{k}-{role}.png'); a=cv2.imread(f'w/{k}-{role}-a.png',0)
-    h,w=a.shape; x0,y0,x1,y1=box(a); f=FIX.get(k,{}); e=max(3,w//160)
+    I=feather(I,a); h,w=a.shape; x0,y0,x1,y1=box(a); f=FIX.get(k,{}); e=max(3,w//160)
     edge={'l':x0<=e,'t':y0<=e,'r':x1>=w-e,'b':y1>=h-e}; bw,bh=x1-x0,y1-y0; s=min(.80*W/bw,.70*H/bh,2.2*f.get("up",1)); t=WEIGHT(k)
     if t and not(edge['l'] or edge['r']): s=min(s*(t/(hull(a)*s))**.85,.86*W/bw,.72*H/bh,2.7)
     s*=f.get('k',1)
@@ -53,7 +62,7 @@ def whole(k,out,role='w'):
     n='whole' if role=='w' else role; out[n]=lay(I,np.float32([[s,0,tx],[0,s,ty]]),W,H,a)
     return {'box':[round((s*x0+tx)/W,4),round((s*y0+ty)/H,4),round(s*bw/W,4),round(s*bh/H,4)],'edge':''.join(q for q in 'ltrb' if edge[q]),'k':round(s,2)}
 def close(k,out):
-    r='c' if os.path.exists(f'w/{k}-c.png') else 'w'; I=cv2.imread(f'w/{k}-{r}.png'); a=cv2.imread(f'w/{k}-{r}-a.png',0); h,w=a.shape; x0,y0,x1,y1=box(a); e=max(3,w//160)
+    r='c' if os.path.exists(f'w/{k}-c.png') else 'w'; I=cv2.imread(f'w/{k}-{r}.png'); a=cv2.imread(f'w/{k}-{r}-a.png',0); I=feather(I,a); h,w=a.shape; x0,y0,x1,y1=box(a); e=max(3,w//160)
     edge={'l':x0<=e,'t':y0<=e,'r':x1>=w-e,'b':y1>=h-e}; cw=w
     if not(edge['l'] or edge['r']): cw=min(w,max((x1-x0)/.80,W/2.1))
     X0=np.clip((x0+x1)/2-cw/2,0,w-cw) if cw<w else 0

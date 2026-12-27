@@ -1,12 +1,14 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useBackToClose } from "@/hooks/useBackToClose";
 import { PREPAID_RATE } from "@/lib/prepaid";
 import { formatDeliveryDate } from "@/lib/serviceability";
 import { clientsLabel, SHOP_RATING } from "@/lib/trust";
-import { Arrow, Pic, Ruler, Sign, Stars, unparted } from "./bits";
+import { Cross, Pic, Ruler, Sign, Stars, unparted } from "./bits";
 import { calm } from "./film";
-import Pin, { dayFor, usePin } from "./Pin";
+import { dayFor, usePin } from "./Pin";
 import { percent } from "./sums";
 import type { Asks, Piece, Words } from "./types";
+import { useOver } from "./useOver";
 
 /** She wears it: the photograph from close by, as wide as the page. A tap opens the whole of it. */
 /** She wears it. If it is another colour than was chosen, that is said. */
@@ -70,12 +72,11 @@ export const Real = ({ piece, asks, onFit }: { piece: Piece; asks: Asks; onFit?:
     {onFit && (
       <p className="ca-small">
         <button type="button" className="ca-link" onClick={onFit}>
-          Check your wrist first
+          Check your wrist against it
         </button>
-        : a wrong size cannot be exchanged
       </p>
     )}
-    {(piece.sized || piece.choice?.some((c) => c.name === "Size")) && <p className="ca-small">Lay a ring that fits you on a ruler and compare: a wrong size cannot be exchanged</p>}
+    {(piece.sized || piece.choice?.some((c) => c.name === "Size")) && <p className="ca-small">Lay a ring that fits you on a ruler and compare</p>}
     {piece.also && (
       <p className="ca-small">
         {piece.also}{" "}
@@ -87,31 +88,13 @@ export const Real = ({ piece, asks, onFit }: { piece: Piece; asks: Asks; onFit?:
   </section>
 );
 
-/** What everybody asks about coated metal, answered in the open, under the metal itself; and what a customer says of it after wearing it. */
-export const Stays = ({ stays: { ask, photo, say, more }, quote, asks }: { stays: NonNullable<Piece["stays"]>; quote?: Piece["quote"]; asks: Asks }) => (
+/** What everybody asks about coated metal, answered in the open, under the metal itself; and what it wants in return. */
+export const Stays = ({ stays: { ask, photo, say } }: { stays: NonNullable<Piece["stays"]> }) => (
   <section className="ca-stays" data-plain={!photo || undefined} aria-label={ask}>
     <h2 className="ca-h">{ask}</h2>
     {photo && <Pic key={photo} src={photo} loading="lazy" />}
     <p className="ca-mid">
       <Each say={say} />
-    </p>
-    {quote && (
-      <figure>
-        <blockquote>“{unparted(quote.text)}”</blockquote>
-        <figcaption className="ca-small">
-          {quote.on}, {quote.when}
-        </figcaption>
-      </figure>
-    )}
-    {more.map((s) => (
-      <p key={s[0]} className="ca-more-of-it">
-        {s.join(" ")}
-      </p>
-    ))}
-    <p>
-      <a className="ca-link" href={asks.href} target="_blank" rel="noopener noreferrer">
-        Ask us on WhatsApp
-      </a>
     </p>
   </section>
 );
@@ -159,11 +142,15 @@ export const Know = ({ piece, asks }: { piece: Piece; asks: Asks }) => {
         })}
       </dl>
     </Fold>
-    <Fold title="Delivery" say={piece.pre ? "Free, ships within 2 weeks" : day ? `Free, with you by ${formatDeliveryDate(day.by)}` : "Free, in 3–5 working days"}>
+    {!!piece.stays?.more.length && (
+      <Fold title="Looking after it" say={piece.stays.more.at(-1)![0].replace(/\.$/, "")}>
+        {piece.stays.more.map((s) => (
+          <p key={s[0]}>{s.join(" ")}</p>
+        ))}
+      </Fold>
+    )}
+    <Fold title="Delivery and returns" say={piece.pre ? "Free, ships within 2 weeks" : day ? `Free, with you by ${formatDeliveryDate(day.by)}` : "Free, in 3–5 working days"}>
       <p>Free, insured and gift-boxed, to all of India{piece.pre ? ". Your piece is finished by hand and ships within 2 weeks" : " in 3–5 working days"}. Cash on delivery on most pincodes, or pay online for an extra {percent(PREPAID_RATE)} off.</p>
-      {!piece.pre && <Pin />}
-    </Fold>
-    <Fold title="Returns and exchange" say="Only if it arrives faulty, within 7 days">
       <p>If it arrives faulty, tell us within 7 days. We repair it, replace it or give store credit.{piece.sized || piece.check || piece.choice?.some((c) => c.name === "Size") ? " A wrong size cannot be exchanged, so do check yours first." : ""}</p>
       <p>
         <a href={asks.href} target="_blank" rel="noopener noreferrer">
@@ -175,53 +162,93 @@ export const Know = ({ piece, asks }: { piece: Piece; asks: Asks }) => {
   );
 };
 
-/** How it comes: the shop's own photograph of the box, as wide as the page. */
-export const Boxed = ({ src }: { src: string }) => (
-  <section className="ca-boxed" aria-label="How it comes">
-    <Pic src={src} alt="The pink gift box in its tissue paper" loading="lazy" />
-    <p className="ca-mid">It comes gift-boxed.</p>
-  </section>
+/** One photograph a customer sent, large, with what was written to it. */
+const Sent = ({ open, onClose }: { open: { photo: string; of: Words } | null; onClose: () => void }) => {
+  const box = useRef<HTMLDivElement>(null);
+  const [was, setWas] = useState(open);
+  useEffect(() => {
+    if (open) return setWas(open);
+    const t = window.setTimeout(() => setWas(null), calm() ? 0 : 240);
+    return () => clearTimeout(t);
+  }, [open]);
+  useOver(!!was && !!open, box, onClose);
+  const it = open ?? was;
+  if (!it) return null;
+  return (
+    <div ref={box} className="ca-over" data-going={!open || undefined} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`A customer's photograph: ${it.of.on}`} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="ca-sheet ca-sent">
+        <button type="button" className="ca-x" onClick={onClose} aria-label="Close">
+          <Cross />
+        </button>
+        <Pic key={it.photo} src={it.photo} />
+        <Review of={it.of} />
+      </div>
+    </div>
+  );
+};
+
+/** What one customer wrote: the stars, the words, what was bought and when. */
+const Review = ({ of }: { of: Words }) => (
+  <div className="ca-review">
+    <p className="ca-review__by">
+      <Stars value={of.stars} size={13} />
+      <span className="ca-sr">{of.stars} out of 5. </span>
+      <span>Verified buyer</span>
+    </p>
+    <p>{unparted(of.text)}</p>
+    <small>
+      {of.on}, {of.when}
+    </small>
+  </div>
 );
 
-/** The shop's rating, and what customers wrote, one at a time. */
+const FIRST = 2; // so many reviews are open to begin with
+/** What customers say: the shop's rating, their own photographs, and their words under one another. */
 export const Said = ({ said }: { said: Words[] }) => {
-  const rail = useRef<HTMLUListElement>(null);
-  const [at, setAt] = useState(0);
-  const go = (by: number) => {
-    const el = rail.current!;
-    el.scrollTo({ left: (at + by) * el.clientWidth, behavior: calm() ? ("instant" as ScrollBehavior) : "smooth" });
-  };
+  const [all, setAll] = useState(false);
+  const [open, setOpen] = useState<{ photo: string; of: Words } | null>(null);
+  const ask = useCallback((on: boolean) => !on && setOpen(null), []);
+  const { requestClose } = useBackToClose("caSent", !!open, ask);
+  const photos = said.flatMap((of) => (of.photos ?? []).map((photo) => ({ photo, of }))).sort((a, b) => Number(!!a.of.late) - Number(!!b.of.late));
   return (
     <section className="ca-said" aria-label="What customers say">
-      <Stars value={SHOP_RATING} />
-      <p className="ca-small">
-        <span>Our shop is rated {SHOP_RATING} out of 5.</span> <span>{clientsLabel} clients served at our exhibitions.</span>
+      <h2 className="ca-h">What customers say</h2>
+      <p className="ca-said__of">
+        <Stars value={SHOP_RATING} /> <b>{SHOP_RATING}/5</b> <span>Trusted by {clientsLabel} clients</span>
       </p>
-      <ul ref={rail} tabIndex={0} aria-label="What customers wrote, swipe for more" onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}>
-        {said.map((r) => (
-          <li key={r.text.slice(0, 40)}>
-            <p>“{unparted(r.text)}”</p>
-            <small>
-              <span className="ca-sr">{r.stars} out of 5. </span>
-              {r.on}, {r.when}
-            </small>
+      <ul className="ca-said__photos" aria-label="Photographs from customers">
+        {photos.map((p) => (
+          <li key={p.photo}>
+            <button type="button" onClick={() => setOpen(p)} aria-label={`${p.of.on}, a customer's photograph. Open it`}>
+              <Pic src={p.photo} loading="lazy" />
+            </button>
           </li>
         ))}
       </ul>
-      <div className="ca-said__go">
-        <button type="button" onClick={() => go(-1)} disabled={at === 0} aria-label="The review before">
-          <Arrow back />
+      <ul className="ca-said__words">
+        {said.slice(0, all ? undefined : FIRST).map((r) => (
+          <li key={r.text.slice(0, 40)}>
+            <Review of={r} />
+          </li>
+        ))}
+      </ul>
+      {!all && said.length > FIRST && (
+        <button type="button" className="ca-put" onClick={() => setAll(true)}>
+          Read more reviews
         </button>
-        <span aria-hidden="true">
-          {at + 1} / {said.length}
-        </span>
-        <button type="button" onClick={() => go(1)} disabled={at === said.length - 1} aria-label="The next review">
-          <Arrow />
-        </button>
-      </div>
+      )}
+      <Sent open={open} onClose={requestClose} />
     </section>
   );
 };
+
+/** The newspapers and magazines that wrote about the shop: their own marks, all in one grey. */
+export const Press = ({ src, ar }: { src: string; ar: number }) => (
+  <section className="ca-press" aria-label="As featured in">
+    <h2 className="ca-small">As featured in</h2>
+    <Pic src={src} alt="The Times of India, Lokmat, Maharashtra Times, Times Now and Fashionista" loading="lazy" style={{ aspectRatio: `1 / ${ar}` }} />
+  </section>
+);
 
 /** Who is behind the shop, and where a question goes: the last thing on the page. */
 export const Foot = ({ asks }: { asks: Asks }) => (

@@ -29,7 +29,7 @@ GOLD={'bold-dome-huggies':34,'molten-panel-bracelet':54} # how far the line to "
 unit=lambda t: re.sub(r'(\d) (mm|cm|g)\b','\\1\u00a0\\2',t) # (a number and its unit stay together)
 MEASURE={'bold-nocturne-drops':'23 mm long','two-tone-heart-snake-chain':'42 cm long','lilac-papillon-ring':'US 6 (Indian 12)','kiss-knot-bangle':'flexible'}
 SAFE='Every Naira piece is made to be skin-\u2060safe for everyday wear.' # (never broken at its hyphen)
-PVD='PVD is bonded to the metal in a vacuum, so it is far harder than regular plating, stands up to sweat and keeps its colour much longer.'
+PVD='The colour is bonded on in a vacuum (PVD), so it is far harder than regular plating, stands up to sweat and keeps its colour much longer.'
 DRY=PVD.replace(', stands up to sweat and',' and') # (where the shop says to keep it dry, sweat is not praised one line above)
 RING={'lilac-papillon-ring':'It is a US 6 (Indian 12), 16.5 mm across inside.'} # (the shop's own ring guide: 1.65 cm across is US 6)
 for p in D:

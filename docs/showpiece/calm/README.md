@@ -1,4 +1,4 @@
-# The calm shop: Shop All, every product page, offers and bag on white (26 Dec 2026)
+# The calm shop: Shop All, every product page, offers and bag on white (27 Dec 2026)
 
 The third trial. The owner turned down the tidied pages ("this is basic") and then the coloured trial in `../colour` ("this getting too gaudy"), and left the choice to us: "U decide but make it 10/10". This one stands between them. **A trial only. Nothing of this is in the live code, and nothing goes there without a new yes.** The owner's copy, open to anyone with the link since the owner shared it (so nothing private may be on it): https://claude.ai/artifact/3otRADKyQyYdLdm1oFGmR8
 
@@ -7,7 +7,7 @@ The third trial. The owner turned down the tidied pages ("this is basic") and th
 - **White, and the stones bring the only colour.** The jewel's own close-up photograph fills the first screen edge to edge. Under it, small: the seven real stones, the name, the price, one line (what it is coated with and what it measures), one button, one line with cash on delivery and the offer. All of it fits Instagram's small browser (360 x 640) and even 320 x 568.
 - **One effect.** A thumb drawn along the bracelet turns its stones to the next colour one by one; let go, and the rest follow, and the page is that colour's page. The name, the price and the lifted small stone change as soon as more than half of the stones have turned. Drawn back, nothing changes. After the first stroke the hint gives way to a quiet link, "Shown larger. See its real size". Once, by itself, the next colour comes in from the right, rests and goes out again, so that a visitor knows. There is one border between the two colours and it always lies in a gap between two stones, never across one. A piece of one colour has two pictures side by side instead, "Close up" and "Real size": it comes in large and shrinks under the thumb to its true size on a ruler.
 - **She wears it**, one photograph from close by, right under the button, so that its upper edge shows at the foot of the first screen with the piece in sight; under it one line about the piece and the shop's own tip on how to wear it. Then the piece in the middle of a ruler at about its real size, with its facts in a few words pinned to the part they are about. Her ear photographs show five pairs larger than they are; the ruler says so. The measure on the first screen is a way there (for bracelets of a fixed length, to the wrist check).
-- **Wear it with.** One photograph of her in three pieces. Two rows of small pictures change what she wears; under them three lines that can be ticked, each at its own price, one line for what the offer takes off, one total, one button.
+- **Wear it with.** One photograph of her in three pieces. "Change the earrings" and "Change the necklace" open one row of pictures each; a tap puts the piece on her. Under them three lines that can be ticked, each at its own price. **Two are ticked to begin with**, this piece and the less dear of the others; the third is offered with what it adds ("The necklace too, ₹720 more: extra 20% off all three"). One total, one button.
 - **"Will it stay gold?"** is answered in the open, in the shop's own words (3 years on the plating, made to resist tarnish), under a close-up of the real gold (for the bracelets their clasp, the largest piece of plain metal on them), not inside a fold. On the six gold-toned bracelets a whole sentence of a real review follows, never a part of one.
 - **The folds** (details with care, delivery with the pincode, returns), each with its answer already under its name. Then **the pink gift box**, full width with one line under it; six real reviews without names; six more pieces, two on a line, each beside one of about its own height.
 - **One crossed-out price for a family of colours, or none.** In Shopify four of the seven bracelets have one and three do not, so it came and went under the thumb. `evenWas` in `sums.ts` shows it only when every colour has it.
@@ -15,7 +15,19 @@ The third trial. The owner turned down the tidied pages ("this is basic") and th
 - **Rings** also say what else can be had: US 5 and US 7 are pre-orders, delivered in 45 days (`also` in the data).
 - **Air:** 96px between any two parts of the page, on every page (`kit/gaps.cjs`).
 
-## The whole shop (tenth version on the link)
+## What the live page did better, and now stands here too (versions 11 to 13)
+
+The owner asked: is the live page the higher one? Rated blind, side by side, it was (7.5 against 7). Its strengths came over in the calm style:
+
+- **The order of the page now:** first screen with "Buy now" and "Add to bag", the offer in four steps with this piece's own prices, four promises, the pincode, the wrist line, a way to a person, she wears it, reviews with customers' photographs, "As featured in", the piece on a ruler, "Wear it with", the reels, "Will it stay gold?", the folds (Details, Looking after it, Delivery and returns), more pieces. Nothing is promised twice: where the line under the price names the three years, the four promises say "Skin-safe" instead. The bar with price and both buttons is there whenever no main button is in sight.
+- **Reels:** six of the shop's films, each with its pieces and today's prices under it, silent until a tap, one plays at a time. Three have parts cut out in which old offers and prices were spoken or written. The live page still shows the uncut ones.
+- **Reviews** without names (the link is public), customers' photographs only without faces.
+- **"Wear it with" for every piece that can be bought:** 176 of 178 pages show her in three pieces, two show the pieces lying (there is no photograph of them on her).
+- Plain words beside the wrist check: "A wrong size cannot be exchanged." That is the shop's policy, not a choice of the page.
+
+**Pieces on her:** the owner found the Kiss Knot and the baguettes too small on her wrist, so her arm comes nearer (about a fifth) and bracelets stand as large as in the live photographs; earrings are measured against her ear. **Her arm is cut out of another photograph**, and every reviewer saw it. What joined it to the picture (`kit/on-her/sheets.py`): the colour of the edge is taken from further inside the skin, the edge is as soft as the lens makes it, a warm light shade lies under it instead of a dark halo, the tone of the arm follows the neck, nails and metal keep their own light. The pictures of her stand on a warm white wall; hair against pure white looks cut out.
+
+## The whole shop
 
 - **Shop All with all 222 pieces**, two on a line, every photograph on the same white, in one light and at one even size within its kind (`kit/all/slips.py`, `tiles.py`; `corner.json` and `place.json` say where a piece stands). "The piece / On her" changes all photographs at once. Colours are real stones; a tap shows the piece in that colour. A photograph in a colour that is sold out says so.
 - **Worded buttons under every piece:** "Add to bag", "Choose size", "Choose colour", "Pre-order", and once it is in there a tick and "In your bag", which opens the bag. After adding, a line at the foot says what one more piece brings and leads to the bag; the bag in the head is filled and counts.
@@ -23,7 +35,9 @@ The third trial. The owner turned down the tidied pages ("this is basic") and th
 - **Filter and search** speak the shop's own words (`kit/all/words.py`), never its tags.
 - **A page for each of the 222**, all by the same rules: necklaces on a line of lengths, bracelets with their wrist, rings with their sizes, sold out and pre-order said openly. Where the data does not know something the page leaves it out.
 - **The bag:** the two rewards come first and move up with the pieces; adding a suggestion brings them back into sight. "₹1,888 after 10% off" says that the free chain counts what is left after the offer. Checkout stays at the foot with both sums, online first. Fastrr's own 5% for paying online comes on top of the offer.
-- **Photographs:** where a photograph had a dark, creased or torn ground it was cleaned around the piece, never inside its outline (`mend.py`, `again.py`, `wipes.py`: run once, not again). Blue shadows on violet and pink stones came from whitening and were set right (`violet.py`). No photograph is recoloured into another colour.
+
+**Version 14** took from round 6 what a page can do: her photograph beside the turning stones is as large as the free white allows and follows the height of the phone; the three pieces of the set have their pictures; the offer steps have air; "Skin-safe" says plainly whether water is fine for this very piece ("Daily wear and water" or "Every day, kept dry", from the shop's own care text). `kit/v13/tabhit.cjs` photographs the strip where the words under a picture stand and searches it for colour, on every page: it found one necklace that ran through its own words on every phone, and the hair of a neighbouring picture that shows when a sheet is drawn very small (hence the `clip-path` in `calm.css`). The marks have stood still between 7 and 8 for four rounds. What the reviewers name first every time cannot be made on a page: real photographs of the sets worn, reviews and customers' photographs of the very piece, what the three years give, and a way out when the size is wrong.
+- **Photographs:** where a photograph had a dark, creased or torn ground it was cleaned around the piece, never inside its outline (`mend.py`, `again.py`, `wipes.py`: run once, not again). Blue shadows on violet and pink stones came from whitening and were set right (`violet.py`). No photograph is recoloured into another colour. **What was out of focus came back** (version 13, `kit/v13/whole2.py`): cutting the pieces out had cost some of them the blurred part, so that a solitaire ring stood without its band and a bracelet without its clasp, or left a grey smear there; what is plainly gold in the shop's photograph and hangs together with the piece belongs to it again, and pixels that were right are kept. Shadows are a neutral grey (`tiles.py`).
 
 ## True sizes on her
 
@@ -54,7 +68,20 @@ Four rounds, each by two critics who had not seen the page before (one shops, on
 | 3 | 7.9 | 7.8 |
 | 4 | 8.0 | 7.7 |
 
-Rounds 6 to 8 rated the whole shop, one critic each, from pictures only: Shop All 7, 7.5, 7.5; product page 6 to 6.5, 7, 7; bag 7 to 8, 7 to 7.5, 8; the whole way to checkout 7, 7.5 in the last two. The tenth version does what the last critic asked for (rewards that make room, sums that explain themselves, millimetres on the page, free delivery in the head of the shop, no two identical pictures) **and has not been rated since.**
+**Against the live page, blind** (from 27 Dec 2026; two reviewers a round, one for design, one for selling, the same two products on both pages, the letters changed every time, names of reviewers covered on the live one):
+
+| Round | Design: trial, live | Selling: trial, live |
+| --- | --- | --- |
+| 1 | 7, 7.5 | 7, 7.5 |
+| 2 | 7.5, 6.5 | 8, 7 |
+| 3 | 7.5, 6 | 8, 6 |
+| 4 | 8, 6.5 | 7.5, 6.5 |
+| 5 | 7.5, 6 | 8, 6.5 |
+| 6 | 7, 5.5 | 7.5, 5.5 |
+
+Both kinds of reviewer say that the page alone ends at about 8.5. The rest needs the shop: more reviews of the very piece, real photographs of the sets on her, one exchange of a wrong size, what the 3 years on the gold give the customer.
+
+Rounds 6 to 8 rated the whole shop, one critic each, from pictures only: Shop All 7, 7.5, 7.5; product page 6 to 6.5, 7, 7; bag 7 to 8, 7 to 7.5, 8; the whole way to checkout 7, 7.5 in the last two. The tenth version does what the last critic asked for (rewards that make room, sums that explain themselves, millimetres on the page, free delivery in the head of the shop, no two identical pictures) and came before the comparison above.
 
 Round 5 (26 Dec 2026) had one critic for the page and the bag, page 8, bag 7, and one reviewer for the sizes only, who measured twelve looks. Everything the first one found is done except two things only the owner can answer; what the second one found is the correction above.
 
@@ -80,10 +107,12 @@ Between "too plain" (1) and "too gaudy" (10), where 5 is right, round 4 gave 4.5
 
 `kit/all/`: `flow.cjs` walks from Shop All to checkout and back in 64 steps at any phone size, `all.cjs` opens every page and lists missing pictures and texts that run over, `sweep.cjs` every card, `g6.cjs`, `q1.cjs`, `q3.cjs` filter, sizes and search, `frame4.cjs` the packed shop in a locked frame.
 
+`kit/v12/`: `new.cjs` 23 steps through what came with version 11, `frame5.cjs` the packed shop with its films in a locked frame, `onher.cjs` every "Wear it with", `large.cjs` some of them large. **Most scripts take the port from `AT`; the older ones have 4820 written in.** Two checks once passed on an old build for that reason. Look at the address before believing a check.
+
 ## The rest of the live shop
 
 Home, gifting, journal, policies, contact and the landing pages were gone through as well. The repairs (one heading face, readable texts instead of long capitals, no title under the header, no text below 12px, a journal no wider than the phone, a true line about the 5%) are on a branch of their own and wait for a yes. Nothing of them is live.
 
 ## The link
 
-One version of an artifact holds at most 512 files, and files of earlier versions stay in it. The whole shop needs 477; the link is full. A new picture therefore goes out under the name of one that no page uses any more: `AS=gift-box.webp:chain-velvet.webp node pack3.cjs <folder>` (earlier versions keep their own copy). `kit/all/names-on-the-link.txt` says which picture has which borrowed name. The pictures of all 222 pieces stay on the link and are not in this folder.
+One version of an artifact holds at most 512 files, and files of earlier versions stay in it. The link is full. `kit/v12/names.py <build> <list of the live files> <plan>` therefore keeps the name of every picture that is already there unchanged, gives new pictures the names of ones no page uses any more, puts the smallest ones inside the page, and `pack4.cjs` packs by that plan. **Films:** the link allows no sound or film files under new names, so each of the six reels travels as text inside a script and becomes a film when it is near the screen. The pictures of all 222 pieces stay on the link and are not in this folder.

@@ -4,14 +4,15 @@ import Menu from "@/components/calm/Menu";
 import Page from "@/components/calm/Page";
 import Shop from "@/components/calm/Shop";
 import { entryOf } from "@/components/calm/find";
-import { evenWas } from "@/components/calm/sums";
-import { PLACES, type Cart, type Line, type Piece } from "@/components/calm/types";
+import { PLACES, type Cart, type Line, type Piece, type Reel } from "@/components/calm/types";
 import type { Pools } from "@/components/calm/Wear";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import data from "./calm.json";
 import rest from "./more.json";
+import films from "./reels.json";
 import wrote from "./reviews.json";
 import shop from "./shop.json";
+import tryon from "./tryon.json";
 
 /*
   The trial: the real components on a made-up bag. Nothing here talks to the
@@ -19,15 +20,43 @@ import shop from "./shop.json";
 */
 const first = new Map((data as unknown as Piece[]).map((p) => [p.handle, p]));
 /* What a piece with a page of its own from before does not have yet (its place in the shop, what there is to choose) is added to it; one that was only worn with others keeps its cut-out on her. */
-const all = evenWas(
-  (rest as unknown as Piece[]).map((p) => {
-    const was = first.get(p.handle);
-    if (!was) return p;
-    return was.jewel ? { ...was, ...p, her: { ...was.her, ...p.her } } : { ...p, whole: was.whole, her: { ...was.her, near: p.her.near, tall: p.her.tall, in: p.her.in }, with: p.with ?? was.with };
-  }),
-);
+const all = (rest as unknown as Piece[]).map((p) => {
+    let was = first.get(p.handle);
+    const on = (tryon as unknown as Record<string, Partial<Piece["her"]>>)[p.handle];
+    if (!was) return on ? { ...p, her: { ...p.her, ...on } } : p;
+    was = on ? { ...was, her: { ...was.her, ...on } } : was;
+    return was.jewel ? { ...was, ...p, her: { ...was.her, ...p.her } } : { ...p, whole: was.whole, her: { ...was.her, near: p.her.near, tall: p.her.tall, in: p.her.in, fx: p.her.fx, fy: p.her.fy }, with: p.with ?? was.with };
+  });
 const by = new Map(all.map((p) => [p.handle, p]));
 const pick = (handles: string[] = []) => handles.map((h) => by.get(h)).filter((p): p is Piece => !!p);
+/* The films; on a piece's own page the ones it is in come first, then those with a piece worn in the same place. */
+/* On the link the films travel inside scripts: one version there holds only so many files, and pictures have the first claim. */
+const brought = new Map<string, Promise<string>>();
+const bring = (file: string) => {
+  const had = brought.get(file);
+  if (had) return had;
+  const it = new Promise<string>((done, fail) => {
+    const el = document.createElement("script");
+    el.src = file;
+    el.onerror = () => (brought.delete(file), el.remove(), fail(new Error(file)));
+    el.onload = () => {
+      const w = window as unknown as { __film?: string };
+      const raw = atob(w.__film ?? "");
+      delete w.__film;
+      el.remove();
+      done(URL.createObjectURL(new Blob([Uint8Array.from(raw, (c) => c.charCodeAt(0))], { type: "video/mp4" })));
+    };
+    document.head.append(el);
+  });
+  brought.set(file, it);
+  return it;
+};
+const reels: Reel[] = films.map((f) => ({ ...f, bring: f.film.endsWith(".js") ? () => bring(f.film) : undefined, of: pick(f.of) }));
+const reelsOf = (p: Piece) => {
+  const near = (r: Reel) => (r.of.includes(p) ? 2 : r.of.some((q) => q.place === p.place) ? 1 : 0);
+  return [...reels].sort((a, b) => near(b) - near(a));
+};
+const PRESS = { src: "p/press.webp", ar: 0.32 };
 const chain = { name: "Toggle Link Chain", photo: "p/chain-thumb.webp" };
 const cards: Card[] = shop.cards.map((c) => ({ ...c, of: c.of.map((h) => by.get(h)!) }));
 /* Best sellers first, for a bag that has nothing in it to go by. */
@@ -96,9 +125,11 @@ const Trial = () => {
   }, [cart.lines, piece]);
   const more = useMemo(() => {
     const like = pick(piece?.like).filter((p) => (p.family ?? p.handle) !== page && !p.out);
-    return [...new Set([...like, ...best.filter((p) => p.place === piece?.place && (p.family ?? p.handle) !== page)])].slice(0, 6);
+    return [...new Set([...like, ...best.filter((p) => p.place === piece?.place && (p.family ?? p.handle) !== page)])].slice(0, 8);
   }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
   const said = useMemo(() => (piece ? saidOf(piece) : []), [page]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const mine = useMemo(() => (piece ? reelsOf(piece) : reels), [page]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Back returns to the very spot she left. */
   const spot = useRef(0);
@@ -169,7 +200,7 @@ const Trial = () => {
   return (
     <>
       {piece ? (
-        <Page key={page} piece={piece} family={family} pools={pools} ideas={ideas} chain={chain} cart={cart} asks={asksOf(piece)} said={said} more={more} othersOf={othersOf} box="p/gift-box.webp" onColour={colour} onOpen={open} onMenu={() => setMenu(true)} onHome={() => kind("All")} checkoutNote={note}>
+        <Page key={page} piece={piece} family={family} pools={pools} ideas={ideas} chain={chain} cart={cart} asks={asksOf(piece)} said={said} reels={mine} press={PRESS} more={more} othersOf={othersOf} onColour={colour} onOpen={open} onMenu={() => setMenu(true)} onHome={() => kind("All")} checkoutNote={note}>
           {foot}
         </Page>
       ) : (

@@ -6,7 +6,9 @@ import type { Piece, Whole } from "./types";
 export const partOf = (src?: string) => {
   const [file, at] = (src ?? "").split("#");
   if (!at) return { file: src };
-  const [top, tall, high] = at.split(",").map(Number);
+  const [top, tall, high, more] = at.split(",").map(Number);
+  /* Four numbers: a cut-out on a sheet of them; from the left, from the top, its width and height in shares of the sheet. */
+  if (more !== undefined) return { file, cut: [top, tall, high, more] as const };
   return { file, tall, style: { aspectRatio: `1 / ${tall}`, objectFit: "cover", objectPosition: `50% ${((top / (high - tall)) * 100).toFixed(4)}%` } as CSSProperties };
 };
 
@@ -70,9 +72,9 @@ export const Cut = ({ piece, small, className = "", ...rest }: { piece: Piece; s
 };
 
 const CM = [1, 2, 3, 4, 5, 6, 7];
-/** The piece standing on a ruler, about as large on a phone as it is in the hand, in the middle if there is room at its sides; the ruler begins where it does and goes on to the edge. And, if asked for, what there is to know about its parts, each beside a line to the part itself. */
+/** The piece standing on a ruler, about as large on a phone as it is in the hand, in the middle if there is room at its sides; the ruler begins where it does and ends with the next whole centimetre. And, if asked for, what there is to know about its parts, each beside a line to the part itself. */
 export const Ruler = ({ piece, pins }: { piece: Piece; pins?: boolean }) => (
-  <div className="ca-ruler" style={{ "--room": `${(pins && piece.room) || 0}px`, "--cms": piece.real!.cm } as CSSProperties}>
+  <div className="ca-ruler" style={{ "--room": `${(pins && piece.room) || 0}px`, "--cms": piece.real!.cm, "--end": Math.ceil(piece.real!.cm) } as CSSProperties}>
     <div data-run={piece.whole.run} aria-hidden="true">
       {piece.whole.box ? <Alone whole={piece.whole} loading={pins ? "lazy" : undefined} /> : <Pic src={piece.whole.src} loading={pins ? "lazy" : undefined} style={{ aspectRatio: `1 / ${piece.whole.ar}` }} />}
     </div>
@@ -87,7 +89,7 @@ export const Ruler = ({ piece, pins }: { piece: Piece; pins?: boolean }) => (
       </ul>
     )}
     <ol aria-hidden="true">
-      {CM.map((n) => (
+      {CM.filter((n) => n <= Math.ceil(piece.real!.cm)).map((n) => (
         <li key={n} style={{ "--n": n } as CSSProperties}>
           {n}
         </li>
@@ -137,7 +139,7 @@ export const Stars = ({ value, size = 14 }: { value: number; size?: number }) =>
 };
 
 /** What it costs, and next to it its MRP, if the shop gives one. */
-export const Price = ({ piece, many = 1 }: { piece: Pick<Piece, "price" | "was">; many?: number }) => (
+export const Price = ({ piece, many = 1, off }: { piece: Pick<Piece, "price" | "was">; many?: number; /** And how much less that is. */ off?: boolean }) => (
   <>
     {rupees(piece.price * many)}
     {!!piece.was && piece.was > piece.price && (
@@ -146,6 +148,7 @@ export const Price = ({ piece, many = 1 }: { piece: Pick<Piece, "price" | "was">
         {rupees(piece.was * many)}
       </s>
     )}
+    {off && !!piece.was && piece.was > piece.price && <em>{Math.round((1 - piece.price / piece.was) * 100)}% off</em>}
   </>
 );
 

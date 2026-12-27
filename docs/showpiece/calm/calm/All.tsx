@@ -301,7 +301,9 @@ const All = ({ cards, words, marks, wide, kind, view, held, count, asks, sift, o
               photo && (
                 <li key={`${photo.handle}-wide`} className="ca-tiles__wide">
                   <button type="button" onClick={() => onOpen(photo)} aria-label={`${photo.name}, worn`}>
-                    <Pic src={photo.her.near} loading="lazy" />
+                    <i className="ca-wall">
+                      <Pic src={photo.her.near} loading="lazy" />
+                    </i>
                     <span>
                       <b>{linesOf(photo).name}</b>
                       <small className="ca-price">

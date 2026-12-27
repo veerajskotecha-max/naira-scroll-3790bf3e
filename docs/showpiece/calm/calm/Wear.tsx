@@ -1,6 +1,6 @@
 import { forwardRef, memo, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Cut, linesOf, Tick } from "./bits";
-import { dress, seated, type Sitting } from "./dress";
+import { Cut, linesOf, partOf, Tick } from "./bits";
+import { dress, seated, type Seat, type Sitting } from "./dress";
 import { nextRate, percent, rupees, sumOf } from "./sums";
 import { PLACES, type Line, type Piece, type Place } from "./types";
 
@@ -11,10 +11,40 @@ export type Look = Record<Place, { handle?: string; off?: boolean }>;
 
 /** Whether there is a picture of her with it that goes together with the others. */
 export const wearable = ({ her }: Piece) => !!(her.lobe || her.bust || her.arm);
-const photosOf = ({ ear, neck, hand }: Trio) => [neck.her.on, ear.her.lobe!.src, hand.her.arm!.src];
+/* A small stud, for looking whether a necklace and an arm go into one picture. */
+const STUD = { src: "", w: 1.6, ar: 1, at: [0.5, 0.5] as [number, number], side: 1, low: 1.2, high: 1.1 };
+/** Whether two pieces can be seen on her together: a cuff needs the whole of her ear, a wide bangle a place beside the necklace. */
+export const suits = (a: Piece, b: Piece) => {
+  const [ear, neck, hand] = PLACES.map((p) => [a, b].find((x) => x.place === p));
+  const bust = neck?.her.bust;
+  if (ear?.her.lobe && bust) return ear.her.lobe.high * (bust.face ?? 1) + 0.15 <= bust.lobe[1];
+  if (ear?.her.lobe && hand) return ear === a || ear.her.lobe.high < 1.2;
+  return !bust || !hand?.her.arm || !!dress(bust, bust.ar ?? neck!.her.ar, STUD, hand.her.arm, 360, 432);
+};
+/* Her photo with the necklace, or the necklace over it; the earring; the arm. */
+const photosOf = ({ ear, neck, hand }: Trio) => {
+  const { src = neck.her.on, over } = neck.her.bust!;
+  return [src, over?.src, ear.her.lobe!.src, hand.her.arm!.src];
+};
+/* The same place on her for a part of her photo. */
+const part = (seat: Seat, [x, y, w, h]: number[]): Seat => ({ ...seat, x: seat.x + x * seat.w, y: seat.y + y * seat.h, w: w * seat.w, h: h * seat.h });
+
+/** One picture laid on her: a file of its own, or a part of a sheet. */
+const Laid = ({ src, seat, hand }: { src: string; seat: Seat; /** Her arm lies before her: it throws a shadow. */ hand?: boolean }) => {
+  const { file, cut } = partOf(src);
+  if (!cut) return <img src={file} alt="" draggable={false} data-hand={hand || undefined} style={seated(seat)} />;
+  const [x, y, w, h] = cut;
+  return (
+    <span data-hand={hand || undefined} style={seated(seat)}>
+      <img src={file} alt="" draggable={false} style={{ width: `${100 / w}%`, height: `${100 / h}%`, left: `${(-100 * x) / w}%`, top: `${(-100 * y) / h}%` }} />
+    </span>
+  );
+};
 
 const coming = new Map<string, Promise<void>>();
-const ready = (src: string) => {
+const ready = (whole?: string) => {
+  if (!whole) return;
+  const src = partOf(whole).file!;
   if (!coming.has(src)) {
     const photo = new Image();
     photo.src = src;
@@ -29,7 +59,7 @@ const ready = (src: string) => {
   return coming.get(src)!;
 };
 
-type Laid = { key: string; trio: Trio; w: number; seat: Sitting };
+type Look3 = { key: string; trio: Trio; w: number; seat: Sitting };
 /*
   Her in all three at once: her photo with the necklace, the earring and the
   hand laid over it at the size they have to one another. When one of them is
@@ -39,8 +69,8 @@ const OnHer = memo(({ trio }: { trio: Trio }) => {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const [laid, setLaid] = useState<Laid[]>([]);
-  const top = useRef<Laid>();
+  const [laid, setLaid] = useState<Look3[]>([]);
+  const top = useRef<Look3>();
   top.current = laid[laid.length - 1];
   useLayoutEffect(() => {
     const el = box.current!;
@@ -62,7 +92,7 @@ const OnHer = memo(({ trio }: { trio: Trio }) => {
     let on = true;
     let again = 0;
     const was = top.current;
-    const sit = (eye?: Sitting["eye"]) => dress(neck.her.bust!, neck.her.ar, ear.her.lobe!, hand.her.arm!, size.w, size.h, eye);
+    const sit = (eye?: Sitting["eye"]) => dress(neck.her.bust!, neck.her.bust!.ar ?? neck.her.ar, ear.her.lobe!, hand.her.arm!, size.w, size.h, eye);
     const seat = (was?.w === size.w && was.trio.neck === neck && sit(was.seat.eye)) || sit();
     if (!seat) return;
     const show = () =>
@@ -82,9 +112,7 @@ const OnHer = memo(({ trio }: { trio: Trio }) => {
         const [from, to] = seat.sides ?? [0, 0];
         return (
           <div key={k} data-over={i > 0 || undefined} onAnimationEnd={(e) => e.target === e.currentTarget && i > 0 && setLaid((now) => now.slice(-1))}>
-            {photosOf(t).map((src, n) => (
-              <img key={n} src={src} alt="" draggable={false} style={seated([seat.her, seat.ear, seat.hand][n])} />
-            ))}
+            {photosOf(t).map((src, n) => src && <Laid key={n} src={src} hand={n === 3} seat={[seat.her, part(seat.her, t.neck.her.bust!.over?.at ?? [0, 0, 1, 1]), seat.ear, seat.hand][n]} />)}
             {/* Her photo is a little narrower than the page: its sides go over into the white. */}
             {seat.sides && <i style={{ background: `linear-gradient(90deg, #fff ${Math.max(0, from)}px, #fff0 ${Math.max(0, from) + 26}px, #fff0 ${to - 26}px, #fff ${to}px)` }} />}
           </div>
@@ -107,12 +135,14 @@ const Beside = ({ trio }: { trio: Trio }) => (
 );
 
 const ROW: Record<Place, string> = { ear: "Earrings to wear with it", neck: "Necklaces to wear with it", hand: "Bracelets and rings to wear with it" };
+const WORD = (p: Piece) => (p.place === "ear" ? "earrings" : p.place === "neck" ? "necklace" : p.check || /bracelet|bangle|cuff/i.test(p.name) ? "bracelet" : "ring");
 const COUNT = ["", "", "both", "all three", "all four", "all five", "all six", "all seven", "all eight", "all nine"];
 export const allOf = (n: number) => COUNT[n] || `all ${n}`;
 
 /*
   Wear it with. Her photograph in all three, under it the pieces to choose from
-  for the two places that are still free, then the three she has on, each at
+  for the two places that are still free, one place at a time, then the three
+  she has on, each at
   its own price, one line for what the offer takes off, one total, one button.
 */
 const Wear = forwardRef<HTMLButtonElement, {
@@ -129,24 +159,39 @@ const Wear = forwardRef<HTMLButtonElement, {
   onBag: () => void;
 }>(({ piece, trio, pools, look, bag, lack, onLook, onAdd, onBag }, button) => {
   const held = new Set(bag.map((l) => l.piece.handle));
-  const picks = PLACES.map((p) => trio[p]).filter((p) => !held.has(p.handle) && !look[p.place].off);
+  const own = piece.place;
+  /* The set begins with two: this one and the less dear of the others. The third is hers to add. */
+  const extra = PLACES.filter((p) => p !== own).sort((a, b) => (pools[b]?.[0]?.price ?? 0) - (pools[a]?.[0]?.price ?? 0))[0];
+  const isOff = (p: Place) => look[p].off ?? (p === extra && !bag.length);
+  const picks = PLACES.map((p) => trio[p]).filter((p) => !held.has(p.handle) && !isOff(p.place));
   const inBag = bag.map((l) => ({ ...l.piece, quantity: l.quantity }));
   const before = sumOf(inBag);
   const after = sumOf([...inBag, ...picks]);
   const next = nextRate(after.pieces);
+  const total = (s: typeof after) => s.total + s.off;
+  /* The one she has not ticked, and how much more it would be with it. */
+  const left = PLACES.filter((p) => !held.has(trio[p].handle) && isOff(p));
+  const with3 = left.length === 1 && picks.length ? sumOf([...inBag, ...picks, trio[left[0]]]) : null;
   /* With nothing left to add, the figures are those of her bag; else what these bring to it. */
   const done = !picks.length && before.pieces > 0;
   const first = picks.includes(trio[piece.place]) && lack;
-  const own = piece.place;
   const on = PLACES.every((p) => wearable(trio[p]));
   /* The others for a place are fetched once she has looked at this one. */
   const rows = PLACES.filter((p) => p !== own && pools[p]?.length);
+  const [at, setAt] = useState<Place | null>(null);
+  const place = rows.find((p) => p === at) ?? rows.find((p) => p !== extra) ?? rows[0];
   return (
     <section className="ca-wear" aria-label="Wear it with">
       <h2 className="ca-h">Wear it with</h2>
       {on ? <OnHer trio={trio} /> : <Beside trio={trio} />}
-      <p className="ca-small">Tap a piece to {on ? "see it on her" : "change it"}</p>
-      {rows.map((place) => (
+      <div className="ca-change">
+        {rows.map((p) => (
+          <button key={p} type="button" aria-pressed={p === place} onClick={() => setAt(p)}>
+            Change the {p === "hand" && pools.hand!.some((q) => WORD(q) !== WORD(pools.hand![0])) ? "bracelet or ring" : WORD(trio[p])}
+          </button>
+        ))}
+      </div>
+      {place && (
         <div key={place} className="ca-row" role="radiogroup" aria-label={ROW[place]}>
           {pools[place]!.map((p) => (
             <button
@@ -158,24 +203,25 @@ const Wear = forwardRef<HTMLButtonElement, {
               onClick={(e) => {
                 navigator.vibrate?.(5);
                 e.currentTarget.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-                onLook(place, { handle: p.handle });
+                onLook(place, { ...look[place], handle: p.handle });
               }}
             >
               <Cut piece={p} small loading="lazy" />
             </button>
           ))}
         </div>
-      ))}
+      )}
       <ul className="ca-lines">
         {[own, ...PLACES.filter((p) => p !== own)].map((place) => {
           const p = trio[place];
           const { name, under } = linesOf(p);
           const here = held.has(p.handle);
-          const on = here || !look[place].off;
+          const on = here || !isOff(place);
           return (
             <li key={place} data-off={!on || undefined}>
               <button type="button" role="checkbox" aria-checked={on} disabled={here} onClick={() => onLook(place, { ...look[place], off: on })}>
                 <Tick on={on} />
+                <Cut piece={p} small loading="lazy" />
                 <span>
                   <b>{name}</b>
                   <small>{under}</small>
@@ -200,13 +246,29 @@ const Wear = forwardRef<HTMLButtonElement, {
             <span>{next && after.pieces > 0 ? `One more, extra ${percent(next)} off ${allOf(after.pieces + 1)}` : "Choose the ones you like"}</span>
           </p>
         )}
+        {after.rate > 0 && next && !done && !with3 && (
+          <p className="ca-sum__next">
+            <span>
+              One more: extra {percent(next)} off {allOf(after.pieces + 1)}
+            </span>
+          </p>
+        )}
         {after.pieces > 0 && (
           <p className="ca-sum__total">
             <span>
               {done ? "Your bag" : before.pieces ? "Adds to your bag" : picks.length > 1 ? "Together" : "Total"}
               {after.chain && (done || !before.pieces) && <small> with a free chain</small>}
             </span>
-            <span>{rupees(done ? after.total : after.total - before.total)}</span>
+            <span>
+              {after.off > before.off && <s>{rupees(total(after) - total(before))}</s>} {rupees(done ? after.total : after.total - before.total)}
+            </span>
+          </p>
+        )}
+        {with3 && (
+          <p className="ca-sum__two">
+            <button type="button" className="ca-link" onClick={() => onLook(left[0], { ...look[left[0]], off: false })}>
+              The {WORD(trio[left[0]])} too, {rupees(with3.total - after.total)} more{with3.rate > after.rate && `: extra ${percent(with3.rate)} off ${allOf(with3.pieces)}`}
+            </button>
           </p>
         )}
       </div>

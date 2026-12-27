@@ -1,0 +1,52 @@
+[
+ {
+  "film": "p/reel-1.mp4",
+  "cover": "p/reels.webp#0.00000,1.25000,7.50000",
+  "of": [
+   "cushion-halo-ring",
+   "woven-gold-hoops",
+   "prism-riviere-bracelet"
+  ]
+ },
+ {
+  "film": "p/reel-2.mp4",
+  "cover": "p/reels.webp#1.25000,1.25000,7.50000",
+  "of": [
+   "toggle-link-chain",
+   "brushed-gold-huggies"
+  ]
+ },
+ {
+  "film": "p/reel-3.mp4",
+  "cover": "p/reels.webp#2.50000,1.25000,7.50000",
+  "of": [
+   "woven-gold-hoops",
+   "linked-trio-ring"
+  ]
+ },
+ {
+  "film": "p/reel-4.mp4",
+  "cover": "p/reels.webp#3.75000,1.25000,7.50000",
+  "of": [
+   "halo-curve-ring",
+   "baroque-pearl-lariat"
+  ]
+ },
+ {
+  "film": "p/reel-5.mp4",
+  "cover": "p/reels.webp#5.00000,1.25000,7.50000",
+  "of": [
+   "heartline-paperclip-necklace",
+   "pearl-point-studs"
+  ]
+ },
+ {
+  "film": "p/reel-6.mp4",
+  "cover": "p/reels.webp#6.25000,1.25000,7.50000",
+  "of": [
+   "lilac-papillon-ring",
+   "heartbead-bracelet",
+   "prism-riviere-bracelet"
+  ]
+ }
+]

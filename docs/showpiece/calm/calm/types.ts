@@ -14,6 +14,10 @@ export type Jewel = {
   /** Height over width. */
   ar: number;
   stand: Stand;
+  /** One size for all on the first screen: how much smaller or larger than its photo it stands, and where its middle is in it. */
+  fit?: [scale: number, x: number, y: number];
+  /** What runs out of the photo at its sides (the band behind a stone) goes out softly there. */
+  soft?: 1;
   /** It shows all of the piece, not a part of it close by. */
   whole?: boolean;
   /** The gaps between its stones, first to last, one line of as many points for each. Every colour of a family has the same ones, so a thumb can turn it to the next colour stone by stone. */
@@ -31,11 +35,12 @@ export type Stand = { w: [number, number]; k: number; ax: number; x: number; mid
 /** An earring cut out with the shadow it throws, as large beside her face as in the shop's own photo of it: how wide the picture is, which point of it goes where her ear is pierced, how far it hangs from there, and whether she was taken with her face to the left (1) or the right. */
 export type Lobe = { src: string; w: number; ar: number; at: [number, number]; side: number; low: number; high: number };
 /** Her photo with a necklace on: how wide it is, where her ear is pierced and where it ends, her lips, how low the necklace hangs along its way, and the side the ear is on. `hand`: her own hand is in it already. `face`: her face is drawn so many times larger than the rest; an earring goes by her face. */
-export type Bust = { w: number; lobe: [number, number, number]; lips: [number, number]; side: number; line: [number, number][]; hand?: number; face?: number };
+export type Bust = { w: number; lobe: [number, number, number]; lips: [number, number]; side: number; line: [number, number][]; hand?: number; face?: number; /** Her photo where it is another one than on the necklace's own page, and its height in widths. */ src?: string; ar?: number; /** The necklace alone, to lie over that photo: where, from the left, from the top, its width and height, in shares of the photo. */ over?: { src: string; at: [number, number, number, number] } };
 /** Her arm or hand with the piece on it, cut out: its outline from the middle of the piece, 1 where only the photo ends. `left`: it is her left one. `short`: hardly more than the hand. */
 export type Hand = { src: string; w: number; ar: number; at: [number, number]; r: [number, number]; line: [number, number, number][]; left?: boolean; short?: boolean };
 /** Her wearing it, on white; `near`: the same photograph from close by, of which the lower part is shown, so many of its widths high (`tall`); and its part in the picture of all three, one of these, by its place. */
 /** `in`: the colour or metal she has on there, of a piece that comes in several. */
+/** `fx`, `fy`: where the piece is in the photograph. */
 export type Her = { on: string; near?: string; in?: string; tall?: number; ar: number; fx: number; fy: number; lobe?: Lobe; bust?: Bust; arm?: Hand };
 
 /** The whole piece, cut out and trimmed to its edges, and the same small. `run`: photographed without its ends, so it goes out softly on that side. */
@@ -108,8 +113,6 @@ export type Piece = {
   blurb?: string;
   /** How to wear it, in the shop's words. */
   tip?: string;
-  /** What a customer wrote about this very metal: a whole sentence of it, what was bought, and when. */
-  quote?: { text: string; on: string; when: string };
   /** What everybody asks about coated metal, a close-up of that metal, the shop's own answer, and what there is to add to it, sentence by sentence. */
   stays?: { ask: string; photo?: string; say: string[]; more: string[][] };
   about?: string;
@@ -140,7 +143,9 @@ export type Cart = {
   remove: (handle: string) => void;
 };
 
-/** What a customer wrote. No name is shown. */
-export type Words = { text: string; on: string; when: string; stars: number };
+/** What a customer wrote, and the photographs that came with it. No name is shown. */
+export type Words = { text: string; on: string; when: string; stars: number; photos?: string[]; /** Its photograph shows little of the piece, so it comes after the others. */ late?: boolean };
+/** One of the shop's own films: a still of it, and the pieces that are in it. */
+export type Reel = { film: string; /** Where the film does not lie as a file of its own: this brings it, and says where it then is. */ bring?: () => Promise<string>; cover: string; of: Piece[] };
 /** Where a question goes: the link that opens the chat, and the number to read. */
 export type Asks = { href: string; number: string };

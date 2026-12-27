@@ -52,7 +52,7 @@ const Choose = ({ piece, picks, missing, how, onHow, onPick }: { piece: Piece; p
               <button type="button" className="ca-link" onClick={onHow}>
                 Find your size
               </button>
-              : a wrong size cannot be exchanged
+              {" "}with a ring that fits you
             </p>
           )}
           <div className="ca-open" data-open={how || undefined} aria-live="polite">

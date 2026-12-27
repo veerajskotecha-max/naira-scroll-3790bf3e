@@ -9,7 +9,6 @@ import { menuCategories } from "@/data/navigation";
    the on-model ("worn") shot of a hero piece per category. */
 
 const velista = { fontFamily: "var(--font-cormorant), 'Velista', Georgia, serif" } as const;
-const editorial = { fontFamily: "'Cormorant Garamond', Georgia, serif" } as const;
 const jost = { fontFamily: "'Jost', 'Inter', sans-serif" } as const;
 
 /** Still-life product shots per category — no on-model imagery here, the piece leads. */
@@ -47,7 +46,7 @@ const JewelleryCategories = () => (
       <div className="mb-8 text-center">
         <p className="text-[12px] tracking-[0.16em] text-[#B0843A]" style={jost}>SHOP BY CATEGORY</p>
         <h2 className="mt-2 text-[clamp(1.7rem,5vw,2.8rem)]" style={velista}>
-          The <span className="italic text-[#B0843A]" style={editorial}>edit.</span>
+          The <span className="italic text-[#B0843A]">edit</span>
         </h2>
       </div>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
@@ -71,7 +70,7 @@ const JewelleryCategories = () => (
             </div>
             <span className="block bg-[#FFFBF7] px-3 py-3 md:px-4 md:py-4">
               <span className="block text-[20px] leading-tight text-[#1A1614] md:text-[24px]" style={velista}>{c.label}</span>
-              <span className="mt-0.5 block text-[12px] italic text-[#6C6259]" style={editorial}>{c.note}</span>
+              <span className="mt-0.5 block text-[12px] text-[#6C6259]" style={jost}>{c.note}</span>
               <span className="mt-2.5 inline-block border border-[#1A1614]/25 px-2.5 py-1 text-[12px] tracking-[0.16em] text-[#1A1614] transition-colors duration-300 group-hover:border-[#B0843A] group-hover:bg-[#B0843A] group-hover:text-[#FFFBF7] md:px-3 md:py-1.5" style={jost}>
                 EXPLORE →
               </span>

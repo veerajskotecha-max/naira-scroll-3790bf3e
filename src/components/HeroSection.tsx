@@ -27,19 +27,7 @@ const exhibition = [
    Ink    #1A1614  type
 */
 const velista = { fontFamily: "var(--font-cormorant), 'Velista', Georgia, serif" } as const;
-const editorial = { fontFamily: "'Cormorant Garamond', Georgia, serif" } as const;
 const jost = { fontFamily: "'Jost', 'Inter', sans-serif" } as const;
-
-const vocab = [
-  "atelier",
-  "edit",
-  "capsule",
-  "hand-finished",
-  "slow-made",
-  "pressed",
-  "salt-washed",
-  "made-to-measure",
-];
 
 const HeroSection = () => {
   const marqueeTrackRef = useRef<HTMLDivElement>(null);
@@ -93,10 +81,6 @@ const HeroSection = () => {
         @keyframes naira-word-up {
           from { transform: translateY(34px); opacity: 0; filter: blur(8px); }
           to   { transform: translateY(0);    opacity: 1; filter: blur(0); }
-        }
-        @keyframes naira-marquee {
-          from { transform: translateX(0); }
-          to   { transform: translateX(-50%); }
         }
         @keyframes naira-drift-a {
           0%   { transform: translate(0, -8vh) rotate(0); opacity: 0; }
@@ -180,12 +164,12 @@ const HeroSection = () => {
       <div className="relative max-w-[1320px] mx-auto">
         {/* eyebrow + headline */}
         <div className="relative mt-6 lg:mt-10 naira-reveal">
-          <h1 style={editorial} className="text-[3.4rem] lg:text-[6rem] xl:text-[7rem] leading-[0.94] font-normal uppercase text-[#1A1614]">
+          <h1 style={velista} className="text-[3.1rem] lg:text-[5.4rem] xl:text-[6.4rem] leading-[0.98] font-normal uppercase text-[#1A1614]">
             <span className="block overflow-hidden">
               <span className="naira-word" style={{ animationDelay: ".55s" }}>Softly,</span>{" "}
               <span className="naira-word" style={{ animationDelay: ".70s" }}>slowly,</span>
             </span>
-            <span style={editorial} className="block italic font-normal normal-case mt-1 overflow-hidden text-[#1A1614]/85">
+            <span className="block italic font-normal mt-1 overflow-hidden text-[#1A1614]/85">
               <span className="naira-word" style={{ animationDelay: ".90s" }}>worn.</span>
             </span>
           </h1>
@@ -260,7 +244,7 @@ const HeroSection = () => {
 
         {/* description + CTA pair */}
         <div className="relative mt-14 naira-reveal">
-          <p style={editorial} className="text-[1.05rem] italic leading-[1.55] text-[#1A1614]/80 max-w-[320px]">
+          <p style={jost} className="text-[15px] leading-[1.6] text-[#1A1614]/80 max-w-[320px]">
             Soft tailoring, pressed flowers, and the long quiet of an Indian afternoon.
           </p>
 
@@ -273,22 +257,6 @@ const HeroSection = () => {
                 </span>
               </span>
             </Link>
-          </div>
-        </div>
-
-        {/* vocabulary marquee */}
-        <div className="relative mt-12 -mx-5 lg:-mx-16 border-y border-[#99B4AF]/40 py-3 overflow-hidden bg-[#FFF8F5]">
-          <div className="flex whitespace-nowrap" style={{ animation: "naira-marquee 38s linear infinite" }}>
-            {[0, 1].map((k) => (
-              <div key={k} className="flex items-center shrink-0">
-                {vocab.map((t, i) => (
-                  <span key={i} className="flex items-center">
-                    <span style={editorial} className="px-6 italic text-lg text-[#1A1614]/80">{t}</span>
-                    <span className="w-1 h-1 rounded-full bg-[#99B4AF]" />
-                  </span>
-                ))}
-              </div>
-            ))}
           </div>
         </div>
       </div>

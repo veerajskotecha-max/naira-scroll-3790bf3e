@@ -46,7 +46,7 @@ const faqSections = [
     items: [
       {
         q: "What is your return policy?",
-        a: "Standard orders with manufacturing defects (damaged embroidery, incorrect stitching, fabric flaws, or staining) may be returned within 7 days of delivery. After review, we offer repair, replacement, or store credit. Refunds to the original payment method are considered case-by-case.",
+        a: "A piece with a manufacturing fault may be returned within 7 days of delivery: for jewellery, a loose or missing stone, a clasp that does not close, a broken link or a flaw in the plating; for ready-made outfits, damaged embroidery, incorrect stitching, fabric flaws or staining. After review, we offer repair, replacement, or store credit. Refunds to the original payment method are considered case-by-case.",
       },
       {
         q: "Are made-to-measure pieces returnable?",

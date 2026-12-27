@@ -6,8 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import JewelQuickView from "@/components/jewellery/JewelQuickView";
 import RingAtelierBackdrop from "@/components/jewellery/RingAtelierBackdrop";
 import { jewellery, type JewelPiece } from "@/data/jewellery";
-import ringFront from "@/assets/jewellery/ring-cut-front.webp";
-import ring34 from "@/assets/jewellery/ring-cut-34.webp";
+import ringFront from "@/assets/jewellery/cushion-halo-front.webp";
+import ring34 from "@/assets/jewellery/cushion-halo-34.webp";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,6 +19,10 @@ gsap.registerPlugin(ScrollTrigger);
    turns back to square-on. The eye reads one ring rotating and revealing
    its depth. It holds there for the stone callout, then runs home the
    same way.
+
+   The ring in the photographs is the ring the button opens (Cushion Halo,
+   rhodium finished). Until Dec 2026 they showed a gold ring the shop no
+   longer sells, over the words "Rhodium finished".
 
    Two rules this section keeps breaking, so they are written down.
 
@@ -35,11 +39,10 @@ gsap.registerPlugin(ScrollTrigger);
       through at the midpoint, and that dip is the "desktop flicker" the
       earlier fixes were chasing.
 
-   Callouts point at the band (18K GOLD FINISHED) and the stone
+   Callouts point at the band (RHODIUM FINISHED) and the stone
    (BRILLIANT-CUT ZIRCONE). Reduced-motion: everything shown, no motion.
    ─────────────────────────────────────────────────────────────── */
 
-const editorial = { fontFamily: "'Cormorant Garamond', Georgia, serif" } as const;
 const jost = { fontFamily: "'Jost', 'Inter', sans-serif" } as const;
 
 /* Golden Duet was retired from Shopify; Cushion Halo is the solitaire the line
@@ -245,7 +248,7 @@ const ZirconeTurn = ({ idAttr, showViewAll = true, inheritBackdrop = false }: { 
             {/* callout — band (left) — dot lands on ring band */}
             <div data-call-l className="absolute left-1 right-[calc(50%+27vw)] top-[62%] z-20 flex -translate-y-1/2 items-center md:left-6 md:right-[calc(50%+13vw)] lg:left-10">
               <span className="border border-[#C99A4C]/60 bg-[#FBF3EC]/95 px-2 py-1 text-[12px] leading-[1.35] tracking-[0.07em] text-[#8A6A2F] md:whitespace-nowrap md:px-4 md:py-2 md:tracking-[0.16em]" style={jost}>
-                18K GOLD FINISHED
+                RHODIUM FINISHED
               </span>
               <span data-line-l className="block h-px flex-1 bg-[#C99A4C]" aria-hidden />
               <span className="block h-1 w-1 shrink-0 rounded-full bg-[#C99A4C] md:h-1.5 md:w-1.5" aria-hidden />
@@ -265,10 +268,11 @@ const ZirconeTurn = ({ idAttr, showViewAll = true, inheritBackdrop = false }: { 
 
           {/* finale */}
           <div data-finale className="relative z-20 mt-3 text-center md:mt-8">
-            <p className="mt-1 text-[13px] italic text-[#1A1614]/55 md:text-[13px]" style={editorial}>Rhodium finished · brilliant-cut zircone · 4-prong</p>
+            <p className="font-cormorant text-[20px] leading-tight md:text-[24px]">{solitaire.name}</p>
+            <p className="mt-1.5 text-[13px] text-[#1A1614]/70" style={jost}>Rhodium finished, brilliant-cut zircone, four claws</p>
             <div className="mt-2 flex flex-wrap items-center justify-center gap-3 md:mt-4 md:gap-4">
               <button onClick={() => setQv(solitaire)} className="press-scale inline-flex min-h-[44px] items-center border border-[#1A1614] px-6 text-[12px] tracking-[0.16em] hover:bg-[#1A1614] hover:text-[#FBF3EC] md:px-7" style={jost}>
-                ENQUIRE
+                SEE THE RING
               </button>
               {showViewAll && (
                 <Link to="/jewellery" className="inline-flex min-h-[44px] items-center text-[12px] tracking-[0.16em] text-[#8A6A2F] underline decoration-[#B0843A] underline-offset-[6px]" style={jost}>

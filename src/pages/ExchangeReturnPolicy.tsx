@@ -2,58 +2,60 @@ import PageSEO from "@/components/PageSEO";
 import { Link } from "react-router-dom";
 import Footer from "@/components/Footer";
 
+const strong = "font-medium text-[#1A1614]";
+
+/* Jewellery first: it is what most orders are. The rules are the ones that
+   stood here before (a manufacturing fault, 7 days, WhatsApp, repair or
+   replacement or store credit); only the examples were a clothes shop's. */
 const sections = [
   {
-    id: "custom-orders",
-    title: "Made-to-Measure Pieces (Made for You)",
+    id: "jewellery",
+    title: "Jewellery",
     content: (
       <>
+        <p>If a piece reaches you with a manufacturing fault, such as a loose or missing stone, a clasp that does not close, a broken link or a flaw in the plating, tell us on WhatsApp <strong className={strong}>within 7 days of delivery</strong>.</p>
+        <p>Please send us:</p>
         <ul>
-          <li>All custom-designed pieces are made to your unique specifications and are therefore <strong className="font-medium text-[#1A1614]">non-returnable and non-exchangeable</strong>.</li>
-          <li>Since each garment is crafted exclusively for you, we cannot accept returns, exchanges, or offer refunds on made-to-measure pieces.</li>
+          <li>Your order number</li>
+          <li>Photos of the fault</li>
+          <li>A few words about what is wrong</li>
         </ul>
-      </>
-    ),
-  },
-  {
-    id: "standard-orders",
-    title: "Standard (Ready-to-Ship) Orders",
-    content: (
-      <>
-        <p>If you receive a standard product with a manufacturing defect (such as damaged embroidery, incorrect stitching, fabric flaws, or staining), you may request a return <strong className="font-medium text-[#1A1614]">within 7 days of delivery</strong>.</p>
-        <p>To initiate a return, contact us via WhatsApp with:</p>
+        <p>Once we have looked at it, we offer you one of these:</p>
         <ul>
-          <li>Order number</li>
-          <li>Photos of the defect</li>
-          <li>Brief description of the issue</li>
-        </ul>
-        <p>After review, we will offer either:</p>
-        <ul>
-          <li>Repair</li>
-          <li>Replacement</li>
+          <li>A repair</li>
+          <li>A replacement</li>
           <li>Store credit</li>
         </ul>
-        <p>Refunds to the original payment method may be considered on a case-by-case basis.</p>
+        <p>A refund to the way you paid may be considered case by case.</p>
       </>
     ),
   },
   {
     id: "not-eligible",
-    title: "Not Eligible for Returns",
+    title: "What We Cannot Take Back",
     content: (
       <>
-        <p>Items that have been:</p>
+        <p>Pieces that have been:</p>
         <ul>
-          <li>Worn</li>
-          <li>Washed</li>
-          <li>Altered</li>
-          <li>Damaged by the customer</li>
+          <li>Worn, altered or, for clothes, washed</li>
+          <li>Damaged after they reached you</li>
         </ul>
-        <p>Products where the issue is:</p>
+        <p>Reasons that are not a fault:</p>
         <ul>
-          <li>Slight colour variations due to screen differences</li>
-          <li>Minor irregularities inherent to handcrafted/artisanal work</li>
+          <li>A size or length that does not suit you. Our <Link to="/journal/ring-size-guide-india" className="underline underline-offset-4">ring size guide</Link> helps you choose</li>
+          <li>A colour that looks slightly different on your screen</li>
+          <li>Small irregularities that belong to work done by hand</li>
         </ul>
+      </>
+    ),
+  },
+  {
+    id: "outfits",
+    title: "Outfits",
+    content: (
+      <>
+        <p>An outfit made to your measurements is <strong className={strong}>non-returnable and non-exchangeable</strong>: it is cut for you alone, so we cannot take it back, exchange it or refund it.</p>
+        <p>A ready-made outfit with a fault, such as damaged embroidery, incorrect stitching, a flaw in the fabric or a stain, is treated the same way as jewellery: tell us within 7 days of delivery.</p>
       </>
     ),
   },
@@ -64,7 +66,7 @@ const ExchangeReturnPolicy = () => {
     <>
       <PageSEO
         title="Exchange & Return Policy"
-        description="Naira Flore's exchange and return policy: 7-day window on standard pieces, and why made-to-measure pieces are non-returnable."
+        description="How returns work at Naira Flore: 7 days to tell us about a faulty piece of jewellery, what we offer you, and what we cannot take back."
         canonical="https://nairaflore.com/exchange-return-policy"
       />
       {/* Hero header */}
@@ -86,7 +88,7 @@ const ExchangeReturnPolicy = () => {
           className="font-nf-label mt-4 max-w-[520px] mx-auto px-6 leading-relaxed"
           style={{ fontSize: "clamp(15px, 1.4vw, 17px)", color: "hsl(0 0% 40%)" }}
         >
-          Please review our policy carefully before making a purchase.
+          If a piece is faulty, tell us within 7 days of delivery.
         </p>
       </section>
 
@@ -104,7 +106,7 @@ const ExchangeReturnPolicy = () => {
             onMouseEnter={(e) => (e.currentTarget.style.color = "hsl(0 0% 12%)")}
             onMouseLeave={(e) => (e.currentTarget.style.color = "hsl(0 0% 40%)")}
           >
-            {s.title.split("(")[0].trim()}
+            {s.title}
           </a>
         ))}
       </nav>
@@ -168,7 +170,7 @@ const ExchangeReturnPolicy = () => {
             className="font-nf-label leading-relaxed mb-6"
             style={{ fontSize: "clamp(14px, 1.2vw, 16px)", color: "hsl(0 0% 40%)" }}
           >
-            For any queries regarding exchanges or returns, reach out to us directly on WhatsApp.
+            Ask us anything about a return on WhatsApp.
           </p>
           <a
             href="https://wa.me/919561557935"

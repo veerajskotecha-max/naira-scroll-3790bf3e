@@ -79,7 +79,7 @@ describe("Naira box reveal", () => {
   it("reveals the solitaire from the homepage ring turn", () => {
     const component = readFileSync(resolve(__dirname, "../../components/NairaBox3D.tsx"), "utf8");
     const turn = readFileSync(resolve(__dirname, "../../components/jewellery/ZirconeTurn.tsx"), "utf8");
-    expect(component).toMatch(/import ringUrl from "@\/assets\/jewellery\/ring-cut-34\.webp"/);
-    expect(turn).toMatch(/ring-cut-34\.webp/);
+    expect(component).toMatch(/import ringUrl from "@\/assets\/jewellery\/cushion-halo-34\.webp"/);
+    expect(turn).toMatch(/cushion-halo-34\.webp/);
   });
 });

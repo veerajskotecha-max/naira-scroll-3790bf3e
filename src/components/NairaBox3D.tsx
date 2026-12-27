@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import printUrl from "@/assets/naira-box-print.webp";
 import posterUrl from "@/assets/naira-box-poster.webp";
 // The solitaire from the homepage ring turn, revealed when the drawer opens.
-import ringUrl from "@/assets/jewellery/ring-cut-34.webp";
+import ringUrl from "@/assets/jewellery/cushion-halo-34.webp";
 
 /*
   The Naira box, turning in 3D — the brand's answer to the bag above the

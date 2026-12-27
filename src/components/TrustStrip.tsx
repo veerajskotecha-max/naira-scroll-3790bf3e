@@ -9,52 +9,20 @@ const items = [
   { icon: Scissors, label: "2,500+ Custom Pieces Made" },
 ];
 
-const ItemRow = () => (
-  <>
-    {items.map((item, i) => (
-      <div key={i} className="flex items-center gap-2 md:gap-3 flex-shrink-0 px-6 md:px-8">
-        <item.icon
-          size={16}
-          strokeWidth={1.3}
-          style={{ color: "hsl(20 30% 45%)" }}
-          className="flex-shrink-0 md:[&]:w-5 md:[&]:h-5"
-        />
-        <span
-          className="font-nf-label text-[12px] md:text-[14px] font-medium uppercase tracking-[0.1em] md:tracking-[0.14em] whitespace-nowrap"
-          style={{ color: "hsl(0 0% 35%)" }}
-        >
-          {item.label}
-        </span>
-        <span
-          className="ml-6 md:ml-8 text-[12px]"
-          style={{ color: "hsl(0 0% 75% / 0.6)" }}
-        >
-          •
-        </span>
-      </div>
-    ))}
-  </>
-);
-
+/* What she can count on, standing still so that it can be read: two by three
+   on a phone, one row on a laptop. (It ran past as a moving band before.) */
 const TrustStrip = () => (
-  <section
-    className="w-full py-5 md:py-6 overflow-hidden"
-    style={{ backgroundColor: "hsl(30 25% 96%)" }}
-  >
-    <div
-      className="flex items-center w-max animate-[marquee-trust_25s_linear_infinite] hover:[animation-play-state:paused]"
-    >
-      <ItemRow />
-      <ItemRow />
-      <ItemRow />
-    </div>
-
-    <style>{`
-      @keyframes marquee-trust {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(-33.333%); }
-      }
-    `}</style>
+  <section className="w-full py-6 md:py-7" style={{ backgroundColor: "hsl(30 25% 96%)" }}>
+    <ul className="mx-auto grid max-w-[1240px] grid-cols-2 gap-x-4 gap-y-4 px-5 md:grid-cols-3 md:gap-y-5 xl:grid-cols-6">
+      {items.map((item) => (
+        <li key={item.label} className="flex items-center gap-2.5 xl:justify-center">
+          <item.icon size={17} strokeWidth={1.3} style={{ color: "hsl(20 30% 45%)" }} className="flex-shrink-0" aria-hidden="true" />
+          <span className="font-nf-label text-[13px] leading-[1.35] md:text-[14px]" style={{ color: "hsl(0 0% 30%)" }}>
+            {item.label}
+          </span>
+        </li>
+      ))}
+    </ul>
   </section>
 );
 

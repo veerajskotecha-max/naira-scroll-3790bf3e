@@ -3,7 +3,7 @@ import { useBackToClose } from "@/hooks/useBackToClose";
 import { PREPAID_RATE } from "@/lib/prepaid";
 import { formatDeliveryDate } from "@/lib/serviceability";
 import { clientsLabel, SHOP_RATING } from "@/lib/trust";
-import { Cross, indian, linesOf, Pic, Ruler, Sign, Stars, unparted } from "./bits";
+import { Cross, indian, linesOf, Pic, Ruler, Sign, Stars, tooWide, unparted } from "./bits";
 import { calm } from "./film";
 import type { Ways } from "./Head";
 import { dayFor, usePin } from "./Pin";
@@ -55,8 +55,9 @@ const Lengths = ({ long: [cm, more] }: { long: [number, number] }) => {
         ))}
       </ol>
       <p>
-        <span style={{ left: at(40) }}>round the throat</span>
-        <span style={{ left: at(50) }}>below the collarbone</span>
+        <span style={{ left: at(38) }}>round the throat</span>
+        <span style={{ left: at(45) }}>on the collarbone</span>
+        <span style={{ left: at(52) }}>below it</span>
       </p>
     </div>
   );
@@ -66,12 +67,15 @@ const Lengths = ({ long: [cm, more] }: { long: [number, number] }) => {
 export const Real = ({ piece, asks, wider, onFit, onOpen }: { piece: Piece; asks: Asks; /** Those for a larger wrist, the closest first. */ wider?: Piece[]; onFit?: () => void; onOpen?: (piece: Piece) => void }) => {
   /* Only a phone is about as wide as every other; how large it is on a computer nobody knows. */
   const wide = useWide();
-  const life = !!piece.real!.cm && !wide;
+  const on = !!piece.real!.cm;
+  const life = on && !wide && !tooWide(piece);
   return (
     <section className="ca-real" aria-label="Its size">
-      <h2 className="ca-h">{life ? "In its real size" : piece.long && !piece.real!.cm ? "How long it is" : "Its size"}</h2>
+      <h2 className="ca-h">{life ? "In its real size" : piece.long && !on ? "How long it is" : "Its size"}</h2>
       {life && <p className="ca-small">Close to life size on most phones</p>}
-      {piece.real!.cm ? <Ruler piece={piece} pins /> : piece.long && <Lengths long={piece.long} />}
+      {on && !life && !wide && <p className="ca-small">A little smaller than life, so all of it is seen</p>}
+      {on && <Ruler piece={piece} pins />}
+      {piece.long && <Lengths long={piece.long} />}
       <p className="ca-mid">
         <Each say={piece.real!.say.map(indian)} />
       </p>
@@ -181,13 +185,13 @@ export const Know = ({ piece, asks, show, plain }: { piece: Piece; asks: Asks; /
       </Fold>
     )}
     {!!piece.stays?.more.length && (
-      <Fold title="Looking after it" say={piece.stays.more.at(-1)![0].replace(/\.$/, "")}>
+      <Fold title="Looking after it" say={/water are fine/.test(piece.stays.more.at(-1)![0]) ? "Water is fine, perfume is not" : piece.stays.more.at(-1)![0].replace(/\.$/, "")}>
         {piece.stays.more.map((s) => (
           <p key={s[0]}>{s.join(" ")}</p>
         ))}
       </Fold>
     )}
-    <Fold title="Delivery and returns" say={`${piece.pre ? "Free, ships within 2 weeks" : day ? `Free, with you by ${formatDeliveryDate(day.by)}` : "Free, in 3–5 working days"}. ${sized ? "A wrong size cannot be exchanged" : "7 days if it arrives faulty"}`}>
+    <Fold title="Delivery and returns" say={`${piece.pre ? "Free, ships within 2 weeks" : day ? `Free, with you by ${formatDeliveryDate(day.by)}` : "Free, in 3–5 working days"}. ${sized ? "A wrong size cannot be exchanged" : "Faulty on arrival? Tell us within 7 days"}`}>
       <p>Free, insured and gift-boxed, to all of India{piece.pre ? ". Your piece is finished by hand and ships within 2 weeks" : " in 3–5 working days"}. Cash on delivery on most pincodes, or pay online for an extra {percent(PREPAID_RATE)} off.</p>
       <p>If it arrives faulty, tell us within 7 days. We repair it, replace it or give store credit.{sized ? " A wrong size cannot be exchanged, so do check yours first." : ""}</p>
       <p>
@@ -249,8 +253,8 @@ export const Said = ({ said }: { said: Words[] }) => {
   const { requestClose } = useBackToClose("caSent", !!open, ask);
   const photos = said.flatMap((of) => (of.photos ?? []).map((photo) => ({ photo, of }))).sort((a, b) => Number(!!a.of.late) - Number(!!b.of.late));
   return (
-    <section className="ca-said" aria-label="What customers say">
-      <h2 className="ca-h">What customers say</h2>
+    <section className="ca-said" aria-label="What clients say">
+      <h2 className="ca-h">What clients say</h2>
       <p className="ca-said__of">
         <Stars value={SHOP_RATING} /> <b>{SHOP_RATING}/5</b> <span>Trusted by {clientsLabel} clients</span>
       </p>

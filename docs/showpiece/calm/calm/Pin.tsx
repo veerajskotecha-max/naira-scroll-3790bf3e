@@ -41,7 +41,7 @@ const Pin = () => {
   return (
     <div className="ca-pin">
       <div>
-        <label htmlFor={id}>With you in 3{"\u2060"}–{"\u2060"}5 working days</label>
+        <label htmlFor={id}>See the day for your pincode</label>
         <span>
           <input ref={field} id={id} value={code} onChange={(e) => (say(e.target.value), setAsked(false))} inputMode="numeric" autoComplete="postal-code" placeholder="Pincode" aria-invalid={wrong || undefined} aria-describedby={`${id}-s`} />
           {/* The answer comes by itself with the sixth digit; until then this says what is missing. */}

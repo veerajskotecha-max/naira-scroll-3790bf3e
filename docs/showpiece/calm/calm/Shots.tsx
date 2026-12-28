@@ -7,9 +7,9 @@ import type { Piece } from "./types";
   On a computer all photographs of a piece are there at once, two by two: what
   she has chosen, she wears it, and the others. Where the stones turn, that
   stage stands above them, as wide as both. The last photograph, how it arrives,
-  is there when it makes them even. One in another colour says which; one of her
-  wearing another colour than was chosen is left out. A click opens the
-  photograph.
+  is there when it makes them even, or lies across both under the only two. One
+  in another colour says which; one of her wearing another colour than was
+  chosen is left out. A click opens the photograph.
 */
 const Shots = ({ piece, first, colour, stage, onTap, onIn }: {
   piece: Piece;
@@ -26,13 +26,13 @@ const Shots = ({ piece, first, colour, stage, onTap, onIn }: {
   const all = (piece.photos ?? []).map((p, n) => ({ ...p, n })).filter((p) => (!stage || p.of !== "close") && !(colour && p.of === "more" && strange(p.say)));
   const rank = (p: (typeof all)[number], i: number) => (p.src === first ? 0 : !stage && !i && !first ? 1 : p.of === "worn" ? 2 : 3);
   const list = all.map((p, i) => ({ ...p, rank: rank(p, i) })).sort((a, b) => a.rank - b.rank);
-  /* Beside the stage, or in another colour than the first, how it arrives is only there when it makes them even: so she is seen next to what was chosen. */
-  if ((stage || first) && list.length > 2 && list.length % 2) list.pop();
+  /* Beside the stage, and where there are more, how it arrives is only there when it makes them even; under two it lies across both. */
+  if ((stage ? list.length > 2 : list.length > 3) && list.length % 2) list.pop();
   return (
     <ul className="ca-shots" data-odd={list.length % 2 ? "" : undefined} aria-label={`Photographs of the ${piece.name}`}>
       {stage && <li data-of="stage">{stage}</li>}
       {list.map((p, i) => (
-        <li key={p.src} data-of={p.of} style={{ "--ar": p.ar } as CSSProperties}>
+        <li key={p.src} data-of={p.of} data-run={p.run} style={{ "--ar": p.ar } as CSSProperties}>
           <button type="button" onClick={() => onTap(p.n)} aria-label={`${p.say}. Open the photographs`}>
             {p.of === "worn" && piece.her.near ? (
               <Worn piece={piece} />
@@ -42,7 +42,7 @@ const Shots = ({ piece, first, colour, stage, onTap, onIn }: {
                 <Pic src={p.src} loading={i > 3 ? "lazy" : undefined} fetchPriority={i ? undefined : "high"} onIn={i ? undefined : onIn} />
               </>
             )}
-            {p.of === "whole" && colours.has(p.say) && <small>{p.say}</small>}
+            {p.of === "whole" && p.src !== first && colours.has(p.say) && <small>{p.say}</small>}
           </button>
         </li>
       ))}

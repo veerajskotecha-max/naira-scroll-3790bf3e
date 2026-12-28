@@ -9,6 +9,8 @@ export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const inOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 /** Whoever asked their phone for less motion gets none here. */
 export const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Whoever asked it to go easy on the data gets nothing fetched ahead. */
+export const saving = () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
 /** Left, top, right, bottom, as shares of the photo. */
 export type Box = [number, number, number, number];

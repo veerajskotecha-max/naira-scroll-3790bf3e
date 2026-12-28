@@ -1,0 +1,116 @@
+{
+"asscher-solitaire-ring": {
+"clear": 0.8
+},
+"crystal-baguette-eternity-ring": {
+"clear": 0.8,
+"zy": 1.42
+},
+"cushion-solitaire-ring": {
+"clear": 0.8
+},
+"lumiere-oval-solitaire-ring": {
+"clear": 0.8
+},
+"marquise-baguette-open-ring": {
+"clear": 0.8
+},
+"marquise-molten-bar-ring": {
+"clear": 0.8,
+"size": 0.85,
+"dx": -0.105
+},
+"mixed-cut-quartet-ring": {
+"clear": 0.8
+},
+"molten-wave-oval-ring": {
+"clear": 0.8
+},
+"mosaic-baguette-band": {
+"clear": 0.8
+},
+"pave-bypass-ring": {
+"clear": 0.8,
+"zy": 0.75
+},
+"pave-zigzag-ring": {
+"clear": 0.8,
+"zy": 0.8
+},
+"petite-pave-band": {
+"clear": 0.8
+},
+"petite-pear-solitaire-ring": {
+"clear": 0.8
+},
+"triad-two-finger-ring": {
+"clear": 0.8,
+"size": 0.93
+},
+"twin-cluster-open-ring": {
+"clear": 0.8
+},
+"serpent-wrap-ring": {
+"clear": 0.8
+},
+"chevron-whisper-ring": {
+"clear": 0.8
+},
+"pearl-ribbon-ring": {
+"clear": 0.8
+},
+"roman-numeral-trio-ring": {
+"clear": 0.8,
+"zy": 1.2
+},
+"chain-drop-dome-ring": {
+"clear": 0.8,
+"zy": 0.87,
+"taper": [
+-0.72,
+-0.45,
+-1.9,
+0.87
+]
+},
+"baguette-eternity-band": {
+"zy": 1.25
+},
+"cushion-halo-ring": {
+"zx": 1.27,
+"zy": 1.27,
+"zone": [
+0.05,
+0.47
+],
+"silver": 0.5
+},
+"star-point-band": {
+"zy": 1.2
+},
+"mesh-band-ring": {
+"zy": 1.1
+},
+"granule-dome-ring": {
+"zy": 0.73,
+"zx": 0.98
+},
+"silver-dome-ring": {
+"zy": 0.75,
+"zx": 0.93,
+"silver": 0.85,
+"bright": 1.0
+},
+"droplet-open-ring": {
+"silver": 0.6
+},
+"vintage-halo-ring": {
+"silver": 0.6
+},
+"whisper-pave-band": {
+"silver": 0.6
+},
+"pave-wrap-ring": {
+"silver": 0.5
+}
+}

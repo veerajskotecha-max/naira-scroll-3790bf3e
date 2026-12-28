@@ -298,7 +298,7 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onFit, onOpen, onChecko
               </ul>
             </section>
           )}
-          {sum.pieces > 0 && <p className="ca-small ca-bag__faulty">{pieces.every((p) => /3\s?years/.test(p.metal ?? "")) ? "Gift-boxed, the plating assured for 3 years." : "It all comes gift-boxed."} If a piece arrives faulty, tell us within 7 days. We repair it, replace it or give store credit.</p>}
+          {sum.pieces > 0 && <p className="ca-small ca-bag__faulty">{pieces.every((p) => /3\s?years/.test(p.metal ?? "")) ? "It all comes gift-boxed. The plating is assured for 3 years." : "It all comes gift-boxed."} If a piece arrives faulty, tell us within 7 days. We repair it, replace it or give store credit.</p>}
         </div>
         {!sum.pieces && (
           <footer>
@@ -336,7 +336,7 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onFit, onOpen, onChecko
                 <i aria-hidden="true">★</i> <span className="ca-sr">The shop is rated </span>
                 {SHOP_RATING}/5 <span aria-hidden="true">shop rating</span>
               </span>
-              <span>{!day || day.cod ? "UPI, cards or cash" : "UPI or cards"}, choose next</span>
+              <span>{!day || day.cod ? "UPI, card or cash" : "UPI or card"}, in the next step</span>
             </p>
             <button
               type="button"

@@ -71,15 +71,18 @@ export const Cut = ({ piece, small, className = "", ...rest }: { piece: Piece; s
   );
 };
 
-const CM = [1, 2, 3, 4, 5, 6, 7];
+const CM = [1, 2, 3, 4, 5, 6, 7, 8];
 /** The piece standing on a ruler, about as large on a phone as it is in the hand, in the middle if there is room at its sides; the ruler begins where it does and ends with the next whole centimetre. And, if asked for, what there is to know about its parts, each beside a line to the part itself. */
-export const Ruler = ({ piece, pins }: { piece: Piece; pins?: boolean }) => (
-  <div className="ca-ruler" style={{ "--room": `${(pins && piece.room) || 0}px`, "--cms": piece.real!.cm, "--end": Math.ceil(piece.real!.cm) } as CSSProperties}>
-    <div data-run={piece.whole.run} aria-hidden="true">
-      {piece.whole.box ? <Alone whole={piece.whole} loading={pins ? "lazy" : undefined} /> : <Pic src={piece.whole.src} loading={pins ? "lazy" : undefined} style={{ aspectRatio: `1 / ${piece.whole.ar}` }} />}
+export const Ruler = ({ piece, pins }: { piece: Piece; pins?: boolean }) => {
+  const { cm, of } = piece.real!;
+  const whole = of ?? piece.whole;
+  return (
+  <div className="ca-ruler" style={{ "--room": `${(pins && piece.room) || 0}px`, "--cms": cm, "--tall": whole.ar, "--end": Math.ceil(cm!) } as CSSProperties}>
+    <div data-run={whole.run} data-own={of ? of.soft ?? "" : undefined} aria-hidden="true">
+      {whole.box ? <Alone whole={whole} loading={pins ? "lazy" : undefined} /> : <Pic src={whole.src} loading={pins ? "lazy" : undefined} style={{ aspectRatio: `1 / ${whole.ar}` }} />}
     </div>
     {pins && piece.pins && (
-      <ul className="ca-pins" style={{ aspectRatio: `1 / ${piece.whole.ar}` }}>
+      <ul className="ca-pins" style={{ aspectRatio: `1 / ${whole.ar}` }}>
         {piece.pins.map(({ at: [x, y], go, by, to, say }) => (
           <li key={say} data-go={go} data-to={to} style={{ "--x": x, "--y": y, "--by": `${by}px` } as CSSProperties}>
             <i aria-hidden="true" />
@@ -89,14 +92,17 @@ export const Ruler = ({ piece, pins }: { piece: Piece; pins?: boolean }) => (
       </ul>
     )}
     <ol aria-hidden="true">
-      {CM.filter((n) => n <= Math.ceil(piece.real!.cm)).map((n) => (
+      {CM.filter((n) => n <= Math.ceil(cm!)).map((n) => (
         <li key={n} style={{ "--n": n } as CSSProperties}>
           {n}
         </li>
       ))}
     </ol>
   </div>
-);
+  );
+};
+/** Wider than most phones are: then it stands there a little smaller than it is, and is not said to be life size. */
+export const tooWide = (piece: Piece) => piece.real!.cm! > 6.5;
 
 export const Cross = () => (
   <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
@@ -156,11 +162,11 @@ export const Price = ({ piece, many = 1, off }: { piece: Pick<Piece, "price" | "
 export const unparted = (s: string) => s.replace(/-/g, "-\u2060");
 
 /** For the middle of a line. */
-export const lower = (s?: string) => s?.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+export const lower = (s?: string) => s?.replace(/^(?!Indian\b)[A-Z](?=[a-z])/, (c) => c.toLowerCase());
 /** Its name on one line, and what comes under it: "Crystal Baguette Bracelet, silver" leaves its metal to the second, and two earrings are a pair. */
 export const linesOf = (p: Piece) => {
   const [name, metal] = p.name.split(", ");
-  const size = p.chosen && /US \d/.test(p.chosen) ? undefined : (p.size ?? p.fits)?.split(", ").slice(0, 2).join(", ");
+  const size = p.chosen && /US \d/.test(p.chosen) ? undefined : inIndia((p.size ?? p.fits)?.split(", ").slice(0, 2).join(", "));
   const first = p.chosen ?? p.tone ?? (p.pair && "A pair");
   return { name, metal, under: first ? [first, lower(size)].filter(Boolean).join(", ") : size?.replace(/^[a-z]/, (c) => c.toUpperCase()) };
 };
@@ -196,7 +202,7 @@ export const useDrawn = <T,>(next: T, src: string | undefined): T => {
 export const herIn = (her: Piece["her"], o?: Option): Piece["her"] =>
   !o?.her
     ? her
-    : { ...her, on: o.her.on, near: o.her.near, in: o.her.in, fx: o.her.fx ?? her.fx, fy: o.her.fy ?? her.fy, lobe: her.lobe && { ...her.lobe, src: o.her.src }, arm: her.arm && { ...her.arm, src: o.her.src }, bust: her.bust?.over ? { ...her.bust, over: { ...her.bust.over, src: o.her.src } } : her.bust };
+    : { ...her, on: o.her.on, near: o.her.near, in: o.her.in, fx: o.her.fx ?? her.fx, fy: o.her.fy ?? her.fy, lay: o.her.lay ?? her.lay };
 /** The piece as it was chosen: a line of its own in the bag, with its own photo. */
 export const chosenOf = (piece: Piece, picks: (string | undefined)[]): Piece => {
   if (!piece.choice) return piece;
@@ -227,6 +233,8 @@ export const INSIDE: Record<string, string> = { "US 5": "15.7", "US 6": "16.5", 
 export const INDIAN: Record<string, string> = { "US 5": "9", "US 6": "12", "US 7": "14", "US 8": "17", "US 9": "19" };
 /** "US 5 to 9", with the Indian sizes behind it. */
 export const indian = (s: string) => (/indian/i.test(s) ? s : s.replace(/US (\d) to (?:US )?(\d)/, (all, a, b) => `${all} (Indian ${INDIAN[`US ${a}`]} to ${INDIAN[`US ${b}`]})`));
+/** In the sizes her own jeweller counts in, where there is room for one kind only: "Indian 9 to 19" for "US 5 to 9". */
+export const inIndia = <T extends string | undefined>(s: T) => s?.replace(/US (\d) to (?:US )?(\d)/, (_, a, b) => `Indian ${INDIAN[`US ${a}`]} to ${INDIAN[`US ${b}`]}`) as T;
 /** What was chosen, in plain words: the shop calls a green stone "Emerald", and it is a zirconia. */
 export const plainly = (piece: Piece, chosen: string, tone?: string) =>
   tone && /^(Ruby|Emerald|Amethyst)/.test(chosen) && /zirconia/i.test(piece.made ?? "") ? chosen.replace(/^\w+/, (w) => `${w.toLowerCase()} ${tone} zirconia`) : chosen;

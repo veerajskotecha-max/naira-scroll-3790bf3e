@@ -90,7 +90,9 @@ const Menu = ({ open, seek, again, of, faces, list, tips, subs = {}, seen, now, 
               onOpen(p, asking ? as || ask.trim() : undefined);
             }}
           >
-            <Pic src={lookOf(p)?.tile ?? p.tile?.piece} loading="lazy" />
+            <i className="ca-found__pic">
+              <Pic src={lookOf(p)?.tile ?? p.tile?.piece} loading="lazy" />
+            </i>
             <span>
               <b>{linesOf(p).name}</b>
               <small className="ca-price">
@@ -132,7 +134,7 @@ const Menu = ({ open, seek, again, of, faces, list, tips, subs = {}, seen, now, 
           <div className="ca-found">
             <p className="ca-small" role="status">
               {note && <span>{note} </span>}
-              {found.length ? `${found.length} ${found.length === 1 ? "piece" : "pieces"}${as ? ` for “${as}”` : ""}` : "Nothing like that. Try one of these, a colour or a stone, or ask us below."}
+              {found.length ? `${found.length} ${found.length === 1 ? "piece" : "pieces"}${as ? ` for “${as}”` : ""}` : `Nothing found for “${ask.trim()}”. Try one of these, a colour or a stone, or ask us below.`}
             </p>
             {found.length ? rows(found.slice(0, MOST)) : tipped}
           </div>

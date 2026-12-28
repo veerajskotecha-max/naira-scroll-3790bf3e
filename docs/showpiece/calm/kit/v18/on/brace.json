@@ -1,0 +1,554 @@
+{
+"triple-dawn-cuff": {
+"reach": 3.3,
+"hole": 4000,
+"pale": 0.75,
+"under": 3,
+"up": -0.36
+},
+"silk-mesh-cuff": {
+"reach": 2.3,
+"under": 1.3,
+"like": 0.2
+},
+"heartbead-bracelet": {
+"reach": 2.7,
+"lift": 9,
+"under": 1.0,
+"wipe": [
+[
+[
+11.3,
+28.1
+],
+[
+11.83,
+28.1
+],
+[
+11.78,
+28.3
+],
+[
+11.77,
+28.5
+],
+[
+11.83,
+28.75
+],
+[
+11.3,
+28.8
+]
+]
+]
+},
+"baroque-shell-bracelet": {
+"reach": 2.1
+},
+"baroque-bloom-cuff": {
+"reach": 2.0,
+"under": 1.4
+},
+"blush-station-bracelet": {
+"reach": 1.8,
+"drawn": "blush-station-bracelet",
+"own": 0.4
+},
+"midnight-riviere-bracelet": {
+"reach": 2.2,
+"under": 2.2
+},
+"bougainvillea-vine-bracelet": {
+"reach": 2.3,
+"clear": 0.8,
+"under": 1.7,
+"wipe": [
+[
+[
+16.36,
+32.16
+],
+[
+16.73,
+32.1
+],
+[
+17.13,
+32.16
+],
+[
+17.13,
+33.28
+],
+[
+16.24,
+33.28
+]
+]
+]
+},
+"nazar-cable-bangle": {
+"reach": 1.8,
+"under": 1.3,
+"wipe": [
+[
+[
+11.7,
+27.98
+],
+[
+11.93,
+27.93
+],
+[
+12.2,
+28.0
+],
+[
+12.2,
+28.45
+],
+[
+11.7,
+28.45
+]
+],
+[
+[
+16.5,
+31.46
+],
+[
+16.95,
+31.46
+],
+[
+17.2,
+31.42
+],
+[
+17.32,
+31.34
+],
+[
+17.8,
+31.3
+],
+[
+17.8,
+32.4
+],
+[
+16.5,
+32.4
+]
+],
+[
+[
+16.87,
+32.36
+],
+[
+17.21,
+32.36
+],
+[
+17.21,
+32.53
+],
+[
+16.87,
+32.53
+]
+]
+],
+"own": 0.42
+},
+"tile-stone-bangle": {
+"reach": 2.0,
+"under": 1.6,
+"behind": [
+[
+[
+16.4,
+31.4
+],
+[
+17.17,
+31.4
+],
+[
+17.51,
+31.56
+],
+[
+17.51,
+32.57
+],
+[
+16.4,
+32.57
+]
+]
+]
+},
+"bold-nocturne-bracelet": {
+"reach": 1.8,
+"under": 0.9
+},
+"triple-coil-wrap-bangle": {
+"reach": 1.9,
+"clear": 0.7,
+"upto": 24
+},
+"marquise-wheat-cuff": {
+"reach": 1.9,
+"clear": 0.6
+},
+"open-heart-layered-bracelet": {
+"reach": 1.9,
+"strip": 21
+},
+"crystal-baguette-bracelet": {
+"clear": 0.6
+},
+"crystal-riviere-bracelet": {
+"clear": 0.6
+},
+"fine-tennis-bracelet": {
+"clear": 0.6,
+"under": 1.1
+},
+"lumiere-oval-bracelet": {
+"clear": 0.6
+},
+"lumiere-solitaire-bracelet": {
+"clear": 0.6,
+"under": 0.6
+},
+"marquise-station-bracelet": {
+"clear": 0.6
+},
+"petite-riviere-bracelet": {
+"clear": 0.6
+},
+"riviere-classique-bracelet": {
+"clear": 0.6
+},
+"riviere-eternal-bracelet": {
+"clear": 0.6
+},
+"riviere-of-light-bracelet": {
+"clear": 0.6,
+"under": 1.2,
+"strip": 15
+},
+"clover-chain-bracelet": {
+"clear": 0.6
+},
+"ribbon-bead-bracelet": {
+"clear": 0.6
+},
+"pear-point-open-cuff": {
+"clear": 0.6,
+"under": 0.9,
+"wipe": [
+[
+[
+17.34,
+30.98
+],
+[
+17.42,
+30.93
+],
+[
+17.8,
+30.9
+],
+[
+17.8,
+31.7
+],
+[
+17.42,
+31.7
+],
+[
+17.34,
+31.2
+]
+]
+]
+},
+"crystal-baguette-bracelet-silver": {
+"clear": 0.8,
+"twin": "crystal-baguette-bracelet",
+"dx": 3.1,
+"dy": 8.1,
+"silver": 0.85
+},
+"crystal-filament-bracelet-silver": {
+"clear": 0.8
+},
+"north-star-bangle": {
+"clear": 0.8,
+"under": 1.0,
+"silver": 0.85,
+"wipe": [
+[
+[
+16.6,
+31.3
+],
+[
+17.07,
+31.32
+],
+[
+17.15,
+31.5
+],
+[
+17.2,
+32.3
+],
+[
+16.5,
+32.3
+]
+]
+]
+},
+"rouge-ovale-bracelet": {
+"stone": [
+12,
+7
+],
+"low": 4
+},
+"rouge-riviere-classique-bracelet": {
+"stone": [
+14,
+7
+]
+},
+"rouge-riviere-bracelet": {
+"stone": [
+16,
+8
+]
+},
+"rouge-filament-bracelet": {
+"stone": [
+22,
+8
+]
+},
+"rouge-baguette-bracelet": {
+"stone": [
+12,
+8
+]
+},
+"baguette-tennis-bracelet": {
+"stone": [
+24,
+8
+]
+},
+"verdant-ovale-bracelet": {
+"stone": [
+152,
+8
+],
+"low": 4
+},
+"verdant-filament-bracelet": {
+"stone": [
+150,
+10
+]
+},
+"vert-riviere-bracelet": {
+"stone": [
+150,
+8
+]
+},
+"emerald-carre-bracelet": {
+"stone": [
+152,
+8
+]
+},
+"pink-riviere-classique-bracelet": {
+"stone": [
+-12,
+8,
+24
+]
+},
+"pink-baguette-bracelet": {
+"stone": [
+-8,
+8
+]
+},
+"blush-carre-bracelet": {
+"stone": [
+-14,
+8
+]
+},
+"amethyst-riviere-classique-bracelet": {
+"stone": [
+-52,
+6
+]
+},
+"amethyst-riviere-bracelet": {
+"stone": [
+-52,
+7
+]
+},
+"amethyst-baguette-bracelet": {
+"stone": [
+-52,
+7
+]
+},
+"amethyst-filament-bracelet-silver": {
+"stone": [
+-54,
+7
+]
+},
+"amethyst-carre-bracelet": {
+"stone": [
+-58,
+6
+]
+},
+"lilac-carre-bracelet": {
+"stone": [
+-44,
+7
+]
+},
+"confetti-carre-bracelet-silver": {
+"twin": "confetti-carre-bracelet",
+"hole": 600
+},
+"molten-panel-bracelet": {
+"under": 1.3
+},
+"prism-riviere-bracelet": {
+"under": 1.3,
+"wipe": [
+[
+[
+16.95,
+31.66
+],
+[
+17.23,
+31.58
+],
+[
+17.45,
+31.4
+],
+[
+17.9,
+31.2
+],
+[
+17.98,
+32.7
+],
+[
+16.85,
+32.7
+]
+]
+]
+},
+"torsade-pearl-cuff": {
+"under": 0.7
+},
+"garnet-cable-cuff": {
+"under": 0.7,
+"like": 0.24,
+"strip": 17
+},
+"orb-cable-cuff": {
+"under": 0.5,
+"strip": 23
+},
+"pearl-link-bracelet": {
+"under": 0.6
+},
+"pearl-reverie-bracelet": {
+"under": 0.6,
+"like": 0.2
+},
+"champagne-carre-bracelet": {
+"hole": 600
+},
+"duo-link-bracelet": {
+"wipe": [
+[
+[
+17.25,
+30.93
+],
+[
+17.6,
+30.81
+],
+[
+17.62,
+31.62
+],
+[
+16.83,
+31.62
+],
+[
+16.83,
+31.09
+],
+[
+16.97,
+31.11
+],
+[
+17.11,
+31.08
+]
+],
+[
+[
+16.71,
+31.07
+],
+[
+16.92,
+31.07
+],
+[
+16.92,
+31.41
+],
+[
+16.65,
+31.41
+]
+]
+]
+}
+}

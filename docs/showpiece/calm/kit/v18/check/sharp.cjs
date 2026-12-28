@@ -1,0 +1,10 @@
+/* AT=4826 node q/sharp.cjs <w> <h> <dpr> <part> <of> [handles…] : every photograph on a page, how many of its own dots it has for one dot of the screen */
+const { chromium } = require('playwright'); const fs = require('fs'); const [w, h, d, part, of, ...H] = process.argv.slice(2);
+const M = (H.length ? H : require('../app3/src/more.json').map((p) => p.handle)).filter((_, i) => i % +of === +part);
+(async () => { const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: +d, isMobile: +w < 900, hasTouch: +w < 900, reducedMotion: 'reduce' })).newPage(); const bad = [], R = []; p.on('pageerror', (e) => bad.push(String(e).slice(0, 120)));
+  await p.goto(`http://127.0.0.1:${process.env.AT || 4826}/`); await p.waitForTimeout(400);
+  for (const x of M) { await p.evaluate((x) => { location.hash = x; }, x); await p.waitForFunction((x) => location.hash === '#' + x && document.querySelector('.ca-jewel[data-in]'), x, { timeout: 6000 }).catch(() => bad.push(x + ' no photo'));
+    const r = await p.evaluate(async (d) => { const I = [...document.querySelectorAll('.ca-jewel img, .ca-shots img, .ca-real img, .ca-wear img, .ca-page img')]; const U = [...new Set(I)]; U.forEach((i) => { i.loading = 'eager'; }); await Promise.race([Promise.all(U.map((i) => i.decode().catch(() => 0))), new Promise((r) => setTimeout(r, 5000))]);
+      return U.map((i) => { const b = i.getBoundingClientRect(); const s = i.closest('section, [class*="ca-"]'); const li = i.closest('li'); return [i.currentSrc.split('/').pop(), Math.round(b.width), i.naturalWidth, +(i.naturalWidth / (b.width * d)).toFixed(2), li?.dataset.of || '', (i.closest('.ca-jewel') ? 'first' : i.closest('.ca-shots') ? 'photos' : i.closest('.ca-real') ? 'size' : s?.className || '').slice(0, 24)]; }).filter((v) => v[1] > 60 && v[2] > 0); }, +d);
+    for (const v of r) R.push([x, ...v]); }
+  fs.writeFileSync(`q/sharp-${w}-${part}.json`, JSON.stringify(R)); console.log(part, M.length, 'pictures', R.length, 'faults', JSON.stringify(bad)); await b.close(); })();

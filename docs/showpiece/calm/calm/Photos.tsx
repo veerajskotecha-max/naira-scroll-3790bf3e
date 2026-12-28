@@ -126,7 +126,7 @@ const Photos = ({ shown, piece, onClose }: { /** Which one to begin with, or nul
         }}
       >
         {photos.map((p, i) => (
-          <li key={p.src} style={{ "--ar": p.ar, ...(p.of === "close" && standOf(piece)) } as CSSProperties} data-of={p.of} data-near={(near && i === at) || undefined}>
+          <li key={p.src} style={{ "--ar": p.ar, ...(p.of === "close" && standOf(piece)) } as CSSProperties} data-of={p.of} data-run={p.run} data-near={(near && i === at) || undefined}>
             <button type="button" onClick={(e) => tap(e, i)} aria-label={`${p.say}. ${near ? "Step back" : "Go nearer"}`}>
               {Math.abs(i - at) < 2 && p.shade && <Pic src={p.shade} />}
               {Math.abs(i - at) < 2 && <Pic src={p.src} />}

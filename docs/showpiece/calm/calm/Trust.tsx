@@ -7,6 +7,7 @@ import Pin, { dayFor, usePin } from "./Pin";
 import { unparted } from "./bits";
 import { percent, rateAt, rupees } from "./sums";
 import type { Asks, Piece } from "./types";
+import { useWide } from "./useWide";
 
 /** The shop's rating right by the name; a tap leads to what customers wrote. */
 export const Rated = ({ onTap }: { onTap: () => void }) => (
@@ -68,7 +69,8 @@ export const When = () => {
 
 /** What this piece costs alone, with one more and with two more, and when the chain comes free. Once she has one in her bag, the one she has reached stands under a line. */
 const Steps = ({ price, pieces }: { price: number; /** With this one, and what is in her bag. */ pieces: number }) => {
-  const at = (n: number) => ({ off: `${percent(rateAt(n))} off`, of: rupees(price * (1 - rateAt(n))) });
+  const wide = useWide();
+  const at = (n: number) => ({ off: `each, ${percent(rateAt(n))} off`, of: rupees(price * (1 - rateAt(n))) });
   const steps: { say: string; of: string; off?: string }[] = [
     { say: "Buy 1", of: rupees(price) },
     { say: "Buy any 2", ...at(2) },
@@ -86,7 +88,9 @@ const Steps = ({ price, pieces }: { price: number; /** With this one, and what i
           </li>
         ))}
       </ul>
-      <p className="ca-small">Price each for this piece, incl.{"\u00a0"}GST. Mix any, no code needed.</p>
+      <p className="ca-small">
+        For this piece, incl.{"\u00a0"}GST. Mix any, no code needed.{wide && ` The ${rupees(CHAIN_GIFT.minimum)} counts after the ${percent(rateAt(2)).replace("%", "")} or ${percent(rateAt(3))} off.`}
+      </p>
     </section>
   );
 };
@@ -94,7 +98,7 @@ const Steps = ({ price, pieces }: { price: number; /** With this one, and what i
 /** Whether water does it harm is said here, and not first in a fold lower down. */
 const everyday = ({ stays }: Piece) => {
   const care = stays?.more?.at(-1)?.[0] ?? "";
-  return /^Keep (it|them) dry/.test(care) ? "Every day, kept dry" : /water are fine/.test(care) ? "Daily wear and water" : "For everyday wear";
+  return /^Keep (it|them) dry/.test(care) ? "Keep it dry" : /water are fine/.test(care) ? "Daily wear, also in water" : "For everyday wear";
 };
 
 const ICONS = {
@@ -122,16 +126,18 @@ const Sure = ({ icon, title, say }: { icon: keyof typeof ICONS; title: string; s
   she can ask.
 */
 const Trust = ({ piece, assured, pieces, asks, onFit, children }: { piece: Piece; /** Its three years are named by the buttons already. */ assured?: boolean; pieces: number; asks: Asks; /** To the check of her wrist. */ onFit?: () => void; children?: ReactNode }) => {
+  const wide = useWide();
   const sized = piece.place === "hand" && !!(piece.sized || piece.check || piece.fits || piece.choice?.some((c) => c.name === "Size"));
   return (
   <div className="ca-sure">
     {!piece.out && !piece.pre && <Steps price={piece.price} pieces={pieces} />}
     <ul className="ca-sure__four">
-      <Sure icon="box" title="Free delivery" say="Insured and gift-boxed" />
-      <Sure icon="cash" title="Cash on delivery" say={`Or online, ${percent(PREPAID_RATE)} off`} />
+      {/* On a computer the free delivery stands in the same column already, by the buttons. */}
+      {wide ? <Sure icon="box" title="Gift-boxed" say="Insured on its way to you" /> : <Sure icon="box" title="Free delivery" say="Insured and gift-boxed" />}
+      <Sure icon="cash" title="Cash on delivery" say={`${percent(PREPAID_RATE)} less if you pay online`} />
       {assured ? <Sure icon="skin" title="Skin-safe" say={everyday(piece)} /> : <Sure icon="gem" title="3-year assurance" say="On the plating" />}
       {/* What comes in sizes: that a wrong one stays with her is said before she buys. */}
-      <Sure icon="back" title="7 days if faulty" say={sized ? "Not for a wrong size" : "Repair, swap or credit"} />
+      <Sure icon="back" title="7 days if faulty" say={sized ? "Not for a wrong size" : "Repair, swap or store credit"} />
     </ul>
     {!piece.out && !piece.pre && <Pin />}
     {children}

@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as Touch } from "react";
 import { fetchInTurn } from "./bits";
 import { calm, clamp, inOut, mix, NONE, stonesOf, stretch } from "./film";
-import type { Piece, Shape } from "./types";
+import type { Piece, Shape, Stand } from "./types";
 
 export type JewelHandle = {
   /** The stones turn to this colour, one after the other. */
@@ -16,8 +16,14 @@ const onward = (t: Turn) => (t.first - t.at) * t.by > 0;
 
 /** Where the close-up stands on the first screen. */
 export const standOf = (piece: Piece) => {
-  const { w, k, ax, x, mid } = piece.jewel!.stand;
-  return { "--least": w[0], "--most": w[1], "--k": k, "--ax": ax, "--x": x, "--mid": mid } as CSSProperties;
+  const { w, k, ax, x, mid, head = 1 } = piece.jewel!.stand;
+  return { "--least": w[0], "--most": w[1], "--k": k, "--ax": ax, "--x": x, "--mid": mid, "--head": head } as CSSProperties;
+};
+
+/** A piece photographed as a whole: all of it in sight in the middle of its room, as large as the room lets it be. */
+export const standWhole = ({ box: [left, top, wide], ar }: Piece["whole"]): Stand => {
+  const high = wide * ar;
+  return { w: [0.2, Math.min(1.25, 0.78 / wide)], k: 0.84 / high, ax: left + wide / 2, x: 0.5, mid: top + high / 2 };
 };
 
 const PASS = 2100; // so long it takes when the page shows by itself what a thumb can do

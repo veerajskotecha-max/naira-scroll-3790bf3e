@@ -1,0 +1,6 @@
+/* AT=4826 node q/vieww.cjs <out> <w> <h> <part> <of> <handles…> : on a computer, the photographs opened from the gallery, the first three */
+const { chromium } = require('playwright'); const fs = require('fs'); const [out, w, h, part, of, ...H] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true }); const M = H.filter((_, i) => i % +of === +part);
+(async () => { const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: +w, height: +h }, reducedMotion: 'reduce' })).newPage(); const bad = []; p.on('pageerror', (e) => bad.push(String(e).slice(0, 200)));
+  for (const x of M) { await p.goto('about:blank'); await p.goto(`http://127.0.0.1:${process.env.AT || 4826}/#${x}`); await p.waitForSelector('.ca-shots li:not([data-of="stage"]) button'); await p.waitForTimeout(300); await p.click('.ca-shots li:not([data-of="stage"]) button'); await p.waitForSelector('.ca-view'); await p.waitForTimeout(500);
+    for (let i = 0; i < 3; i++) { await p.screenshot({ path: `${out}/${x}-${i}.jpg`, type: 'jpeg', quality: 82 }); const n = p.locator('.ca-view__ways button').last(); if (await n.count() && await n.isEnabled()) { await n.click(); await p.waitForTimeout(450); } else break; } }
+  console.log(part, M.length, JSON.stringify(bad)); await b.close(); })();

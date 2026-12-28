@@ -1,0 +1,15 @@
+{
+ "crystal-pear-ear-cuff": {
+  "dx": 0.4,
+  "dy": 0.12
+ },
+ "emerald-square-ear-cuff": {
+  "dx": 0.27,
+  "dy": 0.28
+ },
+ "molten-wave-ear-cuff": {
+  "dx": 0.02,
+  "dy": 0.72,
+  "turn": 14
+ }
+}

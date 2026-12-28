@@ -5,7 +5,7 @@ import { Marks } from "./Choose";
 import { calm } from "./film";
 import { Foot } from "./Story";
 import { percent, rateAt, rupees } from "./sums";
-import Tile, { Put } from "./Tile";
+import Tile, { noteOf, Put } from "./Tile";
 import type { Ways } from "./Head";
 import type { Asks, Piece } from "./types";
 import { useOver } from "./useOver";
@@ -91,16 +91,16 @@ const Sift = ({ open, view, words, marks, count, onView, onClose }: { open: bool
   if (!here) return null;
   const turn = (of: string[], one: string) => (of.includes(one) ? of.filter((x) => x !== one) : [...of, one]);
   const groups = [
-    ["style", "Kind"],
+    ["style", "Type"],
     ["motif", "Motif"],
-    ["wear", "Wear"],
+    ["wear", "Care"],
     ["price", "Price"],
   ].map(([g, say]) => ({ say, of: words.filter((w) => w.group === g) })).filter((g) => g.of.length);
   return (
-    <div ref={box} tabIndex={-1} className="ca-over" data-going={!open || undefined} role="dialog" aria-modal="true" aria-label="Filter and sort" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={box} tabIndex={-1} className="ca-over" data-going={!open || undefined} role="dialog" aria-modal="true" aria-label="Filter & sort" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="ca-sheet ca-sift">
         <header>
-          <h2 className="ca-h">Filter and sort</h2>
+          <h2 className="ca-h">Filter & sort</h2>
           <button type="button" className="ca-x" onClick={onClose} aria-label="Close">
             <Cross />
           </button>
@@ -133,8 +133,8 @@ const Sift = ({ open, view, words, marks, count, onView, onClose }: { open: bool
               </ul>
             </section>
           ))}
-          <section aria-label="Order">
-            <h3>Order</h3>
+          <section aria-label="Sort by">
+            <h3>Sort by</h3>
             <ul className="ca-sift__words" role="radiogroup">
               {SORTS.map(([key, say]) => (
                 <li key={key}>
@@ -286,13 +286,13 @@ const All = ({ ways, cards, words, marks, wide, kind, view, held, count, asks, s
         ))}
       </div>
       {room && subs}
-      <button type="button" onClick={() => onSift(true)} aria-label={chosen.length ? `Filter and sort, ${chosen.length} chosen` : "Filter and sort"}>
+      <button type="button" onClick={() => onSift(true)} aria-label={chosen.length ? `Filter & sort, ${chosen.length} chosen` : "Filter & sort"}>
         <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
           <path d="M1 5.5h9.2M14.8 5.5H17M1 12.5h2.2M7.8 12.5H17" />
           <circle cx="12.5" cy="5.5" r="2.3" />
           <circle cx="5.5" cy="12.5" r="2.3" />
         </svg>
-        {room ? "Filter and sort" : "Filter & sort"}{chosen.length > 0 && ` (${chosen.length})`}
+        Filter & sort{chosen.length > 0 && ` (${chosen.length})`}
       </button>
       {count > 0 && !room && (
         <button type="button" className="ca-look__bag" onClick={onBag} aria-label={`Open your bag, ${count} ${count === 1 ? "piece" : "pieces"}`}>
@@ -312,7 +312,7 @@ const All = ({ ways, cards, words, marks, wide, kind, view, held, count, asks, s
         {/* On a phone what she has filtered comes first. */}
         {(room || !chosen.length) && (
           <p className="ca-small ca-all__offer">
-            {(room || kind === "All") && <span>Free delivery, cash on delivery</span>}{" "}
+            {(room || kind === "All") && <span>{kind === "All" ? "Everyday jewellery, free" : "Free"} delivery, cash on delivery</span>}{" "}
             <span>
               Extra {percent(rateAt(2))} off any 2, {percent(rateAt(3))} off any 3
             </span>{" "}
@@ -379,6 +379,7 @@ const All = ({ ways, cards, words, marks, wide, kind, view, held, count, asks, s
                       <small className="ca-price">
                         <Price piece={photo} />
                       </small>
+                      {noteOf(photo) && <small>{noteOf(photo)}</small>}
                     </span>
                   </button>
                   <Put piece={photo} held={holds(held, photo)} name={photo.name} onAdd={() => (photo.out || photo.pre ? onOpen(photo) : onAdd(photo))} />

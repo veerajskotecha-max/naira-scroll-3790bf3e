@@ -1,53 +1,54 @@
-import { forwardRef, memo, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Cut, linesOf, partOf, Tick } from "./bits";
-import { dress, seated, type Seat, type Sitting } from "./dress";
+import { forwardRef, memo, useCallback, useEffect, useRef, useState } from "react";
+import { Cut, fetchInTurn, linesOf, partOf, Tick } from "./bits";
+import { calm, saving } from "./film";
 import { nextRate, percent, rupees, sumOf } from "./sums";
-import { PLACES, type Line, type Piece, type Place } from "./types";
+import { PLACES, type Lay, type Line, type Piece, type Place } from "./types";
 
 export type Trio = Record<Place, Piece>;
 export type Pools = Partial<Record<Place, Piece[]>>;
 /** What she has chosen for a place, and whether she wants it. */
 export type Look = Record<Place, { handle?: string; off?: boolean }>;
 
-/** Whether there is a picture of her with it that goes together with the others. */
-export const wearable = ({ her }: Piece) => !!(her.lobe || her.bust || her.arm);
+/** Whether it has been cut out to lie on her. */
+export const wearable = ({ her }: Piece) => !!her.lay;
 /** Whether it is a set, a necklace that comes with its own earrings: they are what she wears at her ear then. */
-export const kitOf = ({ place, her }: Piece) => place === "neck" && !!her.lobe;
-/* A small stud, for looking whether a necklace and an arm go into one picture. */
-const STUD = { src: "", w: 1.6, ar: 1, at: [0.5, 0.5] as [number, number], side: 1, low: 1.2, high: 1.1 };
-/** Whether two pieces can be seen on her together: a cuff needs the whole of her ear, a wide bangle a place beside the necklace. */
-export const suits = (a: Piece, b: Piece) => {
-  const [ear, neck, hand] = PLACES.map((p) => [a, b].find((x) => x.place === p));
-  const bust = neck?.her.bust;
-  if (ear?.her.lobe && bust) return ear.her.lobe.high * (bust.face ?? 1) + 0.15 <= bust.lobe[1];
-  if (ear?.her.lobe && hand) return ear === a || ear.her.lobe.high < 1.2;
-  /* One of her hands is at the necklace already: a hand with a ring would come from the same side. */
-  if (bust?.hand && hand?.her.arm?.short) return false;
-  return !bust || !hand?.her.arm || !!dress(bust, bust.ar ?? neck!.her.ar, STUD, hand.her.arm, 360, 432);
+export const kitOf = ({ place, her }: Piece) => place === "neck" && !!her.ear;
+
+/** The one photograph of her in which everything is tried on, and her hand, a picture of its own: it lies before the necklace. */
+export type Model = { photo: Lay; hand: Lay };
+/* How much of the photograph is seen at most, in centimetres of her; it goes on below that, for the longest necklaces. */
+const WIDE = 28;
+const TALL = 1.2;
+/** Where the camera stands: from the left, from the top and how wide it sees, in centimetres of her. */
+type Eye = [x: number, y: number, w: number];
+const isRing = (p: Piece) => WORD(p) === "ring";
+/* The same place for every earring, bracelet and ring, so one can be held against the other; a necklace whole, however long it is, and a set together with its earrings. */
+const eyeAt = (place: Place | null, { neck, hand }: Trio, foot: number): Eye => {
+  if (!place) return [0, 0, WIDE];
+  if (place === "ear") return [12.35, 0, 10.6];
+  if (place === "hand") return isRing(hand) ? [16.4, 11.6, 11.6] : [9.85, 12.05, 17.95];
+  const [, top, , tall] = neck.her.lay!.at;
+  const low = top + tall;
+  const [from, high] = kitOf(neck) ? [0.3, low + 0.6] : [(14 + low) / 2, Math.max(16.1, (low - 13.2) / 0.86)];
+  const y = kitOf(neck) ? from : Math.min(foot - high, from - high / 2);
+  return [12.95 - high / TALL / 2, y, high / TALL];
 };
-/* Her photo with the necklace, or the necklace over it; the earring; the arm. */
-const photosOf = ({ ear, neck, hand }: Trio) => {
-  const { src = neck.her.on, over } = neck.her.bust!;
-  return [src, over?.src, ear.her.lobe!.src, hand.her.arm!.src];
-};
-/* The same place on her for a part of her photo. */
-const part = (seat: Seat, [x, y, w, h]: number[]): Seat => ({ ...seat, x: seat.x + x * seat.w, y: seat.y + y * seat.h, w: w * seat.w, h: h * seat.h });
+/* Where on her a piece is, for a thumb on the photograph. */
+const SPOT = (place: Place, { hand }: Trio) => (place === "ear" ? [18, 5.5] : place === "neck" ? [11.5, 20] : isRing(hand) ? [23.4, 19] : [15, 29]);
 
 /** One picture laid on her: a file of its own, or a part of a sheet. */
-const Laid = ({ src, seat, hand }: { src: string; seat: Seat; /** Her arm lies before her: it throws a shadow. */ hand?: boolean }) => {
-  const { file, cut } = partOf(src);
-  if (!cut) return <img src={file} alt="" draggable={false} data-hand={hand || undefined} style={seated(seat)} />;
-  const [x, y, w, h] = cut;
+const Laid = ({ lay: { src, at: [x, y, w, h], flip, turn }, foot, state }: { lay: Lay; foot: number; state?: "comes" | "goes" }) => {
+  const { file, cut = [0, 0, 1, 1] } = partOf(src);
+  const [cx, cy, cw, ch] = cut;
   return (
-    <span data-hand={hand || undefined} style={seated(seat)}>
-      <img src={file} alt="" draggable={false} style={{ width: `${100 / w}%`, height: `${100 / h}%`, left: `${(-100 * x) / w}%`, top: `${(-100 * y) / h}%` }} />
+    <span data-state={state} style={{ left: `${(100 * x) / WIDE}%`, top: `${(100 * y) / foot}%`, width: `${(100 * w) / WIDE}%`, height: `${(100 * h) / foot}%`, transform: [turn && `rotate(${turn}deg)`, flip && "scaleX(-1)"].filter(Boolean).join(" ") || undefined }}>
+      <img src={file} alt="" draggable={false} style={{ width: `${100 / cw}%`, height: `${100 / ch}%`, left: `${(-100 * cx) / cw}%`, top: `${(-100 * cy) / ch}%` }} />
     </span>
   );
 };
 
 const coming = new Map<string, Promise<void>>();
-const ready = (whole?: string) => {
-  if (!whole) return;
+const ready = (whole: string) => {
   const src = partOf(whole).file!;
   if (!coming.has(src)) {
     const photo = new Image();
@@ -62,66 +63,101 @@ const ready = (whole?: string) => {
   }
   return coming.get(src)!;
 };
+/* Fetches them, over and over where there is no connection, and says when they are there. */
+const whenReady = (sources: string[], then: () => void) => {
+  let on = true;
+  let again = 0;
+  const fetch = () =>
+    void Promise.all(sources.map(ready)).then(
+      () => on && then(),
+      () => on && (again = window.setTimeout(fetch, 2500)),
+    );
+  fetch();
+  return () => {
+    on = false;
+    clearTimeout(again);
+  };
+};
 
-type Look3 = { key: string; trio: Trio; w: number; seat: Sitting };
-/*
-  Her in all three at once: her photo with the necklace, the earring and the
-  hand laid over it at the size they have to one another. When one of them is
-  changed the camera stays where it is and only that one changes.
-*/
-const OnHer = memo(({ trio }: { trio: Trio }) => {
-  const box = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  const [laid, setLaid] = useState<Look3[]>([]);
-  const top = useRef<Look3>();
-  top.current = laid[laid.length - 1];
-  useLayoutEffect(() => {
-    const el = box.current!;
-    const lay = () => setSize((was) => (was.w === el.clientWidth && was.h === el.clientHeight ? was : { w: el.clientWidth, h: el.clientHeight }));
-    lay();
-    const ro = new ResizeObserver(lay);
-    ro.observe(el);
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), io.disconnect()), { rootMargin: "120% 0px" });
-    io.observe(el);
-    return () => {
-      ro.disconnect();
-      io.disconnect();
-    };
-  }, []);
-  const { ear, neck, hand } = trio;
-  const key = PLACES.map((p) => trio[p].handle).join();
+/** What she wears in one place. The next one is fetched first; then it comes as the one before goes. */
+const Put = ({ lay, foot }: { lay: Lay; foot: number }) => {
+  const [laid, setLaid] = useState([lay]);
+  useEffect(() => whenReady([lay.src], () => setLaid((now) => (now[now.length - 1] === lay ? now : [now[now.length - 1], lay]))), [lay]);
   useEffect(() => {
-    if (!near || !size.w) return;
-    let on = true;
-    let again = 0;
-    const was = top.current;
-    const sit = (eye?: Sitting["eye"]) => dress(neck.her.bust!, neck.her.bust!.ar ?? neck.her.ar, ear.her.lobe!, hand.her.arm!, size.w, size.h, eye);
-    const seat = (was?.w === size.w && was.trio.neck === neck && sit(was.seat.eye)) || sit();
-    if (!seat) return;
-    const show = () =>
-      Promise.all(photosOf(trio).map(ready)).then(
-        () => on && setLaid((now) => [...now.slice(-1).filter((l) => l.w === size.w && l.key !== key), { key, trio, w: size.w, seat }]),
-        () => on && (again = window.setTimeout(show, 2500)),
-      );
-    void show();
-    return () => {
-      on = false;
-      clearTimeout(again);
-    };
-  }, [near, key, size]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (laid.length < 2) return;
+    const t = window.setTimeout(() => setLaid((now) => now.slice(-1)), 320);
+    return () => clearTimeout(t);
+  }, [laid]);
   return (
-    <div ref={box} className="ca-three" role="img" aria-label={`She wears ${ear === neck ? "" : `the ${ear.name}, `}the ${neck.name} and the ${hand.name}`}>
-      {laid.map(({ key: k, trio: t, seat }, i) => {
-        const [from, to] = seat.sides ?? [0, 0];
-        return (
-          <div key={k} data-over={i > 0 || undefined} onAnimationEnd={(e) => e.target === e.currentTarget && i > 0 && setLaid((now) => now.slice(-1))}>
-            {photosOf(t).map((src, n) => src && <Laid key={n} src={src} hand={n === 3} seat={[seat.her, part(seat.her, t.neck.her.bust!.over?.at ?? [0, 0, 1, 1]), seat.ear, seat.hand][n]} />)}
-            {/* Her photo is a little narrower than the page: its sides go over into the white. */}
-            {seat.sides && <i style={{ background: `linear-gradient(90deg, #fff ${Math.max(0, from)}px, #fff0 ${Math.max(0, from) + 26}px, #fff0 ${to - 26}px, #fff ${to}px)` }} />}
+    <>
+      {laid.map((l, i) => (
+        <Laid key={l.src} lay={l} foot={foot} state={laid.length < 2 ? undefined : i ? "comes" : "goes"} />
+      ))}
+    </>
+  );
+};
+
+/*
+  She wears all three: one photograph of her, on which each piece lies at its
+  true size. The camera goes to a piece and back; when one is changed, only
+  that one changes.
+*/
+const OnHer = memo(({ model, trio, eye, onEye, onSeen }: { model: Model; trio: Trio; /** The piece the camera is at. */ eye: Place | null; onEye: (place: Place | null) => void; /** She has it before her. */ onSeen: () => void }) => {
+  const box = useRef<HTMLDivElement>(null);
+  const middle = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(false);
+  const [there, setThere] = useState(false);
+  const { ear, neck, hand } = trio;
+  const foot = model.photo.at[3];
+  const drop = ear === neck ? ear.her.ear! : ear.her.lay!;
+  useEffect(() => {
+    const io = new IntersectionObserver((all) => all.some((e) => e.isIntersecting) && (setNear(true), io.disconnect()), { rootMargin: "120% 0px" });
+    io.observe(box.current!);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => (near && !there ? whenReady([model.photo, model.hand, neck.her.lay!, hand.her.lay!, drop].map((l) => l.src), () => setThere(true)) : undefined), [near, there, model, neck, hand, drop]);
+  /* The piece of this page from close by first; then the camera goes back to all three and stays there. */
+  useEffect(() => {
+    if (!there) return;
+    let t = 0;
+    const io = new IntersectionObserver((all) => {
+      clearTimeout(t);
+      /* A busy phone tells of several at once; the last one holds. */
+      if (all[all.length - 1].isIntersecting) t = window.setTimeout(onSeen, 1400);
+    });
+    io.observe(middle.current!);
+    return () => {
+      io.disconnect();
+      clearTimeout(t);
+    };
+  }, [there, onSeen]);
+  const [x, y, w] = eyeAt(eye, trio, foot);
+  return (
+    <div
+      ref={box}
+      className="ca-three"
+      data-land
+      data-near={!!eye || undefined}
+      onClick={(e) => {
+        if (eye) return onEye(null);
+        const r = e.currentTarget.getBoundingClientRect();
+        const far = (p: Place) => Math.hypot(SPOT(p, trio)[0] - ((e.clientX - r.left) / r.width) * WIDE, SPOT(p, trio)[1] - ((e.clientY - r.top) / r.width) * WIDE);
+        onEye([...PLACES].sort((a, b) => far(a) - far(b))[0]);
+      }}
+    >
+      {there && (
+        <div className="ca-three__her" role="img" aria-label={`She wears ${ear === neck ? "" : `the ${ear.name}, `}the ${neck.name} and the ${hand.name}`} style={{ aspectRatio: `${WIDE} / ${foot}`, transform: `scale(${(WIDE / w).toFixed(4)}) translate(${((-100 * x) / WIDE).toFixed(3)}%, ${((-100 * y) / foot).toFixed(3)}%)` }}>
+          <Laid lay={model.photo} foot={foot} />
+          <Put lay={neck.her.lay!} foot={foot} />
+          {/* Close to the necklace nothing is before it. */}
+          <div data-away={eye === "neck" || undefined}>
+            <Laid lay={model.hand} foot={foot} />
+            <Put lay={hand.her.lay!} foot={foot} />
           </div>
-        );
-      })}
+          <Put lay={drop} foot={foot} />
+        </div>
+      )}
+      <i ref={middle} />
     </div>
   );
 });
@@ -141,16 +177,18 @@ const Beside = ({ trio }: { trio: Trio }) => (
 const ROW: Record<Place, string> = { ear: "Earrings to wear with it", neck: "Necklaces to wear with it", hand: "Bracelets and rings to wear with it" };
 const WORD = (p: Piece) => (p.place === "ear" ? "earrings" : p.place === "neck" ? "necklace" : p.check || /bracelet|bangle|cuff/i.test(p.name) ? "bracelet" : "ring");
 const COUNT = ["", "", "both", "all three", "all four", "all five", "all six", "all seven", "all eight", "all nine"];
+const NUMBER = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 export const allOf = (n: number) => COUNT[n] || `all ${n}`;
 
 /*
   Try it on. Her photograph in all three, under it the pieces to choose from
   for the two places that are still free, one place at a time, then the three
-  she has on, each at
-  its own price, one line for what the offer takes off, one total, one button.
+  she has on, each at its own price, one line for what the offer takes off, one
+  total, one button.
 */
 const Wear = forwardRef<HTMLButtonElement, {
   piece: Piece;
+  model: Model;
   trio: Trio;
   pools: Pools;
   look: Look;
@@ -161,7 +199,7 @@ const Wear = forwardRef<HTMLButtonElement, {
   onLook: (place: Place, to: { handle?: string; off?: boolean }) => void;
   onAdd: (pieces: Piece[]) => void;
   onBag: () => void;
-}>(({ piece, trio, pools, look, bag, lack, onLook, onAdd, onBag }, button) => {
+}>(({ piece, model, trio, pools, look, bag, lack, onLook, onAdd, onBag }, button) => {
   const held = new Set(bag.map((l) => l.piece.handle));
   const own = piece.place;
   /* A set takes two of the places by itself. */
@@ -188,14 +226,44 @@ const Wear = forwardRef<HTMLButtonElement, {
   const rows = places.filter((p) => p !== own && pools[p]?.length);
   const [at, setAt] = useState<Place | null>(null);
   const place = rows.find((p) => p === at) ?? rows.find((p) => p !== extra) ?? rows[0];
+  /* Where the camera is. It begins at the piece of this page and goes back by itself, once, until all she can change is in sight; unless she has sent it somewhere first. */
+  const [eye, setEye] = useState<Place | null>(() => (calm() ? null : own));
+  const sent = useRef(false);
+  const last = useRef<Place>(own);
+  const send = useCallback((to: Place | null) => {
+    sent.current = true;
+    if (to) last.current = to;
+    setEye(to);
+  }, []);
+  const [seen, setSeen] = useState(false);
+  const onSeen = useCallback(() => {
+    setSeen(true);
+    if (!sent.current) send(null);
+  }, [send]);
+  /* The others of the row are fetched while she looks, so a tap finds them ready. */
+  useEffect(() => {
+    if (!seen || !place || saving()) return;
+    let on = true;
+    void fetchInTurn([...new Set(pools[place]!.map((p) => partOf(p.her.lay?.src).file))], () => on);
+    return () => void (on = false);
+  }, [seen, place, pools]);
   return (
     <section className="ca-wear" aria-label="Try it on">
       <h2 className="ca-h">Try it on</h2>
-      {on ? <OnHer trio={trio} /> : <Beside trio={trio} />}
+      {on ? (
+        <div className="ca-try">
+          <OnHer model={model} trio={trio} eye={eye} onEye={send} onSeen={onSeen} />
+          <button type="button" onClick={() => send(eye ? null : last.current)}>
+            {eye ? "See the whole look" : "See it closer"}
+          </button>
+        </div>
+      ) : (
+        <Beside trio={trio} />
+      )}
       <div className="ca-change">
         {rows.map((p) => (
-          <button key={p} type="button" aria-pressed={p === place} onClick={() => setAt(p)}>
-            Change the {p === "hand" && pools.hand!.some((q) => WORD(q) !== WORD(pools.hand![0])) ? "bracelet or ring" : WORD(trio[p])}
+          <button key={p} type="button" aria-pressed={p === place} onClick={() => (setAt(p), send(p))}>
+            Change <span>the </span>{p === "hand" && pools.hand!.some((q) => WORD(q) !== WORD(pools.hand![0])) ? "bracelet or ring" : WORD(trio[p])}
           </button>
         ))}
       </div>
@@ -212,6 +280,7 @@ const Wear = forwardRef<HTMLButtonElement, {
                 navigator.vibrate?.(5);
                 e.currentTarget.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
                 onLook(place, { ...look[place], handle: p.handle });
+                send(place);
               }}
             >
               <Cut piece={p} small loading="lazy" />
@@ -246,7 +315,7 @@ const Wear = forwardRef<HTMLButtonElement, {
           <p>
             <span>
               Extra {percent(after.rate)} off {allOf(after.pieces)}
-              {before.pieces > 0 && !done && ", with your bag"}
+              {before.pieces > 0 && !done && `, counting the ${before.pieces > 1 ? `${NUMBER[before.pieces] ?? before.pieces} pieces` : "piece"} in your bag`}
             </span>
             <span>−{rupees(done ? after.off : after.off - before.off)}</span>
           </p>
@@ -258,7 +327,7 @@ const Wear = forwardRef<HTMLButtonElement, {
         {after.rate > 0 && next && !done && !with3 && (
           <p className="ca-sum__next">
             <span>
-              One more: extra {percent(next)} off {allOf(after.pieces + 1)}
+              One more piece from the shop: extra {percent(next)} off {allOf(after.pieces + 1)}
             </span>
           </p>
         )}
@@ -276,7 +345,7 @@ const Wear = forwardRef<HTMLButtonElement, {
         {with3 && (
           <p className="ca-sum__two">
             <button type="button" className="ca-link" onClick={() => onLook(left[0], { ...look[left[0]], off: false })}>
-              The {WORD(trio[left[0]])} too, {rupees(with3.total - after.total)} more{with3.rate > after.rate && `: extra ${percent(with3.rate)} off ${allOf(with3.pieces)}`}
+              Add the {WORD(trio[left[0]])} she wears, {rupees(with3.total - after.total)} more{with3.rate > after.rate && `: extra ${percent(with3.rate)} off ${allOf(with3.pieces)}`}
             </button>
           </p>
         )}

@@ -1,0 +1,7 @@
+/* AT=4826 node q/longname.cjs <out> <w> <h> <handles…> : is any visible letter of a name outside the screen? */
+const { chromium } = require('playwright'); const fs = require('fs'); const [out, w, h, ...H] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
+(async () => { const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }); const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
+  for (const x of H) { await p.goto('about:blank'); await p.goto(`http://127.0.0.1:${process.env.AT || 4826}/#${x}`); await p.waitForSelector('.ca-h'); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => [...document.querySelectorAll('h1,h2,h3,.ca-h')].map((e) => { const t = document.createRange(); t.selectNodeContents(e); const R = [...t.getClientRects()].filter((q) => q.width > 1 && q.height > 4); if (!R.length) return null; const l = Math.min(...R.map((q) => q.left)), ri = Math.max(...R.map((q) => q.right)); const s = getComputedStyle(e); const q = e.getBoundingClientRect(); return { say: e.textContent.slice(0, 50), l: Math.round(l), r: Math.round(ri), clip: s.clipPath + '|' + s.clip + '|' + s.position, w: Math.round(q.width) }; }).filter((q) => q && (q.r > innerWidth || q.l < 0)));
+    await p.screenshot({ path: `${out}/${x}.jpg`, type: 'jpeg', quality: 86 }); console.log(x, JSON.stringify(r)); }
+  console.log('errors', errs); await b.close(); })();

@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { holds, partOf, Pic } from "./bits";
-import { calm } from "./film";
+import { calm, saving } from "./film";
 import { rupees } from "./sums";
 import type { Piece, Reel } from "./types";
-
-const saving = () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
 const Play = ({ on }: { on: boolean }) => (
   <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
@@ -99,7 +97,7 @@ const Reels = ({ own, reels, held, onOpen, onAdd }: { /** The piece of the page 
       { threshold: [0, 0.3, 0.56, 0.7, 0.85, 1] },
     );
     cards.forEach((c) => io.observe(c.querySelector(".ca-reel__film") ? c : c));
-    const soon = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), soon.disconnect()), { rootMargin: "600px 0px" });
+    const soon = new IntersectionObserver((all) => all.some((e) => e.isIntersecting) && (setNear(true), soon.disconnect()), { rootMargin: "600px 0px" });
     soon.observe(el);
     return () => {
       io.disconnect();

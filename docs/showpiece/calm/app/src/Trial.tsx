@@ -15,9 +15,10 @@ import rest from "./more.json";
 import films from "./reels.json";
 import wrote from "./reviews.json";
 import shop from "./shop.json";
-import tryon from "./tryon.json";
+import lays from "./lay.json";
+import runs from "./runs.json";
 import worn from "./worn.json";
-import type { Option } from "@/components/calm/types";
+import type { Lay, Option } from "@/components/calm/types";
 
 /*
   The trial: the real components on a made-up bag. Nothing here talks to the
@@ -25,21 +26,29 @@ import type { Option } from "@/components/calm/types";
 */
 const further = also as unknown as Record<string, Piece["photos"]>;
 const first = new Map((data as unknown as Piece[]).map((p) => [p.handle, p]));
-/* What a piece with a page of its own from before does not have yet (its place in the shop, what there is to choose) is added to it; one that was only worn with others keeps its cut-out on her. */
+/* At which sides a piece runs out of its photograph. */
+const out = runs as unknown as Record<string, "l" | "r" | "lr" | undefined>;
+/* How everything lies on her: a piece, one of its colours, the earrings of a set. */
+const lay = lays as unknown as Record<string, Lay>;
+const model = { photo: lay["/her"], hand: lay["/hand"] };
+/* What a piece with a page of its own from before does not have yet (its place in the shop, what there is to choose) is added to it. */
 const all = (rest as unknown as Piece[]).map((p) => {
-    let was = first.get(p.handle);
-    const on = (tryon as unknown as Record<string, Partial<Piece["her"]>>)[p.handle];
-    if (!was) return on ? { ...p, her: { ...p.her, ...on } } : p;
-    was = on ? { ...was, her: { ...was.her, ...on } } : was;
+    const was = first.get(p.handle);
+    if (!was) return p;
     return was.jewel ? { ...was, ...p, her: { ...was.her, ...p.her } } : { ...p, whole: was.whole, her: { ...was.her, near: p.her.near, tall: p.her.tall, in: p.her.in, fx: p.her.fx, fy: p.her.fy }, with: p.with ?? was.with };
   })
+  .map((p) => ({ ...p, her: { ...p.her, lay: lay[p.handle], ear: lay[`${p.handle}/ear`] } }))
   /* The same photographs of her with its other colours. */
   .map((p) => {
     const of = (worn as unknown as Record<string, Record<string, Partial<Option>>>)[p.handle];
-    return of && p.choice ? { ...p, choice: p.choice.map((c) => ({ ...c, of: c.of.map((o) => (of[o.say] && c.name !== "Size" ? { ...o, ...of[o.say] } : o)) })) } : p;
+    const inIt = (o: Option): Option => {
+      const as = { ...o, ...of[o.say] };
+      return as.her ? { ...as, her: { ...as.her, lay: lay[`${p.handle}~${o.say}`] } } : as;
+    };
+    return of && p.choice ? { ...p, choice: p.choice.map((c) => ({ ...c, of: c.of.map((o) => (of[o.say] && c.name !== "Size" ? inIt(o) : o)) })) } : p;
   })
   /* The further photographs of a piece come after the first ones, and last how it arrives. */
-  .map((p) => ({ ...p, photos: [...(p.photos ?? []), ...(further[p.handle] ?? []), ...further[""]!] }));
+  .map((p) => ({ ...p, photos: [...(p.photos ?? []), ...(further[p.handle] ?? []), ...further[""]!].map((f) => (out[f.src] ? { ...f, run: out[f.src] } : f)) }));
 /* What is silver itself and goes with a piece she has chosen in silver. */
 const SILVER: Partial<Record<Place, string[]>> = { ear: ["silver-drop-earrings", "riviere-huggies-silver", "tri-row-baguette-hoops"], neck: ["serpentine-whisper-chain-silver"], hand: ["crystal-baguette-bracelet-silver", "prism-riviere-bracelet", "silver-dome-ring"] };
 const by = new Map(all.map((p) => [p.handle, p]));
@@ -291,7 +300,7 @@ const Trial = () => {
   return (
     <>
       {piece ? (
-        <Page key={page} piece={piece} family={family} pools={pools} ideas={ideas} chain={chain} cart={cart} asks={asksOf(piece)} said={said} reels={mine} press={PRESS} more={more} othersOf={othersOf} ways={ways} up={up} trailed={trailed} onColour={colour} onOpen={open} onMenu={ask(false)} onFind={ask(true)} onHome={() => kind("All")} checkoutNote={note}>
+        <Page key={page} piece={piece} family={family} model={model} pools={pools} ideas={ideas} chain={chain} cart={cart} asks={asksOf(piece)} said={said} reels={mine} press={PRESS} more={more} othersOf={othersOf} ways={ways} up={up} trailed={trailed} onColour={colour} onOpen={open} onMenu={ask(false)} onFind={ask(true)} onHome={() => kind("All")} checkoutNote={note}>
           {foot}
         </Page>
       ) : (

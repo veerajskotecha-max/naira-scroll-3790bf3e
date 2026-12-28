@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { canBe, holds, INDIAN, linesOf, Pic, Price } from "./bits";
+import { canBe, holds, inIndia, INDIAN, linesOf, Pic, Price } from "./bits";
 import type { Piece } from "./types";
 
 /** What a tap on the button under a piece does, said in words. */
@@ -12,25 +12,31 @@ export const sayOf = (piece: Piece, held: boolean, look?: string, worn?: boolean
   return piece.choice?.some((c) => c.name === "Size") ? "Choose size" : "Add to bag";
 };
 
-/** What decides whether it is for her at all: when it comes, the wrists it fits, and, of a ring in one size, which. */
+/* The US sizes of a ring, the smallest and the largest: as far as it adjusts, or those it can be had in. */
+const sizesOf = (piece: Piece) => {
+  const sizes = piece.choice?.find((c) => c.name === "Size")?.of;
+  return piece.size?.match(/US \d to \d/)?.[0] ?? (sizes && `${sizes[0].say} to ${sizes.at(-1)!.say.replace("US ", "")}`);
+};
+
+/** What decides whether it is for her at all: when it comes, the wrists it fits, and the sizes of a ring, as they are counted in India. */
 export const noteOf = (piece: Piece) => {
   if (piece.out) return null;
   if (piece.pre) return "Ships within 2 weeks";
   if (piece.fits) return piece.fits;
-  const adjusts = piece.size?.match(/^adjusts, (US \d to \d)/);
+  const one = piece.sized && piece.size?.match(/^US \d/)?.[0];
+  if (one) return `Indian size ${INDIAN[one]} only`;
+  const sizes = sizesOf(piece);
+  if (sizes) return /^adjusts/.test(piece.size ?? "") ? `Adjustable, ${inIndia(sizes)}` : inIndia(sizes).replace("Indian", "Indian sizes");
   /* A bracelet without a stated wrist says how long or how wide inside it is. */
   const round = piece.place === "hand" && /cm (long|inside|across)|mm inside/.test(piece.size ?? "") ? piece.size!.replace(/^[a-z]/, (c) => c.toUpperCase()) : null;
-  return round ? round : adjusts ? `Adjustable, ${adjusts[1]}` : piece.sized && /^US \d/.test(piece.size ?? "") ? `${piece.size!.match(/^US \d/)![0]} only` : null;
+  return round ?? (piece.size === "two open bands" ? "Adjustable, about 17 mm inside" : null);
 };
 
-/** What a computer has room for besides: the Indian ring sizes, and of everything else how large it is. */
+/** What a computer has room for besides: the US sizes of a ring, and of everything else how large it is. */
 export const moreOf = (piece: Piece) => {
   if (piece.out || piece.pre) return null;
-  const us = (a: string, b: string) => `Indian ${INDIAN[`US ${a}`]} to ${INDIAN[`US ${b}`]}`;
-  const adjusts = piece.size?.match(/^adjusts, US (\d) to (\d)/);
-  if (adjusts) return `, ${us(adjusts[1], adjusts[2])}`;
-  const sizes = piece.choice?.find((c) => c.name === "Size")?.of.map((o) => o.say.replace("US ", ""));
-  if (sizes) return `US ${sizes[0]} to ${sizes.at(-1)}, ${us(sizes[0], sizes.at(-1)!)}`;
+  const us = (piece.sized && piece.size?.match(/^US \d/)?.[0]) || sizesOf(piece);
+  if (us && !piece.fits) return ` (${us})`;
   return noteOf(piece) ? null : piece.measure?.replace(/^[a-z]/, (c) => c.toUpperCase()) ?? null;
 };
 
@@ -84,7 +90,7 @@ const Tile = ({ piece, name, many, on, off, eager, held, look, worn, note: said,
   return (
     <div className="ca-tile" data-on={(on && !!piece.tile?.on) || undefined} style={{ "--i": i ?? 0 } as CSSProperties}>
       <button type="button" className="ca-tile__open" onClick={onOpen} aria-label={`${say}${many ? `, ${many}` : ""}${gone ? `, ${gone.toLowerCase()}` : ""}`}>
-        <span className="ca-tile__photo">
+        <span className="ca-tile__photo" data-ends={piece.ends}>
           <Pic key={piece.tile?.piece} src={piece.tile?.piece} loading={eager ? undefined : "lazy"} fetchPriority={eager ? "high" : undefined} />
           {!off && piece.tile?.on && <Pic key={piece.tile.on} src={piece.tile.on} className="ca-tile__on" loading="lazy" />}
         </span>
@@ -96,7 +102,7 @@ const Tile = ({ piece, name, many, on, off, eager, held, look, worn, note: said,
         {(note || extra) && (
           <small data-extra={!note || undefined}>
             {note}
-            {extra && (!note || extra[0] === ",") && <span>{extra}</span>}
+            {extra && (!note || extra[0] === " ") && <span>{extra}</span>}
           </small>
         )}
       </button>

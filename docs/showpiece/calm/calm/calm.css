@@ -117,11 +117,11 @@
 .ca-jewel > button:focus-visible, .ca-slides button:focus-visible { outline-offset: -4px; }
 .ca-jewel img { --w: calc(var(--least) * 100vw); position: absolute; width: var(--w); left: calc(var(--x) * 100vw - var(--ax) * var(--w)); top: 0; pointer-events: none; }
 @supports (width: 1cqw) {
-  .ca-jewel img { --w: clamp(var(--least) * 100cqw, var(--k) * var(--tall, 100cqh), var(--most) * 100cqw); left: calc(var(--x) * 100cqw - var(--ax) * var(--w)); top: calc(.5 * var(--tall, 100cqh) - var(--mid) * var(--w)); }
-}
-@supports (width: 1cqw) {
+  .ca-jewel img { --w: clamp(var(--least) * 100cqw, var(--k) * var(--tall, 100cqh), var(--most) * 100cqw); left: calc(var(--x) * 100cqw - var(--ax) * var(--w)); --up: calc(.5 * var(--tall, 100cqh) - var(--mid) * var(--w)); top: var(--up); }
   /* On a tall phone the bracelet stands a little above the middle, nearer to the header than to its name. */
-  .ca-jewel--turns img { top: calc(.5 * 100cqh - var(--mid) * var(--w) - max(0px, (100cqh - 260px) * .02)); }
+  .ca-jewel--turns img { --up: calc(.5 * 100cqh - var(--mid) * var(--w) - max(0px, (100cqh - 260px) * .02)); }
+  /* A strand that goes on above the screen goes out softly there: from the edge down, the more the further it goes on. A piece that is whole in sight has nothing of it. */
+  .ca-jewel--turns img, .ca-slides li[data-of="close"] img { --edge: max(0px, 0px - var(--up)); --gone: clamp(0px, 3 * (0px - var(--up) - var(--head) * var(--w)), 44px); -webkit-mask-image: linear-gradient(transparent var(--edge), #000 calc(var(--edge) + var(--gone))); mask-image: linear-gradient(transparent var(--edge), #000 calc(var(--edge) + var(--gone))); }
 }
 /* A piece of one colour: its photographs side by side. */
 .ca-slides { --strip: 54px; position: absolute; inset: 0; display: flex; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -134,8 +134,8 @@
 .ca-slides li[data-of="worn"] > button { bottom: 108px; }
 .ca-slides > li { position: relative; flex: 0 0 100%; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; }
 .ca-slides > li:first-child img { opacity: 1; transition: none; }
-/* It lies a little below the middle, as on a shelf; one that is higher than the screen allows goes out softly at the top. */
-.ca-slides li[data-of="real"] > div { position: absolute; inset: 0 0 52px; display: flex; flex-direction: column; justify-content: flex-end; -webkit-mask-image: linear-gradient(transparent, #000 88px); mask-image: linear-gradient(transparent, #000 88px); }
+/* It lies a little below the middle, as on a shelf, and all of it is in sight: one that is higher than its room stands a little smaller. */
+.ca-slides li[data-of="real"] > div { position: absolute; inset: 0 0 52px; display: flex; flex-direction: column; justify-content: flex-end; }
 .ca-slides li[data-of="real"]:not([data-run]) > div::before { content: ""; flex: 7; }
 .ca-slides li[data-of="real"]:not([data-run]) > div::after { content: ""; flex: 3; }
 .ca-slides .ca-ruler { flex: none; margin-top: 0; }
@@ -152,12 +152,14 @@
   .ca-slides li[data-of="close"] img { --tall: calc(100cqh - 48px); }
   .ca-slides[data-her] li[data-of="close"] img { --tall: calc(100cqh - 104px); }
   /* On a low phone a strand that fills the width goes up instead of down into the words. */
-  .ca-slides li[data-of="close"][data-wide] img { top: calc(.5 * var(--tall) - var(--mid) * var(--w) - max(0px, (var(--mid) * var(--w) - .5 * var(--tall)) * .7)); }
-  /* A strand that goes on above the screen goes out softly there. */
+  .ca-slides li[data-of="close"][data-wide] img { --up: calc(.5 * var(--tall) - var(--mid) * var(--w) - max(0px, (var(--mid) * var(--w) - .5 * var(--tall)) * .7)); }
+  /* One of which the ends always go on above the screen. */
+  .ca-slides li[data-of="close"][data-run] img { -webkit-mask-image: none; mask-image: none; }
   .ca-slides li[data-of="close"][data-run] > button { -webkit-mask-image: linear-gradient(transparent, #000 40px); mask-image: linear-gradient(transparent, #000 40px); }
   /* The rail goes on a little below, behind the name, so that a shadow is not cut off. */
   .ca-slides { bottom: -56px; }
   .ca-slides li[data-of="real"] > div { bottom: 108px; }
+  .ca-slides .ca-ruler { --unit: min(var(--cm), (100cqw - 16px) / var(--cms), (100cqh - 98px) / (var(--cms) * var(--tall))); --from: max(8px, (100cqw - var(--unit) * var(--cms)) / 2); }
 }
 .ca-slides__at { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; }
 .ca-slides__at button { position: relative; height: 44px; padding: 0 11px; color: var(--muted); font-size: 13px; line-height: 44px; transition: color 200ms ease; }
@@ -243,7 +245,8 @@
 .ca-sure__four svg { flex: none; margin-top: 1px; stroke-width: 1.1; }
 .ca-sure__four :is(b, small) { display: block; }
 .ca-sure__four b { line-height: 20px; }
-.ca-sure__four small { line-height: 18px; }
+.ca-sure__four small { line-height: 18px; text-wrap: balance; }
+.ca-steps > .ca-small { text-wrap: balance; }
 .ca-sure > .ca-pin { padding-top: 14px; }
 .ca-sure__who { margin-top: 14px; }
 
@@ -258,23 +261,31 @@
 
 /* ---- On the ruler ---- */
 .ca-real { padding-bottom: 60px; scroll-margin-top: 76px; text-align: center; }
-.ca-ruler { --from: max(var(--side), (var(--page) - var(--cm) * var(--cms)) / 2); position: relative; margin: calc(26px + var(--room, 0px)) 0 0 var(--from); padding-bottom: 32px; text-align: left; }
-.ca-ruler > div { width: calc(var(--cm) * var(--cms)); min-height: 40px; }
+/* `--unit`: one centimetre of the ruler. A piece wider than the page is shown a little smaller, so all of it is seen. */
+.ca-ruler { --unit: min(var(--cm), (var(--page) - 16px) / var(--cms)); --from: max(8px, (var(--page) - var(--unit) * var(--cms)) / 2); position: relative; margin: calc(26px + var(--room, 0px)) 0 0 var(--from); padding-bottom: 32px; text-align: left; }
+.ca-ruler > div { width: calc(var(--unit) * var(--cms)); min-height: 40px; }
+/* Its own picture for the ruler: only the part that is meant is seen, and where the piece goes on beyond it, it goes out softly. */
+.ca-ruler > [data-own]:not([data-own="free"]) { overflow: hidden; }
+.ca-ruler > [data-own="both"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
+.ca-ruler > [data-own="right"] { -webkit-mask-image: linear-gradient(270deg, transparent, #000 22%); mask-image: linear-gradient(270deg, transparent, #000 22%); }
 .ca-ruler div > img { width: 100%; }
 .ca-ruler [data-run="up"] img { -webkit-mask-image: linear-gradient(transparent 3%, #000 30%); mask-image: linear-gradient(transparent 3%, #000 30%); }
-.ca-ruler ol { position: absolute; left: 0; bottom: 0; width: min(100%, calc(var(--cm) * var(--end) + 1px)); height: 32px; color: var(--muted); font-size: 12px; line-height: 18px; background:
-  repeating-linear-gradient(90deg, #A39C96 0 1px, transparent 1px var(--cm)) 0 0 / 100% 11px no-repeat,
-  repeating-linear-gradient(90deg, #C9C2BC 0 1px, transparent 1px calc(var(--cm) / 10)) 0 0 / 100% 5px no-repeat; }
+/* A part of its photo: the strands go out where the part begins, not where the photo does. */
+.ca-ruler > [data-own][data-run="up"] { -webkit-mask-image: linear-gradient(transparent, #000 26%); mask-image: linear-gradient(transparent, #000 26%); }
+.ca-ruler > [data-own][data-run="up"] img { -webkit-mask-image: none; mask-image: none; }
+.ca-ruler ol { position: absolute; left: 0; bottom: 0; width: min(100%, calc(var(--unit) * var(--end) + 1px)); height: 32px; color: var(--muted); font-size: 12px; line-height: 18px; background:
+  repeating-linear-gradient(90deg, #A39C96 0 1px, transparent 1px var(--unit)) 0 0 / 100% 11px no-repeat,
+  repeating-linear-gradient(90deg, #C9C2BC 0 1px, transparent 1px calc(var(--unit) / 10)) 0 0 / 100% 5px no-repeat; }
 /* No number is cut by the edge of the page. */
-.ca-ruler ol li { position: absolute; left: calc(var(--cm) * var(--n)); top: 14px; width: 20px; max-width: clamp(0px, (var(--page) - var(--from) - var(--cm) * var(--n) - 14px) * 99, 20px); margin-left: -10px; overflow: hidden; text-align: center; }
-.ca-ruler ol::after { content: "cm"; position: absolute; left: calc(var(--cm) + 7px); top: 14px; }
+.ca-ruler ol li { position: absolute; left: calc(var(--unit) * var(--n)); top: 14px; width: 20px; max-width: clamp(0px, (var(--page) - var(--from) - var(--unit) * var(--n) - 14px) * 99, 20px); margin-left: -10px; overflow: hidden; text-align: center; }
+.ca-ruler ol::after { content: "cm"; position: absolute; left: calc(var(--unit) + 7px); top: 14px; }
 .ca-real > .ca-small { margin-top: 4px; }
 .ca-wider > span { display: block; line-height: 26px; }
 .ca-real > .ca-ruler + p { margin-top: 20px; padding: 0 var(--side); }
 .ca-real > .ca-ruler ~ .ca-small { margin-top: 10px; padding: 0 var(--side); text-wrap: balance; }
-.ca-pins { position: absolute; left: 0; top: 0; width: calc(var(--cm) * var(--cms)); color: var(--ink); font-size: 13px; line-height: 17px; }
+.ca-pins { position: absolute; left: 0; top: 0; width: calc(var(--unit) * var(--cms)); color: var(--ink); font-size: 13px; line-height: 17px; }
 /* `--left`: how far the spot is from the left edge of the page. The words keep 16px from either edge. */
-.ca-pins li { --left: calc(var(--from) + var(--x) * var(--cms) * var(--cm)); position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); }
+.ca-pins li { --left: calc(var(--from) + var(--x) * var(--cms) * var(--unit)); position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); }
 .ca-pins li::before { content: ""; position: absolute; left: -1.5px; top: -1.5px; width: 4px; height: 4px; background: var(--ink); transform: rotate(45deg); }
 .ca-pins i { position: absolute; background: #8C847E; }
 .ca-pins span { position: absolute; width: max-content; text-wrap: balance; }
@@ -295,6 +306,8 @@
 .ca-long li { position: absolute; top: 14px; width: 30px; margin-left: -15px; text-align: center; }
 .ca-long li::before { content: ""; position: absolute; left: 50%; top: -14px; width: 1px; height: 7px; background: #A39C96; }
 .ca-long span { position: absolute; top: 34px; width: 96px; margin-left: -48px; text-align: center; }
+/* Under the ruler the line says how long it is. */
+.ca-ruler + .ca-long { margin-top: 64px; }
 .ca-real > .ca-long + p { padding: 0 var(--side); }
 .ca-real > .ca-long ~ .ca-small, .ca-real > .ca-h + .ca-mid ~ .ca-small { margin-top: 10px; padding: 0 var(--side); text-wrap: balance; }
 .ca-real > .ca-h + .ca-mid { margin-top: 10px; padding: 0 var(--side); }
@@ -305,20 +318,26 @@
 .ca-wear { padding-bottom: 64px; scroll-margin-top: 24px; }
 .ca-wear > .ca-h { margin-bottom: 16px; }
 .ca-change { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
-.ca-change button { position: relative; height: 44px; padding: 0 12px; color: var(--muted); font-size: 14px; line-height: 44px; transition: color 200ms ease; }
+.ca-change button { position: relative; height: 44px; white-space: nowrap; padding: 0 12px; color: var(--muted); font-size: 14px; line-height: 44px; transition: color 200ms ease; }
 .ca-change button::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 9px; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform 260ms var(--out); }
 .ca-change [aria-pressed="true"] { color: var(--ink); }
 .ca-change [aria-pressed="true"]::after { transform: none; }
 .ca-change button:focus-visible { outline-offset: -4px; }
-.ca-three { position: relative; width: 100%; aspect-ratio: 1 / 1.2; overflow: hidden; }
-.ca-three > div { position: absolute; inset: 0; background: #fff; }
-.ca-three > div:first-child { animation: ca-in 320ms ease; }
-.ca-three > div[data-over] { animation: ca-in 260ms ease; }
-.ca-three img, .ca-three span { position: absolute; left: 0; top: 0; }
+.ca-try { position: relative; }
+.ca-three { position: relative; width: 100%; aspect-ratio: 1 / 1.2; overflow: hidden; cursor: zoom-in; }
+.ca-three[data-near] { cursor: zoom-out; }
+/* The camera. All that lies on her moves with her. */
+.ca-three__her { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 0 0; transition: transform 760ms cubic-bezier(.62, 0, .18, 1); animation: ca-in 320ms ease; }
+.ca-three__her > div { position: absolute; inset: 0; transition: opacity 340ms ease; }
+.ca-three__her > [data-away] { opacity: 0; }
+.ca-three img, .ca-three span { position: absolute; }
 .ca-three span { overflow: hidden; }
 .ca-three img { max-width: none; }
-.ca-three i { position: absolute; inset: 0; }
-.ca-three [data-hand] { filter: drop-shadow(-5px 5px 9px rgb(64 28 12 / .34)); }
+.ca-three [data-state="comes"] { animation: ca-in 260ms ease; }
+.ca-three [data-state="goes"] { opacity: 0; transition: opacity 260ms ease; }
+.ca-three i { position: absolute; left: 50%; top: 62%; width: 1px; height: 1px; }
+.ca-try > button { position: absolute; z-index: 1; right: 12px; bottom: 12px; height: 34px; padding: 0 12px; background: #fff; font-size: 13px; line-height: 34px; }
+.ca-try > button::before { content: ""; position: absolute; inset: -5px; }
 /* The wall behind her. Her photographs stand on pure white, where hair looks cut out; a soft tone laid over the whole of the picture makes one photograph of it. */
 .ca { --wall: radial-gradient(130% 100% at 46% 30%, #F8F4F0, #EFE8E1); }
 .ca-three, .ca-her > button, .ca-worn, .ca-wall, .ca-tile__photo, .ca-view li[data-of="worn"] button { isolation: isolate; }
@@ -463,6 +482,11 @@
 .ca-more > .ca-tiles::-webkit-scrollbar { display: none; }
 .ca-more > .ca-tiles > li, .ca-more > .ca-tiles > li[data-right] { --l: 0px; --r: 0px; flex: 0 0 min(41vw, 176px); scroll-snap-align: start; }
 .ca-more .ca-tile__photo { aspect-ratio: .92; }
+.ca-more .ca-tile__photo > img { inset: 50% auto auto 0; height: auto; translate: 0 -50%; }
+/* What runs out of the photograph at its top or foot goes out softly there, also where the box is lower than the photograph. */
+.ca-more { --cut: 6.6%; }
+.ca-more .ca-tile__photo[data-ends="top"] > img { -webkit-mask-image: linear-gradient(transparent var(--cut), #000 calc(var(--cut) + 13%)); mask-image: linear-gradient(transparent var(--cut), #000 calc(var(--cut) + 13%)); }
+.ca-more .ca-tile__photo[data-ends="foot"] > img { -webkit-mask-image: linear-gradient(0deg, transparent var(--cut), #000 calc(var(--cut) + 13%)); mask-image: linear-gradient(0deg, transparent var(--cut), #000 calc(var(--cut) + 13%)); }
 .ca-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 2px; }
 /* The words stand where all others do, at the page's own margin on the outside. */
 .ca-tiles > li { --l: var(--side); --r: 10px; min-width: 0; }
@@ -648,8 +672,9 @@
 .ca-menu > ul { flex: 1; min-height: 0; padding: 2px 0; overflow: hidden auto; }
 .ca-found { flex: 1; min-height: 0; padding: 4px 0 12px; overflow: hidden auto; overscroll-behavior: contain; }
 .ca-found > p { padding: 4px var(--side) 6px; }
-.ca-found img { flex: none; width: 76px; height: auto; max-height: 95px; }
-.ca .ca-found li > button { justify-content: flex-start; gap: 14px; height: 104px; padding: 0 var(--side) 0 12px; }
+.ca-found__pic { flex: none; width: 88px; }
+.ca .ca-found__pic img { width: 100%; }
+.ca .ca-found li > button { justify-content: flex-start; gap: 14px; height: 118px; padding: 0 var(--side) 0 12px; }
 .ca-found li small { display: block; line-height: 19px; }
 .ca-found b { display: block; font-size: 14px; line-height: 19px; }
 .ca-tips { display: grid; grid-template-columns: 1fr 1fr; padding: 2px 0 14px; }
@@ -816,6 +841,8 @@
 .ca-view li[data-near] { --near: calc(var(--w) * 2); overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .ca-view li[data-near] button { position: relative; inset: auto; width: var(--near); height: calc(var(--near) * var(--ar)); overflow: visible; cursor: zoom-out; }
 .ca-view li[data-near] img { left: 0; top: 0; width: 100%; height: 100%; }
+/* The light on her wall ends where the photograph does. */
+.ca-view li[data-of="worn"]:not([data-near]) button::after { inset: auto; left: var(--left, calc(50vw - var(--w) / 2)); top: var(--top, max(26px, calc(var(--high) / 2 - var(--w) * var(--ar) / 2))); width: var(--w); height: calc(var(--w) * var(--ar)); }
 .ca-view__at { position: absolute; left: var(--side); top: 4px; color: var(--muted); font-size: 13px; line-height: 48px; font-variant-numeric: tabular-nums; }
 .ca-view__at[data-gone] { opacity: 0; }
 .ca-view__ways { display: none; }
@@ -837,6 +864,7 @@
 }
 /* The narrowest phones, and the lowest. */
 @media (max-width: 345px) {
+  .ca-change span { display: none; }
   .ca { --side: 16px; }
   .ca-steps ul { grid-template-columns: 57px repeat(3, 1fr); }
   .ca-lines button { gap: 10px; }
@@ -860,7 +888,7 @@
   .ca-gains b { font-size: 14px; }
   .ca-trust { gap: 8px; font-size: 12px; }
   /* Here the words need all the room there is beside the piece, so it stands at the left. */
-  .ca-ruler { --from: var(--side); }
+  .ca-ruler { --unit: min(var(--cm), (var(--page) - 2 * var(--side)) / var(--cms)); --from: var(--side); }
   .ca-first__foot > .ca-small, .ca-first__foot > .ca-small .ca-link, .ca-first__more { font-size: 12px; }
 }
 /* On a low screen the pieces get the room that the bag's head and foot can spare. */
@@ -893,6 +921,7 @@
   .ca-jewel--turns, .ca-slides li[data-of="close"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
   .ca-view li, .ca-view li[data-of="close"] { --w: min(760px, 92vw, (var(--high) - 60px) / var(--ar)); --left: calc(50vw - var(--w) / 2); }
   .ca-view li[data-of="close"] { --top: calc(var(--high) / 2 - var(--w) * var(--ar) / 2); }
+  .ca-view li[data-of="whole"] { --w: min(860px, 100vw - 240px, (var(--high) - 160px) / var(--ar)); }
 }
 /* A tablet held upright: the page a little wider, the shop three by three over the whole of it. */
 @media (min-width: 600px) {
@@ -953,6 +982,9 @@
   /* The boxes are lower than the photographs, whose piece has white above and below it: so the next row is in sight. */
   .ca-all .ca-tile__photo, .ca-more .ca-tile__photo { aspect-ratio: .97; }
   .ca-tile__photo > img { inset: 50% auto auto 0; height: auto; aspect-ratio: .8; translate: 0 -50%; }
+  .ca-all, .ca-more { --cut: 8.8%; }
+  .ca-all .ca-tile__photo[data-ends="top"] > img:not(.ca-tile__on) { -webkit-mask-image: linear-gradient(transparent var(--cut), #000 calc(var(--cut) + 13%)); mask-image: linear-gradient(transparent var(--cut), #000 calc(var(--cut) + 13%)); }
+  .ca-all .ca-tile__photo[data-ends="foot"] > img:not(.ca-tile__on) { -webkit-mask-image: linear-gradient(0deg, transparent var(--cut), #000 calc(var(--cut) + 13%)); mask-image: linear-gradient(0deg, transparent var(--cut), #000 calc(var(--cut) + 13%)); }
   .ca-tile__photo > .ca-tile__on { inset: 50% auto auto 50%; height: 121.25%; translate: -50% -50%; }
   .ca-tile b, .ca-tiles__wide b { font-size: 15px; line-height: 21px; }
   .ca-tile small, .ca-tiles__wide small { font-size: 14px; line-height: 20px; }
@@ -983,9 +1015,12 @@
   .ca-shots > li > button > .ca-worn { position: absolute; inset: 0; }
   .ca-shots > li > button > small { position: absolute; left: 0; right: 0; bottom: 14px; color: var(--muted); font-size: 14px; line-height: 20px; text-align: center; }
   /* An odd number: the first is as wide as two. */
-  .ca-shots[data-odd] > li:first-child { grid-column: 1 / -1; aspect-ratio: 1.5; }
-  .ca-shots[data-odd] > li:first-child > button > img { width: min(100%, 66.6% / var(--ar)); }
-  .ca-shots[data-odd] > li:first-child[data-of="close"] > button > img { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .ca-shots[data-odd] > li:last-child { grid-column: 1 / -1; aspect-ratio: 2.1; }
+  .ca-shots[data-odd] > li:last-child > button > img { translate: -50% -57%; }
+/* Where a strand runs out of its photograph it goes out softly there. */
+  :is(.ca-shots, .ca-view) li[data-run] img { --l: 0%; --r: 0%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); }
+  :is(.ca-shots, .ca-view) li[data-run*="l"] img { --l: 15%; }
+  :is(.ca-shots, .ca-view) li[data-run*="r"] img { --r: 15%; }
   .ca-shots > li[data-of="stage"] { grid-column: 1 / -1; aspect-ratio: auto; height: clamp(380px, 56vh, 600px); }
   .ca-shots > li[data-of="stage"] > .ca-jewel { position: absolute; inset: 0; }
   .ca-buying__side { min-width: 0; }
@@ -1017,13 +1052,12 @@
   .ca-her[data-bare] > .ca-more-of-it { max-width: 460px; margin-top: 10px; }
   .ca main > div > .ca-wear, .ca-wear { --page: 460px; display: grid; grid-template-columns: minmax(0, 560px) 460px; grid-template-rows: auto auto auto auto auto 1fr; justify-content: center; column-gap: clamp(40px, 6vw, 96px); padding: 0 var(--side) 96px; }
   .ca-wear > .ca-h { grid-column: 1 / -1; margin-bottom: 26px; }
-  .ca-wear > :is(.ca-three, .ca-beside) { grid-column: 1; grid-row: 2 / span 5; align-self: start; }
+  .ca-wear > :is(.ca-try, .ca-beside) { grid-column: 1; grid-row: 2 / span 5; align-self: start; }
   .ca-wear > :is(.ca-change, .ca-row, .ca-lines, .ca-sum, .ca-buy) { grid-column: 2; margin-left: 0; margin-right: 0; }
   .ca-wear > .ca-change { justify-content: flex-start; margin: -4px 0 0 -12px; }
   .ca-wear > .ca-row { flex-wrap: wrap; gap: 6px 0; padding: 0; overflow: visible; }
   .ca-wear .ca-row button { flex: 0 0 25%; }
   .ca-wear > .ca-buy { width: 100%; }
-  .ca-wear h2 + .ca-three { width: 100%; }
   .ca-pairs { --page: 480px; display: grid; grid-template-columns: 480px 480px; justify-content: center; align-items: start; gap: clamp(40px, 6vw, 96px); padding: 0 var(--side) 84px; }
   .ca-pairs[data-one] { grid-template-columns: 560px; }
   .ca-pairs .ca-know[data-plain] { border: 0; }
@@ -1071,7 +1105,8 @@
   .ca-over > .ca-menu { width: 640px; max-width: 92vw; }
   .ca-found > ul:not(.ca-tips) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 14px; padding: 6px var(--side) 10px; }
   .ca .ca-found > ul:not(.ca-tips) li > button { display: block; height: auto; padding: 0; }
-  .ca-found > ul:not(.ca-tips) img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+  .ca-found__pic { display: block; width: auto; }
+  .ca .ca-found__pic img { display: block; width: 88%; margin: 0 auto; }
   .ca-tips { grid-template-columns: repeat(3, 1fr); }
   .ca .ca-tips li:nth-child(n) > button { padding-left: var(--side); }
   /* There is room under one another: four of them, whole, and none cut off at the edge. */

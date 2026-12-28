@@ -1,0 +1,6 @@
+/* AT=4825 node r25/nearthat.cjs <part> <of> <out> : the try-on of every other colour, three times as sharp */
+const { chromium } = require('playwright'); const fs = require('fs'); const [part, of] = process.argv.slice(2, 4).map(Number); const out = process.argv[4]; fs.mkdirSync(out, { recursive: true });
+const W = require('../app3/src/worn.json'); const L = Object.entries(W).flatMap(([a, o]) => Object.keys(o).map((s) => [a, s])).filter((_, i) => i % of === part);
+(async () => { const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })).newPage(); p.setDefaultTimeout(5000);
+  for (const [x, say] of L) { await p.goto('about:blank'); await p.goto(`http://127.0.0.1:${process.env.AT || 4825}/#${x}`); await p.waitForSelector('.ca-jewel[data-in], .ca-shots'); await p.locator(`.ca-marks [role=radio][aria-label^="${say}"]`).first().click({ force: true }); await p.locator('.ca-wear').evaluate((e) => scrollTo(0, scrollY + e.getBoundingClientRect().top - 60)); await p.waitForTimeout(900); await p.locator('.ca-three').screenshot({ path: `${out}/${x}~${say}.jpg`, type: 'jpeg', quality: 92 }); }
+  await b.close(); })();

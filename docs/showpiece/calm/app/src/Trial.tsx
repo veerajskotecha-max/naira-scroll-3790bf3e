@@ -4,8 +4,9 @@ import Menu from "@/components/calm/Menu";
 import Page from "@/components/calm/Page";
 import Shop from "@/components/calm/Shop";
 import { entryOf } from "@/components/calm/find";
+import { HUES } from "@/components/calm/goes";
 import type { Ways } from "@/components/calm/Head";
-import { PLACES, type Cart, type Line, type Piece, type Reel } from "@/components/calm/types";
+import { PLACES, type Cart, type Line, type Piece, type Place, type Reel } from "@/components/calm/types";
 import type { Pools } from "@/components/calm/Wear";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import also from "./also.json";
@@ -39,6 +40,8 @@ const all = (rest as unknown as Piece[]).map((p) => {
   })
   /* The further photographs of a piece come after the first ones, and last how it arrives. */
   .map((p) => ({ ...p, photos: [...(p.photos ?? []), ...(further[p.handle] ?? []), ...further[""]!] }));
+/* What is silver itself and goes with a piece she has chosen in silver. */
+const SILVER: Partial<Record<Place, string[]>> = { ear: ["silver-drop-earrings", "riviere-huggies-silver", "tri-row-baguette-hoops"], neck: ["serpentine-whisper-chain-silver"], hand: ["crystal-baguette-bracelet-silver", "prism-riviere-bracelet", "silver-dome-ring"] };
 const by = new Map(all.map((p) => [p.handle, p]));
 const pick = (handles: string[] = []) => handles.map((h) => by.get(h)).filter((p): p is Piece => !!p);
 /* The films; on a piece's own page the ones it is in come first, then those with a piece worn in the same place. */
@@ -106,7 +109,6 @@ const kind: Record<string, (p: Piece) => boolean> = {
 };
 const saidOf = (p: Piece) => [...wrote].sort((a, b) => Number(kind[b.on]?.(p) ?? 0) - Number(kind[a.on]?.(p) ?? 0));
 /* For a wrist it does not fit: the one like it in the same colour and the next size, the stones that adjust, and the flexible bangle, which takes any wrist its hand goes through. */
-const HUES: Record<string, RegExp> = { green: /emerald|verdant|vert-/, blue: /navy|sapphire|midnight/, red: /rouge/, pink: /pink|blush/, violet: /amethyst/, lilac: /lilac|amethyst/, clear: /crystal/, black: /noir/ };
 const topOf = (p: Piece) => Number(/[–-]([\d.]+)\s?cm/.exec(p.fits ?? "")?.[1] ?? 0);
 const othersOf = (p: Piece) => {
   if (!p.check) return { slim: [], wide: [] };
@@ -170,7 +172,7 @@ const Trial = () => {
   const piece = at.handle ? by.get(at.handle)! : null;
   const page = piece ? piece.family ?? piece.handle : at.kind;
   const family = useMemo(() => (piece?.family ? all.filter((p) => p.family === piece.family) : piece ? [piece] : []), [page]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pools = useMemo<Pools>(() => Object.fromEntries(PLACES.filter((p) => p !== piece?.place).map((p) => [p, pick(piece?.with?.[p])])), [piece]);
+  const pools = useMemo<Pools>(() => Object.fromEntries(PLACES.filter((p) => p !== piece?.place).map((p) => [p, pick([...new Set([...(piece?.with?.[p] ?? []), ...(piece?.choice?.some((c) => c.of.some((o) => o.say === "Silver")) ? SILVER[p] ?? [] : [])])])])), [piece]);
   /* For the bag: what goes with this piece, or else with the last one put in; places she has nothing for yet first. */
   const ideas = useMemo(() => {
     const last = (piece && cart.lines.some((l) => (l.piece.of ?? l.piece.handle) === piece.handle) ? piece : [...cart.lines].reverse().find((l) => l.piece.with)?.piece) ?? piece;

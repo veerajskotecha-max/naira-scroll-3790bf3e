@@ -724,60 +724,61 @@
 
 /* ---- The bag ---- */
 .ca-bag { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
-.ca-bag > header { flex: none; display: flex; align-items: center; justify-content: space-between; height: 68px; padding: 8px 4px 0 var(--side); }
+.ca-bag { --frame: #DCD4CE; --block: #F6F5F4; }
+.ca-bag > header { flex: none; display: flex; align-items: center; justify-content: space-between; height: 66px; padding: 2px 4px 0 var(--side); border-bottom: 1px solid var(--frame); }
 .ca-bag > header :is(.ca-h, small) { display: block; text-align: left; }
-.ca-gains { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin: 2px var(--side) 8px; }
+.ca-gains { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 12px; padding: 13px var(--side) 15px; border-bottom: 1px solid var(--frame); background: var(--block); }
 .ca-gains li { position: relative; padding-bottom: 12px; }
 .ca-gains b { display: flex; align-items: center; gap: 7px; line-height: 20px; white-space: nowrap; }
 .ca-gains small { display: block; line-height: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ca-gains i { position: absolute; inset: auto 0 0; display: flex; gap: 5px; height: 2px; }
-.ca-gains u { flex: 1; overflow: hidden; background: var(--line); }
+.ca-gains u { flex: 1; overflow: hidden; background: var(--frame); }
 .ca-gains u::after { content: ""; display: block; height: 100%; background: var(--ink); transform: scaleX(var(--to)); transform-origin: 0 0; transition: transform 520ms var(--out); }
 .ca-bag__scroll { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
-/* What goes under the two rewards goes out softly: nothing is cut in the middle of a line. */
-.ca-bag__scroll::before { content: ""; position: sticky; z-index: 1; top: 0; display: block; height: 18px; margin-bottom: -10px; background: linear-gradient(#fff 30%, #fff0); pointer-events: none; }
 .ca-bag__none { padding: 6px 0 40px; }
-:is(.ca-bag__rows, .ca-next) .ca-cut > img { left: 0; width: 100%; object-position: 0 50%; }
-:is(.ca-bag__rows, .ca-next) .ca-cut:not([data-run]) > img { top: 0; height: 100%; }
-:is(.ca-bag__rows, .ca-next) .ca-cut[data-run] > img { object-position: 0 0; }
+.ca-bag__rows .ca-cut > img { left: 0; width: 100%; }
+.ca-bag__rows .ca-cut:not([data-run]) > img { top: 0; height: 100%; }
 .ca-bag__rows { margin: 0 var(--side); }
-.ca-bag__rows > li + li { border-top: 1px solid var(--line); }
-.ca-bag__rows > li > div { display: grid; grid-template-columns: 100px 1fr auto; gap: 16px; padding: 8px 0; }
-.ca-bag__rows .ca-cut { width: 100px; height: 82px; }
-.ca-bag__rows > li > div > div { display: flex; flex-direction: column; min-width: 0; padding-top: 5px; }
+/* The bag is built of blocks: every piece a framed box of its own, its photograph flush on the left, how many and Remove a strip of cells along its foot. */
+.ca-bag__rows > li + li { margin-top: 8px; }
+.ca-bag__rows > li > div { display: grid; grid-template-columns: 97px 1fr auto; border: 1px solid var(--frame); }
+.ca-bag__rows > li > div > :first-child { position: relative; grid-row: 1 / span 2; min-height: 72px; border-right: 1px solid var(--frame); background: var(--block); }
+.ca-bag__rows .ca-cut { position: absolute; inset: 6px 8px; }
+.ca-bag__rows > li > div > div { min-width: 0; padding: 10px 8px 10px 14px; }
 .ca-bag__rows b { display: block; line-height: 20px; text-wrap: balance; }
 .ca-bag__rows small { display: block; }
-.ca-bag__rows .ca-price { display: flex; flex-direction: column; align-items: flex-end; padding-top: 5px; text-align: right; }
+.ca-bag__rows .ca-price { padding: 10px 12px 8px 0; text-align: right; }
 .ca-bag__rows .ca-price s { display: block; margin: 0; font-size: 13px; line-height: 19px; }
-.ca-bag__rows .ca-price > .ca-link { margin-top: auto; margin-bottom: 6px; }
+.ca-bag__rows > li > div > .ca-bag__foot { grid-column: 2 / -1; display: flex; align-items: center; justify-content: space-between; height: 45px; padding: 0 12px 0 0; border-top: 1px solid var(--frame); }
 .ca-bag__keep { white-space: nowrap; }
 /* How many: a stepper without a box round it, its signs under the first letter of the name. */
-.ca-many { display: flex; align-items: center; margin: auto 0 0 -16px; }
-.ca-many button { position: relative; display: grid; place-items: center; width: 44px; height: 36px; }
-.ca-many button::before { content: ""; position: absolute; inset: -4px 0; }
+.ca-many { display: flex; align-items: stretch; height: 44px; border-right: 1px solid var(--frame); }
+.ca-many button { display: grid; place-items: center; width: 44px; height: 44px; }
 .ca-many button:disabled { color: #B4ADA7; }
 .ca-many path { fill: none; stroke: currentColor; stroke-width: 1.1; }
-.ca-many output { min-width: 14px; font-size: 14px; text-align: center; font-variant-numeric: tabular-nums; }
-.ca-bag__rows > .ca-bag__out { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; font-size: 14px; animation: ca-in 220ms ease; }
+.ca-many output { width: 40px; border: solid var(--frame); border-width: 0 1px; font-size: 14px; font-weight: 500; line-height: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.ca-bag__rows > .ca-bag__out { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 6px 12px 6px 14px; border: 1px solid var(--frame); background: var(--block); font-size: 14px; animation: ca-in 220ms ease; }
 .ca-bag__out > .ca-link { flex: none; }
-.ca-next { position: relative; padding: 13px 0 12px; }
-.ca-next::before { content: ""; position: absolute; left: var(--side); right: var(--side); top: 0; height: 1px; background: var(--line); }
+.ca-next { position: relative; margin-top: 12px; padding: 14px 0 12px; border-top: 1px solid var(--frame); }
 .ca-bag__out small { display: block; }
 .ca-bag__faulty { padding: 8px var(--side) 20px; text-wrap: balance; }
 .ca-next__say { display: flex; align-items: center; gap: 14px; padding: 0 var(--side); }
 .ca-next__say img { flex: none; width: 52px; height: 62px; object-fit: contain; }
 .ca-next h3 { text-wrap: balance; }
-.ca-next ul { display: flex; gap: 14px; margin-top: 8px; padding: 0 var(--side); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.ca-next ul { display: flex; gap: 8px; margin-top: 10px; padding: 0 var(--side); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 /* Her gift is a picture as well: it stands clear of theirs. */
-.ca-next__say:has(img) + ul { margin-top: 22px; }
+.ca-next__say:has(img) + ul { margin-top: 12px; }
 .ca-next ul::-webkit-scrollbar { display: none; }
-.ca-next li { display: flex; flex-direction: column; flex: 0 0 160px; }
+.ca-next li { display: flex; flex-direction: column; flex: 0 0 168px; border: 1px solid var(--frame); }
+.ca-next li > small { padding: 0 10px; }
 .ca-next li > button:first-child { display: block; width: 100%; }
-.ca-next .ca-cut { width: 100%; height: 98px; margin-bottom: 6px; }
-:is(.ca-bag__rows, .ca-next) .ca-cut > .ca-alone { left: 0; width: min(94cqw, 92cqh / var(--ar)); translate: 0 -50%; }
+.ca-next .ca-cut { width: 100%; height: 104px; }
+.ca-next li b { padding: 8px 10px 0; border-top: 1px solid var(--frame); }
+.ca-bag__rows .ca-cut > .ca-alone { width: min(100cqw, 96cqh / var(--ar)); }
 .ca-next :is(b, small) { display: block; }
 .ca-next b { font-size: 14px; line-height: 19px; text-wrap: balance; }
-.ca-next__add { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.ca-next__add { display: flex; justify-content: space-between; margin-top: auto; padding-top: 8px; }
+.ca-next__add > p { flex: 1; min-width: 0; padding: 6px 4px 6px 10px; border-top: 1px solid var(--frame); }
 .ca-next small span { color: var(--ink); }
 .ca-next small { line-height: 19px; white-space: nowrap; }
 .ca-next small s { margin-left: 6px; }
@@ -785,7 +786,10 @@
 .ca-next__put { position: relative; flex: none; width: 52px; height: 44px; margin: -3px 0 -3px; font-size: 14px; font-weight: 500; line-height: 44px; text-align: center; }
 .ca-next__put::after { content: ""; position: absolute; inset: 5px 0; border: 1px solid #CFC7C1; transition: border-color 160ms ease; }
 .ca-next__put:active::after { border-color: var(--ink); }
-.ca-bag > footer { flex: none; padding: 12px var(--side) max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+/* In the bag it is a cell of the box. */
+.ca-next li .ca-next__put { width: 50px; height: auto; min-height: 48px; margin: 0; border: solid var(--frame); border-width: 1px 0 0 1px; }
+.ca-next li .ca-next__put::after { content: none; }
+.ca-bag > footer { flex: none; padding: 12px var(--side) max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--frame); background: var(--block); }
 /* The total stands by itself. */
 .ca-bag .ca-sum .ca-sum__total { margin: 4px 0 2px; }
 .ca-bag .ca-sum .ca-sum__total:first-child { margin-top: 0; }
@@ -849,8 +853,10 @@
   .ca-parts button::after { left: 5px; right: 5px; }
   .ca-parts { padding: 0 calc(var(--side) - 5px); }
   .ca-foot > nav button { padding: 0 5px; font-size: 13px; }
-  .ca-bag__rows > li > div { grid-template-columns: 80px 1fr auto; column-gap: 12px; }
-  .ca-bag__rows .ca-cut { width: 80px; }
+  .ca-bag__rows > li > div { grid-template-columns: 77px 1fr auto; }
+  .ca-bag__rows > li > div > div { padding-left: 11px; }
+  .ca-bag__rows .ca-cut { inset: 6px; }
+  .ca-many output { width: 34px; }
   .ca-gains b { font-size: 14px; }
   .ca-trust { gap: 8px; font-size: 12px; }
   /* Here the words need all the room there is beside the piece, so it stands at the left. */
@@ -1069,7 +1075,7 @@
   .ca-tips { grid-template-columns: repeat(3, 1fr); }
   .ca .ca-tips li:nth-child(n) > button { padding-left: var(--side); }
   /* There is room under one another: four of them, whole, and none cut off at the edge. */
-  .ca-next ul { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; overflow: visible; }
+  .ca-next ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow: visible; }
   .ca-next li:nth-child(n + 5) { display: none; }
   .ca-view__ways { position: absolute; z-index: 1; left: 0; right: 0; top: calc(50% - 32px); display: flex; justify-content: space-between; height: 0; padding: 0 22px; }
   .ca-view__ways button { display: grid; place-items: center; width: 64px; height: 64px; background: #fff; transition: opacity 200ms ease; }

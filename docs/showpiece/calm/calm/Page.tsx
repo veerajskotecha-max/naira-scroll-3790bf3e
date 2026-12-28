@@ -5,6 +5,7 @@ import { chosenOf, fetchInTurn, firstPicks, heldOf, herIn, holds, indian, linesO
 import Choose, { lacks, Marks, Quick, type Picks } from "./Choose";
 import { calm } from "./film";
 import Fit, { Fits, type Others } from "./Fit";
+import { matching } from "./goes";
 import Head, { type Ways } from "./Head";
 import Jewel, { type JewelHandle } from "./Jewel";
 import Parts, { type Part } from "./Parts";
@@ -141,7 +142,8 @@ const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, reels
     const real = seen && piece.real && { ...piece.real, cm: piece.real.cm && +(piece.real.cm * (Math.abs(1 - piece.whole.ar / seen.whole!.ar) > 0.06 ? piece.whole.ar / seen.whole!.ar : 1)).toFixed(2) };
     /* Among the photographs the ones in this colour are the first. */
     const base = !seen || seen.whole!.src === piece.whole.src;
-    const dressed = (piece.photos ?? []).map((p) => (her !== piece.her && p.of === "worn" ? { ...p, src: her.on } : seen?.jewel && p.of === "close" ? { ...p, src: seen.jewel } : seen?.jewel && p.of === "whole" ? { ...p, src: seen.whole!.src, ar: 1.25 } : p));
+    const twin = as?.find((o) => o?.her)?.her!.twin;
+    const dressed = (piece.photos ?? []).filter((p) => !twin || p.src !== twin).map((p) => (her !== piece.her && p.of === "worn" ? { ...p, src: her.on } : seen?.jewel && p.of === "close" ? { ...p, src: seen.jewel } : seen?.jewel && p.of === "whole" ? { ...p, src: seen.whole!.src, ar: 1.25 } : p));
     const mine = base || seen!.jewel ? undefined : dressed.find((p) => p.src === seen!.whole!.src) ?? { src: seen!.whole!.src, ar: 1.25, say: seen!.say, of: "whole" as const };
     /* Then she wears it; what shows another colour says which, and comes after that; a close-up of another colour is left out. */
     const other = piece.choice?.flatMap((c) => c.of).find((o) => o.whole?.src === piece.whole.src)?.say;
@@ -170,7 +172,9 @@ const Page = ({ piece, family, pools: all, ideas, chain, cart, asks, said, reels
   const { requestClose: closeQuick, closeThen: leaveQuick } = useBackToClose("caQuick", !!quick, askQuick);
   const held = useMemo(() => heldOf(cart.lines), [cart.lines]);
   const kit = kitOf(piece);
-  const pools = useMemo<Pools>(() => Object.fromEntries(PLACES.filter((p) => p !== piece.place && !(kit && p === "ear")).map((p) => [p, (all[p] ?? []).filter((q) => !kitOf(q) && (!wearable(piece) || (wearable(q) && suits(piece, q))) && !q.out && !q.pre && !q.choice).slice(0, 8)])), [all, piece, kit]);
+  const says = piece.choice?.map((c, i) => (c.name === "Size" ? undefined : picks[i])).find(Boolean);
+  const goes = useMemo(() => matching(piece, says), [piece, says]);
+  const pools = useMemo<Pools>(() => Object.fromEntries(PLACES.filter((p) => p !== piece.place && !(kit && p === "ear")).map((p) => [p, goes((all[p] ?? []).filter((q) => !kitOf(q) && (!wearable(piece) || (wearable(q) && suits(piece, q))) && !q.out && !q.pre && !q.choice)).slice(0, 8)])), [all, piece, kit, goes]);
   const trio = useMemo(() => {
     const t = Object.fromEntries(PLACES.map((p) => [p, p === piece.place || (kit && p === "ear") ? now : pools[p]?.find((q) => q.handle === look[p].handle) ?? pools[p]?.[0]])) as Trio;
     return PLACES.every((p) => t[p]) ? t : null;

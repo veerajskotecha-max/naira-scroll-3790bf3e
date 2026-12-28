@@ -196,7 +196,7 @@ export const useDrawn = <T,>(next: T, src: string | undefined): T => {
 export const herIn = (her: Piece["her"], o?: Option): Piece["her"] =>
   !o?.her
     ? her
-    : { ...her, on: o.her.on, near: o.her.near, in: o.her.in, lobe: her.lobe && { ...her.lobe, src: o.her.src }, arm: her.arm && { ...her.arm, src: o.her.src }, bust: her.bust?.over ? { ...her.bust, over: { ...her.bust.over, src: o.her.src } } : her.bust };
+    : { ...her, on: o.her.on, near: o.her.near, in: o.her.in, fx: o.her.fx ?? her.fx, fy: o.her.fy ?? her.fy, lobe: her.lobe && { ...her.lobe, src: o.her.src }, arm: her.arm && { ...her.arm, src: o.her.src }, bust: her.bust?.over ? { ...her.bust, over: { ...her.bust.over, src: o.her.src } } : her.bust };
 /** The piece as it was chosen: a line of its own in the bag, with its own photo. */
 export const chosenOf = (piece: Piece, picks: (string | undefined)[]): Piece => {
   if (!piece.choice) return piece;

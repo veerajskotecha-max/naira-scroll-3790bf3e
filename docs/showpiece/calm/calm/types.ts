@@ -58,7 +58,7 @@ export type Option = {
   /** Its colour as the filter knows it. */
   tone?: string; say: string; mark?: string; tile?: string; whole?: Whole; out?: boolean;
   /** Her in this one: the photograph, the one from nearer, the cut-out for the picture of all three. */
-  her?: { on: string; near: string; src: string; in: string };
+  her?: { on: string; near: string; src: string; in: string; /** Where the piece is in it, where she was photographed otherwise in this one. */ fx?: number; fy?: number; /** The same photograph where the piece has it already, further down: once is enough. */ twin?: string };
   /** The close-up in this one, taken as the first one is. */
   jewel?: string };
 export type Choice = { name: "Colour" | "Metal" | "Size"; of: Option[] };

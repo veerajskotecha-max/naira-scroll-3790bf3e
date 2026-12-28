@@ -190,6 +190,11 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onFit, onOpen, onChecko
                       {p.check && (p.chosen ?? p.tone) && <small>{p.chosen ?? p.tone}</small>}
                       <small>{p.check ? <Fits piece={p} onFit={() => onFit(p)} /> : under}</small>
                       {unsure.includes(p) && <small className="ca-bag__keep">No exchange for a wrong size</small>}
+                    </div>
+                    <span className="ca-price">
+                      <Price piece={p} many={quantity} />
+                    </span>
+                    <div className="ca-bag__foot">
                       <div className="ca-many" role="group" aria-label={`How many of ${p.name}`}>
                         <button type="button" onClick={() => cart.set(p.handle, quantity - 1)} disabled={quantity < 2} aria-label="One less">
                           <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
@@ -203,13 +208,10 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onFit, onOpen, onChecko
                           </svg>
                         </button>
                       </div>
-                    </div>
-                    <span className="ca-price">
-                      <Price piece={p} many={quantity} />
                       <button type="button" className="ca-link" onClick={(e) => remove({ piece: p, quantity }, e.currentTarget.closest("li")!)} aria-label={`Remove ${p.name}`}>
                         Remove
                       </button>
-                    </span>
+                    </div>
                   </div>
                 </li>
               );

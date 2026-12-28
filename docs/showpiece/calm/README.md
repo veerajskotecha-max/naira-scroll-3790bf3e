@@ -1,4 +1,4 @@
-# The calm shop: Shop All, every product page, offers and bag on white (27 Dec 2026, version 16)
+# The calm shop: Shop All, every product page, offers and bag on white (28 Dec 2026, version 17)
 
 The third trial. The owner turned down the tidied pages ("this is basic") and then the coloured trial in `../colour` ("this getting too gaudy"), and left the choice to us: "U decide but make it 10/10". This one stands between them. **A trial only. Nothing of this is in the live code, and nothing goes there without a new yes.** The owner's copy, open to anyone with the link since the owner shared it (so nothing private may be on it): https://claude.ai/artifact/3otRADKyQyYdLdm1oFGmR8
 
@@ -26,6 +26,18 @@ The owner asked: is the live page the higher one? Rated blind, side by side, it 
 - Plain words beside the wrist check: "A wrong size cannot be exchanged." That is the shop's policy, not a choice of the page.
 
 **Pieces on her:** in versions 11 to 14 bracelets stood as large as in the live photographs and earrings a little larger than life. **Version 15 went back to the real measurements** (see "True sizes on her"). **Her arm is cut out of another photograph**, and every reviewer saw it. What joined it to the picture (`kit/on-her/sheets.py`): the colour of the edge is taken from further inside the skin, the edge is as soft as the lens makes it, a warm light shade lies under it instead of a dark halo, the tone of the arm follows the neck, nails and metal keep their own light. The pictures of her stand on a warm white wall; hair against pure white looks cut out.
+
+## Version 17 (28 Dec 2026)
+
+Asked for by the owner: the red of a bracelet in the try-on was wrong; find the others of that kind. And a bag that is built in blocks.
+
+- **Every other colour on her now comes from the shop's own worn photograph of that colour** wherever there is one, not from the first colour turned by tone. Turning by tone made stones flat and changed the metal. Put right: Bougainvillea Vine (Fuchsia, Violet; whole at both ends), Aquarelle (three colours), Baguette Tennis Bracelet and Necklace, Baguette Huggies, Baguette Eternity Band, North Star Gold, Marquise Choker Silver, Fish Drop White, Granule Dome Silver. The large "on her" picture is the real photograph of the colour for 17 colours.
+- **First colours too:** all 222 were laid beside their product photograph (`true.py`). Clear stones and silver earrings had taken on the warm light of the photograph they were cut from; 59 were cleared (`clear.py`; gold, pearls' own warmth and coloured stones stay). Verdant Drop was turned towards the blue-green of its studio photograph. Verdant Cushion Studs are sold rhodium coated, one worn photograph shows them gold: the silver one is used everywhere (`verdant.py`).
+- **Partners fit** (`goes.ts`): the same stone colour first, then clear or plain, the clashing ones last; silver with silver, gold with gold.
+- **The bag in blocks:** each piece a framed box, the photograph flush left, quantity and Remove as a strip of cells beneath it; rewards and total on a light grey; "add one more" as framed cards with Add as their last cell.
+- **Needs a real photograph from the owner:** Clover Garland Bracelet in Sky Blue (its photograph shows pink stones; the page says so), and studio photographs of the Tubogas and Granule Dome rings in silver.
+- **After a run of `chain.sh`:** `verdant.py`, then `clear.py` again. `clear.py` starts from files it has kept (`*-warm.webp`); if the earring files are made anew, take those away first.
+- **Checks:** 64 steps from the shop to checkout at 390 and 320, 12 with a mouse at 1440, 3,260 pictures without a neighbour showing, 11,369 looks at 390 and 320 without a cut or a missing partner, all 222 pages at 1440. `keys.cjs` and `quick.cjs` in `kit/` are written for an older page and stop at once: they were not used. Not rated again.
 
 ## Version 16 (27 Dec 2026, night)
 
@@ -155,9 +167,9 @@ Between "too plain" (1) and "too gaudy" (10), where 5 is right, round 4 gave 4.5
 
 ## The rest of the live shop
 
-Home, gifting, journal, policies, contact and the landing pages were gone through as well. The repairs (one heading face, readable texts instead of long capitals, no title under the header, no text below 12px, a journal no wider than the phone, a true line about the 5%) are on a branch of their own and wait for a yes. Nothing of them is live.
+Since 28 Dec 2026 the live shop has: the tidy filter in Shop All, the bag in blocks, and the repairs of home, Returns, gifting, journal, policies, contact and landing pages (one heading face, readable texts instead of long capitals, no title under the header, no text below 12px, three of the four moving strips stand still, the ring shown is the ring the button opens, Returns speaks of jewellery first).
 
-A second branch on top of it prepares home and Returns: three of the four moving strips stand still (the offer strip in the header stays), one heading face, the ring shown is the ring the button opens (a gold one stood over "Rhodium finished"), and the Returns page speaks of jewellery first. Its examples of a fault and the line about sizes are a proposal for the owner to read. Also not live.
+**The owner has since said that only the bag was meant to go live.** Whether home, Returns and the older pages stay is their decision and still open. A version with only the bag and the filter is ready on a local branch.
 
 ## The link
 

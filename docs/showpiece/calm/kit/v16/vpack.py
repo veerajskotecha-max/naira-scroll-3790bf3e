@@ -14,6 +14,7 @@ def stone(I,src,fam,ref,**o):
     L=lab(I[...,:3]); w=cv2.GaussianBlur(stones(L,src).astype(np.float32),(0,0),.7); q=tones(sample(ref,None),fam); P=curve(q); s=L[w>.5][:,0]; lo,hi=np.percentile(s,[2,98]); tl,th=np.percentile(q[:,0],[3,97]); u=np.clip((L[...,0]-lo)/(hi-lo),0,1.1); n=tl+(th-tl)*u**o.get('gamma',1); n=np.clip(n+o.get('bright',0)+o.get('crisp',0)*(L[...,0]-cv2.GaussianBlur(L[...,0],(0,0),5)),2,98); t=L.copy(); t[...,0]=n; t[...,1]=np.interp(n,P[:,0],P[:,1]); t[...,2]=np.interp(n,P[:,0],P[:,2]); w=w[...,None]
     return np.clip(cv2.cvtColor((L*(1-w)+t*w).astype(np.float32),cv2.COLOR_LAB2BGR)*255,0,255).round().astype(np.uint8)
 Q=lambda h:{**C.get(h,{}),**M[h]}
+TWIN={('droplet-open-cuff','Silver'):'p/s-121.webp#4.24667,1.25000,6.75333',('kiss-knot-bangle','Silver'):'p/x-2.webp#2.51333,1.25000,5.02000'} # its photograph here is one that the piece has already
 STILL={('kiss-knot-bangle','Silver'):lambda h:metal(cut(Q(h)['small']['src'])),('granule-dome-ring','Silver'):lambda h:metal(cut(Q(h)['whole']['src'])),('tubogas-dome-ring','Silver'):lambda h:metal(cut(Q(h)['whole']['src'])),
  ('baguette-tennis-bracelet','Crystal'):lambda h:stone(cut(Q(h)['whole']['src'])[...,:3],'red','clear','p/crystal-piece.webp',crisp=.7,gamma=.9,bright=3),('clover-garland-bracelet','Sky Blue'):lambda h:stone(cut(Q(h)['whole']['src'])[...,:3],'pink','blue','p/s-016.webp#0.00000,1.25000,6.32667')}
 SAME={('granule-dome-ring','s')}
@@ -28,7 +29,7 @@ def pack(h,say,parts):
     for n,(t,tall,w0) in at.items(): r[n]=f"p/{f}#0.00000,{t/H:.5f},{w0/W:.5f},{tall/H:.5f}" if n=='t' else f"p/{f}#{t/W:.5f},{tall/W:.5f},{H/W:.5f}"
     return r,f
 if __name__=='__main__':
-    import os; out={}; sz=0; V=[]
+    import os; out={}; sz=0; V=[]; AT=json.load(open('r25/real/focus.json'))
     todo=[(h,s) for h in JOBS for s in JOBS[h]]+[('clover-garland-bracelet','Sky Blue')]
     for h,say in todo:
         P=[]
@@ -41,6 +42,8 @@ if __name__=='__main__':
             if h=='kiss-knot-bangle': J=metal(cut(Q(h)['jewel']['src'])); P.append(('j',J)); V.append(wide(white(J)[...,:3],450))
         r,f=pack(h,say,P); sz+=os.path.getsize('app3/public/p/'+f); e={}
         if 's' in r: e['her']={'on':r['s'],'near':r.get('n',r['s']),'src':r['t'],'in':'Gold and Silver' if h=='granule-dome-ring' else say}
+        if (h,say) in TWIN: e['her']['twin']=TWIN[h,say]
+        if f'{h}|{say}' in AT: e['her'].update(fx=AT[f'{h}|{say}'][0],fy=AT[f'{h}|{say}'][1])
         if 'w' in r: b=Q(h)['small'] if h=='kiss-knot-bangle' else Q(h)['whole']; e['whole']={'src':r['w'],'thumb':r['w'],'ar':b['ar'],'box':b['box']}; e['tile']=r['w']
         if 'j' in r: e['jewel']=r['j']
         out.setdefault(h,{})[say]=e

@@ -171,11 +171,11 @@ export const Price = ({ piece, many = 1, off }: { piece: Pick<Piece, "price" | "
 export const unparted = (s: string) => s.replace(/-/g, "-\u2060");
 
 /** For the middle of a line. */
-export const lower = (s?: string) => s?.replace(/^(?!Indian\b)[A-Z](?=[a-z]|\s[a-z])/, (c) => c.toLowerCase());
+export const lower = (s?: string) => s?.replace(/^[A-Z](?=[a-z]|\s[a-z])/, (c) => c.toLowerCase());
 /** Its name on one line, and what comes under it: "Crystal Baguette Bracelet, silver" leaves its metal to the second, and two earrings are a pair. */
 export const linesOf = (p: Piece) => {
   const [name, metal] = p.name.split(", ");
-  const size = p.chosen && /US \d/.test(p.chosen) ? undefined : inIndia((p.size ?? p.fits)?.split(", ").slice(0, 2).join(", "));
+  const size = p.chosen && /US \d/.test(p.chosen) ? undefined : (p.size ?? p.fits)?.split(", ").slice(0, 2).join(", ");
   const first = p.chosen ?? p.tone ?? (p.pair && "A pair");
   return { name, metal, under: first ? [first, lower(size)].filter(Boolean).join(", ") : size?.replace(/^[a-z]/, (c) => c.toUpperCase()) };
 };
@@ -239,16 +239,8 @@ export const wantedOf = (piece: Piece) => wanted.get(piece.handle);
 export const looksOf = (piece: Piece) => piece.choice?.find((c) => c.name !== "Size" && c.of.filter((o) => o.tile).length > 1)?.of;
 /** A ring in one size: a wrong one stays with her. */
 export const sizedOf = (piece: Piece) => piece.sized || /US \d/.test(piece.chosen ?? "");
-/** How wide a ring of a US size is across the inside, in millimetres. */
+/** How wide a ring of a US size is across the inside, in millimetres. The shop counts ring sizes in US numbers, and in no others (the owner, 29 Dec 2026). */
 export const INSIDE: Record<string, string> = { "US 4": "14.9", "US 5": "15.7", "US 6": "16.5", "US 7": "17.3", "US 8": "18.1", "US 9": "18.9", "US 10": "19.8", "US 11": "20.6" };
-/** The same sizes as they are counted in India: how far round the inside, in millimetres, less forty. The shop says so of its US 6. */
-export const INDIAN: Record<string, string> = { "US 4": "7", "US 5": "9", "US 6": "12", "US 7": "14", "US 8": "17", "US 9": "19", "US 10": "22", "US 11": "25" };
-const FROM_TO = /US (\d+) to (?:US )?(\d+)/;
-const known = (...sizes: string[]) => sizes.every((s) => INDIAN[`US ${s}`]);
-/** "US 5 to 9", with the Indian sizes behind it. */
-export const indian = (s: string) => (/indian/i.test(s) ? s : s.replace(FROM_TO, (all, a, b) => (known(a, b) ? `${all} (Indian ${INDIAN[`US ${a}`]} to ${INDIAN[`US ${b}`]})` : all)));
-/** In the sizes her own jeweller counts in, where there is room for one kind only: "Indian 9 to 19" for "US 5 to 9". */
-export const inIndia = <T extends string | undefined>(s: T) => s?.replace(FROM_TO, (all, a, b) => (known(a, b) ? `Indian ${INDIAN[`US ${a}`]} to ${INDIAN[`US ${b}`]}` : all)) as T;
 /** What was chosen, in plain words: the shop calls a green stone "Emerald", and it is a zirconia. */
 export const plainly = (piece: Piece, chosen: string, tone?: string) =>
   tone && /^(Ruby|Emerald|Amethyst)/.test(chosen) && /zirconia/i.test(piece.made ?? "") ? chosen.replace(/^\w+/, (w) => `${w.toLowerCase()} ${tone} zirconia`) : chosen;

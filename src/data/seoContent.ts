@@ -490,7 +490,7 @@ export const journal: JournalArticle[] = [
     title: "Ring Size Guide for India: How to Measure at Home",
     metaTitle: "Ring Size Guide India, Measure Your Ring Size at Home",
     metaDescription:
-      "How to find your ring size at home in minutes, with a US-to-cm conversion chart for Indian sizes and the mistakes that make rings come back too loose.",
+      "How to find your ring size at home in minutes, with a US-to-cm conversion chart and the mistakes that make rings come back too loose.",
     excerpt:
       "A paper strip, a ruler and two minutes. Here is how to measure your ring size accurately at home, plus the US-to-centimetre chart we use at the atelier.",
     published: "2026-02-10",
@@ -508,7 +508,7 @@ export const journal: JournalArticle[] = [
       {
         h: "US to centimetre conversion",
         p: [
-          "US 5 is 4.9 cm inner circumference. US 6 is 5.2 cm. US 7 is 5.4 cm. US 8 is 5.7 cm. Indian sizes 10, 12, 14 and 16 land close to those four, which is why we quote both.",
+          "US 5 is 4.9 cm inner circumference. US 6 is 5.2 cm. US 7 is 5.4 cm. US 8 is 5.7 cm. US 9 is 6 cm. All our rings are in US sizes.",
           "If your measurement falls between two sizes, go up rather than down. A ring that spins slightly can be padded; a ring that will not clear the knuckle cannot be worn at all.",
         ],
       },

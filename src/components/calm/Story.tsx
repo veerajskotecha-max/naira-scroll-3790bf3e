@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { INSTAGRAM } from "@/data/contact";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { PREPAID_RATE } from "@/lib/prepaid";
 import { clientsLabel, RETURNS, SHOP_RATING } from "@/lib/trust";
-import { andRecoloured, Cross, indian, listOf, Own, Pic, Recoloured, Ruler, Sign, Stars, To, unparted } from "./bits";
+import { andRecoloured, Cross, listOf, Own, Pic, Recoloured, Ruler, Sign, Stars, To, unparted } from "./bits";
 import { calm } from "./film";
+import Guide, { cardOf } from "./Guide";
 import type { Ways } from "./Head";
 import Pin from "./Pin";
 import { percent } from "./sums";
@@ -30,7 +31,7 @@ export const Her = ({ piece, chosen, onPhoto }: { piece: Piece; chosen?: string;
 /** How large it is, in as few words as there are: the wrist it is made for, or its measure. */
 export const largeOf = (piece: Piece) => {
   const say = [piece.check && piece.fits, piece.measure, piece.fits].find((s) => s && s !== "choose your size") || piece.real?.say[0].replace(/\.$/, "");
-  return say && indian(say[0].toUpperCase() + say.slice(1));
+  return say && say[0].toUpperCase() + say.slice(1);
 };
 
 /** The piece on a ruler, and its size in one line. */
@@ -42,12 +43,16 @@ export const Real = ({ piece }: { piece: Piece }) => (
   </section>
 );
 
-/** A line that opens: everything there is to read stands in one of these. `show`: she has asked for it, so it is open. */
-const Fold = ({ title, show, children }: { title: string; show?: boolean; children: ReactNode }) => {
+/** A line that opens: everything there is to read stands in one of these. `show`: she has asked for it, so it is open; a number goes up with every time she asks. `late`: a picture that is fetched once it has been open. */
+const Fold = ({ title, show, late, children }: { title: string; show?: boolean | number; late?: ReactNode; children?: ReactNode }) => {
   const [open, setOpen] = useState(false);
+  const [been, setBeen] = useState(false);
   useEffect(() => {
     if (show) setOpen(true);
   }, [show]);
+  useEffect(() => {
+    if (open) setBeen(true);
+  }, [open]);
   const id = useId();
   return (
     <div className="ca-fold" data-open={open || undefined}>
@@ -59,7 +64,10 @@ const Fold = ({ title, show, children }: { title: string; show?: boolean; childr
       </h3>
       <div id={id} className="ca-open" data-open={open || undefined} {...(open ? {} : { inert: "" })}>
         <div>
-          <div className="ca-fold__in">{children}</div>
+          <div className="ca-fold__in">
+            {children}
+            {(open || been) && late}
+          </div>
         </div>
       </div>
     </div>
@@ -70,8 +78,8 @@ const Fold = ({ title, show, children }: { title: string; show?: boolean; childr
 const BESIDES = /sold here|detachable|on each of two fingers|rather than (?:amethyst|sapphire|emerald|solid)|, not (?:emerald|a pearl)|no piercing|slides onto the|slides on at the|slip it on sideways/i;
 const besides = (about = "") => (about.match(/[^.!?]+(?:\.\d[^.!?]*)*[.!?]+/g) ?? []).filter((s) => BESIDES.test(s)).join("");
 
-/** All there is to read about it, under the buttons, in three lines that open. */
-export const Know = ({ piece, chosen, asks }: { piece: Piece; chosen?: string; asks: Asks }) => {
+/** All there is to read about it, under the buttons, in four lines that open. `guide`: how often she has asked for the size guide; `at`: where it stands. */
+export const Know = ({ piece, chosen, asks, guide, at }: { piece: Piece; chosen?: string; asks: Asks; guide?: number; at?: RefObject<HTMLDivElement> }) => {
   /* What the list says of its care stands under Care; what the ruler says besides its first words, here. */
   const rows = [...detailsOf(piece, chosen).map((d) => [d.slice(0, d.indexOf(": ")), d.slice(d.indexOf(": ") + 2)]), ...(piece.check ? [["Fits", piece.fits!.replace(/^Fits /, "")]] : []), ...(piece.also ? [["Other sizes", piece.also]] : [])];
   return (
@@ -84,11 +92,16 @@ export const Know = ({ piece, chosen, asks }: { piece: Piece; chosen?: string; a
           {rows.map(([of, say]) => (
             <div key={of + say}>
               <dt>{of}</dt>
-              <dd>{indian(say)}</dd>
+              <dd>{say}</dd>
             </div>
           ))}
         </dl>
       </Fold>
+      <div ref={at}>
+        <Fold title="Size guide" show={guide} late={cardOf(piece)}>
+          <Guide piece={piece} chosen={chosen} />
+        </Fold>
+      </div>
       {piece.stays && (
         <Fold title="Care">
           {[piece.stays.say, ...piece.stays.more.filter((m) => !m[0].startsWith("The colour is bonded"))].map((s) => (

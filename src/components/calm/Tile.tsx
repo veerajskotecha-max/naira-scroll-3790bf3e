@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { asPut, canBe, holds, inIndia, INDIAN, linesOf, pageOf, Pic, Price, To } from "./bits";
+import { asPut, canBe, holds, linesOf, pageOf, Pic, Price, To } from "./bits";
 import type { Piece } from "./types";
 
 /** What a tap on the button under a piece does, said in words. */
@@ -18,24 +18,22 @@ const sizesOf = (piece: Piece) => {
   return piece.size?.match(/US \d+ to \d+/)?.[0] ?? (sizes && `${sizes[0].say} to ${sizes[sizes.length - 1].say.replace("US ", "")}`);
 };
 
-/** What decides whether it is for her at all: when it comes, the wrists it fits, and the sizes of a ring, as they are counted in India. */
+/** What decides whether it is for her at all: when it comes, the wrists it fits, and the US sizes of a ring. */
 export const noteOf = (piece: Piece) => {
   if (piece.out) return null;
   if (piece.fits) return piece.fits;
   const one = piece.sized && piece.size?.match(/^US \d/)?.[0];
-  if (one) return `Indian size ${INDIAN[one]} only`;
+  if (one) return `${one.replace("US", "US size")} only`;
   const sizes = sizesOf(piece);
-  if (sizes) return /^adjusts/.test(piece.size ?? "") ? `Adjustable, ${inIndia(sizes)}` : inIndia(sizes).replace("Indian", "Indian sizes");
+  if (sizes) return /^adjusts/.test(piece.size ?? "") ? `Adjustable, ${sizes}` : sizes.replace("US", "US sizes");
   /* A bracelet without a stated wrist says how long or how wide inside it is. */
   const round = (piece.place === "hand" || piece.place === "ring") && /cm (long|inside|across)|mm inside/.test(piece.size ?? "") ? piece.size!.replace(/^[a-z]/, (c) => c.toUpperCase()) : null;
   return round ?? (piece.size === "two open bands" ? "Adjustable, about 17 mm inside" : null);
 };
 
-/** What a computer has room for besides: the US sizes of a ring, and of everything else how large it is. */
+/** What a computer has room for besides: how large it is, where nothing else says so. */
 export const moreOf = (piece: Piece) => {
   if (piece.out) return null;
-  const us = (piece.sized && piece.size?.match(/^US \d/)?.[0]) || sizesOf(piece);
-  if (us && !piece.fits) return ` (${us})`;
   return noteOf(piece) ? null : piece.measure?.replace(/^[a-z]/, (c) => c.toUpperCase()) ?? null;
 };
 

@@ -23,7 +23,7 @@ import "./calm.css";
 /*
   The whole of a product page: photographs, a name, a price, buttons. The first
   screen is the jewel and what she buys it with; then the offers and, closed,
-  three lines that hold all there is to read; she wears it; how large it is;
+  four lines that hold all there is to read; she wears it; how large it is;
   what to wear with it; what customers say; who wrote about the shop; the films
   it is in; the next pieces; and who is behind the shop.
 */
@@ -78,7 +78,7 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
   const turns = family.length > 1 && family.every((p) => p.jewel?.gaps);
   const [picks, setPicks] = useState<Picks>(() => openPicks(piece));
   const [asked, setAsked] = useState(false);
-  const [how, setHow] = useState(false);
+  const [guide, setGuide] = useState(0); // how often she has asked for the size guide
   const [shown, setShown] = useState<number | null>(null);
   /* The page whose first photo is there. */
   const [begun, setBegun] = useState<string>();
@@ -88,10 +88,11 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
   const addAll = useRef<HTMLButtonElement>(null);
   const alike = useRef<HTMLElement>(null);
   const heardOf = useRef<HTMLDivElement>(null);
+  const guideAt = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     setPicks(openPicks(piece));
     setAsked(false);
-    setHow(false);
+    setGuide(0);
   }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
   /* Once the first photo is there the next ones come, one after the other, so a tap finds them ready: she in this colour, and the colours to the left and the right of it. */
   useEffect(() => {
@@ -262,7 +263,7 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
         </p>
       )}
       {!turns && family.length > 1 && <Marks label="Colour" of={family.map((p) => ({ say: p.colour ?? p.name, mark: p.mark, out: p.out, to: pageOf(p), name: p.name, p }))} now={piece.colour} onPick={({ p }) => onColour(p)} />}
-      {piece.choice && <Choose piece={piece} picks={picks} missing={asked} how={how} onHow={() => setHow(true)} onPick={(p) => {
+      {piece.choice && <Choose piece={piece} picks={picks} missing={asked} onHow={() => (setGuide((n) => n + 1), goTo(guideAt))} onPick={(p) => {
         /* Wherever she meets it again it is in the colour she saw it in last. */
         const said = piece.choice!.findIndex((c, i) => c.name !== "Size" && p[i] && p[i] !== picks[i]);
         if (said >= 0) {
@@ -302,7 +303,7 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
   const below = (
     <>
       {!piece.out && <Offers pieces={count + (mine ? 0 : 1)} />}
-      <Know key={page} piece={piece} chosen={now.chosen} asks={asks} />
+      <Know key={page} piece={piece} chosen={now.chosen} asks={asks} guide={guide} at={guideAt} />
     </>
   );
   const size = !!piece.real?.cm && <Real piece={inIt} />;

@@ -384,6 +384,22 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-fold a { display: inline-block; margin: -11px 0; padding: 11px 0; color: var(--ink); }
 /* A link in the middle of what is said is known by its line. */
 .ca-fold__in :is(p, dd) a { text-decoration: underline; text-decoration-color: #BDB6B0; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+/* The size guide: hairline rows, the chosen size in ink, and the card of the piece as wide as the page, since it has white of its own on all sides. */
+.ca-guide { display: grid; gap: 10px; }
+.ca-guide h4 { margin-top: 2px; color: var(--ink); font-size: 18px; line-height: 26px; }
+.ca-guide h5 { margin-top: 12px; color: var(--ink); font-size: 14px; font-weight: 500; line-height: 21px; }
+.ca-guide table { width: 100%; margin-top: 6px; border-collapse: collapse; table-layout: fixed; text-align: left; font-variant-numeric: tabular-nums; }
+.ca-guide tr { border-bottom: 1px solid var(--line); }
+.ca-guide thead tr { border-top: 1px solid var(--line); }
+.ca-guide :is(th, td) { padding: 12px 8px; font-weight: 400; vertical-align: top; }
+.ca-guide :is(th, td):first-child { width: 24%; padding-left: 0; }
+.ca-guide :is(th, td):last-child { padding-right: 0; }
+.ca-guide thead b { display: block; font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+.ca-guide thead small { display: block; white-space: nowrap; }
+.ca-guide [data-mine] :is(th, td) { color: var(--ink); font-weight: 500; }
+.ca-guide ol { display: grid; gap: 5px; padding-left: 20px; list-style: decimal; }
+.ca-guide__card { display: block; width: calc(100% + 2 * var(--side)); max-width: none; height: auto; aspect-ratio: 1; margin: -14px calc(var(--side) * -1) -18px; animation: ca-in 260ms ease; }
+.ca-guide + .ca-guide__card { margin-top: 4px; }
 .ca-pin > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--ink); }
 .ca-pin span { display: flex; flex: none; border: 1px solid #A39C96; }
 .ca-pin span:focus-within { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
@@ -602,8 +618,8 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
 /* ---- To choose: size, metal, colour ---- */
 .ca-sizes { display: flex; align-items: center; justify-content: center; width: fit-content; margin: 0 auto; }
 .ca-sizes { position: relative; }
-.ca-sizes > span { position: absolute; right: calc(100% + 6px); top: 0; padding-top: 10px; color: var(--muted); font-size: 13px; line-height: 19px; }
-.ca-sizes button { position: relative; width: 44px; height: 56px; line-height: 19px; text-align: center; transition: color 200ms ease; }
+.ca-sizes > span { position: absolute; right: calc(100% + 6px); top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; color: var(--muted); font-size: 13px; line-height: 19px; }
+.ca-sizes button { position: relative; width: 44px; height: 46px; line-height: 19px; text-align: center; transition: color 200ms ease; }
 /* Each size stands in a box, so that it is seen to be a button; the chosen one is drawn in ink. */
 .ca-sizes button::after { content: ""; position: absolute; inset: 3px; border: 1px solid #D5CEC8; transition: border-color 200ms ease, box-shadow 200ms ease; }
 .ca-sizes [aria-checked="true"]::after { border-color: var(--ink); box-shadow: inset 0 0 0 .5px var(--ink); }
@@ -611,8 +627,8 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
 .ca-sizes button:disabled { color: #8C847E; text-decoration: line-through; text-decoration-thickness: 1px; }
 .ca-sizes button:focus-visible { outline-offset: -4px; }
 .ca-sizes small { display: inline-block; width: 100%; font-size: 12px; line-height: 16px; }
-.ca-ring[data-how] .ca-sizes button { height: 72px; }
-.ca-ring[data-how] .ca-sizes small + small { animation: ca-in 260ms ease; }
+.ca-ring[data-how] .ca-sizes button { height: 58px; }
+.ca-ring[data-how] .ca-sizes small { animation: ca-in 260ms ease; }
 .ca-ring .ca-open p { padding: 4px 0 6px; text-wrap: balance; }
 .ca-first__foot .ca-ring .ca-open, .ca-first__foot .ca-ring > .ca-small { text-align: center; }
 .ca-sizes[data-missing] { animation: ca-ask 360ms ease; }
@@ -868,6 +884,7 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
   .ca-gains b { gap: 5px; font-size: 13px; }
   .ca-trust { gap: 8px; font-size: 12px; }
   .ca-trust > .ca-pays { gap: 6px; }
+  .ca-guide thead small { font-size: 12px; }
   /* Here the words need all the room there is beside the piece, so it stands at the left. */
   .ca-ruler { --unit: min(var(--cm), (var(--page) - 2 * var(--side)) / var(--cms)); --from: var(--side); }
   .ca-first__foot > .ca-small, .ca-first__foot > .ca-small .ca-link { font-size: 12px; }
@@ -875,10 +892,6 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
 /* On a low screen the pieces get the room that the bag's head and foot can spare. */
 @media (max-height: 700px) {
   .ca-first { min-height: calc(100vh - 20px); min-height: calc(100svh - 20px); }
-  .ca-first .ca-sizes button { height: 50px; line-height: 17px; }
-  .ca-first .ca-sizes > span { padding-top: 8px; line-height: 17px; }
-  .ca-first .ca-sizes small { line-height: 15px; }
-  .ca-first .ca-ring[data-how] .ca-sizes button { height: 66px; }
   .ca-rated::after { top: -4px; }
   .ca-first__foot { padding-bottom: 9px; }
   .ca-bag > header { height: 50px; }
@@ -1010,7 +1023,7 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
   .ca-buying .ca-first__foot > .ca-small { margin: 6px 0 0; font-size: 14px; line-height: 21px; text-align: left; }
   .ca-buying .ca-first__foot > .ca-marks { justify-content: flex-start; margin: 10px 0 0 -11px; }
   .ca-buying .ca-first__foot .ca-sizes { margin-left: 0; }
-  .ca-buying .ca-first__foot .ca-sizes > span { position: static; align-self: flex-start; margin-right: 12px; }
+  .ca-buying .ca-first__foot .ca-sizes > span { position: static; align-self: center; margin-right: 12px; }
   .ca-buying .ca-first__foot .ca-ring { margin-top: 12px; }
   .ca-buying .ca-first__foot .ca-ring .ca-open, .ca-buying .ca-first__foot .ca-ring > .ca-small { text-align: left; }
   /* The colours come after the price. */
@@ -1020,6 +1033,7 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
   .ca-buying .ca-first__foot > :is(.ca-two, .ca-buy) { margin-top: 20px; }
   .ca-buying .ca-when { text-align: left; }
   .ca-buying :is(.ca-offers, .ca-know) { margin: 0; }
+  .ca-guide__card { width: 100%; max-width: 480px; margin-inline: auto; }
 
   /* ---- What comes under it ---- */
   .ca main > div > .ca-wear, .ca-wear { --page: 460px; display: grid; grid-template-columns: minmax(0, 560px) 460px; grid-template-rows: auto auto auto auto auto 1fr; justify-content: center; column-gap: clamp(40px, 6vw, 96px); padding: 0 var(--side) 96px; }

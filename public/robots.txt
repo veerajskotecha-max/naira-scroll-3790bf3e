@@ -15,5 +15,6 @@ Disallow: /cart/c/
 Disallow: /checkouts/
 Disallow: /.lovable/
 Disallow: /admin/
+Disallow: /services/login_with_shop/
 
 Sitemap: https://nairaflore.com/sitemap.xml

@@ -37,6 +37,8 @@ describe("Track Order", () => {
     expect(ORDER_LOOKUP_URL).toBe("https://nc5eti-gp.myshopify.com/account/login");
     expect(find).toHaveAttribute("target", "_blank");
     expect(find.getAttribute("rel")).toContain("noopener");
+    // Where storage is blocked, a visit that names a page of ours is taken for one going round (lib/shopifySignIn.ts).
+    expect(find.getAttribute("rel")).toContain("noreferrer");
   });
 
   it("puts the order number it asks for into the WhatsApp message", () => {

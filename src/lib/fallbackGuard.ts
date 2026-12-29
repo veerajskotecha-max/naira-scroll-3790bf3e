@@ -11,7 +11,11 @@
   address the outline of a product page, until the app's first render takes the
   mark off (App.tsx). It also takes itself off after 10 s, after the app's own
   8 s start-up limit, so a page whose code never arrives still shows something.
+
+  One address is no page at all but a stop on the way to Shopify's sign-in: from
+  there the guard sends the tab on at once (lib/shopifySignIn.ts).
 */
+import { signInGuard } from "./shopifySignIn";
 
 export const FALLBACK_ATTR = "data-nf-fallback";
 
@@ -22,13 +26,15 @@ const PIECE_PATH = "^/(?:jewellery|jewelry|products?|preview/jewellery)/(?!colle
    trailing slash is taken off). */
 const HOME_PATHS = ["/", "/index", "/index.html"];
 
-const SCRIPT =
+/* Put together only where the file is written, so that none of it is in the app's own code. */
+const script = () =>
   "<script>(function(){try{" +
   'var p=location.pathname.replace(/\\/+$/,"")||"/";' +
   `if(${HOME_PATHS.map((home) => `p===${JSON.stringify(home)}`).join("||")})return;` +
   "var d=document.documentElement;" +
   `d.setAttribute("${FALLBACK_ATTR}",new RegExp(${JSON.stringify(PIECE_PATH)}).test(p)?"piece":"page");` +
-  `setTimeout(function(){d.removeAttribute("${FALLBACK_ATTR}")},10000)` +
+  `setTimeout(function(){d.removeAttribute("${FALLBACK_ATTR}")},10000);` +
+  signInGuard() +
   "}catch(e){}})()</script>";
 
 /* The product page's own skeleton (JewelDetailSkeleton): a square photo under
@@ -59,7 +65,7 @@ const STYLE =
 /** The homepage file's HTML with the guard first in <head>, so it runs before anything paints. */
 export const withFallbackGuard = (html: string): string => {
   if (html.includes(`${FALLBACK_ATTR}"`)) return html;
-  const guard = SCRIPT + STYLE;
+  const guard = script() + STYLE;
   const charset = html.match(/<meta charset="?[\w-]+"?\s*\/?>/i);
   if (charset?.index !== undefined) {
     const at = charset.index + charset[0].length;

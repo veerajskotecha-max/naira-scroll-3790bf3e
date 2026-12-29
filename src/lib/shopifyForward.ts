@@ -1,4 +1,5 @@
 import { CHECKOUT_DOMAIN } from "@/lib/shopify";
+import { isSignInStart, signInTarget } from "@/lib/shopifySignIn";
 
 /* Paths that belong to Shopify, not to this app.
 
@@ -15,9 +16,13 @@ import { CHECKOUT_DOMAIN } from "@/lib/shopify";
    Shopify prefixes these pages with the store's numeric id. Nothing on this
    site ever begins with a number, so a leading all-digit segment is enough to
    know the path is Shopify's — orders today, and invoices or anything else it
-   adds later — without listing them one by one. */
+   adds later — without listing them one by one. The one without the id is a
+   stop on the way to its sign-in, which has a rule of its own
+   (lib/shopifySignIn.ts). */
 const SHOP_SCOPED = /^\/\d{6,}\//;
 
 /** Where to send a Shopify-owned path, or null if it is one of ours. */
-export const shopifyForwardTarget = (pathname: string, search = ""): string | null =>
-  SHOP_SCOPED.test(pathname) ? `https://${CHECKOUT_DOMAIN}${pathname}${search}` : null;
+export const shopifyForwardTarget = (pathname: string, search = ""): string | null => {
+  if (SHOP_SCOPED.test(pathname)) return `https://${CHECKOUT_DOMAIN}${pathname}${search}`;
+  return isSignInStart(pathname) ? signInTarget(search) : null;
+};

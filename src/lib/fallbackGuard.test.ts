@@ -53,7 +53,7 @@ describe("the guard's script", () => {
     expect(run(path).mark).toBe("piece");
   });
 
-  it.each(["/jewellery", "/jewellery/collections", "/jewellery/collections/rings", "/journal/a-new-post", "/zz-not-a-page"])(
+  it.each(["/jewellery", "/jewellery/collections", "/jewellery/collections/rings", "/journal/a-new-post", "/zz-not-a-page", "/services/login_with_shop/buyer/start"])(
     "shows a plain page, not the homepage, at %s",
     (path) => {
       expect(run(path).mark).toBe("page");

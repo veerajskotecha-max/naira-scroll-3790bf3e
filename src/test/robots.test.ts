@@ -47,6 +47,7 @@ const PRIVATE = [
   "/checkouts/cn/abc123",
   "/.lovable/oauth/consent",
   "/admin/reels",
+  "/services/login_with_shop/buyer/start?code_challenge=abc123&return_to=x",
 ];
 const PUBLIC = ["/", "/jewellery", "/jewellery/prism-riviere-bracelet", "/products/blush-of-dawn", "/journal"];
 

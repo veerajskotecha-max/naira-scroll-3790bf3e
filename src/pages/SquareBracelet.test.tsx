@@ -48,7 +48,6 @@ vi.mock("@/lib/shopify", async (importOriginal) => ({
 vi.mock("@/lib/shopperPerformance", () => ({ reportShopperPerformance: vi.fn() }));
 vi.mock("@/components/Footer", () => ({ default: () => null }));
 vi.mock("@/components/product/PincodeChecker", () => ({ default: () => null }));
-vi.mock("@/components/jewellery/PressMarquee", () => ({ default: () => null }));
 vi.mock("@/components/pdp/PdpReviews", () => ({ default: () => null }));
 
 import SquareBracelet from "./SquareBracelet";

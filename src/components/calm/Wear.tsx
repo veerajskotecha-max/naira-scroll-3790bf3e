@@ -3,7 +3,7 @@ import { canBe, chosenOf, Cut, fetchInTurn, heldOf, linesOf, partOf, Tick } from
 import Choose from "./Choose";
 import { calm, saving } from "./film";
 import { openSize, type Mate, type Mates, type Tie } from "./goes";
-import { percent, rupees, sumOf } from "./sums";
+import { allOf, percent, rupees, sumOf } from "./sums";
 import { PLACES, type Lay, type Line, type Piece, type Place } from "./types";
 
 /** Whether it has been cut out to lie on her. */
@@ -159,8 +159,6 @@ OnHer.displayName = "OnHer";
 
 const ROWS: Record<Place, string> = { ear: "Earrings", neck: "Necklaces", hand: "Bracelets", ring: "Rings" };
 const TIES: Record<Tie, string> = { 2: "Same design", 1: "Matches it", 0: "Goes with it" };
-const COUNT = ["", "", "both", "all three", "all four", "all five", "all six", "all seven", "all eight", "all nine"];
-export const allOf = (n: number) => COUNT[n] || `all ${n}`;
 
 /** What stands under a tab: pieces side by side, and over the first of each group what they have to do with this one. */
 type Group = { say: string; of: Mate[] };
@@ -200,10 +198,12 @@ const Wear = forwardRef<HTMLButtonElement, {
   bag: Line[];
   /** What has to be chosen of the piece of this page before it can go in: a ring's size. */
   lack?: string | null;
+  /** It is a set she looks at: she is seen whole from the start, and all three pieces are ticked. */
+  whole?: boolean;
   onAdd: (pieces: Piece[]) => void;
   onBag: () => void;
   onOpen: (mate: Mate) => void;
-}>(({ piece, model, mates: all, like, bag, lack, onAdd, onBag, onOpen }, button) => {
+}>(({ piece, model, mates: all, like, bag, lack, whole, onAdd, onBag, onOpen }, button) => {
   const own = piece.place;
   const self = useMemo<Mate>(() => ({ key: piece.handle, tie: 2, piece, whole: piece, picks: [] }), [piece]);
   /* Earrings are not tried on with a set that brings its own. */
@@ -237,7 +237,7 @@ const Wear = forwardRef<HTMLButtonElement, {
   /* At first she takes this one and what is closest to it; without this one, the closest two. The others are hers to add. */
   const near = PLACES.filter((p) => p !== own && first[p] && !openSize(first[p]!))
     .sort((a, b) => first[b]!.tie - first[a]!.tie || first[a]!.piece.price - first[b]!.piece.price)
-    .slice(0, apart ? 2 : 1);
+    .slice(0, apart || whole ? 2 : 1);
   /* This one, then the others, the closest first; of those equally close, the ones she begins with. */
   const places = PLACES.filter((p) => wears[p]).sort((a, b) => Number(b === own) - Number(a === own) || wears[b]!.tie - wears[a]!.tie || Number(near.includes(b)) - Number(near.includes(a)));
   const wants = (p: Place) => !isApart(p) && !open(p) && (did[p]?.want ?? (p === own || near.includes(p)));
@@ -271,7 +271,7 @@ const Wear = forwardRef<HTMLButtonElement, {
   const row = useMemo(() => (rows[at] ?? byTie(mates[at as Place])).filter((g) => g.of.length), [rows, mates, at]);
 
   /* Where the camera is. It begins at the piece of this page and goes back by itself, once, until all she can change is in sight; unless she has sent it somewhere first. */
-  const [eye, setEye] = useState<Place | null>(() => (calm() ? null : own));
+  const [eye, setEye] = useState<Place | null>(() => (calm() || whole ? null : own));
   const sent = useRef(false);
   const last = useRef<Place>(own);
   const send = useCallback((to: Place | null) => {
@@ -309,12 +309,14 @@ const Wear = forwardRef<HTMLButtonElement, {
       <h2 className="ca-h">Try it on</h2>
       <div className="ca-try">
         <OnHer model={model} on={on} eye={eye} onEye={send} onSeen={onSeen} />
-        <button type="button" aria-label={eye ? "See the whole look" : "See it closer"} onClick={() => send(eye ? null : wears[last.current] ? last.current : own)}>
-          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-            <circle cx="8.6" cy="8.6" r="5.6" />
-            <path d={`M12.8 12.8 17.4 17.4M6 8.6h5.2${eye ? "" : "M8.6 6v5.2"}`} />
-          </svg>
-        </button>
+        <div className="ca-try__see" role="group" aria-label="How she is seen">
+          <button type="button" aria-pressed={!eye} onClick={() => send(null)}>
+            The whole look
+          </button>
+          <button type="button" aria-pressed={!!eye} onClick={() => eye || send(wears[last.current] ? last.current : own)}>
+            Close up
+          </button>
+        </div>
       </div>
       <div className="ca-change" role="group" aria-label="What to try on with it">
         {tabs.map(([t, say]) => (

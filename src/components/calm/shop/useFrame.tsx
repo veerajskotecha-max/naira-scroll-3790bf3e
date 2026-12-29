@@ -10,9 +10,11 @@ import type { Ways } from "../Head";
 import Menu, { type Tip } from "../Menu";
 import type { Piece } from "../types";
 import { index, lightOf, type Book } from "./catalogue";
-import { asksOf, plainOf, toTop, useAhead, useGo, type Spot } from "./go";
+import { asksOf } from "./asks";
+import { plainOf, useAhead, useGo, type Spot } from "./go";
 import Saved, { useStill } from "./Saved";
 import { searchOf } from "./view";
+import { toTop, useWhite } from "./white";
 
 /* What is looked for most readily, and where in the shop it stands. */
 type Way = [say: string, kind: Kind, words: string[], tones?: string[]];
@@ -71,12 +73,7 @@ export const useFrame = ({ book, now, piece, name, view, onColour }: {
   const at = useRef({ location, piece, name, view, onColour });
   at.current = { location, piece, name, view, onColour };
 
-  /* White, and in the shop's own colours, whatever opens over it. */
-  useLayoutEffect(() => {
-    const { classList } = document.documentElement;
-    classList.add("nf-next", "nf-calm");
-    return () => classList.remove("nf-next", "nf-calm");
-  }, []);
+  useWhite();
   useStill();
   useLayoutEffect(() => {
     if (anew) toTop();
@@ -140,7 +137,16 @@ export const useFrame = ({ book, now, piece, name, view, onColour }: {
       }),
     [closeThen, go],
   );
-  const leave = useCallback((to: string) => closeThen(() => (to.startsWith(SHOP) ? turn(to) : navigate(to))), [closeThen, navigate, turn]);
+  const leave = useCallback(
+    (to: string) =>
+      closeThen(() => {
+        const { pathname, search } = at.current.location;
+        /* It is where she is: then only to its top. */
+        if (pathname + search === to) return toTop();
+        return to.startsWith(SHOP) ? turn(to) : navigate(to);
+      }),
+    [closeThen, navigate, turn],
+  );
 
   const spot = location.state as Spot | null;
   /* Up to the pieces of its kind; or back to the very spot in the shop, or to the search, that she came from. */

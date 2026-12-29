@@ -1,3 +1,5 @@
+import { WHATSAPP_NUMBER } from "./contact";
+
 /* ───────────────────────────────────────────────────────────────
    NAIRA PETITE — Naira Flore's demi-fine jewellery line.
    Generated from the live Shopify catalogue: every piece below is an
@@ -89,7 +91,7 @@ export interface JewelVariant {
   image?: string;
 }
 
-export const WHATSAPP_NUMBER = "919561557935";
+export { WHATSAPP_NUMBER };
 
 export const jewelleryEnquiryUrl = (name: string) =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(

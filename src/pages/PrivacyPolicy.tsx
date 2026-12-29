@@ -1,5 +1,7 @@
+import Paper from "@/components/calm/Paper";
+import Frame from "@/components/calm/shop/Frame";
+import { Read } from "@/components/calm/shop/Reads";
 import PageSEO from "@/components/PageSEO";
-import Footer from "@/components/Footer";
 
 const sections = [
   {
@@ -12,7 +14,7 @@ const sections = [
     ),
   },
   {
-    title: "Information We Collect",
+    title: "Information we collect",
     content: (
       <>
         <p>We may collect the following types of personal information:</p>
@@ -36,7 +38,7 @@ const sections = [
     ),
   },
   {
-    title: "Log Files & Analytics",
+    title: "Log files & analytics",
     content: (
       <>
         <p>Our website may automatically collect standard log data, including:</p>
@@ -53,7 +55,7 @@ const sections = [
     ),
   },
   {
-    title: "Cookies Policy",
+    title: "Cookies policy",
     content: (
       <>
         <p>NAIRA uses cookies to improve website functionality and personalise your experience. Cookies help us with:</p>
@@ -88,7 +90,7 @@ const sections = [
     ),
   },
   {
-    title: "How We Use Information",
+    title: "How we use information",
     content: (
       <>
         <p>NAIRA uses the information we collect to:</p>
@@ -104,7 +106,7 @@ const sections = [
     ),
   },
   {
-    title: "Data Security",
+    title: "Data security",
     content: (
       <>
         <p>We take appropriate measures to protect your personal information, including:</p>
@@ -118,7 +120,7 @@ const sections = [
     ),
   },
   {
-    title: "Data Retention",
+    title: "Data retention",
     content: (
       <>
         <p>NAIRA retains your personal information only as long as necessary to:</p>
@@ -133,7 +135,7 @@ const sections = [
     ),
   },
   {
-    title: "Third-Party Services",
+    title: "Third-Party services",
     content: (
       <>
         <p>NAIRA may engage trusted third-party services to support our operations, including:</p>
@@ -148,7 +150,7 @@ const sections = [
     ),
   },
   {
-    title: "Your Rights",
+    title: "Your rights",
     content: (
       <>
         <p>Depending on your jurisdiction, you may have the right to:</p>
@@ -163,94 +165,35 @@ const sections = [
     ),
   },
   {
-    title: "Contact Information",
+    title: "Contact information",
     content: (
       <>
         <p>If you have any questions regarding this Privacy Policy or your personal data, please contact us at:</p>
-        <p style={{ marginTop: "12px" }}>
-          <strong className="font-medium text-[#1A1614]">Email:</strong>{" "}
-          <a
-            href="mailto:shopatnaira@gmail.com"
-            className="underline underline-offset-4 transition-opacity duration-200 hover:opacity-70"
-          >
-            shopatnaira@gmail.com
-          </a>
+        <p>
+          <strong>Email:</strong> <a href="mailto:shopatnaira@gmail.com">shopatnaira@gmail.com</a>
         </p>
       </>
     ),
   },
 ];
 
-const PrivacyPolicy = () => {
-  return (
-    <>
-      <PageSEO
-        title="Privacy Policy"
-        description="How Naira Flore collects, uses and protects your personal information when you shop, enquire or order a made-to-measure piece."
-        canonical="https://nairaflore.com/privacy"
-      />
-      {/* Hero header */}
-      <section
-        className="w-full flex flex-col items-center justify-center text-center"
-        style={{
-          paddingTop: "clamp(156px, 15vw, 210px)",
-          paddingBottom: "clamp(48px, 6vw, 80px)",
-          backgroundColor: "#F4F1ED",
-        }}
-      >
-        <h1
-          className="font-cormorant font-semibold tracking-[0.04em]"
-          style={{ fontSize: "clamp(32px, 4vw, 48px)", color: "hsl(0 0% 12%)" }}
-        >
-          Privacy Policy
-        </h1>
-        <p
-          className="font-nf-label mt-4 max-w-[520px] mx-auto px-6 leading-relaxed"
-          style={{ fontSize: "clamp(15px, 1.4vw, 17px)", color: "hsl(0 0% 40%)" }}
-        >
-          At NAIRA, we value your privacy and are committed to transparency in how we collect, use, and protect your personal information.
-        </p>
-      </section>
-
-      {/* Content */}
-      <section
-        className="w-full"
-        style={{
-          paddingTop: "clamp(48px, 6vw, 80px)",
-          paddingBottom: "clamp(60px, 8vw, 120px)",
-        }}
-      >
-        <div className="max-w-[760px] mx-auto px-6">
-          {sections.map((section, i) => (
-            <div
-              key={section.title}
-              className="privacy-section"
-              style={{
-                paddingBottom: i < sections.length - 1 ? "clamp(32px, 4vw, 48px)" : 0,
-                marginBottom: i < sections.length - 1 ? "clamp(32px, 4vw, 48px)" : 0,
-                borderBottom: i < sections.length - 1 ? "1px solid hsl(0 0% 88%)" : "none",
-              }}
-            >
-              <h2
-                className="font-cormorant font-semibold tracking-[0.02em]"
-                style={{ fontSize: "clamp(20px, 2.2vw, 26px)", color: "hsl(0 0% 12%)", marginBottom: "16px" }}
-              >
-                {section.title}
-              </h2>
-              <div
-                className="font-nf-label leading-[1.8] space-y-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 [&_li]:leading-[1.7]"
-                style={{ fontSize: "clamp(14px, 1.2vw, 16px)", color: "hsl(0 0% 30%)" }}
-              >
-                {section.content}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <Footer />
-    </>
-  );
-};
+const PrivacyPolicy = () => (
+  <Frame>
+    <PageSEO
+      title="Privacy Policy"
+      description="How Naira Flore collects, uses and protects your personal information when you shop, enquire or order a made-to-measure piece."
+      canonical="https://nairaflore.com/privacy"
+    />
+    <Paper title="Privacy policy" say="How we collect, use and protect your personal information.">
+      <div className="ca-reads">
+        {sections.map((s, i) => (
+          <Read key={s.title} title={s.title} open={!i}>
+            {s.content}
+          </Read>
+        ))}
+      </div>
+    </Paper>
+  </Frame>
+);
 
 export default PrivacyPolicy;

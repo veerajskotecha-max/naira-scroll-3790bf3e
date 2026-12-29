@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "fs";
 import { resolve } from "path";
-import { resolveSiteRoutes, siteRoutes, sitemapRoutes } from "../../scripts/routes";
+import { outfitAddresses, OUTFITS_PAGE, resolveSiteRoutes, siteRoutes, sitemapRoutes } from "../../scripts/routes";
 import { jewellery } from "@/data/jewellery";
 import { jewellerySnapshot } from "@/data/jewellerySnapshot";
 import { allLandings } from "@/data/seoContent";
@@ -60,7 +60,10 @@ describe("product lastmod", () => {
     const lastmod = (path: string) => routes.find((r) => r.path === path)?.lastmod;
     expect(lastmod(`/jewellery/${jewellery[0].handle}`)).toBe("2026-10-26");
     expect(lastmod("/jewellery/a-new-piece")).toBe("2026-10-30");
-    expect(lastmod("/product/blush-of-dawn")).toBe("2026-09-16");
+    /* Outfits are not shown one by one: none has a page, saved or advertised; their old addresses open the page of the service. */
+    expect(routes.filter((r) => /blush-of-dawn/.test(r.path))).toEqual([]);
+    expect(await outfitAddresses()).toEqual(["/product/blush-of-dawn", "/products/blush-of-dawn"]);
+    expect(siteRoutes.map((r) => r.path)).toContain(OUTFITS_PAGE);
     // The bundled route list itself is not dated by a build.
     expect(siteRoutes.find((r) => r.path === `/jewellery/${jewellery[0].handle}`)?.lastmod).toBeUndefined();
   });

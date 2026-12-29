@@ -1,23 +1,37 @@
 import type { ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import type { CategoryLanding } from "@/data/seoContent";
 import { Own, Sign } from "../bits";
 import type { Asks } from "../types";
 
 /** What there is to read under the pieces. It is folded away and needs no code to open, so it is there for whoever looks for it, and for search engines. */
-const Read = ({ title, say, children }: { title: string; say?: string; children: ReactNode }) => (
-  <details className="ca-read">
-    <summary>
-      <h2>
-        {title}
-        {say && <small>{say}</small>}
-      </h2>
-      <Sign />
-    </summary>
-    <div className="ca-fold__in">{children}</div>
-  </details>
-);
+export const Read = ({ title, say, id, open, deep, children }: {
+  title: string;
+  say?: string;
+  /** Its own address on the page: whoever comes by it finds it open. */
+  id?: string;
+  open?: boolean;
+  /** It stands under a heading of its own. */
+  deep?: boolean;
+  children: ReactNode;
+}) => {
+  const { hash } = useLocation();
+  const Name = deep ? "h3" : "h2";
+  return (
+    <details className="ca-read" id={id} open={open || (!!id && hash === `#${id}`)}>
+      <summary>
+        <Name>
+          {title}
+          {say && <small>{say}</small>}
+        </Name>
+        <Sign />
+      </summary>
+      <div className="ca-fold__in">{children}</div>
+    </details>
+  );
+};
 
-const GUIDES = [
+export const GUIDES = [
   ["Ring size guide", "/journal/ring-size-guide-india"],
   ["Caring for gold plated jewellery", "/journal/how-to-care-for-gold-plated-jewellery"],
   ["Anti-tarnish, explained", "/journal/anti-tarnish-jewellery-guide"],
@@ -26,7 +40,7 @@ const GUIDES = [
   ["All of the journal", "/journal"],
 ] as const;
 
-const Links = ({ of, asks }: { of: readonly (readonly [say: string, to: string])[]; asks: Asks }) => (
+export const Links = ({ of, asks }: { of: readonly (readonly [say: string, to: string])[]; asks: Asks }) => (
   <ul className="ca-read__links">
     {of.map(([say, to]) => (
       <li key={to}>

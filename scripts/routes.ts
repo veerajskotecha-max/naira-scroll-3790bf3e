@@ -98,6 +98,7 @@ interface LiveProduct {
 
 /** The Shopify vendor holding the jewellery line; everything else is clothing. */
 const JEWELLERY_VENDOR = "naira petite";
+const isJewellery = (p: LiveProduct) => (p.vendor || "").trim().toLowerCase() === JEWELLERY_VENDOR;
 
 /* Shopify answers at most 250 products a request; past that the next page is
    asked for, or the newest listings would drop out of the sitemap. */
@@ -131,6 +132,17 @@ const fetchLiveProducts = async (): Promise<LiveProduct[] | null> => {
     return null;
   }
 };
+
+/* Outfits are made to measure and not shown one by one (the owner, 29 Dec
+   2026: "only custom outfit one"), so none has a page, a place in the sitemap
+   or a saved file of its own. Their old addresses still stand in search, in
+   Shopify's feeds and in saved links: the build gives each a copy of the
+   custom outfits page (scripts/prerender.ts). */
+export const OUTFITS_PAGE = "/customize";
+export const outfitAddresses = async (): Promise<string[]> =>
+  ((await fetchLiveProducts()) ?? [])
+    .filter((p) => !isJewellery(p) && !jewelleryHandles.includes(p.handle))
+    .flatMap((p) => [`/product/${p.handle}`, `/products/${p.handle}`]);
 
 /** The routes a sitemap may list: those that are their own canonical. */
 export const sitemapRoutes = (routes: SiteRoute[]) => routes.filter((r) => !r.canonical || r.canonical === r.path);
@@ -185,21 +197,12 @@ export const resolveSiteRoutes = async (): Promise<SiteRoute[]> => {
   // from Shopify too, so every sellable piece is crawlable and shareable.
   const routed = new Set(kept.map((r) => r.path));
   const jewellery = products
-    .filter((p) => (p.vendor || "").trim().toLowerCase() === JEWELLERY_VENDOR)
+    .filter(isJewellery)
     .map<SiteRoute>((p) => dated({ path: `/jewellery/${p.handle}`, changefreq: "weekly", priority: "0.8" }, p.handle))
     .filter((r) => !routed.has(r.path));
   if (jewellery.length) console.log(`routes: adding ${jewellery.length} live jewellery route(s)`);
 
-  // Clothing listings live at /product/<handle>. They are read straight from
-  // Shopify so every shareable product URL is prerendered with its own title,
-  // description and preview image, and appears in the sitemap.
-  const jewellerySet = new Set(jewelleryHandles);
-  const clothing = products
-    .filter((p) => (p.vendor || "").trim().toLowerCase() !== JEWELLERY_VENDOR && !jewellerySet.has(p.handle))
-    .map<SiteRoute>((p) => dated({ path: `/product/${p.handle}`, changefreq: "monthly", priority: "0.8" }, p.handle));
-  if (clothing.length) console.log(`routes: adding ${clothing.length} clothing product route(s)`);
-
-  return [...keptDated, ...jewellery, ...clothing];
+  return [...keptDated, ...jewellery];
 };
 
 

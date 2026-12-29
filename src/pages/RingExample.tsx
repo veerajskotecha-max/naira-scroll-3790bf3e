@@ -2,7 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import RingLivingFire from "@/components/jewellery/ringlab/RingLivingFire";
 import RingMirrorPlinth from "@/components/jewellery/ringlab/RingMirrorPlinth";
 import RingCinematic from "@/components/jewellery/ringlab/RingCinematic";
-import Footer from "@/components/Footer";
+import Frame from "@/components/calm/shop/Frame";
 import PageSEO from "@/components/PageSEO";
 
 /* Standalone preview of ONE ring-effect variation, on its own route,
@@ -23,9 +23,9 @@ const RingExample = () => {
   const v = MAP[variant] ?? MAP.fire;
 
   return (
-    <>
+    <Frame loose>
       <PageSEO title={`Ring Effect ${v.n} · ${v.label}`} description={v.note} canonical={`https://nairaflore.com/ring/${variant}`} noindex />
-      <div className="pt-[107px] md:pt-[114px] lg:pt-[132px]">
+      <div className="pt-[52px] min-[900px]:pt-[68px]">
         {/* label + switcher */}
         <div className="flex flex-wrap items-center justify-center gap-3 bg-[#1A1614] px-6 py-4 text-center">
           <span className="bg-[#E8C57E] px-3 py-1 text-[11px] font-medium tracking-[0.3em] text-[#1A1614]" style={jost}>VARIATION {v.n}</span>
@@ -41,9 +41,8 @@ const RingExample = () => {
         </div>
 
         {v.el}
-        <Footer />
       </div>
-    </>
+    </Frame>
   );
 };
 

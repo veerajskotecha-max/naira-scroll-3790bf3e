@@ -1,7 +1,7 @@
 import RingLivingFire from "@/components/jewellery/ringlab/RingLivingFire";
 import RingMirrorPlinth from "@/components/jewellery/ringlab/RingMirrorPlinth";
 import RingCinematic from "@/components/jewellery/ringlab/RingCinematic";
-import Footer from "@/components/Footer";
+import Frame from "@/components/calm/shop/Frame";
 import PageSEO from "@/components/PageSEO";
 
 /* Internal review: three ways to improve the ring hero effect. */
@@ -17,18 +17,17 @@ const Bar = ({ n, label, note }: { n: string; label: string; note: string }) => 
 );
 
 const RingLab = () => (
-  <>
+  <Frame loose>
     <PageSEO title="Ring Effect | Variations" description="Three ways to improve the ring hero." canonical="https://nairaflore.com/ring-lab" noindex />
-    <div className="pt-[107px] md:pt-[114px] lg:pt-[132px]">
+    <div className="pt-[52px] min-[900px]:pt-[68px]">
       <Bar n="1" label="LIVING FIRE" note="rotating light-caustics + cursor sparkle on the stone" />
       <RingLivingFire />
       <Bar n="2" label="MIRROR PLINTH" note="reflection + sweeping studio light, boutique display" />
       <RingMirrorPlinth />
       <Bar n="3" label="CINEMATIC MACRO" note="silk push + lens-flare + oversized kinetic type" />
       <RingCinematic />
-      <Footer />
     </div>
-  </>
+  </Frame>
 );
 
 export default RingLab;

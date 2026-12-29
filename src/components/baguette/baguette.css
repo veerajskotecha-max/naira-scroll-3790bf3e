@@ -12,16 +12,16 @@
 
 /* ── the photographs ──────────────────────────────────────────── */
 /* On a phone the square frame gives up height, so the colours, the name and
-   the price share the first screen with the photograph: 348px is the header,
+   the price share the first screen with the photograph: 293px is the header,
    the row of colours, the proof line, the name and the price, down to the
-   phone's buy bar. A 360x640 screen inside Instagram keeps a 292px photograph;
-   from about 740px of height the frame is the full square. The product page's
+   phone's buy bar. A 360x640 screen inside Instagram keeps a 347px photograph;
+   from about 685px of height the frame is the full square. The product page's
    frame (renew.css `.rn-frame`) makes room for less, as it has no row of
    colours above its name. */
 @media (max-width: 767px) {
-  .nf-clean .bq-frame { max-height: max(240px, calc(100vh - 348px)); }
+  .nf-clean .bq-frame { max-height: max(240px, calc(100vh - 293px)); }
   @supports (height: 100svh) {
-    .nf-clean .bq-frame { max-height: max(240px, calc(100svh - 348px)); }
+    .nf-clean .bq-frame { max-height: max(240px, calc(100svh - 293px)); }
   }
 }
 

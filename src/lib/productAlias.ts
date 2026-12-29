@@ -1,19 +1,19 @@
 /*
   Catalogue ads — and Shopify's own feeds — link to /products/<handle>. The
-  pages live at /jewellery/<handle> (jewellery) and /product/<handle>
-  (clothing), so /products/<handle> had no file: the host answered with the
-  homepage and the phone rebuilt the product in the browser. The prerender
-  gives each product page a twin at the ad's address (scripts/prerender.ts);
-  these helpers decide which pages get one and what goes in it.
+  pages live at /jewellery/<handle>, so /products/<handle> had no file: the
+  host answered with the homepage and the phone rebuilt the product in the
+  browser. The prerender gives each product page a twin at the ad's address
+  (scripts/prerender.ts); these helpers decide which pages get one and what
+  goes in it. An outfit's old address gets the custom outfits page the same way.
 */
 
 export type ProductAlias = { alias: string; canonical: string };
 
 /** The /products/ twin of a pre-built product page, or null for any other page. */
 export const productAliasFor = (routePath: string): ProductAlias | null => {
-  const m = routePath.match(/^\/(jewellery|product)\/([a-z0-9][a-z0-9-]*)\/?$/);
-  if (!m || (m[1] === "jewellery" && m[2] === "collections")) return null;
-  return { alias: `/products/${m[2]}`, canonical: `/${m[1]}/${m[2]}` };
+  const m = routePath.match(/^\/jewellery\/([a-z0-9][a-z0-9-]*)\/?$/);
+  if (!m || m[1] === "collections") return null;
+  return { alias: `/products/${m[1]}`, canonical: `/jewellery/${m[1]}` };
 };
 
 /**

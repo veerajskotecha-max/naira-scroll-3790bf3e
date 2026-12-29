@@ -1,7 +1,7 @@
 import ConceptA from "@/components/jewellery/concepts/ConceptA";
 import ConceptB from "@/components/jewellery/concepts/ConceptB";
 import ConceptC from "@/components/jewellery/concepts/ConceptC";
-import Footer from "@/components/Footer";
+import Frame from "@/components/calm/shop/Frame";
 import PageSEO from "@/components/PageSEO";
 
 /* Internal review page: the three jewellery-section concepts stacked
@@ -17,18 +17,17 @@ const Divider = ({ label, note }: { label: string; note: string }) => (
 );
 
 const Concepts = () => (
-  <>
+  <Frame loose>
     <PageSEO title="Jewellery Section Concepts | Naira Flore" description="Internal design review: three concepts." canonical="https://nairaflore.com/concepts" noindex />
-    <div className="pt-[107px] md:pt-[114px] lg:pt-[132px]">
+    <div className="pt-[52px] min-[900px]:pt-[68px]">
       <Divider label="CONCEPT A" note="THE IVORY ATELIER · BRAND-LIGHT · DRAG TO SPIN" />
       <ConceptA />
       <Divider label="CONCEPT B" note="THE EMERALD JEWEL BOX · NIGHT VITRINE · DRAG TO SPIN" />
       <ConceptB />
       <Divider label="CONCEPT C" note="GOLDEN HOUR · TERRACOTTA ARCHES · DRAG TO SPIN" />
       <ConceptC />
-      <Footer />
     </div>
-  </>
+  </Frame>
 );
 
 export default Concepts;

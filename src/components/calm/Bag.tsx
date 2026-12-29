@@ -6,12 +6,11 @@ import { SHOP_RATING } from "@/lib/trust";
 import { Cross, Cut, linesOf, listOf, pageOf, Price, sizedOf, To } from "./bits";
 import { calm } from "./film";
 import Strip from "./Strip";
-import { most, nextRate, percent, rupees, sumOf } from "./sums";
+import { allOf, most, nextRate, percent, rupees, sumOf } from "./sums";
 import { Tiles } from "./Tile";
 import { Pays } from "./Trust";
 import type { Cart, Line, Piece } from "./types";
 import { useOver } from "./useOver";
-import { allOf } from "./Wear";
 
 /** The free chain: its name, and the shop's photograph of it, cut out. */
 export type Gift = { name: string; photo: string };

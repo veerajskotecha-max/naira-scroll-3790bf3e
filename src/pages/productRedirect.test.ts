@@ -7,8 +7,8 @@ import { resolve } from "node:path";
 
 /*
   /products/<handle> must hand every jewellery piece to /jewellery/<handle> and
-  must never take an apparel piece there — JewelDetail cannot render apparel and
-  bounces it to the listing, so a handle in the wrong set loses the sale.
+  must never take an outfit there: that page knows jewellery only and bounces
+  it to the listing. An outfit's address opens the custom outfits.
 */
 describe("the /products -> /jewellery hop", () => {
   it("recognises every bundled piece, so the catalogue can never outrun the list", () => {
@@ -34,7 +34,7 @@ describe("the /products -> /jewellery hop", () => {
     expect(adLinked.filter((h) => !JEWELLERY_HANDLES.has(h))).toEqual([]);
   });
 
-  /* Apparel lives on the /products template and must stay there. */
+  /* An outfit's old address opens the custom outfits (ProductDetail). */
   it("keeps apparel out of the jewellery set", () => {
     const apparel = [
       "blush-of-dawn",
@@ -48,8 +48,8 @@ describe("the /products -> /jewellery hop", () => {
   });
 
   /* The early hop is a shortcut for the same decision the resolved product
-     makes; the two must not disagree, or a piece would redirect on one path
-     and render in the apparel template on the other. */
+     makes; the two must not disagree, or a piece would open its page on one
+     path and the custom outfits on the other. */
   it("agrees with the vendor rule the resolved product uses", () => {
     expect(isJewelleryProduct({ vendor: "Naira Petite", productType: "Ring" })).toBe(true);
     expect(isJewelleryProduct({ vendor: "Naira Flore", productType: "" })).toBe(false);
@@ -88,21 +88,16 @@ describe("/products dead ends", () => {
   });
 });
 
-/* The clothing pages' visible crumb went to /shop/indo-western and their
-   BreadcrumbList to /shop: two different pages, both only redirects, and the
-   second ended on the jewellery listing. One crumb now feeds both. */
-describe("clothing page breadcrumbs", () => {
-  // Block comments only: the crumb's URL holds a "//".
+/* Outfits are not shown one by one: none has a page of its own, a place in the
+   sitemap or a crumb, and their old addresses open the page of the service. */
+describe("an outfit's old address", () => {
   const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "");
-  const detail = strip(readFileSync(resolve(__dirname, "ProductDetail.tsx"), "utf8"));
-  const app = strip(readFileSync(resolve(__dirname, "../App.tsx"), "utf8"));
+  const read = (path: string) => strip(readFileSync(resolve(__dirname, path), "utf8"));
 
-  it("points the trail and the structured data at the same page, which does not redirect", () => {
-    const path = detail.match(/const OUTFITS = \{ name: "[^"]+", path: "([^"]+)" \}/)?.[1];
+  it("opens the custom outfits, which is a page and does not lead on", () => {
+    const path = read("ProductDetail.tsx").match(/const OUTFITS = "([^"]+)"/)?.[1];
     expect(path).toBe("/customize");
-    expect(app).toMatch(new RegExp(`path="${path}" element=\\{<(?!KeepQuery|Navigate)`));
-    expect(detail).toMatch(/name: OUTFITS\.name, item: `https:\/\/nairaflore\.com\$\{OUTFITS\.path\}`/);
-    expect(detail).toMatch(/<Link to=\{OUTFITS\.path\}[^>]*>\{OUTFITS\.name\}<\/Link>/);
-    expect(detail).not.toMatch(/"\/shop(?:\/indo-western)?"|nairaflore\.com\/shop"/);
+    expect(read("../App.tsx")).toMatch(new RegExp(`path="${path}" element=\\{<(?!KeepQuery|Navigate)`));
+    expect(read("../../scripts/routes.ts")).toContain(`export const OUTFITS_PAGE = "${path}";`);
   });
 });

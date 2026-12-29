@@ -1,10 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import Footer from "@/components/Footer";
+import Frame from "@/components/calm/shop/Frame";
+import { press } from "@/components/calm/shop/press";
+import { Press } from "@/components/calm/Story";
 import JsonLd from "@/components/JsonLd";
 import PincodeChecker from "@/components/product/PincodeChecker";
-import PressMarquee from "@/components/jewellery/PressMarquee";
 import { discountPercent } from "@/components/jewellery/JewelPriceTag";
 import { ImageLightbox } from "@/components/ui/image-lightbox";
 import { CleanDropdown, CleanDropdowns, CleanFact, CleanFacts, CleanPrice, CleanStyles, cleanButton } from "@/components/clean";
@@ -486,9 +487,9 @@ const BaguetteBracelet = () => {
   })();
 
   return (
-    <div>
-      {/* Everything the clean system draws. The footer is a sibling, not a
-          child: inside, it would inherit this root's face and line height. */}
+    <Frame loose>
+      {/* Everything the clean system draws: the header and the foot stand
+          outside it, or they would inherit this root's face and line height. */}
       <div ref={rootRef} className="nf-clean rn-page min-h-screen" data-baguette-page data-colour={selected.colour.toLowerCase()}>
         <CleanStyles />
         <PdpStyles />
@@ -550,7 +551,7 @@ const BaguetteBracelet = () => {
 
         {/* The page's one main landmark; the footer and the phone's buy bar stay outside it. */}
         <main className="pb-12 lg:pb-16">
-          <div className="mx-auto hidden max-w-[1400px] px-6 pb-3 pt-[126px] md:block lg:pt-[136px]">
+          <div className="mx-auto hidden max-w-[1400px] px-6 pb-3 pt-[72px] md:block lg:pt-[96px]">
             <nav aria-label="Breadcrumb" className="nc-small flex items-center gap-2 pt-2 [@media(max-height:760px)]:pt-0">
               <Link to="/" className="nc-tap -mx-1.5 px-1.5">Home</Link>
               <span aria-hidden="true">/</span>
@@ -561,11 +562,11 @@ const BaguetteBracelet = () => {
           </div>
 
           {/* Phone gallery. Both galleries are in the page and CSS shows one (see JewelDetailNext). */}
-          <div className="pt-[107px] md:hidden">{MobileGallery}</div>
+          <div className="pt-[52px] md:hidden">{MobileGallery}</div>
 
           <div className="mx-auto max-w-[1400px] md:px-6">
             <div className="flex flex-col lg:grid lg:items-start lg:gap-0" style={{ gridTemplateColumns: "1fr 1fr" }}>
-              <div className="hidden md:block lg:sticky lg:top-[140px] lg:h-[calc(100vh-156px)] lg:self-start">{DesktopGallery}</div>
+              <div className="hidden md:block lg:sticky lg:top-[100px] lg:h-[calc(100vh-116px)] lg:self-start">{DesktopGallery}</div>
 
               <div className="w-full px-4 pt-2.5 md:px-0 md:pt-6 lg:pl-10 lg:pt-0 xl:pl-12 min-[1440px]:pl-16">
                 <div className="lg:max-w-[600px]">
@@ -766,12 +767,12 @@ const BaguetteBracelet = () => {
           </NearView>
 
           <NearView className="rn-reveal" minHeight={144}>
-            <PressMarquee />
+            <div className="ca pt-12 md:pt-16">
+              <Press {...press} />
+            </div>
           </NearView>
         </main>
       </div>
-
-      <Footer compact slim />
 
       {/* Phone buy bar: the colour and its price, then the same two buttons, pinned. */}
       <div
@@ -810,7 +811,7 @@ const BaguetteBracelet = () => {
         initialIndex={lightboxIndex}
         onOpenChange={(open) => (open ? setLightboxOpen(true) : zoom.requestClose())}
       />
-    </div>
+    </Frame>
   );
 };
 

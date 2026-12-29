@@ -1,201 +1,125 @@
-import PageSEO from "@/components/PageSEO";
 import { Link } from "react-router-dom";
-import heroImage from "@/assets/customize-hero.webp";
-import floralPattern from "@/assets/background_image_flora.webp";
-import ScrollSteps from "@/components/ScrollSteps";
-import CustomizationStories from "@/components/CustomizationStories";
-import Footer from "@/components/Footer";
+import { Pic } from "@/components/calm/bits";
+import { whatsApp } from "@/components/calm/shop/asks";
+import Frame from "@/components/calm/shop/Frame";
+import { Read } from "@/components/calm/shop/Reads";
+import PageSEO from "@/components/PageSEO";
+import { faqSections } from "@/data/faqs";
+import { INSTAGRAM } from "@/data/contact";
+import look1 from "@/assets/exhibition/look-1.webp";
+import look2 from "@/assets/exhibition/look-2-clean.webp";
+import look3 from "@/assets/exhibition/look-3.webp";
+import look4 from "@/assets/exhibition/look-4.webp";
+import look5 from "@/assets/exhibition/look-5-clean.webp";
+import look6 from "@/assets/exhibition/look-6-clean.webp";
+import look7 from "@/assets/exhibition/look-7.webp";
+import blue from "@/assets/exhibition/close-blue.webp";
+import black from "@/assets/exhibition/close-black.webp";
+import skirt from "@/assets/exhibition/close-skirt.webp";
+import silver from "@/assets/exhibition/close-silver.webp";
 
-const MadeForYou = () => {
+/* The outfits, cut out, as they hang side by side: how wide each is when all are as high as one another. */
+const LOOKS = [
+  { src: look4, wide: 561, say: "A lehenga in yellow and coral with a coral dupatta" },
+  { src: look5, wide: 426, say: "A black gown with a beaded bodice" },
+  { src: look3, wide: 405, say: "A peach lehenga with an embroidered hem" },
+  { src: look6, wide: 442, say: "An orange outfit with fine embroidery and a cape" },
+  { src: look1, wide: 326, say: "A draped rose saree gown" },
+  { src: look2, wide: 275, say: "A purple draped skirt with an embroidered jacket" },
+  { src: look7, wide: 264, say: "A printed kurta set in pink and orange" },
+];
+const CLOSE = [
+  { src: silver, say: "Silver hand embroidery on a navy skirt" },
+  { src: black, say: "Black beadwork on a sheer bodice" },
+  { src: skirt, say: "A lehenga skirt in printed and embroidered panels" },
+  { src: blue, say: "White embroidery on a navy lehenga" },
+];
+const STEPS = [
+  ["Send us your dream outfit", "A photo, a sketch or just an idea, on WhatsApp."],
+  ["Explore design options", "Designs, colours and fabrics, tailored to your idea."],
+  ["Consultation call", "Measurements, finishing and the final choices."],
+  ["Delivered to you", "Handcrafted, checked, and brought to your doorstep."],
+];
+/* What is asked about an outfit made to measure. */
+const ASKED = [...faqSections[0].items, ...faqSections.flatMap((s) => s.items).filter((i) => /made-to-measure pieces returnable/.test(i.q))];
+const START = whatsApp("Hi Naira Flore, I would like to design a custom outfit.");
 
-  return (
-    <div className="pt-[111px] md:pt-[122px] lg:pt-[136px]">
-      <PageSEO
-        title="Custom Made-to-Measure Outfits | Design Your Own"
-        description="Design a made-to-measure Indo-Western outfit with the Naira Flore atelier: share a reference, approve a sketch, and we hand-craft it to your measurements."
-        canonical="https://nairaflore.com/customize"
-      />
-      {/* ═══════════ SECTION 1 — Hero Banner (floral bg) ═══════════ */}
-      <section
-        className="customize-hero-viewport relative w-full overflow-hidden flex items-center justify-center"
-        style={{
-          height: "calc(100dvh - 111px)",
-          minHeight: "calc(100dvh - 111px)",
-        }}
-      >
-        <style>{`
-          @media (min-width: 768px) {
-            .customize-hero-viewport { height: calc(100dvh - 122px) !important; min-height: calc(100dvh - 122px) !important; }
-          }
-          @media (min-width: 1024px) {
-            .customize-hero-viewport { height: calc(100dvh - 136px) !important; min-height: calc(100dvh - 136px) !important; }
-          }
-          @media (max-width: 767px) {
-            .mfy-hero-bg { background-position: center 60% !important; }
-          }
-        `}</style>
-        <div
-          className="mfy-hero-bg absolute inset-0 bg-cover"
-          style={{
-            backgroundImage: `url(${heroImage})`,
-            backgroundPosition: "center 70%",
-            filter: "brightness(0.9) contrast(1.05)",
-          }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background: "linear-gradient(to bottom, hsla(0,0%,0%,0.25), hsla(0,0%,0%,0.3))",
-          }}
-        />
+const MadeForYou = () => (
+  <Frame>
+    <PageSEO
+      title="Custom Made-to-Measure Outfits | Design Your Own"
+      description="Design a made-to-measure Indo-Western outfit with the Naira Flore atelier: share a reference, approve a sketch, and we hand-craft it to your measurements."
+      canonical="https://nairaflore.com/customize"
+    />
+    <main className="ca-custom">
+      {/* The pieces of the first screen are a rail: more of them come from the side. */}
+      <ul className="ca-custom__rail" tabIndex={0} aria-label="Outfits we have made">
+        {LOOKS.map(({ src, wide, say }, i) => (
+          <li key={src} style={{ aspectRatio: `${wide} / 800` }}>
+            <Pic src={src} alt={say} width={wide} height={800} fetchPriority={i ? undefined : "high"} loading={i > 2 ? "lazy" : undefined} />
+          </li>
+        ))}
+      </ul>
+      <div className="ca-custom__say">
+        <h1 className="ca-h">Design your dream outfit</h1>
+        <p className="ca-small">Stitched by hand, to your measurements. Over 2,500 made.</p>
+        <a className="ca-buy" href={START} target="_blank" rel="noopener noreferrer">
+          Start on WhatsApp
+        </a>
+      </div>
 
-        <div className="relative z-10 flex h-full w-full items-center justify-center px-6 md:px-10 lg:px-20">
-          <div
-            className="max-w-[680px] text-center px-6 py-8 md:px-12 md:py-12 lg:px-16 lg:py-14"
-            style={{
-              backgroundColor: "hsla(0,0%,100%,0.08)",
-              backdropFilter: "blur(6px)",
-              WebkitBackdropFilter: "blur(6px)",
-              border: "1px solid hsla(0,0%,100%,0.12)",
-            }}
-          >
-            <p
-              className="text-[12px] font-medium uppercase tracking-[0.16em] mb-4"
-              style={{ color: "hsl(30 30% 82%)" }}
-            >
-              CUSTOMISE
-            </p>
-            <h1
-              className="font-cormorant text-[30px] md:text-[42px] lg:text-[54px] font-medium leading-[1.15] mb-5"
-              style={{ color: "hsl(0 0% 98%)" }}
-            >
-              Design Your Dream
-              <br />
-              Outfit With{" "}
-              <span className="italic" style={{ color: "hsl(16 50% 76%)" }}>
-                Naira
-              </span>
-            </h1>
-            <p
-              className="font-nf-label text-[14px] md:text-[16px] lg:text-[17px] leading-relaxed max-w-[480px] mx-auto mb-8"
-              style={{ color: "hsl(0 0% 82%)" }}
-            >
-              Over 2,500 custom pieces handcrafted for brides, celebrations,
-              and once-in-a-lifetime moments.
-            </p>
-            <a
-              href="#custom-journey"
-              onClick={(e) => {
-                e.preventDefault();
-                document.getElementById("custom-journey")?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="inline-flex items-center font-cormorant text-[13px] md:text-[14px] font-medium uppercase tracking-[0.1em] px-10 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-              style={{
-                backgroundColor: "hsl(0 0% 100%)",
-                color: "hsl(0 0% 15%)",
-                boxShadow: "0 4px 20px -4px hsla(0,0%,0%,0.25)",
-              }}
-            >
-              Begin Your Design
-            </a>
-          </div>
-        </div>
+      <section id="custom-journey" aria-labelledby="custom-how">
+        <h2 className="ca-h" id="custom-how">
+          How it works
+        </h2>
+        <ol className="ca-steps">
+          {STEPS.map(([say, how]) => (
+            <li key={say}>
+              <b>{say}</b>
+              <small>{how}</small>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      {/* ═══════════ SECTION 2 — Scroll-driven Steps ═══════════ */}
-      <ScrollSteps />
-
-      {/* ═══════════ SECTION 3 — Start Your Custom Journey ═══════════ */}
-      <section
-        id="custom-journey"
-        className="relative w-full overflow-hidden py-[32px] md:py-[44px] lg:py-[60px]"
-        style={{ backgroundColor: "hsl(30 25% 96%)", scrollMarginTop: "126px" }}
-      >
-        <div
-          className="absolute inset-0 pointer-events-none select-none"
-          style={{
-            backgroundImage: `url(${floralPattern})`,
-            backgroundSize: "600px",
-            backgroundPosition: "center",
-            backgroundRepeat: "repeat",
-            opacity: 0.5,
-          }}
-        />
-        <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10 lg:px-20 text-center">
-          <p
-            className="text-[12px] font-medium uppercase tracking-[0.15em] mb-2"
-            style={{ color: "hsl(160 15% 45%)" }}
-          >
-            GET STARTED
-          </p>
-          <h2
-            className="font-cormorant text-[28px] md:text-[36px] lg:text-[46px] font-medium leading-tight mb-3"
-            style={{ color: "hsl(0 0% 10%)" }}
-          >
-            Start Your Custom{" "}
-            <span className="italic" style={{ color: "hsl(16 45% 58%)" }}>
-              Journey
-            </span>
-          </h2>
-          <p
-            className="font-nf-label text-[15px] md:text-[16px] leading-[1.8] max-w-[480px] mx-auto mb-6"
-            style={{ color: "hsl(0 0% 22%)" }}
-          >
-            Ready to bring your outfit to life? Chat with our design team
-            and we will shape it together.
-          </p>
-          <a
-            href="https://wa.me/919561557935"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center font-nf-label text-[13px] md:text-[14px] font-medium uppercase tracking-[0.1em] px-12 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-            style={{
-              backgroundColor: "hsl(143 14% 63%)",
-              color: "hsl(0 0% 100%)",
-            }}
-          >
-            Chat on WhatsApp
+      <section aria-labelledby="custom-close">
+        <h2 className="ca-h" id="custom-close">
+          Where ideas become outfits
+        </h2>
+        <ul className="ca-custom__close">
+          {CLOSE.map(({ src, say }) => (
+            <li key={src}>
+              <Pic src={src} alt={say} loading="lazy" />
+            </li>
+          ))}
+        </ul>
+        <p className="ca-paper__under">
+          <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
+            More on Instagram
           </a>
-        </div>
+        </p>
       </section>
 
-      {/* Section 4 — Customer Stories */}
-      <CustomizationStories />
-
-      {/* Section 5 — FAQ CTA */}
-      <section
-        className="w-full py-16 md:py-20 lg:py-24"
-        style={{ backgroundColor: "hsl(30 25% 96%)" }}
-      >
-        <div className="max-w-[600px] mx-auto px-6 text-center">
-          <h2
-            className="font-cormorant text-[26px] md:text-[34px] lg:text-[42px] font-medium leading-tight mb-4"
-            style={{ color: "hsl(0 0% 12%)" }}
-          >
-            Have Questions?
-          </h2>
-          <p
-            className="font-nf-label text-[14px] md:text-[16px] leading-relaxed mb-8"
-            style={{ color: "hsl(0 0% 40%)" }}
-          >
-            Find answers on customisation, shipping and returns in our FAQ section.
-          </p>
-          <Link
-            to="/faqs"
-            className="inline-flex items-center font-nf-label text-[13px] md:text-[14px] font-medium uppercase tracking-[0.1em] px-10 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-            style={{
-              backgroundColor: "hsl(0 0% 12%)",
-              color: "hsl(0 0% 100%)",
-            }}
-          >
-            View FAQs
-          </Link>
+      <section className="ca-custom__asked" aria-labelledby="custom-asked">
+        <h2 className="ca-h" id="custom-asked">
+          Good to know
+        </h2>
+        <div className="ca-reads">
+          {ASKED.map((i) => (
+            <Read key={i.q} title={i.q} deep>
+              <p>{i.a}</p>
+            </Read>
+          ))}
         </div>
+        <a className="ca-buy" href={START} target="_blank" rel="noopener noreferrer">
+          Start on WhatsApp
+        </a>
+        <p className="ca-paper__under">
+          <Link to="/faqs">More questions</Link>
+        </p>
       </section>
-
-      <Footer />
-    </div>
-  );
-};
+    </main>
+  </Frame>
+);
 
 export default MadeForYou;

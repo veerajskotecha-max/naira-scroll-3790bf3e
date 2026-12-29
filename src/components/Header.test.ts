@@ -39,8 +39,10 @@ describe("pages clear the fixed header", () => {
     }))
   );
 
+  /* The former home page, Shop All, collections and product page, and /admin.
+     Every other page brings a header of its own (components/calm). */
   it("finds the pages' header offsets", () => {
-    expect(triples.length).toBeGreaterThan(15);
+    expect(triples.length).toBeGreaterThan(5);
   });
 
   it.each(triples.map((t) => [t.file, t]))("%s sits below the bar", (_f, t) => {

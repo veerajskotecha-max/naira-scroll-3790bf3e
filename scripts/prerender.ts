@@ -21,7 +21,7 @@ import { mkdirSync, writeFileSync, existsSync, readdirSync, readFileSync, rmSync
 import { resolve, join } from "path";
 import { homedir } from "os";
 import { chromium, type Browser } from "playwright";
-import { resolveSiteRoutes, type SiteRoute } from "./routes";
+import { OUTFITS_PAGE, outfitAddresses, resolveSiteRoutes, type SiteRoute } from "./routes";
 import { productAliasFor, withAliasRedirect } from "../src/lib/productAlias";
 import { withFallbackGuard } from "../src/lib/fallbackGuard";
 import { dropUnusedImagePreloads } from "../src/lib/unusedPreloads";
@@ -508,6 +508,21 @@ async function main() {
       aliased += 1;
     }
     console.log(`prerender: ${aliased} product page(s) also served at /products/<handle>`);
+
+    /* An outfit's old address is the custom outfits page from the first paint, and
+       the address bar says so before the pixel or the app read it. */
+    if (captured.has(OUTFITS_PAGE)) {
+      const page = withAliasRedirect(readFileSync(routeToFile(OUTFITS_PAGE), "utf8"), OUTFITS_PAGE);
+      let led = 0;
+      for (const address of await outfitAddresses()) {
+        const dest = routeToFile(address);
+        if (existsSync(dest)) continue;
+        mkdirSync(resolve(dest, ".."), { recursive: true });
+        writeFileSync(dest, page, "utf8");
+        led += 1;
+      }
+      console.log(`prerender: ${led} old outfit address(es) open ${OUTFITS_PAGE}`);
+    }
     rmSync(join(DIST, ".vite"), { recursive: true, force: true }); // build-internal, not for the host
 
     console.log(`prerendered ${written}/${routes.length} routes`);

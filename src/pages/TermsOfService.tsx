@@ -1,5 +1,7 @@
+import Paper from "@/components/calm/Paper";
+import Frame from "@/components/calm/shop/Frame";
+import { Read } from "@/components/calm/shop/Reads";
 import PageSEO from "@/components/PageSEO";
-import Footer from "@/components/Footer";
 
 const sections = [
   {
@@ -29,7 +31,7 @@ const sections = [
     ),
   },
   {
-    title: "Use of the Website",
+    title: "Use of the website",
     content: (
       <>
         <p>You agree to use the NAIRA website in compliance with all applicable laws and regulations. You must not:</p>
@@ -44,7 +46,7 @@ const sections = [
     ),
   },
   {
-    title: "Intellectual Property",
+    title: "Intellectual property",
     content: (
       <>
         <p>All content on the NAIRA website is the intellectual property of NAIRA and is protected under applicable laws. This includes:</p>
@@ -59,7 +61,7 @@ const sections = [
     ),
   },
   {
-    title: "Orders & Billing",
+    title: "Orders & billing",
     content: (
       <>
         <p>When placing an order through the NAIRA website:</p>
@@ -82,7 +84,7 @@ const sections = [
     ),
   },
   {
-    title: "Termination of Service",
+    title: "Termination of service",
     content: (
       <>
         <p>NAIRA may suspend or terminate your access to the website or its services if you:</p>
@@ -96,7 +98,7 @@ const sections = [
     ),
   },
   {
-    title: "Limitation of Liability",
+    title: "Limitation of liability",
     content: (
       <>
         <p>NAIRA shall not be held liable for:</p>
@@ -110,97 +112,41 @@ const sections = [
     ),
   },
   {
-    title: "Governing Law",
+    title: "Governing law",
     content: (
       <p>These Terms & Conditions are governed by and construed in accordance with the laws of India. Any disputes arising from the use of the NAIRA website shall be subject to the exclusive jurisdiction of the appropriate courts in India.</p>
     ),
   },
   {
-    title: "Contact Information",
+    title: "Contact information",
     content: (
       <>
         <p>If you have any questions regarding these Terms & Conditions, please contact us at:</p>
-        <p style={{ marginTop: "12px" }}>
-          <strong className="font-medium text-[#1A1614]">Email:</strong>{" "}
-          <a
-            href="mailto:shopatnaira@gmail.com"
-            className="underline underline-offset-4 transition-opacity duration-200 hover:opacity-70"
-          >
-            shopatnaira@gmail.com
-          </a>
+        <p>
+          <strong>Email:</strong> <a href="mailto:shopatnaira@gmail.com">shopatnaira@gmail.com</a>
         </p>
       </>
     ),
   },
 ];
 
-const TermsOfService = () => {
-  return (
-    <>
-      <PageSEO
-        title="Terms of Service"
-        description="The terms that apply when you browse, order or place a custom request with Naira Flore."
-        canonical="https://nairaflore.com/terms"
-      />
-      <section
-        className="w-full flex flex-col items-center justify-center text-center"
-        style={{
-          paddingTop: "clamp(156px, 15vw, 210px)",
-          paddingBottom: "clamp(48px, 6vw, 80px)",
-          backgroundColor: "#F4F1ED",
-        }}
-      >
-        <h1
-          className="font-cormorant font-semibold tracking-[0.04em]"
-          style={{ fontSize: "clamp(32px, 4vw, 48px)", color: "hsl(0 0% 12%)" }}
-        >
-          Terms & Conditions
-        </h1>
-        <p
-          className="font-nf-label mt-4 max-w-[520px] mx-auto px-6 leading-relaxed"
-          style={{ fontSize: "clamp(15px, 1.4vw, 17px)", color: "hsl(0 0% 40%)" }}
-        >
-          These terms govern the use of the NAIRA website and services, including purchasing products and interacting with our platform.
-        </p>
-      </section>
-
-      <section
-        className="w-full"
-        style={{
-          paddingTop: "clamp(48px, 6vw, 80px)",
-          paddingBottom: "clamp(60px, 8vw, 120px)",
-        }}
-      >
-        <div className="max-w-[760px] mx-auto px-6">
-          {sections.map((section, i) => (
-            <div
-              key={section.title}
-              style={{
-                paddingBottom: i < sections.length - 1 ? "clamp(32px, 4vw, 48px)" : 0,
-                marginBottom: i < sections.length - 1 ? "clamp(32px, 4vw, 48px)" : 0,
-                borderBottom: i < sections.length - 1 ? "1px solid hsl(0 0% 88%)" : "none",
-              }}
-            >
-              <h2
-                className="font-cormorant font-semibold tracking-[0.02em]"
-                style={{ fontSize: "clamp(20px, 2.2vw, 26px)", color: "hsl(0 0% 12%)", marginBottom: "16px" }}
-              >
-                {section.title}
-              </h2>
-              <div
-                className="font-nf-label leading-[1.8] space-y-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 [&_li]:leading-[1.7]"
-                style={{ fontSize: "clamp(14px, 1.2vw, 16px)", color: "hsl(0 0% 30%)" }}
-              >
-                {section.content}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <Footer />
-    </>
-  );
-};
+const TermsOfService = () => (
+  <Frame>
+    <PageSEO
+      title="Terms of Service"
+      description="The terms that apply when you browse, order or place a custom request with Naira Flore."
+      canonical="https://nairaflore.com/terms"
+    />
+    <Paper title="Terms &amp; conditions" say="What applies when you use the website and order from us.">
+      <div className="ca-reads">
+        {sections.map((s, i) => (
+          <Read key={s.title} title={s.title} open={!i}>
+            {s.content}
+          </Read>
+        ))}
+      </div>
+    </Paper>
+  </Frame>
+);
 
 export default TermsOfService;

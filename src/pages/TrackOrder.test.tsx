@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/components/Footer", () => ({ default: () => null }));
+vi.mock("@/components/calm/shop/Frame", () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
 
 import TrackOrder, { ORDER_LOOKUP_URL } from "./TrackOrder";
 
@@ -32,7 +32,7 @@ describe("Track Order", () => {
 
   it("finds the order through Shopify's own sign-in, in a new tab", () => {
     page();
-    const find = screen.getByRole("link", { name: "FIND MY ORDER" });
+    const find = screen.getByRole("link", { name: "Find my order" });
     expect(find).toHaveAttribute("href", ORDER_LOOKUP_URL);
     expect(ORDER_LOOKUP_URL).toBe("https://nc5eti-gp.myshopify.com/account/login");
     expect(find).toHaveAttribute("target", "_blank");
@@ -41,8 +41,8 @@ describe("Track Order", () => {
 
   it("puts the order number it asks for into the WhatsApp message", () => {
     page();
-    fireEvent.change(screen.getByRole("textbox", { name: "ORDER NUMBER" }), { target: { value: "#1001" } });
-    const href = screen.getByRole("link", { name: "MESSAGE THE ATELIER" }).getAttribute("href") ?? "";
+    fireEvent.change(screen.getByRole("textbox", { name: "Order number" }), { target: { value: "#1001" } });
+    const href = screen.getByRole("link", { name: "Ask on WhatsApp" }).getAttribute("href") ?? "";
     expect(decodeURIComponent(href)).toContain("status of my order #1001?");
   });
 });

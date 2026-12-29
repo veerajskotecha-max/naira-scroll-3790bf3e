@@ -10,9 +10,9 @@ import type { Ways } from "./Head";
 import type { Asks, Piece } from "./types";
 import { useOver } from "./useOver";
 import { useWide } from "./useWide";
+import { KINDS, type Kind } from "./kinds";
 
-export const KINDS = ["All", "Earrings", "Necklaces", "Bracelets", "Rings"] as const;
-export type Kind = (typeof KINDS)[number];
+export { KINDS, type Kind };
 /** One card of the shop: a piece, or all the colours of one. */
 export type Card = { key: string; name: string; kind: string; of: Piece[]; /** The words a shopper uses for it, and the colours it has. */ words: string[]; tones: string[]; /** The same for each one of them. */ each: string[][]; /** The page is about one metal: what comes in several stands there in that one. */ metal?: RegExp; /** Its place among the newest, the newest first. */ age?: number };
 export type Word = { key: string; label: string; group: string };

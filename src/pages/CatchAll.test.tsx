@@ -11,7 +11,7 @@ import CatchAll from "./CatchAll";
   a copy of the homepage. The order-link state did not: it rendered no head.
 */
 vi.mock("@/lib/shopperPerformance", () => ({ reportShopperPerformance: vi.fn() }));
-vi.mock("@/components/Footer", () => ({ default: () => null }));
+vi.mock("@/components/calm/shop/Frame", () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
 
 const homepageHead = () => {
   document.head.innerHTML =

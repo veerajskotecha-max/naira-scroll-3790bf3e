@@ -57,12 +57,11 @@ class ChunkErrorBoundary extends Component<Props, State> {
  * technical readout — and the piece they came for is one tap away.
  */
 const LoadFailed = () => (
-  <main className="flex min-h-screen flex-col items-center justify-center gap-5 bg-nf-ivory px-6 text-center">
-    <p className="font-nf-label text-[10px] uppercase tracking-nf-8 text-nf-gold-text">Naira Flore</p>
-    <h1 className="font-cormorant text-3xl leading-tight text-nf-ink">This page didn’t load</h1>
-    <p className="max-w-sm text-sm leading-relaxed text-nf-ink/70">
-      The page’s files didn’t reach you — a dropped connection, or a new version of the shop
-      published mid-visit. Nothing you saved has gone.
+  <main className="flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center text-nf-ink">
+    <p className="font-nf-label text-sm">Naira Flore</p>
+    <h1 className="mt-6 font-cormorant text-2xl uppercase leading-tight tracking-wider">This page didn’t load</h1>
+    <p className="mt-2 max-w-xs font-nf-label text-sm leading-relaxed text-nf-ink/70">
+      The connection dropped, or the shop was updated while you were here. Nothing you saved has gone.
     </p>
     <button
       type="button"
@@ -70,14 +69,11 @@ const LoadFailed = () => (
         clearChunkReloadFlag();
         window.location.reload();
       }}
-      className="mt-1 border border-nf-gold/40 bg-nf-ivory-deep px-7 py-3 font-nf-label text-[11px] uppercase tracking-nf-8 text-nf-ink transition-colors hover:border-nf-gold"
+      className="mt-6 h-12 w-full max-w-xs bg-nf-ink font-nf-label text-[15px] font-medium text-white"
     >
       Try again
     </button>
-    <Link
-      to="/jewellery"
-      className="font-nf-label text-[10px] uppercase tracking-nf-8 text-nf-gold-text underline-offset-4 hover:underline"
-    >
+    <Link to="/jewellery" className="mt-3 py-2 font-nf-label text-sm text-nf-ink/70 underline underline-offset-4">
       Browse the collection
     </Link>
   </main>

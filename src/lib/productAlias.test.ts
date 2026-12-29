@@ -7,14 +7,10 @@ describe("productAliasFor", () => {
       alias: "/products/prism-riviere-bracelet",
       canonical: "/jewellery/prism-riviere-bracelet",
     });
-    expect(productAliasFor("/product/royal-enigma")).toEqual({
-      alias: "/products/royal-enigma",
-      canonical: "/product/royal-enigma",
-    });
   });
 
   it("leaves listings and every other page alone", () => {
-    for (const path of ["/", "/jewellery", "/jewellery/collections", "/jewellery/collections/rings", "/journal/a-post", "/products/x"]) {
+    for (const path of ["/", "/customize", "/product/royal-enigma", "/jewellery", "/jewellery/collections", "/jewellery/collections/rings", "/journal/a-post", "/products/x"]) {
       expect(productAliasFor(path)).toBeNull();
     }
   });
@@ -31,7 +27,7 @@ describe("withAliasRedirect", () => {
   });
 
   it("works without a charset tag too", () => {
-    const html = withAliasRedirect("<html><head><title>x</title></head></html>", "/product/royal-enigma");
+    const html = withAliasRedirect("<html><head><title>x</title></head></html>", "/customize");
     expect(html.indexOf("replaceState")).toBeLessThan(html.indexOf("<title>"));
   });
 

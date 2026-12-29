@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { INSTAGRAM } from "@/data/contact";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { PREPAID_RATE } from "@/lib/prepaid";
 import { clientsLabel, SHOP_RATING } from "@/lib/trust";
@@ -278,7 +279,7 @@ export const Foot = ({ asks, ways }: { asks: Asks; /** The kinds of pieces; the 
         WhatsApp {asks.number}
       </a>
       {" or "}
-      <a className="ca-link" href="https://www.instagram.com/nairaflore/" target="_blank" rel="noopener noreferrer">
+      <a className="ca-link" href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
         Instagram
       </a>
     </p>

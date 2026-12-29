@@ -286,8 +286,14 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-three [data-state="comes"] { animation: ca-in 260ms ease; }
 .ca-three [data-state="goes"] { opacity: 0; transition: opacity 260ms ease; }
 .ca-three i { position: absolute; left: 50%; top: 62%; width: 1px; height: 1px; }
-.ca-try > button { position: absolute; z-index: 1; right: 12px; bottom: 12px; display: grid; place-items: center; width: 40px; height: 40px; background: #fff; }
-.ca-try > button::before { content: ""; position: absolute; inset: -4px; }
+/* Set into the corner of the photograph, so that it covers nothing she wears, however small the screen. */
+.ca-try__see { position: absolute; z-index: 1; left: 0; bottom: 0; display: flex; padding: 0 2px 0 calc(var(--side) - 10px); background: #fff; }
+.ca-try__see button { position: relative; height: 36px; padding: 0 10px; color: var(--muted); font-size: 13px; line-height: 36px; white-space: nowrap; transition: color 200ms ease; }
+.ca-try__see button::before { content: ""; position: absolute; inset: -8px 0 0; }
+.ca-try__see button::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 6px; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform 260ms var(--out); }
+.ca-try__see [aria-pressed="true"] { color: var(--ink); }
+.ca-try__see [aria-pressed="true"]::after { transform: none; }
+.ca-try__see button:focus-visible { outline-offset: -4px; }
 /* The wall behind her. Her photographs stand on pure white, where hair looks cut out; a soft tone laid over the whole of the picture makes one photograph of it. */
 /* It is laid on thinly, never multiplied: on an iPhone a layer that ought to be multiplied can end up as a sheet over the whole photograph. */
 .ca { --wall: radial-gradient(130% 100% at 46% 30%, rgb(138 72 5 / .06), rgb(122 63 5 / .12)); }
@@ -337,7 +343,9 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-sum__total small, .ca-sum__total s { font-size: 13px; line-height: 19px; color: var(--muted); }
 .ca-sum__total s { margin-right: 6px; }
 .ca-wear .ca-sum { min-height: 28px; margin: 12px var(--side) 14px; }
-.ca-wear .ca-sum__total small { margin-left: 9px; }
+/* On the narrowest phones what is taken off stands under the word whole, and the two sums stay beside each other. */
+.ca-wear .ca-sum__total > span:first-child { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 9px; }
+.ca-wear .ca-sum__total > span:last-child, .ca-wear .ca-sum__total small { white-space: nowrap; }
 .ca-wear > .ca-buy { width: calc(100% - var(--side) * 2); margin: 0 var(--side); }
 
 /* ---- To look up ---- */
@@ -1094,3 +1102,249 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
 @media (hover: hover) and (pointer: fine) {
   .ca .ca-buy:not(.ca-buy--line):is(a, a:hover) { color: #fff; }
 }
+
+/* ---- The home page ---- */
+.ca-top { padding-top: var(--head); }
+/* As much of the photograph as leaves the words under it and the button in sight; at its foot it goes out into the white of the page. */
+.ca-top__photos { position: relative; display: flex; height: calc(100vh - var(--head) - 164px); min-height: 250px; max-height: 136vw; }
+@supports (height: 100svh) { .ca-top__photos { height: calc(100svh - var(--head) - 164px); } }
+.ca-top__photos > li { position: relative; flex: 1; min-width: 0; }
+.ca-top__photos > li + li { display: none; }
+.ca-top__photos a { position: absolute; inset: 0; }
+.ca-top__photos a:focus-visible { outline-offset: -4px; }
+.ca-top__photos img { width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50% 50%); }
+/* On the lowest screens only what she wears is in sight, clear of its name. */
+@media (max-width: 599px) and (max-height: 600px) { .ca-top__photos img { object-position: 50% 94%; } }
+.ca-top__photos::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 108px; background: linear-gradient(rgb(255 255 255 / 0), rgb(255 255 255 / .72) 46%, #fff 84%); pointer-events: none; }
+/* What she wears, in the corner of the photograph. */
+.ca-top__piece { position: absolute; z-index: 1; left: 0; bottom: 74px; padding: 0 14px 0 var(--side); background: #fff; font-size: 13px; line-height: 32px; }
+.ca-top__piece .ca-price { margin-left: 7px; color: var(--muted); }
+.ca-top__say { position: relative; margin-top: -44px; padding: 0 var(--side) 22px; text-align: center; }
+.ca-top__say > .ca-h { font-size: 21px; line-height: 28px; letter-spacing: .045em; }
+.ca-top__say > .ca-small { margin-top: 2px; font-size: 14px; line-height: 20px; }
+.ca-top__say > .ca-buy { margin-top: 9px; }
+/* The four kinds: a photograph each, edge to edge, and its name on white. */
+.ca-gates { margin-top: 26px; }
+.ca-gates > ul { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.ca-gates a { position: relative; display: block; width: 100%; }
+.ca-gates img { width: 100%; aspect-ratio: .8; object-fit: cover; object-position: var(--at, 50% 50%); }
+/* On one line: Safari would set each word of a balanced label under the last. */
+.ca-gates .ca-h { position: absolute; left: 0; bottom: 0; padding: 0 14px; background: #fff; font-size: 15px; line-height: 36px; white-space: nowrap; }
+.ca-gates a:focus-visible { outline-offset: -4px; }
+.ca-best { padding: 52px 0 60px; }
+.ca-best > .ca-h { margin-bottom: 8px; }
+@media (max-width: 899px) { .ca-best > .ca-tiles > li:nth-child(n + 7) { display: none; } }
+.ca-best > .ca-buy { width: calc(100% - 2 * var(--side)); margin: 30px var(--side) 0; }
+.ca-home .ca-buy:is(a) { text-decoration: none; }
+/* Its room, until it is there. */
+.ca-home__try:not(:has(.ca-wear)) { min-height: 1010px; }
+/* The outfits stand side by side on the white of the page. */
+.ca-outfits { padding: 8px 0 12px; text-align: center; }
+.ca-outfits > .ca-small { margin-top: 3px; font-size: 14px; line-height: 20px; }
+.ca-outfits > a { display: block; }
+.ca-outfits img { width: calc(100% - 2 * var(--side)); height: auto; margin: 20px auto 22px; }
+.ca-outfits > .ca-buy { width: calc(100% - 2 * var(--side)); margin: 0 auto; }
+.ca-read__face { float: left; width: 96px; height: auto; margin-bottom: 4px; }
+/* Nothing on it changes under a mouse. */
+@media (hover: hover) and (pointer: fine) {
+  .ca-home .ca-buy:not(:disabled, .ca-buy--line, [data-gone]):hover { background: var(--ink); }
+  .ca-home .ca-buy--line:hover { background: #fff; }
+  .ca-home .ca-put:not([data-gone]):hover { border-color: currentColor; }
+}
+@media (min-width: 600px) {
+  .ca:has(> .ca-home) { --col: 100vw; }
+  .ca-top__photos { max-height: 640px; }
+  .ca-top__photos > li:nth-child(2) { display: block; }
+  .ca-top__photos > li + li { margin-left: 3px; }
+  .ca-top__say > .ca-buy, .ca-best > .ca-buy, .ca-outfits > .ca-buy { width: 280px; margin-left: auto; margin-right: auto; }
+  .ca-home > .ca-offers { max-width: 600px; margin: 0 auto; }
+  .ca-gates > ul { grid-template-columns: repeat(4, 1fr); }
+  .ca-best > .ca-tiles { padding: 0 var(--side); }
+  .ca-best > .ca-tiles > li, .ca-best > .ca-tiles > li[data-right] { --l: 0px; --r: 0px; }
+}
+@media (min-width: 900px) {
+  .ca-top__photos { height: calc(100vh - var(--head) - 210px); min-height: 380px; max-height: 760px; }
+  .ca-top__photos > li:nth-child(3) { display: block; }
+  .ca-top__photos::after { content: none; }
+  .ca-top__piece { bottom: 0; padding: 0 16px; font-size: 14px; line-height: 38px; }
+  .ca-top__say { margin-top: 24px; padding-bottom: 28px; }
+  .ca-top__say > .ca-h { font-size: 30px; line-height: 38px; }
+  .ca-top__say > .ca-small { font-size: 15px; line-height: 22px; }
+  .ca-home > .ca-offers { max-width: 760px; }
+  .ca-gates { margin-top: 40px; }
+  .ca-gates .ca-h { padding: 0 20px; font-size: 18px; line-height: 48px; }
+  .ca-best { max-width: var(--wide); margin: 0 auto; padding: 76px 0 88px; --cut: 8.8%; }
+  .ca-best > .ca-h { margin-bottom: 20px; }
+  .ca-best > .ca-tiles { grid-template-columns: repeat(4, 1fr); gap: 40px clamp(16px, 1.7vw, 26px); }
+  .ca-best .ca-tile__photo { aspect-ratio: .97; }
+  .ca-best > .ca-buy { margin-top: 48px; }
+  .ca-home__try:not(:has(.ca-wear)) { min-height: 880px; }
+  .ca-outfits { padding: 8px 0 12px; }
+  .ca-outfits img { width: min(1180px, 100% - 2 * var(--edge)); margin: 30px auto 34px; }
+}
+
+/* ---- A page to read, or to fill in ---- */
+.ca-paper { padding: calc(var(--head) + 36px) var(--side) 8px; }
+.ca-paper > h1.ca-h { font-size: 21px; line-height: 28px; letter-spacing: .045em; }
+.ca-paper__say { margin-top: 6px; color: var(--muted); text-align: center; text-wrap: balance; }
+.ca-paper > .ca-paper__say + * { margin-top: 26px; }
+.ca-paper > section { margin-top: 44px; }
+.ca-paper > section > .ca-h + * { margin-top: 18px; }
+.ca-paper .ca-buy:is(a) { text-decoration: none; }
+.ca-paper .ca-buy + .ca-buy { margin-top: 10px; }
+.ca-paper__under { margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 19px; text-align: center; text-wrap: balance; }
+.ca-paper__under :is(a, button) { position: relative; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: #BDB6B0; }
+.ca-paper__under :is(a, button)::after { content: ""; position: absolute; inset: -13px -12px; }
+/* Its closed parts, one line each. */
+.ca .ca-paper .ca-reads { max-width: none; margin: 0; }
+.ca .ca-paper > .ca-paper__say + .ca-reads { margin-top: 26px; }
+.ca .ca-paper .ca-h + .ca-reads { margin-top: 16px; }
+.ca-paper .ca-reads + * { margin-top: 34px; }
+.ca-paper .ca-read { scroll-margin-top: calc(var(--head) + 10px); }
+.ca-paper .ca-read summary { min-height: 56px; }
+.ca-paper .ca-read summary > * { text-wrap: balance; }
+.ca-paper > section[id] { scroll-margin-top: calc(var(--head) + 24px); }
+.ca-paper .ca-fold__in :is(strong, h3) { color: var(--ink); font-weight: 400; }
+.ca-paper .ca-fold__in ul { display: grid; gap: 5px; }
+.ca-paper .ca-fold__in li { position: relative; padding-left: 16px; }
+.ca-paper .ca-fold__in li::before { content: ""; position: absolute; left: 0; top: 10px; width: 7px; height: 1px; background: currentColor; }
+.ca-paper .ca-fold__in > .ca-fields { padding-top: 6px; }
+/* A guide: what it is called, and how long it takes. */
+.ca-guides { border-top: 1px solid var(--line); }
+.ca-guides a { display: block; padding: 17px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 16px; line-height: 23px; text-decoration: none; text-wrap: balance; }
+.ca-guides small { display: block; margin-top: 3px; }
+/* Running words, to be read to the end. */
+.ca-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; font-size: 15px; line-height: 25px; }
+.ca-text h2 { margin-top: 20px; font-size: 18px; line-height: 26px; text-wrap: balance; }
+.ca-text + section { margin-top: 44px; }
+/* A line to write on. */
+.ca-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.ca-fields > .ca-buy, .ca-paper .ca-fields + .ca-buy { margin-top: 10px; }
+.ca-field { display: block; }
+.ca-field > label { display: block; color: var(--muted); font-size: 13px; line-height: 19px; }
+.ca .ca-field > :is(input, textarea) { display: block; width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 9px 0; border: 0; border-bottom: 1px solid #A39C96; border-radius: 0; background: none; color: var(--ink); font: 400 16px/25px var(--sans); -webkit-appearance: none; appearance: none; resize: vertical; }
+.ca .ca-field > :is(input, textarea):focus { outline: none; border-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
+.ca-field > :is(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
+.ca-field > small { display: block; margin-top: 5px; }
+.ca-agree { display: flex; gap: 12px; color: var(--muted); font-size: 13px; line-height: 19px; cursor: pointer; }
+.ca-agree > input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--ink); }
+.ca-tells { color: var(--ink); font-size: 14px; line-height: 21px; text-align: center; }
+/* A fact, and what it is, line by line. */
+.ca-facts { border-top: 1px solid var(--line); }
+.ca-facts > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+.ca-facts dt { color: var(--muted); }
+.ca-facts dd > small { display: block; margin-top: 2px; }
+.ca-facts a { position: relative; text-decoration: none; }
+.ca-facts a::after { content: ""; position: absolute; inset: -12px -8px; }
+/* Rows with a sum at their end. */
+.ca-rows { border-top: 1px solid var(--line); }
+.ca-rows > li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.ca-rows small { display: block; margin-top: 2px; }
+.ca-rows + .ca-buy, .ca-tells + .ca-buy { margin-top: 22px; }
+.ca-code { color: var(--ink); font-size: 18px; letter-spacing: .1em; }
+.ca-paper__out { display: block; margin: 34px auto 0; }
+/* A page she only passes through. */
+.ca-bare { display: grid; align-content: center; justify-items: center; gap: 20px; max-width: 400px; min-height: 100vh; min-height: 100svh; margin: 0 auto; padding: 40px var(--side); text-align: center; }
+.ca-bare > .ca-mark { width: 104px; height: auto; margin-bottom: 14px; }
+.ca-bare > p { color: var(--muted); }
+.ca-bare > .ca-buy { text-decoration: none; }
+.ca-bare__wait { width: 96px; height: 1px; overflow: hidden; background: var(--line); }
+.ca-bare__wait::after { content: ""; display: block; height: 100%; background: var(--ink); animation: ca-wait 1.4s linear infinite; }
+@keyframes ca-wait { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+/* ---- Outfits made to measure ---- */
+/* They hang on a rail, all as high as one another; the screen ends in the middle of one, so there is more. */
+.ca-custom { padding-top: var(--head); }
+.ca-custom__rail { display: flex; gap: 14px; height: calc(100svh - var(--head) - 158px); min-height: 250px; max-height: 128vw; margin-top: 6px; padding: 0 var(--side); overflow: auto hidden; scroll-snap-type: x proximity; scroll-padding: 0 var(--side); scrollbar-width: none; overscroll-behavior-x: contain; }
+.ca-custom__rail::-webkit-scrollbar { display: none; }
+.ca-custom__rail > li { flex: none; height: 100%; scroll-snap-align: start; }
+.ca-custom__rail img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ca-custom__say { padding: 16px var(--side) 0; text-align: center; }
+.ca-custom__say > .ca-h { font-size: 21px; line-height: 28px; letter-spacing: .045em; }
+.ca-custom__say > .ca-small { text-wrap: balance; }
+.ca-custom__say > .ca-buy { margin-top: 14px; }
+.ca-custom .ca-buy { text-decoration: none; }
+.ca-custom .ca-paper__under { margin-top: 16px; }
+.ca-custom > section { margin-top: 60px; }
+.ca-steps { counter-reset: step; margin: 20px var(--side) 0; border-top: 1px solid var(--line); }
+.ca-steps > li { position: relative; padding: 15px 0 15px 38px; border-bottom: 1px solid var(--line); counter-increment: step; }
+.ca-steps > li::before { content: counter(step); position: absolute; left: 0; top: 14px; font: 400 18px/24px var(--big); font-variant-numeric: lining-nums; }
+.ca-steps b { display: block; }
+.ca-steps small { display: block; margin-top: 2px; }
+.ca-custom__close { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 20px; }
+.ca-custom__close img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.ca .ca-custom__asked { padding: 0 var(--side); }
+.ca .ca-custom__asked .ca-reads { max-width: none; margin: 18px 0 34px; }
+.ca .ca-custom__asked .ca-read summary { min-height: 56px; }
+/* ---- A page with some of the pieces on it ---- */
+.ca-gift { padding-top: calc(var(--head) + 26px); }
+.ca-gift > h1.ca-h { font-size: 21px; line-height: 28px; letter-spacing: .045em; }
+.ca-gift > .ca-small { padding: 0 var(--side); text-align: center; text-wrap: balance; }
+.ca-gift .ca-buy { text-decoration: none; }
+.ca-gift > .ca-small + section { margin-top: 24px; }
+.ca-gift__prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px var(--side) 22px; }
+.ca-gift__prices a { display: block; height: 46px; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-size: 14px; line-height: 46px; text-align: center; text-decoration: none; white-space: nowrap; }
+.ca-gift .ca-gates ul > li:only-child, .ca-gift .ca-gates ul > li:nth-child(odd):last-child { grid-column: 1 / -1; }
+.ca-gift .ca-gates ul > li:nth-child(odd):last-child img { aspect-ratio: 1.5; object-position: 50% 60%; }
+.ca-gift__ask { margin-top: 64px; padding: 0 var(--side); text-align: center; }
+.ca-gift__ask > .ca-small { margin: 6px auto 18px; max-width: 420px; text-wrap: balance; }
+
+.ca-set > .ca-home__try { margin-top: 18px; }
+.ca-set > .ca-best { margin-top: 24px; }
+/* Of three pieces the last has the whole width of a phone. */
+@media (max-width: 599px) { .ca-set .ca-tiles > li:nth-child(odd):last-child { grid-column: 1 / -1; --r: var(--side); } }
+.ca-set .ca-wear > .ca-h { display: none; }
+@media (min-width: 600px) { .ca-set .ca-best > .ca-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .ca-set .ca-wear > .ca-try { grid-row: 1 / span 5; } }
+.ca-set__sum { margin-top: 26px; font-size: 18px; line-height: 26px; text-align: center; }
+.ca-set__sum > small { display: block; }
+.ca-set .ca-best > .ca-small { margin: 16px var(--side) 0; text-align: center; text-wrap: balance; }
+
+/* ---- The wish list ---- */
+.ca-wish { padding: 0 var(--side); }
+.ca-wish > li { position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.ca-wish img { display: block; width: 76px; height: 95px; object-fit: cover; }
+.ca-wish p > a { color: var(--ink); text-decoration: none; }
+.ca-wish p > a::after { content: ""; position: absolute; inset: 0; }
+.ca-wish small { display: block; margin-top: 3px; }
+.ca-wish .ca-link { z-index: 1; }
+.ca-wish__none { padding: 32px var(--side); text-align: center; }
+.ca-wish__none > .ca-buy { margin-top: 20px; text-decoration: none; }
+
+@media (min-width: 600px) {
+  .ca--page { --col: 100vw; }
+  .ca-paper { max-width: calc(560px + 2 * var(--side)); margin: 0 auto; }
+  .ca-custom__rail { max-height: 620px; }
+  .ca-gift__prices { max-width: 480px; margin: 22px auto 30px; }
+  .ca-gift .ca-gates ul { grid-template-columns: repeat(3, 1fr); }
+  .ca-gift .ca-gates ul > li:nth-child(odd):last-child { grid-column: auto; }
+  .ca-gift .ca-gates ul > li:nth-child(odd):last-child img { aspect-ratio: .8; }
+  .ca-gift__ask > .ca-buy { width: 280px; margin: 0 auto; }
+  .ca-custom__say > .ca-buy, .ca-custom__asked > .ca-buy { width: 280px; margin-left: auto; margin-right: auto; }
+  .ca-steps { max-width: 560px; margin: 24px auto 0; }
+  .ca-custom__close { grid-template-columns: repeat(4, 1fr); }
+  .ca .ca-custom__asked { max-width: calc(560px + 2 * var(--side)); margin-left: auto; margin-right: auto; }
+}
+@media (min-width: 900px) {
+  .ca-gift { padding-top: calc(var(--head) + 48px); }
+  .ca-gift .ca-best > .ca-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1080px; margin: 0 auto; }
+  .ca-gift > h1.ca-h { font-size: 30px; line-height: 38px; }
+  .ca-paper { min-height: calc(100vh - 330px); padding-top: calc(var(--head) + 64px); }
+  .ca-paper > h1.ca-h, .ca-custom__say > .ca-h { font-size: 30px; line-height: 38px; }
+  .ca-custom > section { margin-top: 96px; }
+  .ca-custom__close { margin-top: 28px; }
+  .ca-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 28px; max-width: calc(var(--wide) - 2 * var(--side)); border-top: 0; }
+  .ca-steps > li { padding: 18px 0 0; border-top: 1px solid var(--line); border-bottom: 0; }
+  .ca-steps > li::before { position: static; display: block; margin-bottom: 10px; }
+}
+@media (min-width: 1200px) {
+  /* Four whole outfits on a computer: together they are 2.2925 times as wide as high, with three gaps of 14px. */
+  .ca-custom__rail { height: min(calc(100svh - var(--head) - 158px), calc((var(--wide) - 2 * var(--side) - 42px) / 2.2925)); justify-content: space-between; max-width: var(--wide); margin-left: auto; margin-right: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ca-bare__wait::after { animation: none; }
+}
+/* ---- The two adverts' pages for one bracelet keep the look before inside, on white ---- */
+:root.nf-calm { --nf-ivory: #fff; --nf-ivory-rgb: 255 255 255; --nf-ivory-deep: #F6F5F4; --nf-ivory-deep-rgb: 246 245 244; }
+/* The shop's trial pages, which nobody is led to, stand on white as well. */
+:root.nf-calm :is(.bg-\[\#FBF3EC\], .bg-\[\#FFF8F5\]) { background-color: #fff; }

@@ -11,9 +11,9 @@
    baguette page has one: the frame gives up their height too, so the name
    and the price still reach the first screen (baguette.css `.bq-frame`). */
 @media (max-width: 767px) {
-  .nf-clean.sq-page .bq-frame { max-height: max(240px, calc(100vh - 440px)); }
+  .nf-clean.sq-page .bq-frame { max-height: max(240px, calc(100vh - 385px)); }
   @supports (height: 100svh) {
-    .nf-clean.sq-page .bq-frame { max-height: max(240px, calc(100svh - 440px)); }
+    .nf-clean.sq-page .bq-frame { max-height: max(240px, calc(100svh - 385px)); }
   }
 }
 

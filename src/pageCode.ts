@@ -19,7 +19,7 @@ const CalmPiece = lazyRoute(async () => {
   return page;
 });
 
-export const Index = lazyRoute(() => import("./pages/Index.tsx"));
+export const Index = NEW_LOOK ? lazyRoute(() => import("./pages/CalmHome.tsx")) : lazyRoute(() => import("./pages/Index.tsx"));
 export const ProductDetail = lazyRoute(() => import("./pages/ProductDetail.tsx"));
 // Unknown / retired URLs land on a brand "Coming soon" page instead of a raw 404.
 export const CatchAll = lazyRoute(() => import("./pages/CatchAll.tsx"));

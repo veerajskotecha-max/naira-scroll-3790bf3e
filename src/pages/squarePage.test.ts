@@ -32,6 +32,6 @@ describe("the square and round bracelets' page's promises", () => {
     expect(landing.match(/<main[\s>]/g)).toHaveLength(1);
     expect(landing.match(/<\/main>/g)).toHaveLength(1);
     expect(landing.indexOf("</main>")).toBeGreaterThan(landing.indexOf("<main"));
-    expect(landing.indexOf("</main>")).toBeLessThan(landing.indexOf("<Footer"));
+    expect(landing.indexOf("</main>")).toBeLessThan(landing.indexOf("</Frame>"));
   });
 });

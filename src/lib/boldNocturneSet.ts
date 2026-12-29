@@ -61,7 +61,7 @@ export const offerLine = (): string =>
  * piece of the set is on the page and buyable, so the page never prices a set
  * nobody can buy.
  */
-export const setTotal = (pieces: readonly JewelPiece[]) => {
+export const setTotal = (pieces: readonly Pick<JewelPiece, "price" | "availableForSale">[]) => {
   if (pieces.length !== NOCTURNE_HANDLES.length || pieces.some((p) => p.availableForSale === false)) return null;
   const full = pieces.reduce((sum, p) => sum + p.price, 0);
   const discount = resolveCartDiscount({ totalItems: pieces.length });

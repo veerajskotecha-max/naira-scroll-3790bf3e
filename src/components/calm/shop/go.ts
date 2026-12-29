@@ -1,12 +1,12 @@
 import { useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { WHATSAPP_NUMBER } from "@/data/jewellery";
 import { preloadRouteFor } from "@/pageCode";
 import { pageOf, partOf, want, wantedOf } from "../bits";
 import { saving } from "../film";
-import type { Asks, Piece } from "../types";
+import type { Piece } from "../types";
 import { lightOf } from "./catalogue";
 import { bring } from "./files";
+import { toTop } from "./white";
 
 /** Where she comes from: the list, and what it is called; or what she had typed to find a piece. `all`: Back leads to the whole shop. */
 export type Spot = { from?: string; said?: string; asked?: string; all?: boolean };
@@ -14,7 +14,6 @@ export type Spot = { from?: string; said?: string; asked?: string; all?: boolean
 /** The colour or metal a piece is shown in: the one it was chosen in, or the one she has looked at it in last. */
 export const lookOf = (piece: Piece) => (piece.of ? piece.chosen?.split(", ").find((s) => !/^US /.test(s)) : piece.choice ? wantedOf(piece) : undefined);
 export const wayTo = (piece: Piece) => pageOf(piece, lookOf(piece));
-export const toTop = () => window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
 /** The piece itself, and not one of its colours. */
 export const plainOf = (piece: Piece) => piece.of ?? piece.handle;
 
@@ -69,10 +68,3 @@ export const useGo = () => {
     [navigate],
   );
 };
-
-/** Whom she can ask, and about what; `go`: to the shop's own pages. */
-export const asksOf = (go: (to: string) => void, about?: string): Asks => ({
-  href: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(about ? `Hello Naira Flore, I have a question about ${about}.` : "Hello Naira Flore, I have a question.")}`,
-  number: "+91 95615 57935",
-  go,
-});

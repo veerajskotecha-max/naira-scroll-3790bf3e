@@ -57,21 +57,15 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca :where(button, input, a, [tabindex]):focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; }
 .ca-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ---- Type: the name, a heading, a sentence that stands alone, the text, and what is small ---- */
+/* ---- Type: the name, a heading, the text, and what is small ---- */
 /* Its capitals have hair-thin strokes, too thin for a phone at this size: a third of a dot is added all round. */
 .ca-h { font: 400 16px/24px var(--big); letter-spacing: .06em; text-align: center; text-transform: uppercase; text-wrap: balance; font-variant-ligatures: none; -webkit-text-stroke: .3px currentColor; }
-.ca-mid { font-size: 17px; line-height: 26px; text-wrap: balance; }
 .ca-small, .ca :where(small) { color: var(--muted); font-size: 13px; line-height: 19px; }
-.ca-each { display: block; text-wrap: balance; }
-/* What follows on a sentence that stands alone: always as wide as this, wherever it is. */
-.ca-more-of-it { max-width: 296px; margin-inline: auto; color: var(--muted); text-wrap: balance; }
 .ca-price { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ca-price > small { margin-left: 8px; }
 .ca-price s { margin-left: 8px; color: var(--muted); text-decoration-thickness: 1px; }
 .ca-price em { margin-left: 8px; font-style: normal; }
 .ca-price em.ca-gone { display: inline-block; margin-left: 10px; padding: 0 8px; border: 1px solid var(--ink); font-size: 13px; line-height: 22px; vertical-align: 2px; }
-.ca-strict { display: block; color: var(--ink); font-weight: 400; }
-@media (max-width: 599px) and (max-height: 739px) { .ca-first__foot .ca-strict { display: none; } }
 .ca-tile small > span, .ca-tile small[data-extra] { display: none; }
 .ca-link { position: relative; font-size: 13px; line-height: 19px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: #BDB6B0; }
 /* However small the words, a thumb finds them. */
@@ -120,9 +114,9 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-mark canvas { display: none; }
 
 /* ---- First screen ---- */
-.ca-first { display: flex; flex-direction: column; min-height: min(calc(100vh - 44px), 900px); padding-top: var(--head); }
-/* The parts of the page stand at the foot of the screen. */
-@supports (height: 100svh) { .ca-first { min-height: min(calc(100svh - 44px), 900px); } }
+.ca-first { display: flex; flex-direction: column; min-height: min(calc(100vh - 64px), 900px); padding-top: var(--head); }
+/* The offers stand at the foot of the screen; on a low one the photograph has their room. */
+@supports (height: 100svh) { .ca-first { min-height: min(calc(100svh - 64px), 900px); } }
 .ca-first .ca-h { font-size: 21px; line-height: 28px; letter-spacing: .045em; }
 .ca-jewel { position: relative; flex: 1 0 206px; min-height: 0; container-type: size; opacity: 0; transition: opacity 520ms ease; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .ca-jewel[data-in] { opacity: 1; }
@@ -145,79 +139,67 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-slides[data-her] > li:first-child { flex-basis: calc(100% - var(--strip)); container-type: size; }
 /* At first the piece on her stands in the middle of the strip; with the thumb the whole photograph slides to where it belongs. */
 .ca-slides li[data-of="worn"] .ca-worn > img { transform: translateX(calc((1 - var(--in, 0)) * (var(--strip) / 2 - var(--fx) * var(--w) - clamp(100cqw - var(--w), 50cqw - var(--fx) * var(--w), 0px)))); }
-.ca-slides li[data-of="worn"] > button { bottom: 108px; }
+.ca-slides li:is([data-of="worn"], [data-of="more"]) > button { bottom: 82px; }
 .ca-slides > li { position: relative; flex: 0 0 100%; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; }
 .ca-slides > li:first-child img { opacity: 1; transition: none; }
 /* It lies a little below the middle, as on a shelf, and all of it is in sight: one that is higher than its room stands a little smaller. */
-.ca-slides li[data-of="real"] > div { position: absolute; inset: 0 0 52px; display: flex; flex-direction: column; justify-content: flex-end; }
+.ca-slides li[data-of="real"] > div { position: absolute; inset: 0 0 26px; display: flex; flex-direction: column; justify-content: flex-end; }
 .ca-slides li[data-of="real"]:not([data-run]) > div::before { content: ""; flex: 7; }
 .ca-slides li[data-of="real"]:not([data-run]) > div::after { content: ""; flex: 3; }
 .ca-slides .ca-ruler { flex: none; margin-top: 0; }
 /* Where one photograph ends and the next begins there is no hard edge while they move. */
 .ca-slides li > i { position: absolute; right: 0; top: 0; bottom: 0; width: 72px; background: linear-gradient(90deg, rgb(255 255 255 / 0), #fff); opacity: 0; pointer-events: none; }
 .ca-slides .ca-ruler div > img { position: static; width: 100%; }
-.ca-slides li[data-of="real"] > .ca-cut { position: absolute; inset: 8px 0 60px; }
-.ca-slides li[data-of="real"]:not([data-run]) > .ca-cut { inset: 16px 0 80px; }
+.ca-slides li[data-of="real"] > .ca-cut { position: absolute; inset: 8px 0 62px; }
+/* A photograph fills its room; a piece on white stands in it whole. */
+.ca-slides li[data-of="more"] img { left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; }
+.ca-slides li[data-full] img { object-fit: cover; }
 /* It shrinks towards its middle, or, where it is too wide for that, so that it is never cut at the left while it is still 2.1 times as large (LARGE in Slides.tsx). */
 .ca-slides .ca-ruler > div { transform-origin: min(50%, var(--from) / 1.1) 100%; will-change: transform; }
 @supports (width: 1cqw) {
-  /* The two words under the photographs have a strip of their own, or they run into the jewel on a low phone. */
-  .ca-slides li[data-of="close"] img { --tall: calc(100cqh - 48px); }
-  .ca-slides[data-her] li[data-of="close"] img { --tall: calc(100cqh - 104px); }
-  /* On a low phone a strand that fills the width goes up instead of down into the words. */
+  /* The marks under the photographs have a strip of their own, or they run into the jewel on a low phone. */
+  .ca-slides li[data-of="close"] img { --tall: calc(100cqh - 24px); }
+  .ca-slides[data-her] li[data-of="close"] img { --tall: calc(100cqh - 80px); }
+  /* On a low phone a strand that fills the width goes up instead of down into the marks. */
   .ca-slides li[data-of="close"][data-wide] img { --up: calc(.5 * var(--tall) - var(--mid) * var(--w) - max(0px, (var(--mid) * var(--w) - .5 * var(--tall)) * .7)); }
   /* One of which the ends always go on above the screen. */
   .ca-slides li[data-of="close"][data-run] img { -webkit-mask-image: none; mask-image: none; }
   .ca-slides li[data-of="close"][data-run] > button { -webkit-mask-image: linear-gradient(transparent, #000 40px); mask-image: linear-gradient(transparent, #000 40px); }
   /* The rail goes on a little below, behind the name, so that a shadow is not cut off. */
   .ca-slides { bottom: -56px; }
-  .ca-slides li[data-of="real"] > div { bottom: 108px; }
-  .ca-slides .ca-ruler { --unit: min(var(--cm), (100cqw - 16px) / var(--cms), (100cqh - 98px) / (var(--cms) * var(--tall))); --from: max(8px, (100cqw - var(--unit) * var(--cms)) / 2); }
+  .ca-slides li[data-of="real"] > div { bottom: 82px; }
+  .ca-slides .ca-ruler { --unit: min(var(--cm), (100cqw - 16px) / var(--cms), (100cqh - 72px) / (var(--cms) * var(--tall))); --from: max(8px, (100cqw - var(--unit) * var(--cms)) / 2); }
 }
-.ca-slides__at { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; }
-.ca-slides__at button { position: relative; height: 44px; padding: 0 11px; color: var(--muted); font-size: 13px; line-height: 44px; transition: color 200ms ease; }
-.ca-slides__at button::after { content: ""; position: absolute; left: 11px; right: 11px; bottom: 9px; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform 260ms var(--out); }
-.ca-slides__at [aria-current] { color: var(--ink); }
-.ca-slides__at [aria-current]::after { transform: none; }
+/* One small line for each photograph, the one that is there in ink. The thumb finds them, however small they are. */
+.ca-slides__at { position: absolute; z-index: 1; left: 0; right: 0; bottom: -12px; display: flex; justify-content: center; }
+.ca-slides__at button { position: relative; width: 26px; height: 44px; cursor: pointer; }
+.ca-slides__at button::after { content: ""; position: absolute; left: 5px; right: 5px; top: 21px; height: 2px; background: #D5CEC8; transition: background-color 200ms ease; }
+.ca-slides__at [aria-current]::after { background: var(--ink); }
 .ca-slides__at button:focus-visible { outline-offset: -4px; }
-/* This one opens all of them: it is a way out, not a place. */
-.ca-slides__at .ca-slides__all { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: #BDB6B0; }
-.ca-slides__at .ca-slides__all::after { content: none; }
-.ca-jewel__hint { position: absolute; left: 0; right: 0; bottom: 14px; color: var(--muted); font-size: 13px; line-height: 19px; text-align: center; pointer-events: none; transition: opacity 400ms ease; }
-.ca-jewel__hint[data-gone] { opacity: 0; }
-.ca-jewel > .ca-jewel__real { inset: auto auto 1px 50%; height: 44px; padding: 0 14px; color: var(--muted); font-size: 13px; line-height: 45px; white-space: nowrap; cursor: pointer; opacity: 0; translate: -50% 0; }
-/* It comes only after her thumb has gone. */
-.ca-jewel > .ca-jewel__real[data-on] { opacity: 1; transition: opacity 500ms ease 1400ms; }
-.ca-jewel__real u { text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: #BDB6B0; }
 .ca-first__foot { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 var(--side) 14px; }
 .ca-first__foot > .ca-price { margin-top: 3px; font-size: 17px; line-height: 24px; }
 .ca-first__foot > .ca-price > :is(s, em, small) { display: inline-block; font-size: 14px; }
 /* A colour with a long name goes under its price. */
 .ca-first__foot > .ca-price { white-space: normal; text-align: center; }
-.ca-rated { position: relative; margin: 4px 0 7px; color: var(--muted); font-size: 14px; line-height: 20px; }
+.ca-rated { position: relative; margin: 6px 0 5px; color: var(--muted); font-size: 14px; line-height: 20px; }
 .ca-rated svg { display: inline-block; margin: 0 5px 2px 0; vertical-align: middle; fill: var(--ink); stroke: none; }
 .ca-rated span { margin: 0 3px; }
 .ca-rated u { text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: #BDB6B0; }
 .ca-rated::after { content: ""; position: absolute; inset: -12px -20px; }
 .ca-when { margin-top: 11px; font-size: 14px; line-height: 20px; text-align: center; color: var(--muted); }
-.ca-when b { color: var(--ink); white-space: nowrap; }
-.ca-when + .ca-pays { margin-top: 5px; }
+:is(.ca-when, .ca-of) > span { display: inline-block; }
+:is(.ca-when, .ca-of) > span + span::before { content: "\00b7"; margin: 0 6px; }
 .ca-pays { display: flex; align-items: center; justify-content: center; gap: 11px; height: 20px; margin-top: 13px; color: var(--muted); font-size: 13px; line-height: 20px; white-space: nowrap; }
 .ca-pays svg { flex: none; stroke: none; }
-.ca-pays[data-quiet] svg { filter: grayscale(1); opacity: .72; }
 /* She wears it, small, over the white beside the stones that turn. */
 .ca-first { position: relative; }
-.ca-peek { --tall: clamp(56px, 116px + (100svh - 780px) * .45, 148px); position: absolute; left: var(--side); top: calc(var(--head) + 30px); width: calc(var(--tall) * .82); animation: ca-in 420ms ease; }
+.ca-peek { --tall: clamp(64px, 124px + (100svh - 780px) * .45, 156px); position: absolute; left: var(--side); top: calc(var(--head) + 30px); width: calc(var(--tall) * .82); animation: ca-in 420ms ease; }
 .ca-peek .ca-worn { display: block; height: var(--tall); }
-.ca-peek > span:last-child { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 16px; text-align: center; }
 @media (max-width: 345px), (max-height: 660px) { .ca-peek { --tall: clamp(54px, 116px + (100svh - 780px) * .45, 64px); top: calc(var(--head) + 28px); min-width: 50px; } .ca-peek > span:last-child { margin-top: 1px; } }
 .ca-worn { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; container-type: size; }
 .ca .ca-worn > img { --w: max(100cqw, 100cqh / var(--ar)); --h: calc(var(--w) * var(--ar)); position: absolute; width: var(--w); height: var(--h); left: clamp(100cqw - var(--w), 50cqw - var(--fx) * var(--w), 0px); top: clamp(100cqh - var(--h), 50cqh - var(--fy) * var(--h), 0px); }
 .ca-first__foot > .ca-small { margin: 3px -8px 0; text-align: center; text-wrap: balance; }
 .ca-first__foot > :is(.ca-two, .ca-buy) { margin-top: 14px; }
-.ca-first__more { position: relative; margin-top: 13px; text-align: center; color: var(--muted); font-size: 13px; line-height: 19px; }
-.ca-first__more span { display: block; }
-.ca-first__more::after { content: ""; position: absolute; inset: -11px -20px -14px; }
 /* The colours: real stones side by side, the chosen one a little higher. */
 .ca-stones { display: flex; justify-content: center; margin-bottom: 6px; touch-action: pan-y pinch-zoom; }
 .ca-stones :is(a, button) { display: grid; place-items: center; width: 44px; height: 62px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -226,7 +208,7 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-stones [data-now] img { --up: 1; }
 .ca-stones :is(a, button):focus-visible { outline-offset: -4px; }
 
-/* ---- Where she is, and the parts of the page ---- */
+/* ---- Where she is ---- */
 .ca-trail { position: relative; z-index: 2; flex: none; height: 26px; padding: 0 calc(var(--side) - 8px); background: #fff; }
 .ca-trail button { position: relative; display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 8px; color: var(--muted); font-size: 13px; line-height: 26px; }
 .ca-trail button::after { content: ""; position: absolute; inset: -8px 0 -10px; }
@@ -236,37 +218,16 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-trail .ca-keep svg { transition: transform 260ms var(--out), fill 160ms ease; }
 .ca-trail .ca-keep:active svg { transform: scale(.86); }
 .ca-trail .ca-keep[aria-pressed="true"] svg { fill: var(--ink); }
-.ca-parts { position: sticky; z-index: 20; top: 0; display: flex; justify-content: space-between; height: 44px; padding: 0 calc(var(--side) - 7px); overflow: auto hidden; background: #fff; box-shadow: 0 1px 0 var(--line), 0 -1px 0 var(--line); scrollbar-width: none; transition: top 260ms var(--out); }
-.ca-parts::-webkit-scrollbar { display: none; }
-.ca-head:not([data-away]) ~ main > .ca-parts { top: var(--head); }
-.ca-parts button { position: relative; flex: none; height: 44px; padding: 0 7px; color: var(--muted); font-size: 14px; line-height: 44px; transition: color 200ms ease; }
-.ca-parts button::after { content: ""; position: absolute; left: 7px; right: 7px; bottom: 9px; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform 260ms var(--out); }
-.ca-parts [aria-current] { color: var(--ink); }
-.ca-parts [aria-current]::after { transform: none; }
-.ca-parts button:focus-visible { outline-offset: -4px; }
 
-/* ---- What she wants to be sure of ---- */
-.ca-sure { padding: 8px var(--side) 48px; }
-.ca-steps { padding-top: 16px; border-top: 1px solid var(--line); }
-.ca-steps ul { display: grid; grid-template-columns: 74px repeat(3, 1fr); }
-.ca-steps li { position: relative; padding: 0 0 10px; }
-.ca-steps li + li { padding-left: 10px; border-left: 1px solid var(--line); }
-.ca-steps li::after { content: ""; position: absolute; left: 0; right: 11px; bottom: 0; height: 1px; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; transition: transform 320ms var(--out); }
-.ca-steps li + li::after { left: 10px; right: 4px; }
-.ca-steps [data-now]::after { transform: none; }
-.ca-steps :is(small, b) { display: block; white-space: nowrap; }
-.ca-steps b { margin: 1px 0; font-size: 16px; line-height: 22px; font-variant-numeric: tabular-nums; }
-.ca-steps > p { margin-top: 12px; }
-.ca-sure__four { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; margin-top: 18px; padding: 18px 0; border: solid var(--line); border-width: 1px 0; }
-.ca-sure__four:first-child { margin-top: 8px; }
-.ca-sure__four li { display: flex; gap: 11px; }
-.ca-sure__four svg { flex: none; margin-top: 1px; stroke-width: 1.1; }
-.ca-sure__four :is(b, small) { display: block; }
-.ca-sure__four b { line-height: 20px; }
-.ca-sure__four small { line-height: 18px; text-wrap: balance; }
-.ca-steps > .ca-small { text-wrap: balance; }
-.ca-sure > .ca-pin { padding-top: 14px; }
-.ca-sure__who { margin-top: 14px; }
+/* ---- What more than one brings, and all there is to read: one block of lines ---- */
+.ca-offers { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 var(--side); border: solid var(--line); border-width: 1px 0; text-align: center; }
+.ca-offers li { position: relative; padding: 11px 2px 12px; }
+.ca-offers li + li { border-left: 1px solid var(--line); }
+.ca-offers :is(small, b) { display: block; white-space: nowrap; }
+.ca-offers b { margin-top: 1px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.ca-offers li::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform 320ms var(--out); }
+.ca-offers [data-now]::after { transform: none; }
+.ca-offers + .ca-know { border-top: 0; }
 
 /* ---- She wears it ---- */
 /* From the last thing seen in one part of the page to the first in the next it is always 64. */
@@ -274,13 +235,11 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-her > button { display: block; width: 100%; cursor: zoom-in; }
 .ca-her > button:focus-visible { outline-offset: -4px; }
 .ca-her img { width: 100%; object-fit: cover; object-position: 50% 100%; }
-.ca-her > .ca-mid { margin-top: 22px; padding: 0 var(--side); }
-.ca-her > .ca-more-of-it { margin-top: 6px; }
 
 /* ---- On the ruler ---- */
 .ca-real { padding-bottom: 60px; scroll-margin-top: 76px; text-align: center; }
 /* `--unit`: one centimetre of the ruler. A piece wider than the page is shown a little smaller, so all of it is seen. */
-.ca-ruler { --unit: min(var(--cm), (var(--page) - 16px) / var(--cms)); --from: max(8px, (var(--page) - var(--unit) * var(--cms)) / 2); position: relative; margin: calc(26px + var(--room, 0px)) 0 0 var(--from); padding-bottom: 32px; text-align: left; }
+.ca-ruler { --unit: min(var(--cm), (var(--page) - 16px) / var(--cms)); --from: max(8px, (var(--page) - var(--unit) * var(--cms)) / 2); position: relative; margin: 22px 0 0 var(--from); padding-bottom: 32px; text-align: left; }
 .ca-ruler > div { width: calc(var(--unit) * var(--cms)); min-height: 40px; }
 /* Its own picture for the ruler: only the part that is meant is seen, and where the piece goes on beyond it, it goes out softly. */
 .ca-ruler > [data-own]:not([data-own="free"]) { overflow: hidden; }
@@ -298,37 +257,12 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-ruler ol li { position: absolute; left: calc(var(--unit) * var(--n)); top: 14px; width: 20px; max-width: clamp(0px, (var(--page) - var(--from) - var(--unit) * var(--n) - 14px) * 99, 20px); margin-left: -10px; overflow: hidden; text-align: center; }
 .ca-ruler ol::after { content: "cm"; position: absolute; left: calc(var(--unit) + 7px); top: 14px; }
 .ca-real > .ca-small { margin-top: 4px; }
-.ca-wider > span { display: block; line-height: 26px; }
-.ca-real > .ca-ruler + p { margin-top: 20px; padding: 0 var(--side); }
-.ca-real > .ca-ruler ~ .ca-small { margin-top: 10px; padding: 0 var(--side); text-wrap: balance; }
-.ca-pins { position: absolute; left: 0; top: 0; width: calc(var(--unit) * var(--cms)); color: var(--ink); font-size: 13px; line-height: 17px; }
+.ca-real > .ca-ruler + p { margin-top: 16px; padding: 0 var(--side); text-wrap: balance; }
+.ca-real > .ca-ruler ~ .ca-small { margin-top: 3px; padding: 0 var(--side); text-wrap: balance; }
 /* `--left`: how far the spot is from the left edge of the page. The words keep 16px from either edge. */
-.ca-pins li { --left: calc(var(--from) + var(--x) * var(--cms) * var(--unit)); position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); }
-.ca-pins li::before { content: ""; position: absolute; left: -1.5px; top: -1.5px; width: 4px; height: 4px; background: var(--ink); transform: rotate(45deg); }
-.ca-pins i { position: absolute; background: #8C847E; }
-.ca-pins span { position: absolute; width: max-content; text-wrap: balance; }
-.ca-pins [data-go="up"] i { left: 0; bottom: 0; width: 1px; height: var(--by); }
-.ca-pins [data-go="up"] span { left: 0; bottom: calc(var(--by) + 4px); max-width: calc(var(--page) - var(--left) - 16px); }
-.ca-pins [data-go="up"][data-to="mid"] span { max-width: 214px; text-align: center; translate: -50% 0; }
-.ca-pins [data-go="up"][data-to="end"] span { left: auto; right: 0; max-width: calc(var(--left) - 15px); text-align: right; }
-.ca-pins [data-go="right"] i { left: 0; top: 0; width: var(--by); height: 1px; }
-.ca-pins [data-go="right"] span { left: calc(var(--by) + 8px); max-width: calc(var(--page) - var(--left) - var(--by) - 24px); translate: 0 -50%; }
-.ca-pins [data-go="left"] i { right: 0; top: 0; width: var(--by); height: 1px; }
-.ca-pins [data-go="left"] span { right: calc(var(--by) + 8px); max-width: calc(var(--left) - var(--by) - 24px); text-align: right; translate: 0 -50%; }
 
 /* How long a necklace is. */
-.ca-long { position: relative; height: 104px; margin: 34px var(--side) 0; border-top: 1px solid #A39C96; color: var(--muted); font-size: 12px; line-height: 18px; }
-.ca-long i { position: absolute; top: -3px; height: 5px; border: 1px solid var(--ink); background: #fff; }
-.ca-long b { position: absolute; top: -30px; color: var(--ink); font-size: 15px; line-height: 20px; translate: -50% 0; white-space: nowrap; }
-.ca-long b::after { content: ""; position: absolute; left: 50%; top: 22px; width: 1px; height: 15px; background: var(--ink); }
-.ca-long li { position: absolute; top: 14px; width: 30px; margin-left: -15px; text-align: center; }
-.ca-long li::before { content: ""; position: absolute; left: 50%; top: -14px; width: 1px; height: 7px; background: #A39C96; }
-.ca-long span { position: absolute; top: 34px; width: 96px; margin-left: -48px; text-align: center; }
 /* Under the ruler the line says how long it is. */
-.ca-ruler + .ca-long { margin-top: 64px; }
-.ca-real > .ca-long + p { padding: 0 var(--side); }
-.ca-real > .ca-long ~ .ca-small, .ca-real > .ca-h + .ca-mid ~ .ca-small { margin-top: 10px; padding: 0 var(--side); text-wrap: balance; }
-.ca-real > .ca-h + .ca-mid { margin-top: 10px; padding: 0 var(--side); }
 
 /* ---- Wear it with ---- */
 .ca-wear { padding-bottom: 64px; scroll-margin-top: 24px; }
@@ -352,8 +286,8 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-three [data-state="comes"] { animation: ca-in 260ms ease; }
 .ca-three [data-state="goes"] { opacity: 0; transition: opacity 260ms ease; }
 .ca-three i { position: absolute; left: 50%; top: 62%; width: 1px; height: 1px; }
-.ca-try > button { position: absolute; z-index: 1; right: 12px; bottom: 12px; height: 34px; padding: 0 12px; background: #fff; font-size: 13px; line-height: 34px; }
-.ca-try > button::before { content: ""; position: absolute; inset: -5px; }
+.ca-try > button { position: absolute; z-index: 1; right: 12px; bottom: 12px; display: grid; place-items: center; width: 40px; height: 40px; background: #fff; }
+.ca-try > button::before { content: ""; position: absolute; inset: -4px; }
 /* The wall behind her. Her photographs stand on pure white, where hair looks cut out; a soft tone laid over the whole of the picture makes one photograph of it. */
 /* It is laid on thinly, never multiplied: on an iPhone a layer that ought to be multiplied can end up as a sheet over the whole photograph. */
 .ca { --wall: radial-gradient(130% 100% at 46% 30%, rgb(138 72 5 / .06), rgb(122 63 5 / .12)); }
@@ -366,10 +300,9 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-tile[data-on] .ca-tile__photo:has(.ca-tile__on[data-in])::after { opacity: 1; }
 .ca-row { display: flex; padding: 0 calc(var(--side) - 6px); overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
 .ca-row::-webkit-scrollbar { display: none; }
-.ca-row button { position: relative; flex: 0 0 calc((var(--page) - var(--side) + 6px) / 4.36); height: 126px; padding-top: 22px; }
-/* Over the first of a group: what they have to do with this piece. */
-.ca-row small { position: absolute; top: 3px; left: 6px; z-index: 1; color: var(--muted); font-size: 12px; line-height: 17px; white-space: nowrap; }
-.ca-row [data-first]:not(:first-child)::before { content: ""; position: absolute; left: 0; top: 30px; bottom: 16px; width: 1px; background: var(--line); }
+.ca-row button { position: relative; flex: 0 0 calc((var(--page) - var(--side) + 6px) / 4.36); height: 104px; }
+/* Between two groups: what is its match, and what goes with it. */
+.ca-row [data-first]:not(:first-child)::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 16px; width: 1px; background: var(--line); }
 .ca-row .ca-cut { width: 100%; height: 92px; transform: translateY(8px); transition: transform 260ms var(--out); }
 .ca-row [aria-pressed="true"] .ca-cut { transform: none; }
 .ca-row button::after { content: ""; position: absolute; left: calc(50% - 12px); bottom: 4px; width: 24px; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform 260ms var(--out); }
@@ -392,42 +325,33 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-tick[data-on] path:first-child { fill: var(--ink); stroke: var(--ink); }
 .ca-tick[data-on] path:last-child { stroke-dashoffset: 0; }
 .ca-lines button:disabled .ca-tick { opacity: .35; }
-/* Another piece than the one of this page: under its price the way to its own page. */
-.ca-lines [data-other] .ca-price { align-self: flex-start; padding-top: 5px; }
-.ca-lines .ca-lines__see { position: absolute; right: 0; top: 30px; height: 30px; padding: 0 0 0 20px; color: var(--muted); font-size: 13px; line-height: 20px; }
-.ca-lines .ca-lines__see::after { inset: -4px -12px -4px 0; }
+/* Another piece than the one of this page: at the end of its line the way to its own page. */
+.ca-lines .ca-price { padding-right: 22px; }
+.ca-lines .ca-lines__see { position: absolute; right: -10px; top: 0; display: grid; place-items: center end; width: 44px; height: 56px; padding-right: 10px; color: var(--muted); }
 .ca-lines .ca-ring { margin: 0; padding: 0 0 12px 46px; }
 /* Sold out, or ordered on its own: there is nothing to tick, but she wears it. */
 .ca-lines [data-apart] .ca-cut { opacity: 1; }
 .ca-lines [data-apart] .ca-tick { visibility: hidden; }
 .ca-sum p { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
-.ca-sum .ca-sum__next { color: var(--muted); }
-.ca-sum .ca-sum__two { margin-top: 5px; text-wrap: balance; }
 .ca-sum .ca-sum__total { margin-top: 3px; font-size: 20px; line-height: 28px; }
 .ca-sum__total small, .ca-sum__total s { font-size: 13px; line-height: 19px; color: var(--muted); }
 .ca-sum__total s { margin-right: 6px; }
-.ca-wear .ca-sum { min-height: 54px; margin: 14px var(--side) 16px; }
+.ca-wear .ca-sum { min-height: 28px; margin: 12px var(--side) 14px; }
+.ca-wear .ca-sum__total small { margin-left: 9px; }
 .ca-wear > .ca-buy { width: calc(100% - var(--side) * 2); margin: 0 var(--side); }
-
-/* ---- Whether it stays as it is ---- */
-.ca-stays { padding-bottom: 54px; text-align: center; }
-.ca-stays > img { width: 100%; aspect-ratio: 1.45; margin: 16px 0 18px; object-fit: cover; }
-.ca-stays > .ca-mid { padding: 0 var(--side); }
-.ca-stays > .ca-small { max-width: 330px; margin: 8px auto 0; padding: 0 var(--side); text-wrap: balance; }
-.ca-stays[data-plain] > .ca-h { margin-bottom: 12px; }
 
 /* ---- To look up ---- */
 .ca-open { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 300ms var(--drawer), visibility 0s 300ms; }
 .ca-open[data-open] { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 300ms var(--drawer); }
 .ca-open > div { min-height: 0; overflow: hidden; }
-.ca-know { margin: 0 var(--side) 64px; border-top: 1px solid var(--line); }
+.ca-know { margin: 0 var(--side) 48px; border-top: 1px solid var(--line); }
 .ca-fold { border-bottom: 1px solid var(--line); }
-.ca-fold h3 button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 68px; padding: 11px 0; }
-.ca-fold h3 small { display: block; margin-top: 1px; }
+.ca-fold h3 button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; height: 54px; }
 .ca-sign { flex: none; }
 .ca-sign path:last-child { transform-origin: 50% 50%; transition: transform 240ms var(--out); }
 [aria-expanded="true"] > .ca-sign path:last-child { transform: scaleY(0); }
-.ca-fold__in { display: grid; gap: 12px; padding: 0 0 26px; color: var(--muted); }
+.ca-fold__in { display: grid; gap: 10px; padding: 2px 0 22px; color: var(--muted); font-size: 14px; line-height: 21px; }
+.ca-fold__in b { color: var(--ink); }
 .ca-fold dl { display: grid; gap: 7px; }
 .ca-fold dl > div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; }
 .ca-fold dt { color: var(--ink); }
@@ -447,7 +371,7 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 
 /* ---- What customers say ---- */
 .ca-stars, .ca .ca-stars svg { fill: currentColor; stroke: none; }
-.ca-said { padding-bottom: 54px; scroll-margin-top: 24px; }
+.ca-said { padding-bottom: 34px; scroll-margin-top: 24px; }
 .ca-said__of { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 7px; line-height: 20px; }
 .ca-said__of span { color: var(--muted); font-size: 14px; }
 .ca-said__photos { display: flex; gap: 8px; margin-top: 18px; padding: 0 var(--side); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
@@ -456,14 +380,14 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-said__photos button { display: block; width: 100%; aspect-ratio: .8; background: #F6F3F0; cursor: zoom-in; }
 .ca-said__photos img { width: 100%; }
 .ca-said__photos button:focus-visible { outline-offset: -3px; }
-.ca-said__words { margin: 0 var(--side); }
-.ca-said__words > li { padding: 15px 0; }
-.ca-said__words > li + li { border-top: 1px solid var(--line); }
-.ca-review > p { text-wrap: pretty; }
-.ca-review__by { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; color: var(--ink); line-height: 19px; }
-.ca-review__by > span:last-child { color: var(--muted); font-size: 13px; }
-.ca-review small { display: block; margin-top: 6px; }
-.ca-said > .ca-put { width: calc(100% - var(--side) * 2); height: 46px; margin: 4px var(--side) 0; }
+.ca-said > .ca-know { margin: 18px var(--side) 0; }
+.ca-review__by { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; color: var(--muted); font-size: 12px; line-height: 16px; }
+.ca-review__by svg { color: var(--ink); }
+/* One of them in the list: its first sentence, and a small cross for the rest. */
+button.ca-review { position: relative; display: block; width: 100%; padding: 0 40px 0 0; font: inherit; line-height: inherit; text-align: left; }
+button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate: 0 -50%; color: var(--ink); }
+.ca-review + .ca-review { padding-top: 12px; border-top: 1px solid var(--line); }
+.ca-said__more { justify-self: start; margin: 2px 0 -10px; font-size: 14px; }
 .ca-sent > img { width: 100%; }
 .ca-sent > .ca-x { position: absolute; z-index: 1; right: 8px; top: 8px; width: 44px; height: 44px; background: #fff; }
 .ca-sent > .ca-review { padding: 20px var(--side) max(26px, env(safe-area-inset-bottom)); }
@@ -767,40 +691,24 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-sheet { position: relative; width: 100%; max-width: var(--col); max-height: 100%; overflow: hidden auto; overscroll-behavior: contain; background: #fff; animation: ca-up 400ms var(--drawer); }
 .ca-over[data-going] .ca-sheet { transform: translateY(100%); transition: transform 240ms var(--drawer); }
 .ca-x { display: grid; place-items: center; width: 48px; height: 48px; }
-.ca-fit { padding: 26px 0 max(22px, env(safe-area-inset-bottom)); }
-.ca-fit > .ca-x { position: absolute; right: 4px; top: 14px; }
-.ca-fit > p { max-width: 44ch; margin: 12px auto 0; padding: 0 var(--side); text-align: center; text-wrap: balance; }
-.ca-fit ul { margin: 20px var(--side) 18px; border-top: 1px solid var(--line); }
-.ca-fit li { border-bottom: 1px solid var(--line); }
-.ca-fit li > button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; }
-.ca-fit li > button > span { flex: 1; line-height: 20px; text-wrap: balance; }
-.ca-fit li > button svg:first-child { flex: none; overflow: visible; }
-.ca-fit li ellipse { fill: #EFEAE6; stroke: none; }
-.ca-fit li > button svg:first-child path { stroke-width: 1.2; }
-.ca-fit__so { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 0 0 14px 78px; line-height: 20px; }
-.ca-fit__so .ca-cut { flex: none; width: 64px; height: 56px; margin-left: -78px; }
-.ca-fit__so u { display: block; text-wrap: balance; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.ca-fit p.ca-fit__so { display: block; min-height: 0; }
-.ca-fit p.ca-fit__so + .ca-fit__so { padding-top: 2px; }
 
 /* ---- The bag ---- */
 .ca-bag { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
 .ca-bag { --frame: #DCD4CE; --block: #F6F5F4; }
-.ca-bag > header { flex: none; display: flex; align-items: center; justify-content: space-between; height: 66px; padding: 2px 4px 0 var(--side); border-bottom: 1px solid var(--frame); }
-.ca-bag > header :is(.ca-h, small) { display: block; text-align: left; }
-.ca-gains { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 12px; padding: 13px var(--side) 15px; border-bottom: 1px solid var(--frame); background: var(--block); }
-.ca-gains li { position: relative; padding-bottom: 12px; }
-.ca-gains b { display: flex; align-items: center; gap: 7px; line-height: 20px; white-space: nowrap; }
-.ca-gains small { display: block; line-height: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ca-bag > header { flex: none; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 4px 0 var(--side); border-bottom: 1px solid var(--frame); }
+.ca-gains { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 12px; padding: 10px var(--side) 13px; border-bottom: 1px solid var(--frame); background: var(--block); }
+.ca-gains li { position: relative; padding-bottom: 9px; }
+.ca-gains b { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ca-gains i { position: absolute; inset: auto 0 0; display: flex; gap: 5px; height: 2px; }
 .ca-gains u { flex: 1; overflow: hidden; background: var(--frame); }
 .ca-gains u::after { content: ""; display: block; height: 100%; background: var(--ink); transform: scaleX(var(--to)); transform-origin: 0 0; transition: transform 520ms var(--out); }
 .ca-bag__scroll { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
 .ca-bag__none { padding: 6px 0 40px; }
+.ca-bag__none > p { padding: 10px var(--side) 18px; text-align: center; }
 .ca-bag__rows .ca-cut > img { left: 0; width: 100%; }
 .ca-bag__rows .ca-cut:not([data-run]) > img { top: 0; height: 100%; }
 .ca-bag__rows { margin: 0 var(--side); }
-/* The bag is built of blocks: every piece a framed box of its own, its photograph flush on the left, how many and Remove a strip of cells along its foot. */
+/* The bag is built of blocks: every piece a framed box of its own, its photograph flush on the left, how many and the bin a strip of cells along its foot. */
 .ca-bag__rows > li + li { margin-top: 8px; }
 .ca-bag__rows > li > div { display: grid; grid-template-columns: 97px 1fr auto; border: 1px solid var(--frame); }
 .ca-bag__rows > li > div > :first-child { position: relative; grid-row: 1 / span 2; min-height: 72px; border-right: 1px solid var(--frame); }
@@ -810,8 +718,9 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-bag__rows small { display: block; }
 .ca-bag__rows .ca-price { padding: 10px 12px 8px 0; text-align: right; }
 .ca-bag__rows .ca-price s { display: block; margin: 0; font-size: 13px; line-height: 19px; }
-.ca-bag__rows > li > div > .ca-bag__foot { grid-column: 2 / -1; display: flex; align-items: center; justify-content: space-between; height: 45px; padding: 0 12px 0 0; border-top: 1px solid var(--frame); }
-.ca-bag__keep { white-space: nowrap; }
+.ca-bag__rows > li > div > .ca-bag__foot { grid-column: 2 / -1; display: flex; align-items: center; justify-content: space-between; height: 45px; padding: 0; border-top: 1px solid var(--frame); }
+.ca-bag__bin { display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted); }
+.ca-bag__bin:focus-visible { outline-offset: -4px; }
 /* How many: a stepper without a box round it, its signs under the first letter of the name. */
 .ca-many { display: flex; align-items: stretch; height: 44px; border-right: 1px solid var(--frame); }
 .ca-many button { display: grid; place-items: center; width: 44px; height: 44px; }
@@ -821,7 +730,6 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-bag__rows > .ca-bag__out { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 6px 12px 6px 14px; border: 1px solid var(--frame); background: var(--block); font-size: 14px; animation: ca-in 220ms ease; }
 .ca-bag__out > .ca-link { flex: none; }
 .ca-next { position: relative; margin-top: 12px; padding: 14px 0 12px; border-top: 1px solid var(--frame); }
-.ca-bag__out small { display: block; }
 /* What the shop promises, running along a thin black strip across the bag. */
 .ca-strip { overflow: hidden; margin: 4px 0 16px; background: var(--ink); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ca-strip > div { display: flex; width: max-content; animation: ca-run 34s linear infinite; }
@@ -829,6 +737,7 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-strip ul { display: flex; flex: none; }
 .ca-strip li { display: flex; align-items: center; flex: none; font-size: 13px; line-height: 30px; letter-spacing: .02em; white-space: nowrap; }
 .ca-strip li::after { content: ""; width: 4px; height: 4px; margin: 0 18px; background: #C99A4C; transform: rotate(45deg); }
+.ca-bag__rows + .ca-strip { margin-top: 12px; }
 @keyframes ca-run { to { transform: translateX(-50%); } }
 @media (hover: hover) and (pointer: fine) { .ca-strip:hover > div { animation-play-state: paused; } }
 @media (prefers-reduced-motion: reduce) {
@@ -839,12 +748,8 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
   .ca-strip li { line-height: 21px; white-space: normal; }
   .ca-strip li::after { display: none; }
 }
-.ca-next__say { display: flex; align-items: center; gap: 14px; padding: 0 var(--side); }
-.ca-next__say img { flex: none; width: 52px; height: 62px; object-fit: contain; }
-.ca-next h3 { text-wrap: balance; }
+.ca-next h3 { padding: 0 var(--side); text-wrap: balance; }
 .ca-next ul { display: flex; gap: 8px; margin-top: 10px; padding: 0 var(--side); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
-/* Her gift is a picture as well: it stands clear of theirs. */
-.ca-next__say:has(img) + ul { margin-top: 12px; }
 .ca-next ul::-webkit-scrollbar { display: none; }
 .ca-next li { display: flex; flex-direction: column; flex: 0 0 168px; border: 1px solid var(--frame); }
 .ca-next li > small { padding: 0 10px; }
@@ -855,7 +760,7 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-next :is(b, small) { display: block; }
 .ca-next b { font-size: 14px; line-height: 19px; text-wrap: balance; }
 .ca-next__add { display: flex; justify-content: space-between; margin-top: auto; padding-top: 8px; }
-.ca-next__add > p { flex: 1; min-width: 0; padding: 6px 4px 6px 10px; border-top: 1px solid var(--frame); }
+.ca-next__add > p { display: flex; flex: 1; align-items: center; min-width: 0; padding: 0 4px 0 10px; border-top: 1px solid var(--frame); font-size: 14px; font-variant-numeric: tabular-nums; }
 .ca-next small span { color: var(--ink); }
 .ca-next small { line-height: 19px; white-space: nowrap; }
 .ca-next small s { margin-left: 6px; }
@@ -873,7 +778,6 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-trust { display: flex; justify-content: space-between; gap: 10px; margin: 10px 0; color: var(--muted); font-size: 13px; line-height: 19px; white-space: nowrap; }
 .ca-trust i { color: var(--ink); }
 .ca-trust > .ca-pays { gap: 9px; margin: 0; }
-.ca-bag__ask { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 0 var(--side) 26px; }
 .ca-bag__error { margin: 0 0 10px; color: #A3262A; }
 .ca-bag footer > .ca-small { margin-top: 10px; text-align: center; }
 
@@ -908,23 +812,12 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 
 /* A centimetre is a little shorter on the phones that count 360 dots across. */
 @media (max-width: 374px) { .ca { --cm: 56px; } .ca-first .ca-h { font-size: 19px; } }
-@media (max-width: 374px) {
-  .ca-steps ul { grid-template-columns: 62px repeat(3, 1fr); }
-  .ca-steps li + li { padding-left: 7px; }
-  .ca-steps li + li::after { left: 7px; }
-  .ca-steps li > small { font-size: 12px; }
-  .ca-sure__four { gap: 16px 8px; }
-  .ca-sure__four li { gap: 8px; }
-  .ca-steps > p { text-wrap: balance; }
-}
 /* The narrowest phones, and the lowest. */
 @media (max-width: 345px) {
   .ca .ca-change button { padding: 0 5px; font-size: 13px; }
   .ca { --side: 16px; }
-  .ca-steps ul { grid-template-columns: 57px repeat(3, 1fr); }
   .ca-lines [role="checkbox"] { gap: 10px; }
   .ca-lines .ca-cut { width: 40px; height: 40px; }
-  .ca-steps li + li { padding-left: 6px; }
   .ca-first .ca-h { font-size: 18px; letter-spacing: .035em; }
   /* A whole piece is never so large here that it runs into the words under it; one that goes on past the edges (its --least is 1) still reaches them. */
   .ca-slides li[data-of="close"]:not([data-run]) img { --w: clamp((var(--least) - .42) * 172cqw, var(--k) * var(--tall, 100cqh), var(--most) * 100cqw); }
@@ -932,43 +825,34 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
   .ca-first__foot .ca-marks :is(a, button) { width: 40px; }
   .ca-stones :is(a, button) { width: 41px; }
   .ca-gains { gap: 12px; }
-  .ca-parts button { padding: 0 5px; font-size: 13px; }
-  .ca-parts button::after { left: 5px; right: 5px; }
-  .ca-parts { padding: 0 calc(var(--side) - 5px); }
   .ca-foot > nav :is(button, a) { padding: 0 5px; font-size: 13px; }
   .ca-bag__rows > li > div { grid-template-columns: 77px 1fr auto; }
   .ca-bag__rows > li > div > div { padding-left: 11px; }
   .ca-bag__rows .ca-cut { inset: 6px; }
   .ca-many output { width: 34px; }
-  .ca-gains b { font-size: 14px; }
+  .ca-gains b { gap: 5px; font-size: 13px; }
   .ca-trust { gap: 8px; font-size: 12px; }
   .ca-trust > .ca-pays { gap: 6px; }
   /* Here the words need all the room there is beside the piece, so it stands at the left. */
   .ca-ruler { --unit: min(var(--cm), (var(--page) - 2 * var(--side)) / var(--cms)); --from: var(--side); }
-  .ca-first__foot > .ca-small, .ca-first__foot > .ca-small .ca-link, .ca-first__more { font-size: 12px; }
+  .ca-first__foot > .ca-small, .ca-first__foot > .ca-small .ca-link { font-size: 12px; }
 }
 /* On a low screen the pieces get the room that the bag's head and foot can spare. */
 @media (max-height: 700px) {
+  .ca-first { min-height: calc(100vh - 20px); min-height: calc(100svh - 20px); }
   .ca-first .ca-sizes button { height: 50px; line-height: 17px; }
   .ca-first .ca-sizes > span { padding-top: 8px; line-height: 17px; }
   .ca-first .ca-sizes small { line-height: 15px; }
   .ca-first .ca-ring[data-how] .ca-sizes button { height: 66px; }
-  .ca-jewel__hint { bottom: 2px; }
-  /* The words under the photographs stand closer to the name, and the photographs are so much larger. */
-  .ca-slides__at { bottom: -4px; }
-  .ca-slides[data-her] li[data-of="close"] img { --tall: calc(100cqh - 92px); }
-  .ca-slides li[data-of="worn"] > button { bottom: 96px; }
   .ca-rated::after { top: -4px; }
   .ca-first__foot { padding-bottom: 9px; }
-  .ca-bag > header { height: 58px; padding-top: 0; }
+  .ca-bag > header { height: 50px; }
   .ca-bag > footer { padding: 10px var(--side) 12px; }
   .ca-bag .ca-sum .ca-sum__total { margin: 4px 0 2px; }
   .ca-trust { margin: 8px 0 10px; }
 }
 @media (max-height: 600px) {
   .ca-jewel { flex-basis: 184px; }
-  /* The line about the colours would lie on the bracelet here; the seven stones right below say it too. */
-  .ca-jewel__hint { display: none; }
   .ca-stones { margin-bottom: 4px; }
   .ca-first__foot > :is(.ca-two, .ca-buy) { margin-top: 10px; }
   .ca-pays { margin-top: 9px; }
@@ -1056,16 +940,7 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
   /* ---- The first screen: the photographs, and beside them what she buys with ---- */
   .ca main > .ca-trail { height: auto; max-width: var(--wide); margin: 0 auto; padding: calc(var(--head) + 14px) calc(var(--side) - 8px) 0; }
   .ca main > .ca-trail { display: flex; justify-content: space-between; }
-  /* The parts of the page stand in the same place above the photographs and, later, at the top. */
-  .ca-trail ul { display: flex; gap: 12px; margin-left: auto; }
-  .ca .ca-trail .ca-keep { position: relative; right: auto; order: 3; margin-left: 10px; }
-  .ca-trail ul button { font-size: 14px; }
-  .ca-parts { justify-content: flex-end; gap: 12px; height: 52px; margin-bottom: 64px; padding: 0 calc(var(--edge) - 8px); }
-  .ca-parts > .ca-back { display: flex; align-items: center; gap: 7px; margin-right: auto; font-size: 13px; }
-  .ca-parts > .ca-back::after { content: none; }
-  .ca-parts > .ca-back svg { fill: none; stroke: currentColor; stroke-width: 1.1; }
-  .ca-parts button { height: 52px; padding: 0 8px; line-height: 52px; }
-  .ca-parts button::after { left: 8px; right: 8px; bottom: 13px; }
+  .ca .ca-trail .ca-keep { position: relative; right: auto; }
   .ca-buying { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 31vw, 440px); gap: clamp(32px, 4.4vw, 72px); max-width: var(--wide); margin: 0 auto; padding: 10px var(--side) 56px; }
   .ca-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
   .ca-shots > li { position: relative; aspect-ratio: .8; overflow: hidden; }
@@ -1099,18 +974,13 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
   .ca-buying .ca-first__foot .ca-ring .ca-open, .ca-buying .ca-first__foot .ca-ring > .ca-small { text-align: left; }
   /* The colours come after the price. */
   .ca-buying .ca-first__foot > * { order: 2; }
-  .ca-buying .ca-first__foot > :is(.ca-rated, .ca-h, .ca-price) { order: 0; }
+  .ca-buying .ca-first__foot > :is(.ca-rated, .ca-h, .ca-price, .ca-of) { order: 0; }
   .ca-buying .ca-first__foot > .ca-stones { order: 1; justify-content: flex-start; margin: 4px 0 0 -9px; }
   .ca-buying .ca-first__foot > :is(.ca-two, .ca-buy) { margin-top: 20px; }
   .ca-buying .ca-when { text-align: left; }
-  .ca-buying .ca-pays { justify-content: flex-start; }
-  .ca-buying .ca-first__more { text-align: left; }
-  .ca-buying .ca-sure { padding: 0; }
+  .ca-buying :is(.ca-offers, .ca-know) { margin: 0; }
 
   /* ---- What comes under it ---- */
-  .ca-her[data-bare] { padding: 8px var(--side) 84px; }
-  .ca-her[data-bare] > .ca-mid { max-width: 620px; margin: 0 auto; font-size: 21px; line-height: 32px; }
-  .ca-her[data-bare] > .ca-more-of-it { max-width: 460px; margin-top: 10px; }
   .ca main > div > .ca-wear, .ca-wear { --page: 460px; display: grid; grid-template-columns: minmax(0, 560px) 460px; grid-template-rows: auto auto auto auto auto 1fr; justify-content: center; column-gap: clamp(40px, 6vw, 96px); padding: 0 var(--side) 96px; }
   .ca-wear > .ca-h { grid-column: 1 / -1; margin-bottom: 26px; }
   .ca-wear > .ca-try { grid-column: 1; grid-row: 2 / span 5; align-self: start; }
@@ -1118,27 +988,16 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
   .ca-wear > .ca-change { justify-content: flex-start; margin: -4px 0 0 -12px; }
   .ca-wear > .ca-row { flex-wrap: wrap; gap: 6px 0; padding: 0; overflow: visible; }
   .ca-wear .ca-row button { flex: 0 0 25%; }
-  /* A second line in which nothing new begins needs no room for a word above it. */
-  .ca-wear .ca-row:not(:has(button:nth-child(n + 5) > small)) button:nth-child(n + 5) { height: 104px; padding-top: 0; }
   .ca-wear > .ca-buy { width: 100%; }
-  .ca-pairs { --page: 480px; display: grid; grid-template-columns: 480px 480px; justify-content: center; align-items: start; gap: clamp(40px, 6vw, 96px); padding: 0 var(--side) 84px; }
-  .ca-pairs[data-one] { grid-template-columns: 560px; }
-  .ca-pairs .ca-know[data-plain] { border: 0; }
-  .ca-pairs .ca-know[data-plain] > .ca-h { margin-bottom: 14px; text-align: center; }
-  .ca-pairs .ca-know[data-plain] > .ca-fold__in { border-bottom: 1px solid var(--line); }
   .ca-tile small > span { display: inline; }
   .ca-tile small[data-extra] { display: block; }
-  .ca-pairs :is(.ca-real, .ca-stays) { padding-bottom: 28px; }
-  .ca-pairs .ca-know { margin: 0; }
-  .ca-pairs .ca-real, .ca-pairs .ca-stays { --side: 0px; }
+  /* Its size stands by itself in the middle of the page. */
+  .ca-real { --page: 560px; width: 560px; margin: 0 auto; padding-bottom: 84px; }
   .ca-h { font-size: 18px; line-height: 27px; }
-  .ca-said { padding-bottom: 72px; }
+  .ca-said { padding-bottom: 48px; }
+  .ca-said > .ca-know { max-width: 640px; margin: 26px auto 0; }
   .ca-said__photos { justify-content: center; gap: 12px; margin-top: 24px; }
   .ca-said__photos li { flex-basis: 190px; }
-  .ca-said__words { display: grid; grid-template-columns: 1fr 1fr; gap: 0 64px; max-width: 960px; margin: 14px auto 0; padding: 0 var(--side); }
-  .ca-said__words > li + li { border-top: 0; }
-  .ca-said__words > li:nth-child(n + 3) { border-top: 1px solid var(--line); }
-  .ca-said > .ca-put { width: 260px; margin: 12px auto 0; }
   .ca-press > img { width: 460px; margin-top: 10px; }
   .ca-reels, .ca-more { max-width: var(--wide); margin: 0 auto; padding-bottom: 84px; }
   .ca-reels > ul { gap: 16px; }
@@ -1185,11 +1044,6 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
   .ca-all__offer > span:first-child + span::before { content: none; }
 }
 /* Between a tablet and a wide screen the column beside the photographs is narrow. */
-@media (min-width: 900px) and (max-width: 1189px) {
-  .ca-steps ul { grid-template-columns: 62px repeat(3, auto); }
-  .ca-steps li + li { padding-left: 8px; }
-  .ca-steps li > small { font-size: 13px; }
-}
 @media (min-width: 1160px) {
   .ca-all .ca-tiles { grid-template-columns: repeat(4, 1fr); }
 }
@@ -1203,7 +1057,7 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
   .ca-put:not([data-gone]):hover { border-color: var(--ink); }
   .ca-link:hover, .ca :where(a):hover { color: var(--ink); }
   :is(.ca-head__ways :is(button, a), .ca-head__made, .ca-kinds :is(button, a)):hover::after { transform: none; }
-  .ca :is(.ca-kinds, .ca-subs, .ca-parts, .ca-trail, .ca-look, .ca-change, .ca-slides__at) button:hover { color: var(--ink); }
+  .ca :is(.ca-kinds, .ca-subs, .ca-trail, .ca-look, .ca-change) button:hover { color: var(--ink); }
   .ca .ca-look .ca-look__bag:hover { color: #fff; }
   .ca-tile__open:hover .ca-tile__on[data-in] { opacity: 1; transition: opacity 260ms ease; }
   .ca-tile__open:hover .ca-tile__photo:has(.ca-tile__on[data-in])::after { opacity: 1; transition: opacity 260ms ease; }

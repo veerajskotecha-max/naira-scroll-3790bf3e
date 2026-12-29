@@ -83,37 +83,26 @@ export const Cut = ({ piece, small, className = "", ...rest }: { piece: Piece; s
 };
 
 const CM = [1, 2, 3, 4, 5, 6, 7, 8];
-/** The piece standing on a ruler, about as large on a phone as it is in the hand, in the middle if there is room at its sides; the ruler begins where it does and ends with the next whole centimetre. And, if asked for, what there is to know about its parts, each beside a line to the part itself. */
-export const Ruler = ({ piece, pins }: { piece: Piece; pins?: boolean }) => {
+/** The piece standing on a ruler, about as large on a phone as it is in the hand, in the middle if there is room at its sides; the ruler begins where it does and ends with the next whole centimetre. */
+export const Ruler = ({ piece, lazy }: { piece: Piece; /** It stands further down the page. */ lazy?: boolean }) => {
   const { cm, of } = piece.real!;
   const whole = of ?? piece.whole;
+  const loading = lazy ? "lazy" : undefined;
   return (
-  <div className="ca-ruler" style={{ "--room": `${(pins && piece.room) || 0}px`, "--cms": cm, "--tall": whole.ar, "--end": Math.ceil(cm!) } as CSSProperties}>
-    <div data-run={whole.run} data-own={of ? of.soft ?? "" : undefined} aria-hidden="true">
-      {whole.box ? <Alone whole={whole} loading={pins ? "lazy" : undefined} /> : <Pic src={whole.src} loading={pins ? "lazy" : undefined} style={{ aspectRatio: `1 / ${whole.ar}` }} />}
-    </div>
-    {pins && piece.pins && (
-      <ul className="ca-pins" style={{ aspectRatio: `1 / ${whole.ar}` }}>
-        {piece.pins.map(({ at: [x, y], go, by, to, say }) => (
-          <li key={say} data-go={go} data-to={to} style={{ "--x": x, "--y": y, "--by": `${by}px` } as CSSProperties}>
-            <i aria-hidden="true" />
-            <span>{say}</span>
+    <div className="ca-ruler" style={{ "--cms": cm, "--tall": whole.ar, "--end": Math.ceil(cm!) } as CSSProperties}>
+      <div data-run={whole.run} data-own={of ? of.soft ?? "" : undefined} aria-hidden="true">
+        {whole.box ? <Alone whole={whole} loading={loading} /> : <Pic src={whole.src} loading={loading} style={{ aspectRatio: `1 / ${whole.ar}` }} />}
+      </div>
+      <ol aria-hidden="true">
+        {CM.filter((n) => n <= Math.ceil(cm!)).map((n) => (
+          <li key={n} style={{ "--n": n } as CSSProperties}>
+            {n}
           </li>
         ))}
-      </ul>
-    )}
-    <ol aria-hidden="true">
-      {CM.filter((n) => n <= Math.ceil(cm!)).map((n) => (
-        <li key={n} style={{ "--n": n } as CSSProperties}>
-          {n}
-        </li>
-      ))}
-    </ol>
-  </div>
+      </ol>
+    </div>
   );
 };
-/** Wider than most phones are: then it stands there a little smaller than it is, and is not said to be life size. */
-export const tooWide = (piece: Piece) => piece.real!.cm! > 6.5;
 
 export const Cross = () => (
   <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
@@ -209,6 +198,8 @@ export const useDrawn = <T,>(next: T, src: string | undefined): T => {
   return drawn;
 };
 
+/** Whether a photograph shows another colour or metal than she has chosen: then it says which. */
+export const inOther = (piece: Piece, colour: string | undefined, say: string) => !!colour && !!piece.choice?.some((c) => c.of.some((o) => o.say !== colour && say.toLowerCase().endsWith(`, in ${o.say.toLowerCase()}`)));
 /** Her with the piece in the colour or metal chosen, where there is a picture of that. */
 export const herIn = (her: Piece["her"], o?: Option): Piece["her"] =>
   !o?.her

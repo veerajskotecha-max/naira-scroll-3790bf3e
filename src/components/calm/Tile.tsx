@@ -61,7 +61,7 @@ export const Put = ({ piece, name, held, look, worn, onAdd }: { piece: Piece; na
   wearing it, whichever the shop shows now. Under it its name, its price and,
   if it comes in several, its colours as real stones.
 */
-const Tile = ({ piece, name, many, on, off, eager, held, look, worn, note: said, i, to, onOpen, onAdd, children }: {
+const Tile = ({ piece, name, many, on, off, plain, eager, held, look, worn, note: said, i, to, onOpen, onAdd, children }: {
   piece: Piece;
   /** Its page, in the colour it was asked for in. */
   to?: string;
@@ -73,6 +73,8 @@ const Tile = ({ piece, name, many, on, off, eager, held, look, worn, note: said,
   on?: boolean;
   /** Photographs of her have not been asked for yet. */
   off?: boolean;
+  /** Its photograph, its name and its price, and nothing else. */
+  plain?: boolean;
   eager?: boolean;
   held?: boolean;
   /** The colour or metal it stands there in, if it comes in several. */
@@ -88,8 +90,8 @@ const Tile = ({ piece, name, many, on, off, eager, held, look, worn, note: said,
 }) => {
   const say = name ?? linesOf(piece).name;
   const gone = piece.out ? "Sold out" : piece.pre ? "Pre-order" : null;
-  const note = said ?? noteOf(piece);
-  const extra = said ? null : moreOf(piece);
+  const note = said ?? (plain ? null : noteOf(piece));
+  const extra = said || plain ? null : moreOf(piece);
   return (
     <div className="ca-tile" data-on={(on && !!piece.tile?.on) || undefined} style={{ "--i": i ?? 0 } as CSSProperties}>
       <To className="ca-tile__open" to={to ?? pageOf(piece)} onGo={onOpen} aria-label={`View ${say}${many ? `, ${many}` : ""}${gone ? `, ${gone.toLowerCase()}` : ""}`}>
@@ -116,11 +118,11 @@ const Tile = ({ piece, name, many, on, off, eager, held, look, worn, note: said,
 };
 
 /** Pieces two by two, as in the shop. */
-export const Tiles = ({ pieces, held, onOpen, onAdd }: { pieces: Piece[]; held?: Set<string>; onOpen: (piece: Piece) => void; onAdd?: (piece: Piece) => void }) => (
+export const Tiles = ({ pieces, held, plain, onOpen, onAdd }: { pieces: Piece[]; held?: Set<string>; plain?: boolean; onOpen: (piece: Piece) => void; onAdd?: (piece: Piece) => void }) => (
   <ul className="ca-tiles">
     {pieces.map((p, i) => (
       <li key={p.handle} data-right={i % 2 === 1 || undefined}>
-        <Tile piece={asPut(p)} off onOpen={() => onOpen(p)} held={holds(held, p)} onAdd={onAdd && (() => onAdd(p))} />
+        <Tile piece={asPut(p)} off plain={plain} onOpen={() => onOpen(p)} held={holds(held, p)} onAdd={onAdd && (() => onAdd(p))} />
       </li>
     ))}
   </ul>

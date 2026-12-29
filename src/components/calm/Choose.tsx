@@ -63,11 +63,10 @@ const Choose = ({ piece, picks, only, missing, how, onHow, onPick }: { piece: Pi
               <button type="button" className="ca-link" onClick={onHow}>
                 Find your size
               </button>
-              {" "}with a ring that fits you
             </p>
           )}
           <div className="ca-open" data-open={how || undefined} aria-live="polite">
-            <div>{how && <p className="ca-small">In millimetres, straight across the inside. Lay a ring that fits you on a ruler and compare. A wrong size cannot be exchanged.</p>}</div>
+            <div>{how && <p className="ca-small">Measure a ring that fits you, straight across the inside, in millimetres. A wrong size cannot be exchanged.</p>}</div>
           </div>
         </div>
       );

@@ -11,7 +11,7 @@ import { index, lightOf, readSaved, SAVED_ID, savedBook, savedText, useBook, typ
 import { itemOf, settled, useCalmCart } from "@/components/calm/shop/cart";
 import { FILE_ID, useFile } from "@/components/calm/shop/files";
 import { saidOf, useFilms } from "@/components/calm/shop/films";
-import { othersOf, wayTo } from "@/components/calm/shop/go";
+import { wayTo } from "@/components/calm/shop/go";
 import { useUnready } from "@/components/calm/shop/Saved";
 import { useFrame } from "@/components/calm/shop/useFrame";
 import Header from "@/components/Header";
@@ -173,7 +173,6 @@ const Own = ({ piece, book, file }: { piece: Piece; book: Book; file: PageFile |
     return [...new Set([...like, ...book.best.filter((p) => p.place === piece.place && (p.family ?? p.handle) !== page)])].slice(0, 8);
   }, [book, page]); // eslint-disable-line react-hooks/exhaustive-deps
   const said = useMemo(() => saidOf(piece), [page]); // eslint-disable-line react-hooks/exhaustive-deps
-  const others = useMemo(() => othersOf(book), [book]);
   const films = useFilms(book, piece);
 
   /* Another colour that is a piece of its own: the same page, at the same spot. */
@@ -226,7 +225,7 @@ const Own = ({ piece, book, file }: { piece: Piece; book: Book; file: PageFile |
       <About jewel={jewel} light={piece} unready={unready} />
       {file ? (
         <Page
-          key={page} piece={piece} family={family} model={index.model} kin={kin} find={book.find} cart={cart} asks={frame.asks} said={said} reels={films} press={PRESS} more={more} othersOf={others}
+          key={page} piece={piece} family={family} model={index.model} kin={kin} find={book.find} cart={cart} asks={frame.asks} said={said} reels={films} press={PRESS} more={more}
           ways={frame.ways} up={frame.up} trailed={frame.trailed} kept={isWishlisted(handle)} buying={buying}
           onColour={onColour} onLook={onLook} onKeep={onKeep} onOpen={onOpen} onMenu={frame.onMenu} onFind={frame.onFind} onHome={frame.onHome} onBag={frame.onBag} onBuy={onBuy}
         />

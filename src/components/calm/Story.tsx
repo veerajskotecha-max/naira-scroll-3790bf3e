@@ -1,131 +1,49 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { PREPAID_RATE } from "@/lib/prepaid";
-import { formatDeliveryDate } from "@/lib/serviceability";
 import { clientsLabel, SHOP_RATING } from "@/lib/trust";
-import { Cross, indian, linesOf, listOf, Own, Pic, Ruler, Sign, Stars, To, tooWide, unparted } from "./bits";
+import { Cross, indian, listOf, Own, Pic, Ruler, Sign, sizedOf, Stars, To, unparted } from "./bits";
 import { calm } from "./film";
 import type { Ways } from "./Head";
-import { dayFor, usePin } from "./Pin";
+import Pin from "./Pin";
 import { percent } from "./sums";
 import type { Asks, Piece, Words } from "./types";
 import { useOver } from "./useOver";
-import { useWide } from "./useWide";
 
-/** She wears it: the photograph from close by, as wide as the page. A tap opens the whole of it. */
-/** She wears it. If it is another colour than was chosen, that is said. */
-export const Her = ({ piece, chosen, bare, onPhoto }: { piece: Piece; chosen?: string; /** Her photograph is among the others already. */ bare?: boolean; onPhoto: () => void }) => (
-  <section className="ca-her" data-bare={bare || undefined} aria-label={bare ? "About it" : "She wears it"}>
-    {piece.her.near && !bare && (
+/** She wears it: the photograph from close by, as wide as the page, and not a word to it, unless she wears another colour than was chosen. A tap opens the whole of it. */
+export const Her = ({ piece, chosen, onPhoto }: { piece: Piece; chosen?: string; onPhoto: () => void }) => {
+  if (!piece.her.near) return null;
+  const other = !!piece.her.in && !!chosen && !chosen.split(", ").some((c) => piece.her.in!.split(" and ").includes(c));
+  return (
+    <section className="ca-her" aria-label="She wears it">
       <button type="button" onClick={onPhoto} aria-label={`${piece.name}, worn. Open the photographs`}>
         <Pic key={piece.her.near} src={piece.her.near} loading="lazy" style={{ aspectRatio: `1 / ${piece.her.tall}` }} />
       </button>
-    )}
-    {piece.her.in && chosen && !chosen.split(", ").some((c) => piece.her.in!.split(" and ").includes(c)) && <p className="ca-her__in">She wears it in {piece.her.in.toLowerCase()}</p>}
-    <p className="ca-mid">{piece.blurb}</p>
-    {piece.tip && <p className="ca-more-of-it">{piece.tip}</p>}
-  </section>
-);
-
-/** Sentences, each on lines of its own. */
-const Each = ({ say }: { say: string[] }) => (
-  <>
-    {say.map((s) => (
-      <span key={s} className="ca-each">
-        {s}{" "}
-      </span>
-    ))}
-  </>
-);
-
-const LONG = [35, 40, 45, 50, 55];
-/** How long a necklace is, on a line of its own; as far as its extender goes the line is thin. */
-const Lengths = ({ long: [cm, more] }: { long: [number, number] }) => {
-  const [from, to] = [Math.min(33, cm - 3), Math.max(57, cm + more + 3)];
-  const at = (n: number) => `${((n - from) / (to - from)) * 100}%`;
-  return (
-    <div className="ca-long" aria-hidden="true">
-      <i style={{ left: at(cm), width: more ? `${(more / (to - from)) * 100}%` : 0 }} />
-      <b style={{ left: at(cm) }}>{cm} cm</b>
-      <ol>
-        {LONG.filter((n) => n > from && n < to).map((n) => (
-          <li key={n} style={{ left: at(n) }}>
-            {n}
-          </li>
-        ))}
-      </ol>
-      <p>
-        <span style={{ left: at(38) }}>round the throat</span>
-        <span style={{ left: at(45) }}>on the collarbone</span>
-        <span style={{ left: at(52) }}>below it</span>
-      </p>
-    </div>
-  );
-};
-
-/** The piece on a ruler, with what there is to know about its parts, and its size in words. */
-export const Real = ({ piece, asks, wider, onFit, onOpen }: { piece: Piece; asks: Asks; /** Those for a larger wrist, the closest first. */ wider?: Piece[]; onFit?: () => void; onOpen?: (piece: Piece) => void }) => {
-  /* Only a phone is about as wide as every other; how large it is on a computer nobody knows. */
-  const wide = useWide();
-  const on = !!piece.real!.cm;
-  const life = on && !wide && !tooWide(piece);
-  return (
-    <section className="ca-real" aria-label="Its size">
-      <h2 className="ca-h">{life ? "In its real size" : piece.long && !on ? "How long it is" : "Its size"}</h2>
-      {life && <p className="ca-small">Close to life size on most phones</p>}
-      {on && !life && !wide && <p className="ca-small">A little smaller than life, so all of it is seen</p>}
-      {on && <Ruler piece={piece} pins />}
-      {piece.long && <Lengths long={piece.long} />}
-      <p className="ca-mid">
-        <Each say={piece.real!.say.map(indian)} />
-      </p>
-      {onFit && (
-        <p className="ca-small">
-          <button type="button" className="ca-link" onClick={onFit}>
-            Check your wrist against it
-          </button>
-          , as a wrong size cannot be exchanged
-        </p>
-      )}
-      {!!wider?.length && onOpen && (
-        <p className="ca-small ca-wider">
-          Larger wrist?
-          {wider.map((p) => (
-            <span key={p.handle}>
-              <button type="button" className="ca-link" onClick={() => onOpen(p)}>
-                {linesOf(p).name}
-              </button>
-              {/[\d.]+(?=\s?cm)/.test(p.fits ?? "") ? `, up to ${/[\d.]+(?=\s?cm)/.exec(p.fits!)![0]} cm` : ", flexible, slips over the hand"}
-            </span>
-          ))}
-        </p>
-      )}
-      {(piece.sized || piece.choice?.some((c) => c.name === "Size")) && <p className="ca-small">Lay a ring that fits you on a ruler and compare. A wrong size cannot be exchanged.</p>}
-      {piece.also && (
-        <p className="ca-small">
-          {piece.also}{" "}
-          <a className="ca-link" href={asks.href} target="_blank" rel="noopener noreferrer">
-            Ask us on WhatsApp
-          </a>
-        </p>
-      )}
+      {other && <p className="ca-her__in">She wears it in {piece.her.in!.toLowerCase()}</p>}
     </section>
   );
 };
 
-/** What everybody asks about coated metal, answered in the open, under the metal itself; and what it wants in return. */
-export const Stays = ({ stays: { ask, photo, say } }: { stays: NonNullable<Piece["stays"]> }) => (
-  <section className="ca-stays" data-plain={!photo || undefined} aria-label={ask}>
-    <h2 className="ca-h">{ask}</h2>
-    {photo && <Pic key={photo} src={photo} loading="lazy" />}
-    <p className="ca-mid">
-      <Each say={say} />
-    </p>
+/** It comes in sizes, and a wrong one stays with her: that is said before she buys. */
+export const strictOf = (piece: Piece) => !!piece.check || !!sizedOf(piece) || !!piece.choice?.some((c) => c.name === "Size");
+/** How large it is, in as few words as there are: the wrist it is made for, or its measure. */
+export const largeOf = (piece: Piece) => {
+  const say = [piece.check && piece.fits, piece.measure, piece.fits].find((s) => s && s !== "choose your size") || piece.real?.say[0].replace(/\.$/, "");
+  return say && indian(say[0].toUpperCase() + say.slice(1));
+};
+
+/** The piece on a ruler, and its size in one line. */
+export const Real = ({ piece }: { piece: Piece }) => (
+  <section className="ca-real" aria-label="Its size">
+    <h2 className="ca-h">Size</h2>
+    <Ruler piece={piece} lazy />
+    <p>{largeOf(piece)}</p>
+    {strictOf(piece) && <p className="ca-small">A wrong size cannot be exchanged</p>}
   </section>
 );
 
-/** `say`: the one thing to know without opening it. `show`: she has asked for it, so it is open. */
-const Fold = ({ title, say, show, children }: { title: string; say?: string; show?: boolean; children: ReactNode }) => {
+/** A line that opens: everything there is to read stands in one of these. `show`: she has asked for it, so it is open. */
+const Fold = ({ title, show, children }: { title: string; show?: boolean; children: ReactNode }) => {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (show) setOpen(true);
@@ -135,10 +53,7 @@ const Fold = ({ title, say, show, children }: { title: string; say?: string; sho
     <div className="ca-fold" data-open={open || undefined}>
       <h3>
         <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-          <span>
-            {title}
-            {say && <small>{say}</small>}
-          </span>
+          {title}
           <Sign />
         </button>
       </h3>
@@ -151,56 +66,50 @@ const Fold = ({ title, say, show, children }: { title: string; say?: string; sho
   );
 };
 
-/** What is left to look up. */
-export const Know = ({ piece, asks, show, plain }: { piece: Piece; asks: Asks; /** She has come here by its name at the top. */ show?: boolean; /** On a computer its details stand there in the open. */ plain?: boolean }) => {
-  /* Worn on a wrist or a finger: a wrong size stays with her, and she is told so before she opens anything. */
-  const sized = !!(piece.sized || piece.check || piece.choice?.some((c) => c.name === "Size"));
-  const day = dayFor(usePin());
-  const details = (
-    <>
-      <p>{piece.about}</p>
-      <dl>
-        {(piece.details ?? []).map((d) => {
-          const i = d.indexOf(": ");
-          return (
-            <div key={d}>
-              <dt>{d.slice(0, i)}</dt>
-              <dd>{d.slice(i + 2)}</dd>
-            </div>
-          );
-        })}
-      </dl>
-    </>
-  );
+/* The list says what it is made of and how large it is. Of its description only this is said besides: what a name must not let her believe, and how it goes on. */
+const BESIDES = /sold here|detachable|on each of two fingers|rather than (?:amethyst|sapphire|emerald|solid)|, not (?:emerald|a pearl)|no piercing|slides onto the|slides on at the|slip it on sideways/i;
+const besides = (about = "") => (about.match(/[^.!?]+(?:\.\d[^.!?]*)*[.!?]+/g) ?? []).filter((s) => BESIDES.test(s)).join("");
+
+/** All there is to read about it, under the buttons, in three lines that open. */
+export const Know = ({ piece, asks }: { piece: Piece; asks: Asks }) => {
+  /* What the list says of its care stands under Care; what the ruler says besides its first words, here. */
+  const rows = [...(piece.details ?? []).filter((d) => !d.startsWith("Care: ")).map((d) => [d.slice(0, d.indexOf(": ")), d.slice(d.indexOf(": ") + 2)]), ...(piece.check ? [["Fits", piece.fits!.replace(/^Fits /, "")]] : []), ...(piece.also ? [["Other sizes", piece.also]] : [])];
   return (
-  <section className={plain ? "ca-know ca-fold" : "ca-know"} data-plain={plain || undefined} aria-label="More about it">
-    {plain ? (
-      <>
-        <h2 className="ca-h">Details</h2>
-        <div className="ca-fold__in">{details}</div>
-      </>
-    ) : (
-      <Fold title="Details" say={piece.made} show={show}>
-        {details}
+    <section className="ca-know" aria-label="More about it">
+      <Fold title="Details">
+        <p>
+          <b>{piece.blurb}</b>{besides(piece.about)}
+        </p>
+        <dl>
+          {rows.map(([of, say]) => (
+            <div key={of + say}>
+              <dt>{of}</dt>
+              <dd>{indian(say)}</dd>
+            </div>
+          ))}
+        </dl>
       </Fold>
-    )}
-    {!!piece.stays?.more.length && (
-      <Fold title="Looking after it" say={/water are fine/.test(piece.stays.more.slice(-1)[0][0]) ? "Water is fine, perfume is not" : piece.stays.more.slice(-1)[0][0].replace(/\.$/, "")}>
-        {piece.stays.more.map((s) => (
-          <p key={s[0]}>{s.join(" ")}</p>
-        ))}
+      {piece.stays && (
+        <Fold title="Care">
+          {[piece.stays.say, ...piece.stays.more.filter((m) => !m[0].startsWith("The colour is bonded"))].map((s) => (
+            <p key={s[0]}>{s.join(" ")}</p>
+          ))}
+        </Fold>
+      )}
+      <Fold title="Delivery & returns">
+        {!piece.out && !piece.pre && <Pin />}
+        <p>Free, insured and gift-boxed{piece.pre ? ". Finished by hand, it ships within 2 weeks" : ", in 3–5 working days"}.</p>
+        <p>Cash on delivery on most pincodes, or {percent(PREPAID_RATE)} off when you pay online. Prices include GST.</p>
+        <p>
+          Faulty on arrival? Tell us within 7 days: we repair it, replace it or give store credit.{strictOf(piece) && " A wrong size cannot be exchanged."}
+        </p>
+        <p>
+          <a href={asks.href} target="_blank" rel="noopener noreferrer">
+            WhatsApp {asks.number}
+          </a>
+        </p>
       </Fold>
-    )}
-    <Fold title="Delivery and returns" say={`${piece.pre ? "Free, ships within 2 weeks" : day ? `Free, with you by ${formatDeliveryDate(day.by)}` : "Free, in 3–5 working days"}. ${sized ? "A wrong size cannot be exchanged" : "Faulty on arrival? Tell us within 7 days"}`}>
-      <p>Free, insured and gift-boxed, to all of India{piece.pre ? ". Your piece is finished by hand and ships within 2 weeks" : " in 3–5 working days"}. Cash on delivery on most pincodes, or pay online for an extra {percent(PREPAID_RATE)} off.</p>
-      <p>If it arrives faulty, tell us within 7 days. We repair it, replace it or give store credit.{sized ? " A wrong size cannot be exchanged, so do check yours first." : ""}</p>
-      <p>
-        <a href={asks.href} target="_blank" rel="noopener noreferrer">
-          WhatsApp {asks.number}
-        </a>
-      </p>
-    </Fold>
-  </section>
+    </section>
   );
 };
 
@@ -229,34 +138,53 @@ const Sent = ({ open, onClose }: { open: { photo: string; of: Words } | null; on
   );
 };
 
-/** What one customer wrote: the stars, the words, what was bought and when. */
-const Review = ({ of }: { of: Words }) => (
-  <div className="ca-review">
-    <p className="ca-review__by">
-      <Stars value={of.stars} size={13} />
+/** What one customer wrote: the stars, the words, and what was bought. */
+const Review = ({ of, short }: { of: Words; /** Only the first thing she says; a tap shows the rest of it. No sentence is ever cut. */ short?: boolean }) => {
+  const [all, setAll] = useState(!short);
+  const first = of.text.match(/^.*?[.!?](?=\s)/)?.[0] ?? of.text;
+  const by = (
+    <span className="ca-review__by">
+      <Stars value={of.stars} size={12} />
       <span className="ca-sr">{of.stars} out of 5. </span>
-      <span>Verified buyer</span>
-    </p>
-    <p>{unparted(of.text)}</p>
-    <small>
-      {of.on}, {of.when}
-    </small>
-  </div>
-);
+      Verified buyer
+    </span>
+  );
+  if (!short || first === of.text)
+    return (
+      <div className="ca-review">
+        {by}
+        <p>{unparted(of.text)}</p>
+      </div>
+    );
+  return (
+    <button type="button" className="ca-review" aria-expanded={all} onClick={() => setAll(!all)}>
+      {by}
+      <span>{unparted(all ? of.text : first)}</span>
+      <Sign />
+    </button>
+  );
+};
 
-const FIRST = 2; // so many reviews are open to begin with
-/** What customers say: the shop's rating, their own photographs, and their words under one another. */
-export const Said = ({ said }: { said: Words[] }) => {
-  const [all, setAll] = useState(false);
+const FEW = 3; // so many of them stand there when the line is opened; the others come when she asks for more
+
+/** What customers say: the shop's rating and their own photographs. Their words stand in a line that opens, three of them at first. */
+export const Said = ({ said, show }: { said: Words[]; /** She has asked for them. */ show?: boolean }) => {
+  const [every, setEvery] = useState(false);
+  const words = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    /* The button she pressed is gone: whoever goes by keys goes on at the first of the new ones. */
+    if (every) words.current?.querySelectorAll<HTMLElement>(".ca-review")[FEW]?.focus({ preventScroll: true });
+  }, [every]);
   const [open, setOpen] = useState<{ photo: string; of: Words } | null>(null);
   const ask = useCallback((on: boolean) => !on && setOpen(null), []);
   const { requestClose } = useBackToClose("caSent", !!open, ask);
   const photos = said.flatMap((of) => (of.photos ?? []).map((photo) => ({ photo, of }))).sort((a, b) => Number(!!a.of.late) - Number(!!b.of.late));
   return (
-    <section className="ca-said" aria-label="What clients say">
-      <h2 className="ca-h">What clients say</h2>
+    <section className="ca-said" aria-label="Reviews">
+      <h2 className="ca-h">Reviews</h2>
       <p className="ca-said__of">
-        <Stars value={SHOP_RATING} /> <b>{SHOP_RATING}/5</b> <span>Trusted by {clientsLabel} clients</span>
+        <Stars value={SHOP_RATING} /> {SHOP_RATING}
+        <span className="ca-sr"> out of 5, trusted by {clientsLabel} clients</span>
       </p>
       <ul className="ca-said__photos" aria-label="Photographs from customers">
         {photos.map((p) => (
@@ -267,18 +195,18 @@ export const Said = ({ said }: { said: Words[] }) => {
           </li>
         ))}
       </ul>
-      <ul className="ca-said__words">
-        {said.slice(0, all ? undefined : FIRST).map((r) => (
-          <li key={r.text.slice(0, 40)}>
-            <Review of={r} />
-          </li>
-        ))}
-      </ul>
-      {!all && said.length > FIRST && (
-        <button type="button" className="ca-put" onClick={() => setAll(true)}>
-          Read more reviews
-        </button>
-      )}
+      <div ref={words} className="ca-know">
+        <Fold title="Read reviews" show={show}>
+          {(every ? said : said.slice(0, FEW)).map((r) => (
+            <Review key={r.text.slice(0, 40)} of={r} short />
+          ))}
+          {!every && said.length > FEW && (
+            <button type="button" className="ca-link ca-said__more" onClick={() => setEvery(true)}>
+              Read more reviews
+            </button>
+          )}
+        </Fold>
+      </div>
       <Sent open={open} onClose={requestClose} />
     </section>
   );

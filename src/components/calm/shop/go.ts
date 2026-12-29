@@ -4,9 +4,8 @@ import { WHATSAPP_NUMBER } from "@/data/jewellery";
 import { preloadRouteFor } from "@/pageCode";
 import { pageOf, partOf, want, wantedOf } from "../bits";
 import { saving } from "../film";
-import { HUES } from "../goes";
 import type { Asks, Piece } from "../types";
-import { lightOf, type Book } from "./catalogue";
+import { lightOf } from "./catalogue";
 import { bring } from "./files";
 
 /** Where she comes from: the list, and what it is called; or what she had typed to find a piece. `all`: Back leads to the whole shop. */
@@ -77,21 +76,3 @@ export const asksOf = (go: (to: string) => void, about?: string): Asks => ({
   number: "+91 95615 57935",
   go,
 });
-
-/* For a wrist it does not fit: the one like it in the same colour and the next size, the stones that adjust, and the flexible bangle, which takes any wrist its hand goes through. */
-const topOf = (p: Piece) => Number(/[–-]([\d.]+)\s?cm/.exec(p.fits ?? "")?.[1] ?? 0);
-export const othersOf = (book: Book) => (p: Piece) => {
-  if (!p.check) return { slim: [], wide: [] };
-  const pick = (handles: string[]) => handles.map(book.find).filter((q): q is Piece => !!q && !q.out);
-  const whole = book.find(plainOf(p));
-  const tone = whole?.choice?.flatMap((c) => c.of).find((o) => p.chosen?.startsWith(o.say))?.tone ?? Object.keys(HUES).find((t) => HUES[t].test(p.handle));
-  const shape = /baguette|carre|riviere|filament|ovale/.exec(p.handle)?.[0];
-  const stones = !!shape || /lumiere/.test(p.handle);
-  const like = (larger: boolean) =>
-    book.all
-      .filter((q) => stones && tone && q.check && q !== whole && !q.out && !q.pre && !q.choice && HUES[tone]?.test(q.handle) && (larger ? topOf(q) > topOf(p) : topOf(q) < topOf(p)))
-      .sort((a, b) => Number(b.handle.includes(shape ?? "-")) - Number(a.handle.includes(shape ?? "-")) || Math.abs(a.price - p.price) - Math.abs(b.price - p.price))
-      .slice(0, 1);
-  const adjusts = pick([!stones ? "clover-garland-bracelet" : /silver$/.test(p.handle) ? "confetti-carre-bracelet-silver" : "confetti-carre-bracelet"]);
-  return { slim: [...like(false), ...(stones ? adjusts : [])], wide: [...like(true), ...adjusts, ...pick(["kiss-knot-bangle"])] };
-};

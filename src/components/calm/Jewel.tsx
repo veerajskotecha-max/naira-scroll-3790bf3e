@@ -23,7 +23,7 @@ export const standOf = (piece: Piece) => {
 /** A piece photographed as a whole: all of it in sight in the middle of its room, as large as the room lets it be. */
 export const standWhole = ({ box: [left, top, wide], ar }: Piece["whole"]): Stand => {
   const high = wide * ar;
-  return { w: [0.2, Math.min(1.25, 0.78 / wide)], k: 0.84 / high, ax: left + wide / 2, x: 0.5, mid: top + high / 2 };
+  return { w: [0.2, Math.min(1.25, 0.88 / wide)], k: 0.86 / high, ax: left + wide / 2, x: 0.5, mid: top + high / 2 };
 };
 
 const PASS = 2100; // so long it takes when the page shows by itself what a thumb can do
@@ -43,11 +43,9 @@ const Jewel = forwardRef<JewelHandle, {
   /** This is the colour to speak of while they turn: that of most of its stones, or the one they are going to. */
   onLean: (piece: Piece) => void;
   onTap: () => void;
-  /** She wants to know how large it really is. */
-  onReal: () => void;
   /** The photo is there. */
   onIn: () => void;
-}>(({ piece, family, onColour, onLean, onTap, onReal, onIn }, ref) => {
+}>(({ piece, family, onColour, onLean, onTap, onIn }, ref) => {
   const box = useRef<HTMLDivElement>(null);
   const coats = useRef(new Map<string, HTMLImageElement>());
   const drawn = useRef(new Set<string>());
@@ -59,7 +57,6 @@ const Jewel = forwardRef<JewelHandle, {
   const drag = useRef<{ id: number; x: number; y: number; on: boolean; by: number; speed: number; last: { x: number; t: number } } | null>(null);
   const swiped = useRef(false);
   const [there, setThere] = useState(false);
-  const [used, setUsed] = useState(taught);
   const tell = useRef({ onColour, onLean, onIn });
   tell.current = { onColour, onLean, onIn };
   const leant = useRef(piece);
@@ -170,14 +167,9 @@ const Jewel = forwardRef<JewelHandle, {
     const t = turn.current;
     if (t) settle(t.way === "on" || (!t.way && onward(t)));
   };
-  const learned = () => {
-    taught = true;
-    setUsed(true);
-  };
-
   useImperativeHandle(ref, () => ({
     show: (p) => {
-      learned();
+      taught = true;
       if (turn.current?.way === "on" && turn.current.to === p) return;
       cut();
       if (p === shown.current) return;
@@ -226,7 +218,7 @@ const Jewel = forwardRef<JewelHandle, {
       if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
       const by = dx < 0 ? 1 : -1;
       swiped.current = true;
-      learned();
+      taught = true;
       if (calm()) {
         /* Without motion the next colour is simply there. */
         if (Math.abs(dx) < 40) return;
@@ -314,13 +306,6 @@ const Jewel = forwardRef<JewelHandle, {
             }}
           />
         ))}
-      </button>
-      <p className="ca-jewel__hint" data-gone={used || !there || undefined} aria-hidden="true">
-        {family.length} colours: slide along the bracelet or tap a stone
-      </p>
-      {/* Where the hint was, once she has done it. */}
-      <button type="button" className="ca-jewel__real" data-on={(used && there) || undefined} {...(used && there ? {} : { inert: "" })} onClick={() => !swiped.current && onReal()}>
-        Shown larger. <u>See its real size</u>
       </button>
     </div>
   );

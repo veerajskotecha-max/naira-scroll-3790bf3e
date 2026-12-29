@@ -57,13 +57,10 @@ const Film = ({ own, reel, near, play, loud, held, onPlay, onLoud, onStuck, onOp
                 <Pic src={asPut(p).tile?.piece} loading="lazy" />
                 <span>
                   <b>{p.name}</b>
-                  <small>
-                    <span className="ca-price">{rupees(p.price)}</span>
-                    {!!p.was && p.was > p.price && <s>{rupees(p.was)}</s>}
-                  </small>
+                  <small className="ca-price">{rupees(p.price)}</small>
                 </span>
               </To>
-              {here ? <small>This piece</small> : <button type="button" className="ca-next__put" onClick={() => (p.out ? onOpen(p) : onAdd(p))} aria-label={p.out ? `${p.name} is sold out. Look at it` : has ? `${p.name} is in your bag` : `Add the ${p.name} to your bag`}>
+              {!here && <button type="button" className="ca-next__put" onClick={() => (p.out ? onOpen(p) : onAdd(p))} aria-label={p.out ? `${p.name} is sold out. Look at it` : has ? `${p.name} is in your bag` : `Add the ${p.name} to your bag`}>
                 {p.out ? "Look" : has ? "In bag" : "Add"}
               </button>}
             </li>
@@ -75,7 +72,7 @@ const Film = ({ own, reel, near, play, loud, held, onPlay, onLoud, onStuck, onOp
 };
 
 /*
-  Shop the reel. The shop's own films side by side, a little of the next one in
+  Reels. The shop's own films side by side, a little of the next one in
   sight; the one in the middle runs, without a sound until she asks for it.
 */
 const Reels = ({ own, reels, held, onOpen, onAdd }: { /** The piece of the page they are on. */ own?: Piece; reels: Reel[]; held: Set<string>; onOpen: (p: Piece) => void; onAdd: (p: Piece) => void }) => {
@@ -105,8 +102,8 @@ const Reels = ({ own, reels, held, onOpen, onAdd }: { /** The piece of the page 
     };
   }, [reels]);
   return (
-    <section className="ca-reels" aria-label="Shop the reel">
-      <h2 className="ca-h">Shop the reel</h2>
+    <section className="ca-reels" aria-label="Reels">
+      <h2 className="ca-h">Reels</h2>
       <ul ref={rail}>
         {reels.map((reel, i) => (
           <li key={reel.film} className="ca-reel">

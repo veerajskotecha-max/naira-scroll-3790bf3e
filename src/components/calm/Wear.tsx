@@ -1,10 +1,9 @@
 import { forwardRef, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { canBe, chosenOf, Cut, fetchInTurn, heldOf, linesOf, lower, partOf, Tick } from "./bits";
+import { canBe, chosenOf, Cut, fetchInTurn, heldOf, linesOf, partOf, Tick } from "./bits";
 import Choose from "./Choose";
 import { calm, saving } from "./film";
 import { openSize, type Mate, type Mates, type Tie } from "./goes";
-import { nextRate, percent, rupees, sumOf } from "./sums";
-import { noteOf } from "./Tile";
+import { percent, rupees, sumOf } from "./sums";
 import { PLACES, type Lay, type Line, type Piece, type Place } from "./types";
 
 /** Whether it has been cut out to lie on her. */
@@ -131,7 +130,6 @@ const OnHer = memo(({ model, on, eye, onEye, onSeen }: { model: Model; on: On; /
     <div
       ref={box}
       className="ca-three"
-      data-land
       data-near={!!eye || undefined}
       onClick={(e) => {
         if (eye) return onEye(null);
@@ -159,11 +157,9 @@ const OnHer = memo(({ model, on, eye, onEye, onSeen }: { model: Model; on: On; /
 });
 OnHer.displayName = "OnHer";
 
-const WORD: Record<Place, string> = { ear: "earrings", neck: "necklace", hand: "bracelet", ring: "ring" };
 const ROWS: Record<Place, string> = { ear: "Earrings", neck: "Necklaces", hand: "Bracelets", ring: "Rings" };
 const TIES: Record<Tie, string> = { 2: "Same design", 1: "Matches it", 0: "Goes with it" };
 const COUNT = ["", "", "both", "all three", "all four", "all five", "all six", "all seven", "all eight", "all nine"];
-const NUMBER = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 export const allOf = (n: number) => COUNT[n] || `all ${n}`;
 
 /** What stands under a tab: pieces side by side, and over the first of each group what they have to do with this one. */
@@ -192,7 +188,7 @@ const atFirst = (own: Place, mates: Mates): Wears => {
   first of all what is of the same design and what matches, of every kind;
   then every kind by itself; then what is like this piece, to be held against
   it on her. A tap puts a piece on her. Then what she has on, each at its own
-  price, one line for what the offer takes off, one total, one button.
+  price, one total with what the offer takes off, one button.
 */
 const Wear = forwardRef<HTMLButtonElement, {
   piece: Piece;
@@ -254,11 +250,7 @@ const Wear = forwardRef<HTMLButtonElement, {
   const inBag = bag.map((l) => ({ ...l.piece, quantity: l.quantity }));
   const before = sumOf(inBag);
   const after = sumOf([...inBag, ...picks]);
-  const next = nextRate(after.pieces);
   const total = (s: typeof after) => s.total + s.off;
-  /* The closest one she has not ticked, and how much more it would be with it. */
-  const left = places.find((p) => !here(p) && !wants(p) && !isApart(p) && !open(p));
-  const more = left && picks.length ? sumOf([...inBag, ...picks, itOf(left)]) : null;
   /* With nothing left to add, the figures are those of her bag; else what these bring to it. */
   const done = !picks.length && before.pieces > 0;
   const missing = picks.includes(piece) && lack;
@@ -317,8 +309,11 @@ const Wear = forwardRef<HTMLButtonElement, {
       <h2 className="ca-h">Try it on</h2>
       <div className="ca-try">
         <OnHer model={model} on={on} eye={eye} onEye={send} onSeen={onSeen} />
-        <button type="button" onClick={() => send(eye ? null : wears[last.current] ? last.current : own)}>
-          {eye ? "See the whole look" : "See it closer"}
+        <button type="button" aria-label={eye ? "See the whole look" : "See it closer"} onClick={() => send(eye ? null : wears[last.current] ? last.current : own)}>
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+            <circle cx="8.6" cy="8.6" r="5.6" />
+            <path d={`M12.8 12.8 17.4 17.4M6 8.6h5.2${eye ? "" : "M8.6 6v5.2"}`} />
+          </svg>
         </button>
       </div>
       <div className="ca-change" role="group" aria-label="What to try on with it">
@@ -342,7 +337,6 @@ const Wear = forwardRef<HTMLButtonElement, {
                 take(m);
               }}
             >
-              {!i && !(at === "match" && !tied) && <small aria-hidden="true">{g.say}</small>}
               <Cut piece={m.piece} small loading="lazy" />
             </button>
           )),
@@ -352,9 +346,8 @@ const Wear = forwardRef<HTMLButtonElement, {
         {places.map((p) => {
           const m = wears[p]!;
           const it = itOf(p);
-          const { name, under: fit } = linesOf(it);
-          /* A ring still to be chosen in its size says which there are. */
-          const under = open(p) ? [it.chosen, lower(noteOf(m.whole) ?? "")].filter(Boolean).join(", ") : fit;
+          /* The size of a ring: still to be chosen, or the one she has. */
+          const size = open(p) ? "Choose your size" : sizeOf(p);
           const inside = here(p);
           const on = inside || wants(p);
           const not = !inside && isApart(p) ? apart : null;
@@ -366,14 +359,16 @@ const Wear = forwardRef<HTMLButtonElement, {
                 <Tick on={on} />
                 <Cut piece={it} small loading="lazy" />
                 <span>
-                  <b>{name}</b>
-                  <small>{m.tie && p !== own ? [TIES[m.tie], lower(under)].filter(Boolean).join(", ") : under}</small>
+                  <b>{linesOf(it).name}</b>
+                  {size && <small>{size}</small>}
                 </span>
                 <span className="ca-price">{inside ? "In your bag" : not ?? rupees(it.price)}</span>
               </button>
               {m !== self && (
-                <button type="button" className="ca-link ca-lines__see" onClick={() => onOpen(m)} aria-label={`View ${it.name} on its own page`}>
-                  View
+                <button type="button" className="ca-lines__see" onClick={() => onOpen(m)} aria-label={`View ${it.name} on its own page`}>
+                  <svg viewBox="0 0 8 14" width="7" height="12" aria-hidden="true">
+                    <path d="M1 1l6 6-6 6" />
+                  </svg>
                 </button>
               )}
               {shows && <Choose piece={m.whole} only="Size" picks={m.picks.map((x, i) => (m.whole.choice![i].name === "Size" ? sizeOf(p) : x))} onPick={(to) => does(p, { want: true, size: to.find((_, i) => m.whole.choice![i].name === "Size") })} />}
@@ -382,42 +377,16 @@ const Wear = forwardRef<HTMLButtonElement, {
         })}
       </ul>
       <div className="ca-sum" aria-live="polite">
-        {after.rate > 0 ? (
-          <p>
-            <span>
-              Extra {percent(after.rate)} off {allOf(after.pieces)}
-              {before.pieces > 0 && !done && `, counting the ${before.pieces > 1 ? `${NUMBER[before.pieces] ?? before.pieces} pieces` : "piece"} in your bag`}
-            </span>
-            <span>−{rupees(done ? after.off : after.off - before.off)}</span>
-          </p>
-        ) : (
-          <p>
-            <span>{next && after.pieces > 0 ? `One more, extra ${percent(next)} off ${allOf(after.pieces + 1)}` : "Choose the ones you like"}</span>
-          </p>
-        )}
-        {after.rate > 0 && next && !done && !more && (
-          <p className="ca-sum__next">
-            <span>
-              One more piece from the shop: extra {percent(next)} off {allOf(after.pieces + 1)}
-            </span>
-          </p>
-        )}
         {after.pieces > 0 && (
           <p className="ca-sum__total">
             <span>
               {done ? "Your bag" : before.pieces ? "Adds to your bag" : picks.length > 1 ? "Together" : "Total"}
-              {after.chain && (done || !before.pieces) && <small> with a free chain</small>}
+              {after.rate > 0 && <small>{percent(after.rate)} off {allOf(after.pieces)}</small>}
+              {after.chain && <small>Free chain</small>}
             </span>
             <span>
               {after.off > before.off && <s>{rupees(total(after) - total(before))}</s>} {rupees(done ? after.total : after.total - before.total)}
             </span>
-          </p>
-        )}
-        {more && (
-          <p className="ca-sum__two">
-            <button type="button" className="ca-link" onClick={() => does(left!, { want: true })}>
-              Add the {WORD[left!]} she wears, {rupees(more.total - after.total)} more{more.rate > after.rate && `: extra ${percent(more.rate)} off ${allOf(more.pieces)}`}
-            </button>
           </p>
         )}
       </div>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { matchPath, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
@@ -9,14 +9,13 @@ import { clarityEvent } from "@/lib/clarity";
 import { discountedSubtotal, getPromoCode, resolveCartDiscount } from "@/lib/promo";
 import { SHIPPING_CHARGE } from "@/lib/serviceability";
 import Bag from "../Bag";
-import Fit from "../Fit";
 import { mateOf } from "../goes";
 import type { Cart, Piece } from "../types";
 import "../calm.css";
 import { busy, heard, say, settled, useCalmCart } from "./cart";
 import { inNewLook } from "@/lib/newLook";
 import { index, useBook } from "./catalogue";
-import { asksOf, othersOf, useGo, useAhead } from "./go";
+import { useGo, useAhead } from "./go";
 
 /* What goes with each piece, the closest first. */
 const goes = JSON.parse(raw) as Record<string, string[] | undefined>;
@@ -39,9 +38,6 @@ const FullBag = () => {
   useAhead(!inNewLook(pathname)); // on its own pages the new look sees to it itself
   const cart = useCalmCart(book);
   const { requestClose, closeThen, releaseEntry } = useBackToClose("caBag", open, setDrawerOpen);
-  const [fit, setFit] = useState<Piece | null>(null);
-  const askFit = useCallback((on: boolean) => !on && setFit(null), []);
-  const { requestClose: closeFit, closeThen: leaveFit } = useBackToClose("caBagFit", !!fit, askFit);
 
   useEffect(() => {
     /* What is on its way in brings the bag back from Shopify itself. */
@@ -79,7 +75,6 @@ const FullBag = () => {
     [cart],
   );
   const leave = useCallback((to: string) => closeThen(() => navigate(to)), [closeThen, navigate]);
-  const asks = asksOf(leave, cart.lines.length ? `my bag: ${cart.lines.map((l) => (l.quantity > 1 ? `${l.piece.name} ×${l.quantity}` : l.piece.name)).join(", ")}` : undefined);
 
   /* The bag as it is when the tap has been carried out, not as it was at the tap. */
   const last = useRef(shop);
@@ -126,11 +121,9 @@ const FullBag = () => {
     await new Promise((done) => window.setTimeout(done, OPENING));
   };
 
-  const others = useMemo(() => othersOf(book), [book]);
   return (
     <div className="ca">
-      <Bag open={open} onClose={requestClose} cart={own} ideas={ideas} first={book.best} chain={chain} asks={asks} onFit={setFit} onOpen={(p) => closeThen(() => go(p))} onAll={() => leave("/jewellery")} onGo={leave} onCheckout={checkout} />
-      <Fit open={fit} asks={asks} othersOf={others} onClose={closeFit} onOpen={(p) => leaveFit(() => closeThen(() => go(p)))} />
+      <Bag open={open} onClose={requestClose} cart={own} ideas={ideas} first={book.best} chain={chain} onOpen={(p) => closeThen(() => go(p))} onAll={() => leave("/jewellery")} onCheckout={checkout} />
     </div>
   );
 };

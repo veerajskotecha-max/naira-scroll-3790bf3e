@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Pic } from "./bits";
+import { inOther, Pic } from "./bits";
 import { Worn } from "./Slides";
 import type { Piece } from "./types";
 
@@ -22,8 +22,7 @@ const Shots = ({ piece, first, colour, stage, onTap, onIn }: {
   onIn?: () => void;
 }) => {
   const colours = new Set(piece.choice?.flatMap((c) => c.of.map((o) => o.say)));
-  const strange = (say: string) => [...colours].some((c) => c !== colour && say.toLowerCase().endsWith(`, in ${c.toLowerCase()}`));
-  const all = (piece.photos ?? []).map((p, n) => ({ ...p, n })).filter((p) => (!stage || p.of !== "close") && !(colour && p.of === "more" && strange(p.say)));
+  const all = (piece.photos ?? []).map((p, n) => ({ ...p, n })).filter((p) => (!stage || p.of !== "close") && !(p.of === "more" && inOther(piece, colour, p.say)));
   const rank = (p: (typeof all)[number], i: number) => (p.src === first ? 0 : !stage && !i && !first ? 1 : p.of === "worn" ? 2 : 3);
   const list = all.map((p, i) => ({ ...p, rank: rank(p, i) })).sort((a, b) => a.rank - b.rank);
   /* Beside the stage, and where there are more, how it arrives is only there when it makes them even; under two it lies across both. */

@@ -1,13 +1,9 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties } from "react";
-import { Cut, Pic, Ruler, useDrawn } from "./bits";
+import { useRef, useState, type CSSProperties } from "react";
+import { Cut, inOther, Pic, Ruler, useDrawn } from "./bits";
 import { calm, clamp } from "./film";
 import { standOf } from "./Jewel";
 import type { Piece } from "./types";
 
-export type SlidesHandle = {
-  /** The piece in its real size comes in. */
-  real: () => void;
-};
 const SOFT = "linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)";
 const LARGE = 2.1; // so many times its real size it is when it begins to come in
 
@@ -19,19 +15,28 @@ export const Worn = ({ piece, small, onIn }: { piece: Piece; /** In a little win
 );
 
 /*
-  The first screen of a piece: its close-up, a little of her beside it, and
-  last the whole of it in its real size, on a ruler. In the strip of her that is
-  in sight the piece itself is seen; her photograph slides into place with the
-  thumb. The ruler's comes in large and is
-  as small as it really is when it stands: the thumb that swipes shrinks it.
-  All of it is in sight there on every screen: one that is higher or wider
-  than its room stands a little smaller, with its ruler, and is not called life
-  size.
-  Where its size cannot be read off a photo (a ring, a necklace) it is simply
-  the whole of it. In another colour the old photo stays until the new one can
-  be drawn. A tap opens the photograph that is there.
+  The first screen of a piece: its close-up with a little of her beside it, the
+  whole of it on a ruler, and its other photographs. Not a word is said to them;
+  small lines show how many there are and which one is there. In the strip of
+  her that is in sight the piece itself is seen; her photograph slides into
+  place with the thumb. The ruler's comes in large and is as small as it really
+  is when it stands: the thumb that swipes shrinks it. All of it is in sight
+  there on every screen: one that is higher or wider than its room stands a
+  little smaller, with its ruler. Where its size cannot be read off a photo (a
+  ring, a necklace) it is simply the whole of it. In another colour the old
+  photo stays until the new one can be drawn. A tap opens the photograph that
+  is there.
 */
-const Slides = forwardRef<SlidesHandle, { piece: Piece; onTap: (of: "close" | "worn" | "whole") => void; onAll: () => void; /** The first photo is there. */ onIn: () => void }>(({ piece: next, onTap, onAll, onIn }, ref) => {
+const Slides = ({ piece: next, colour, onTap, onOpen, onIn }: {
+  piece: Piece;
+  /** The colour or metal she has chosen. */
+  colour?: string;
+  onTap: (of: "close" | "worn" | "whole") => void;
+  /** This one of its photographs. */
+  onOpen: (n: number) => void;
+  /** The first photo is there. */
+  onIn: () => void;
+}) => {
   const piece = useDrawn(next, next.jewel!.src);
   /* One that has only a part of it on the ruler is shown whole here. */
   const sized = !!piece.real?.cm && !piece.real.of;
@@ -40,25 +45,14 @@ const Slides = forwardRef<SlidesHandle, { piece: Piece; onTap: (of: "close" | "w
   const last = sized || !whole || !!piece.turned;
   const photo = !!piece.jewel!.photo;
   const worn = !!piece.her.near && !photo;
-  /* Whether there is room for it as large as it is. */
-  const [life, setLife] = useState(true);
-  const words = [
-    photo ? "On her" : piece.turned && !sized ? "From the front" : whole && !piece.whole.part ? "The whole piece" : "Close up",
-    ...(worn ? ["On her"] : []),
-    ...(last ? [piece.turned && !sized ? "From the side" : sized ? (life ? "Real size" : "Its size") : piece.whole.run || piece.whole.part ? "Further away" : "The whole piece"] : []),
-  ];
+  /* Another view, she wears it once more, how it arrives. */
+  const more = (piece.photos ?? []).flatMap((p, n) => (p.of === "more" && !inOther(piece, colour, p.say) ? [{ ...p, n }] : []));
+  const names = [photo ? "She wears it" : whole ? "The whole piece" : "Close up", ...(worn ? ["She wears it"] : []), ...(last ? [sized ? "On a ruler" : "The whole piece"] : []), ...more.map((p) => p.say)];
+  const real = names.length - more.length - 1;
   const rail = useRef<HTMLUListElement>(null);
   const [at, setAt] = useState(0);
   const [there, setThere] = useState(false);
   const go = (n: number) => rail.current!.scrollTo({ left: (rail.current!.children[n] as HTMLElement).offsetLeft, behavior: calm() ? ("instant" as ScrollBehavior) : "smooth" });
-  useImperativeHandle(ref, () => ({ real: () => last && go(words.length - 1) }));
-  useEffect(() => {
-    const thing = sized && there && rail.current?.querySelector<HTMLElement>(".ca-ruler > div");
-    if (!thing) return;
-    const seen = new ResizeObserver(() => setLife(thing.offsetWidth / piece.real!.cm! > 0.97 * parseFloat(getComputedStyle(thing).getPropertyValue("--cm"))));
-    seen.observe(thing);
-    return () => seen.disconnect();
-  }, [sized, there, piece]);
   const close = piece.jewel!;
   const arrived = () => {
     setThere(true);
@@ -73,9 +67,8 @@ const Slides = forwardRef<SlidesHandle, { piece: Piece; onTap: (of: "close" | "w
     const edge = el.querySelector<HTMLElement>("li > i");
     if (edge) edge.style.opacity = clamp((el.scrollLeft / Math.max(1, el.clientWidth)) * 5).toFixed(2);
     const [thing, marks] = el.querySelectorAll<HTMLElement>(".ca-ruler > div, .ca-ruler > ol");
-    if (!marks) return;
-    const n = from.length - 1;
-    const k = clamp((el.scrollLeft - from[n - 1]) / Math.max(1, from[n] - from[n - 1]));
+    if (!marks || !real) return;
+    const k = clamp((el.scrollLeft - from[real - 1]) / Math.max(1, from[real] - from[real - 1]));
     thing.style.transform = k > 0.999 ? "" : `scale(${(1 + (LARGE - 1) * (1 - k)).toFixed(3)})`;
     marks.style.opacity = k > 0.999 ? "" : (k * k).toFixed(3);
   };
@@ -115,25 +108,25 @@ const Slides = forwardRef<SlidesHandle, { piece: Piece; onTap: (of: "close" | "w
               <Cut piece={piece.turned ? { ...piece, small: undefined, whole: piece.turned.whole } : piece} />
             )
           )}
-          <button type="button" onClick={() => onTap("whole")} onFocus={(e) => e.currentTarget.matches(":focus-visible") && go(words.length - 1)} aria-label={`${piece.name} ${sized ? `${life ? "in its real size" : "on a ruler"}, ${piece.fits ?? piece.size ?? ""}` : piece.turned ? `in ${piece.turned.say.toLowerCase()}, from the side` : "as a whole"}. Open the photographs`} />
+          <button type="button" onClick={() => onTap("whole")} onFocus={(e) => e.currentTarget.matches(":focus-visible") && go(real)} aria-label={`${piece.name} ${sized ? `on a ruler, ${piece.fits ?? piece.size ?? ""}` : piece.turned ? `in ${piece.turned.say.toLowerCase()}, from the side` : "as a whole"}. Open the photographs`} />
         </li>}
-      </ul>
-      <div className="ca-slides__at">
-        {words.length > 1 &&
-          words.map((say, n) => (
-            <button key={say} type="button" onClick={() => go(n)} aria-current={n === at || undefined}>
-              {say}
+        {more.map((p, i) => (
+          <li key={p.src} data-of="more" data-full={p.ar > 1.1 || undefined}>
+            <button type="button" onClick={() => onOpen(p.n)} onFocus={(e) => e.currentTarget.matches(":focus-visible") && go(real + 1 + i)} aria-label={`${piece.name}, ${p.say[0].toLowerCase() + p.say.slice(1)}. Open the photographs`}>
+              {there && <Pic src={p.src} loading="lazy" />}
             </button>
+          </li>
+        ))}
+      </ul>
+      {names.length > 1 && (
+        <div className="ca-slides__at" role="group" aria-label="Photographs">
+          {names.map((say, n) => (
+            <button key={n} type="button" onClick={() => go(n)} aria-label={say} aria-current={n === at || undefined} />
           ))}
-        {(piece.photos?.length ?? 0) > words.length && (
-          <button type="button" className="ca-slides__all" onClick={onAll} aria-label={`All ${piece.photos!.length} photographs`}>
-            All {piece.photos!.length}
-          </button>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
-});
-Slides.displayName = "Slides";
+};
 
 export default Slides;

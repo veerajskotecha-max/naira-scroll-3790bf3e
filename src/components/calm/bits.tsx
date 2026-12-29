@@ -53,12 +53,21 @@ export const Pic = ({ onIn, className = "", alt = "", src, style, ...rest }: Img
   );
 };
 
-/** The piece alone, out of a larger photo of it on white. What is round it there (its shadow) goes on over the edge. */
+/* How far the photo goes on round the piece, in widths of the piece, going out on the way: enough for its shadow, and never so far that its white lies over what stands beside it. */
+const ROUND = 0.07;
+const out = (way: string, of: number) => `linear-gradient(${way}transparent, #000 ${(ROUND / of) * 100}%, #000 ${100 - (ROUND / of) * 100}%, transparent)`;
+
+/** The piece alone, out of a larger photo of it on white, with a little of what is round it there: its shadow. */
 const Alone = ({ whole: { ar, box, src, thumb }, small, ...rest }: { whole: Whole; small?: boolean } & ImgHTMLAttributes<HTMLImageElement>) => {
   const [x, y, w] = box!;
+  const wide = 1 + 2 * ROUND;
+  const high = ar + 2 * ROUND;
+  const mask = `${out("90deg, ", wide)}, ${out("", high)}`;
   return (
     <span className="ca-alone" style={{ "--ar": ar } as CSSProperties}>
-      <Pic {...rest} src={small ? thumb : src} style={{ width: `${100 / w}%`, left: `${(-x / w) * 100}%`, top: `${(-y / w / ar) * 100}%` }} />
+      <span style={{ inset: `${(-ROUND / ar) * 100}% ${-ROUND * 100}%`, WebkitMaskImage: mask, maskImage: mask }}>
+        <Pic {...rest} src={small ? thumb : src} style={{ width: `${100 / w / wide}%`, left: `${((ROUND - x / w) / wide) * 100}%`, top: `${((ROUND - y / w) / high) * 100}%` }} />
+      </span>
     </span>
   );
 };

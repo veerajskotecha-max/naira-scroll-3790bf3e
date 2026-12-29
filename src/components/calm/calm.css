@@ -92,15 +92,15 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-cut { position: relative; display: block; }
 .ca-cut > img { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; object-fit: contain; }
 /* Drawn small, a picture would take in a hair of the next one on its sheet. */
-.ca-cut > img, .ca-alone > img, .ca-tile__photo img, .ca-slides li[data-of="close"] img, .ca-shots > li:is([data-of="whole"], [data-of="close"]) img { clip-path: inset(max(.8%, 1.5px) 0); }
+.ca-cut > img, .ca-alone img, .ca-tile__photo img, .ca-slides li[data-of="close"] img, .ca-shots > li:is([data-of="whole"], [data-of="close"]) img { clip-path: inset(max(.8%, 1.5px) 0); }
 .ca-cut[data-run="up"] > img { top: 0; height: 92%; object-position: 50% 0; -webkit-mask-image: linear-gradient(transparent 2%, #000 26%); mask-image: linear-gradient(transparent 2%, #000 26%); }
 /* A piece on white, shown without the white round it: as large as it can stand, its shadow going on over the edge. */
-/* Its white must not lie over what stands beside it: the box is a layer of its own, so it is multiplied as well. */
-.ca-cut:has(> .ca-alone) { container-type: size; mix-blend-mode: multiply; }
+.ca-cut:has(> .ca-alone) { container-type: size; }
 .ca-alone { position: relative; display: block; aspect-ratio: 1 / var(--ar); }
-.ca-cut > .ca-alone { position: absolute; left: 50%; top: 50%; width: min(84cqw, 84cqh / var(--ar)); translate: -50% -50%; }
-/* The white round it reaches far over what stands next to it: no tap may land there. */
-.ca-alone > img { position: absolute; mix-blend-mode: multiply; pointer-events: none; }
+.ca-cut > .ca-alone { position: absolute; left: 50%; top: 50%; width: 84%; width: min(84cqw, 84cqh / var(--ar)); translate: -50% -50%; }
+/* What there is round it goes a little over what stands next to it: no tap may land there. */
+.ca-alone > span { position: absolute; overflow: hidden; -webkit-mask-composite: source-in; mask-composite: intersect; pointer-events: none; }
+.ca-alone img { position: absolute; max-width: none; }
 /* A chain wider than it is high lies in the middle, not at the top. */
 .ca-cut[data-wide] > img { top: 50%; height: auto; translate: 0 -50%; }
 
@@ -156,7 +156,6 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 /* Where one photograph ends and the next begins there is no hard edge while they move. */
 .ca-slides li > i { position: absolute; right: 0; top: 0; bottom: 0; width: 72px; background: linear-gradient(90deg, rgb(255 255 255 / 0), #fff); opacity: 0; pointer-events: none; }
 .ca-slides .ca-ruler div > img { position: static; width: 100%; }
-.ca-slides li .ca-alone > img { left: auto; top: auto; }
 .ca-slides li[data-of="real"] > .ca-cut { position: absolute; inset: 8px 0 60px; }
 .ca-slides li[data-of="real"]:not([data-run]) > .ca-cut { inset: 16px 0 80px; }
 /* It shrinks towards its middle, or, where it is too wide for that, so that it is never cut at the left while it is still 2.1 times as large (LARGE in Slides.tsx). */
@@ -356,12 +355,13 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-try > button { position: absolute; z-index: 1; right: 12px; bottom: 12px; height: 34px; padding: 0 12px; background: #fff; font-size: 13px; line-height: 34px; }
 .ca-try > button::before { content: ""; position: absolute; inset: -5px; }
 /* The wall behind her. Her photographs stand on pure white, where hair looks cut out; a soft tone laid over the whole of the picture makes one photograph of it. */
-.ca { --wall: radial-gradient(130% 100% at 46% 30%, #F8F4F0, #EFE8E1); }
+/* It is laid on thinly, never multiplied: on an iPhone a layer that ought to be multiplied can end up as a sheet over the whole photograph. */
+.ca { --wall: radial-gradient(130% 100% at 46% 30%, rgb(138 72 5 / .06), rgb(122 63 5 / .12)); }
 .ca-three, .ca-her > button, .ca-worn, .ca-wall, .ca-tile__photo, .ca-view li[data-of="worn"] button { isolation: isolate; }
 .ca-her > button { position: relative; }
 .ca-wall { position: relative; display: block; }
 .ca-view li[data-of="worn"] button { background: #fff; }
-.ca-three::after, .ca-her > button::after, .ca-worn::after, .ca-wall::after, .ca-tile__photo::after, .ca-view li[data-of="worn"] button::after { content: ""; position: absolute; inset: 0; background: var(--wall); mix-blend-mode: multiply; pointer-events: none; }
+.ca-three::after, .ca-her > button::after, .ca-worn::after, .ca-wall::after, .ca-tile__photo::after, .ca-view li[data-of="worn"] button::after { content: ""; position: absolute; inset: 0; background: var(--wall); pointer-events: none; }
 .ca-tile__photo::after { opacity: 0; transition: opacity 460ms ease calc(var(--i) * 32ms); }
 .ca-tile[data-on] .ca-tile__photo:has(.ca-tile__on[data-in])::after { opacity: 1; }
 .ca-row { display: flex; padding: 0 calc(var(--side) - 6px); overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -803,7 +803,7 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 /* The bag is built of blocks: every piece a framed box of its own, its photograph flush on the left, how many and Remove a strip of cells along its foot. */
 .ca-bag__rows > li + li { margin-top: 8px; }
 .ca-bag__rows > li > div { display: grid; grid-template-columns: 97px 1fr auto; border: 1px solid var(--frame); }
-.ca-bag__rows > li > div > :first-child { position: relative; grid-row: 1 / span 2; min-height: 72px; border-right: 1px solid var(--frame); background: var(--block); }
+.ca-bag__rows > li > div > :first-child { position: relative; grid-row: 1 / span 2; min-height: 72px; border-right: 1px solid var(--frame); }
 .ca-bag__rows .ca-cut { position: absolute; inset: 6px 8px; }
 .ca-bag__rows > li > div > div { min-width: 0; padding: 10px 8px 10px 14px; }
 .ca-bag__rows b { display: block; line-height: 20px; text-wrap: balance; }
@@ -822,7 +822,23 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-bag__out > .ca-link { flex: none; }
 .ca-next { position: relative; margin-top: 12px; padding: 14px 0 12px; border-top: 1px solid var(--frame); }
 .ca-bag__out small { display: block; }
-.ca-bag__faulty { padding: 8px var(--side) 12px; text-wrap: balance; }
+/* What the shop promises, running along a thin black strip across the bag. */
+.ca-strip { overflow: hidden; margin: 4px 0 16px; background: var(--ink); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ca-strip > div { display: flex; width: max-content; animation: ca-run 34s linear infinite; }
+.ca-strip[data-held] > div { animation-play-state: paused; }
+.ca-strip ul { display: flex; flex: none; }
+.ca-strip li { display: flex; align-items: center; flex: none; font-size: 13px; line-height: 30px; letter-spacing: .02em; white-space: nowrap; }
+.ca-strip li::after { content: ""; width: 4px; height: 4px; margin: 0 18px; background: #C99A4C; transform: rotate(45deg); }
+@keyframes ca-run { to { transform: translateX(-50%); } }
+@media (hover: hover) and (pointer: fine) { .ca-strip:hover > div { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) {
+  .ca-strip { padding: 6px var(--side); }
+  .ca-strip > div, .ca-strip ul { display: block; width: auto; }
+  .ca-strip > div { animation: none; }
+  .ca-strip ul + ul { display: none; }
+  .ca-strip li { line-height: 21px; white-space: normal; }
+  .ca-strip li::after { display: none; }
+}
 .ca-next__say { display: flex; align-items: center; gap: 14px; padding: 0 var(--side); }
 .ca-next__say img { flex: none; width: 52px; height: 62px; object-fit: contain; }
 .ca-next h3 { text-wrap: balance; }

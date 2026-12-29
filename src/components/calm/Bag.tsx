@@ -9,6 +9,7 @@ import { calm } from "./film";
 import { Fits } from "./Fit";
 import { useTold } from "./fits";
 import { dayFor, usePin } from "./Pin";
+import Strip from "./Strip";
 import { most, nextRate, percent, rupees, sumOf } from "./sums";
 import { noteOf, Tiles } from "./Tile";
 import { Pays } from "./Trust";
@@ -333,7 +334,7 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, asks, onFit, onOpen, on
               </ul>
             </section>
           )}
-          {sum.pieces > 0 && <p className="ca-small ca-bag__faulty">{pieces.every((p) => /3\s?years/.test(p.metal ?? "")) ? "It all comes gift-boxed. The plating is assured for 3 years." : "It all comes gift-boxed."} If a piece arrives faulty, tell us within 7 days. We repair it, replace it or give store credit.</p>}
+          {sum.pieces > 0 && <Strip of={["It all comes gift-boxed", ...(pieces.every((p) => /3\s?years/.test(p.metal ?? "")) ? ["Plating assured for 3 years"] : []), "Faulty on arrival? Tell us within 7 days", "We repair, replace or give store credit"]} />}
           {sum.pieces > 0 && (
             <p className="ca-small ca-bag__ask">
               <Own asks={{ ...asks, go: onGo }} to="/exchange-return-policy" className="ca-link">

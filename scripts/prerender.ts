@@ -28,6 +28,7 @@ import { dropUnusedImagePreloads } from "../src/lib/unusedPreloads";
 import { keepOnlyRoutePreloads, staticClosure, type ViteManifest } from "../src/lib/routePreloads";
 import { inNewLook, pageFileOf } from "../src/lib/newLook";
 import { photographsFirst } from "../src/lib/photographsFirst";
+import { programAfter } from "../src/lib/programAfter";
 import { routeKeyFor } from "../src/lib/routeCode";
 import { REPORTING_REQUEST } from "../src/lib/reportingRequests";
 
@@ -145,7 +146,10 @@ const clean = (html: string) =>
       carried it as a normal stylesheet: render-blocking, on another domain,
       before first paint. Put it back the way index.html has it.
     */
-    .replace(/(<link\b[^>]*\bid="nf-fonts"[^>]*\bmedia=")all(")/g, "$1print$2");
+    .replace(/(<link\b[^>]*\bid="nf-fonts"[^>]*\bmedia=")all(")/g, "$1print$2")
+    // The small notices bring their own rules (14 KB) with the program and put
+    // them into the head as it starts: saved as well, every page carried them twice.
+    .replace(/<style[^>]*>[^<]*\[data-sonner-toaster\][^<]*<\/style>/g, "");
 
 const routeToFile = (routePath: string) =>
   routePath === "/" ? join(DIST, "index.html") : join(DIST, routePath, "index.html");
@@ -342,7 +346,7 @@ async function renderWorker(browser: Browser, queue: SiteRoute[]) {
         });
 
       const saved = withRoutePreloadsOnly(dropUnusedImagePreloads(clean(await page.content())), route.path);
-      const html = inNewLook(route.path) ? photographsFirst(saved) : saved;
+      const html = inNewLook(route.path) ? programAfter(photographsFirst(saved)) : saved;
       const words = await page.evaluate(() => (document.body.innerText || "").trim().split(/\s+/).filter(Boolean).length);
       if (words < 20) throw new Error(`only ${words} words rendered`);
 

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
@@ -17,6 +17,7 @@ import ShopperPerformance from "./components/ShopperPerformance";
 // A route whose code fails to arrive is thrown while rendering; without this the
 // whole tree unmounts and the shopper sits on a blank page. See the component.
 import ChunkErrorBoundary from "./components/ChunkErrorBoundary";
+import { clearChunkReloadFlag } from "./lib/chunkFailure";
 import { clearFallbackMark } from "./lib/fallbackGuard";
 import { inNewLook, NEW_LOOK } from "./lib/newLook";
 import { dropPrebuiltPage, PrebuiltPage } from "./lib/prebuiltPage";
@@ -222,6 +223,13 @@ const App = () => {
      it, the page rendered at once or the first render failed to the panel.
      Children commit first, so the fallback has already taken it if it could. */
   useLayoutEffect(dropPrebuiltPage, []);
+  /* main.tsx waits for the page to have loaded. A saved page runs the program only
+     then (lib/programAfter.ts), and that moment does not come a second time. */
+  useEffect(() => {
+    if (document.readyState !== "complete") return;
+    const t = window.setTimeout(clearChunkReloadFlag, 10_000);
+    return () => window.clearTimeout(t);
+  }, []);
   return (
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>

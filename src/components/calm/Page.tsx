@@ -6,6 +6,7 @@ import { calm, saving } from "./film";
 import { likeOf, matesOf, type Kin, type Mate } from "./goes";
 import Head, { type Ways } from "./Head";
 import Jewel, { standWhole, type JewelHandle } from "./Jewel";
+import MadeOf from "./MadeOf";
 import Photos from "./Photos";
 import Reels from "./Reels";
 import Shots from "./Shots";
@@ -272,6 +273,7 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
         setAsked(false);
       }} />}
       {unseen && <p className="ca-small">Photographed in another colour</p>}
+      <MadeOf piece={now} />
       {gone ? (
         <a ref={buy as unknown as React.Ref<HTMLAnchorElement>} className="ca-buy ca-buy--ask" href={asks.href} target="_blank" rel="noopener noreferrer">
           {gone}
@@ -300,7 +302,7 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
   const below = (
     <>
       {!piece.out && <Offers pieces={count + (mine ? 0 : 1)} />}
-      <Know key={page} piece={piece} asks={asks} />
+      <Know key={page} piece={piece} chosen={now.chosen} asks={asks} />
     </>
   );
   const size = !!piece.real?.cm && <Real piece={inIt} />;

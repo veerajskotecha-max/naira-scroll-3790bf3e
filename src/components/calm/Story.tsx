@@ -8,6 +8,7 @@ import { calm } from "./film";
 import type { Ways } from "./Head";
 import Pin from "./Pin";
 import { percent } from "./sums";
+import { detailsOf } from "./traits";
 import type { Asks, Piece, Words } from "./types";
 import { useOver } from "./useOver";
 
@@ -70,9 +71,9 @@ const BESIDES = /sold here|detachable|on each of two fingers|rather than (?:amet
 const besides = (about = "") => (about.match(/[^.!?]+(?:\.\d[^.!?]*)*[.!?]+/g) ?? []).filter((s) => BESIDES.test(s)).join("");
 
 /** All there is to read about it, under the buttons, in three lines that open. */
-export const Know = ({ piece, asks }: { piece: Piece; asks: Asks }) => {
+export const Know = ({ piece, chosen, asks }: { piece: Piece; chosen?: string; asks: Asks }) => {
   /* What the list says of its care stands under Care; what the ruler says besides its first words, here. */
-  const rows = [...(piece.details ?? []).filter((d) => !d.startsWith("Care: ")).map((d) => [d.slice(0, d.indexOf(": ")), d.slice(d.indexOf(": ") + 2)]), ...(piece.check ? [["Fits", piece.fits!.replace(/^Fits /, "")]] : []), ...(piece.also ? [["Other sizes", piece.also]] : [])];
+  const rows = [...detailsOf(piece, chosen).map((d) => [d.slice(0, d.indexOf(": ")), d.slice(d.indexOf(": ") + 2)]), ...(piece.check ? [["Fits", piece.fits!.replace(/^Fits /, "")]] : []), ...(piece.also ? [["Other sizes", piece.also]] : [])];
   return (
     <section className="ca-know" aria-label="More about it">
       <Fold title="Details">

@@ -25,6 +25,7 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
   --drawer: cubic-bezier(.32, .72, 0, 1);
   --side: 20px;
   --head: 52px;
+  --traits: 56px;
   --cm: 60px;
   --col: 480px;
   --page: min(100vw, var(--col));
@@ -119,7 +120,7 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 /* The offers stand at the foot of the screen; on a low one the photograph has their room. */
 @supports (height: 100svh) { .ca-first { min-height: min(calc(100svh - 64px), 900px); } }
 .ca-first .ca-h { font-size: 21px; line-height: 28px; letter-spacing: .045em; }
-.ca-jewel { position: relative; flex: 1 0 206px; min-height: 0; container-type: size; opacity: 0; transition: opacity 520ms ease; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ca-jewel { position: relative; flex: 1 0 calc(206px - var(--traits)); min-height: 0; container-type: size; opacity: 0; transition: opacity 520ms ease; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .ca-jewel[data-in] { opacity: 1; }
 .ca-jewel--turns { touch-action: pan-y pinch-zoom; }
 .ca-jewel > button, .ca-slides button { position: absolute; inset: 0; cursor: zoom-in; touch-action: inherit; }
@@ -200,9 +201,9 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-pays svg { flex: none; stroke: none; }
 /* She wears it, small, over the white beside the stones that turn. */
 .ca-first { position: relative; }
-.ca-peek { --tall: clamp(64px, 124px + (100svh - 780px) * .45, 156px); position: absolute; left: var(--side); top: calc(var(--head) + 30px); width: calc(var(--tall) * .82); animation: ca-in 420ms ease; }
+.ca-peek { --tall: clamp(64px, 124px + (100svh - 780px - var(--traits)) * .45, 156px); position: absolute; left: var(--side); top: calc(var(--head) + 30px); width: calc(var(--tall) * .82); animation: ca-in 420ms ease; }
 .ca-peek .ca-worn { display: block; height: var(--tall); }
-@media (max-width: 345px), (max-height: 660px) { .ca-peek { --tall: clamp(54px, 116px + (100svh - 780px) * .45, 64px); top: calc(var(--head) + 28px); min-width: 50px; } .ca-peek > span:last-child { margin-top: 1px; } }
+@media (max-width: 345px), (max-height: 660px) { .ca-peek { --tall: clamp(54px, 116px + (100svh - 780px - var(--traits)) * .45, 64px); top: calc(var(--head) + 28px); min-width: 50px; } .ca-peek > span:last-child { margin-top: 1px; } }
 .ca-worn { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; container-type: size; }
 .ca .ca-worn > img { --w: max(100cqw, 100cqh / var(--ar)); --h: calc(var(--w) * var(--ar)); position: absolute; width: var(--w); height: var(--h); left: clamp(100cqw - var(--w), 50cqw - var(--fx) * var(--w), 0px); top: clamp(100cqh - var(--h), 50cqh - var(--fy) * var(--h), 0px); }
 /* A photograph that was coloured to show another colour says so: on a small white tab in its lower corner, and where the piece stands on white, under it. */
@@ -213,6 +214,10 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-slides li:is([data-of="close"], [data-of="real"]) .ca-made { left: 50%; bottom: 84px; padding: 0; background: none; transform: translateX(-50%); }
 .ca-first__foot > .ca-small { margin: 3px -8px 0; text-align: center; text-wrap: balance; }
 .ca-first__foot > :is(.ca-two, .ca-buy) { margin-top: 14px; }
+/* What it is made of, in three marks, or in two in the middle. All of the row is --traits high, and the photograph gives up as much: so the buttons stay where they were without it. */
+.ca-traits { display: flex; justify-content: center; align-self: stretch; height: var(--traits); padding-top: 12px; font-size: 13px; line-height: 17px; text-align: center; white-space: nowrap; }
+.ca-traits li { flex: 0 0 calc(100% / 3); }
+.ca-traits svg { display: block; width: 23px; height: 23px; margin: 0 auto 4px; }
 /* The colours: real stones side by side, the chosen one a little higher. */
 .ca-stones { display: flex; justify-content: center; margin-bottom: 6px; touch-action: pan-y pinch-zoom; }
 .ca-stones :is(a, button) { display: grid; place-items: center; width: 44px; height: 62px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -882,7 +887,11 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
   .ca-trust { margin: 8px 0 10px; }
 }
 @media (max-height: 600px) {
-  .ca-jewel { flex-basis: 184px; }
+  .ca-first { --traits: 42px; }
+  .ca-first .ca-traits { padding-top: 8px; font-size: 12px; line-height: 15px; }
+  .ca-first .ca-traits svg { width: 18px; height: 18px; margin-bottom: 1px; stroke-width: 1.5; }
+  .ca-jewel { flex-basis: calc(184px - var(--traits)); }
+  .ca-peek { --tall: 46px; }
   .ca-stones { margin-bottom: 4px; }
   .ca-first__foot > :is(.ca-two, .ca-buy) { margin-top: 10px; }
   .ca-pays { margin-top: 9px; }

@@ -203,7 +203,7 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
     setAsked(true);
     buy.current?.scrollIntoView({ block: "center", behavior: calm() ? ("instant" as ScrollBehavior) : "smooth" });
   };
-  /* Bought at once: only this piece, and nothing of her bag is touched. */
+  /* Bought at once, together with what is in her bag. */
   const buyNow = () => {
     if (!not) return onBuy(now);
     setAsked(true);

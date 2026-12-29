@@ -430,11 +430,11 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [clearCart, commitCart]);
 
-  /* What goes to checkout: the whole bag, or (Buy Now beside other pieces)
-     only the given lines, on a Shopify cart of their own. */
-  const openCheckout = useCallback(async (url: string, only?: { items: CartItem[]; cartId: string }) => {
+  /* What goes to checkout is always the whole bag, from its own Checkout button
+     and from Buy Now alike: one hand-off, one discount, one total. */
+  const openCheckout = useCallback(async (url: string) => {
     const latest = loadCart();
-    const lines = only?.items ?? latest.items;
+    const lines = latest.items;
     const value = Number(lines.reduce((sum, i) => sum + i.price * i.quantity, 0).toFixed(2));
 
     /* The one discount the order actually gets. The bag earns BUY2 on two
@@ -472,8 +472,8 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     setClarityTag("checkout_value", String(Math.round(value)));
     /* Carry the anonymous visitor id and click id onto the cart so Shopify's
        server-side Purchase event can be matched back to this session. Never
-       block checkout on it. A cart of Buy Now's own got them a moment ago. */
-    if (!only && latest.cartId) {
+       block checkout on it. */
+    if (latest.cartId) {
       try {
         await updateCartTrackingAttributes(latest.cartId);
       } catch (error) {
@@ -491,7 +491,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
        cart makes it travel with the cart. The URL parameter stays as a
        harmless belt-and-braces. */
     const code = resolved.code;
-    const cartId = only ? only.cartId : loadCart().cartId;
+    const { cartId } = loadCart();
     if (code && cartId) {
       /* That call runs 437ms at the median and up to 1.2s, so the button has to
          say something. Without this the shopper taps Secure Checkout and nothing
@@ -546,7 +546,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     if (isFastrrEnabled()) {
       setIsLoading(true);
       try {
-        const started = await startFastrrCheckout(only ? only.items : loadCart().items, { couponCode: resolved.code, fallbackUrl: target });
+        const started = await startFastrrCheckout(loadCart().items, { couponCode: resolved.code, fallbackUrl: target });
         if (started) {
           /* Fastrr takes over the screen itself — no navigation from us. */
           setDrawerOpen(false);
@@ -636,9 +636,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
      rung on the way, when there was one).
      A shopper who picked more than the bag holds (the outfit page's quantity
      stepper) gets the line raised to that many first, not that many more.
-     With other pieces in the bag, only this one goes to checkout and the rest
-     stay in the bag for later: Shopify's checkout (Fastrr's fallback) gets a
-     cart of its own holding just this line. */
+     What else is in the bag goes along, with the offer the bag earns, exactly
+     as from its Checkout button (the owner, 29 Dec 2026: "Yes, fix Buy now").
+     Until then only this piece went, at full price: a shopper with two pieces
+     who tapped Buy Now on a third saw neither them nor her 20% off. */
   const buyNow = useCallback(async (item: Omit<CartItem, "quantity" | "lineId">, quantity = 1) => {
     const latest = loadCart();
     const inBag = latest.items.find((line) => line.lineId && keyOf(line) === keyOf(item));
@@ -649,22 +650,6 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         : await confirmInBag(item, inBag, quantity);
     if (!url) {
       toast.error("Could not open checkout. Please try again.");
-      return;
-    }
-    const bag = loadCart();
-    const line = bag.items.find((l) => l.lineId && keyOf(l) === keyOf(item));
-    if (line && bag.items.length > 1) {
-      let own: Awaited<ReturnType<typeof createShopifyCart>> = null;
-      try {
-        own = await createShopifyCart(line.variantId, line.quantity, line.size);
-      } catch (error) {
-        console.error("Could not start a cart for this piece", error);
-      }
-      if (!own) {
-        toast.error("Could not open checkout. Please try again.");
-        return;
-      }
-      await openCheckout(own.checkoutUrl, { items: [withShopifyPrice({ ...line, quantity: own.quantity, lineId: own.lineId }, own.price)], cartId: own.cartId });
       return;
     }
     await openCheckout(url);

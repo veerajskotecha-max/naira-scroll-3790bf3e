@@ -325,7 +325,7 @@ const All = ({ ways, cards, words, marks, wide, kind, title, view, held, count, 
         {/* On a phone what she has filtered comes first. */}
         {(room || !chosen.length) && (
           <p className="ca-small ca-all__offer">
-            {(room || kind === "All") && <span>{room && kind === "All" ? "Everyday jewellery, free" : "Free"} delivery, cash on delivery</span>}{" "}
+            {(room || kind === "All") && <span>{room && kind === "All" ? "Everyday jewellery, free" : "Free"} delivery, COD available</span>}{" "}
             {room ? (
               <>
                 <span>

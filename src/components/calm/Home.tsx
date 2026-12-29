@@ -96,7 +96,7 @@ const Home = ({ tops, kinds, best, from, said, press, films, tryOn, outfits, car
             <To className="ca-buy" to={listOf("All")} onGo={() => onKind("All")}>
               Shop all
             </To>
-            <p className="ca-small ca-top__brings">Free delivery · Cash on delivery</p>
+            <p className="ca-small ca-top__brings">Free delivery · COD available</p>
           </div>
         </section>
 

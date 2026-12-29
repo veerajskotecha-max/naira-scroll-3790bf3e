@@ -289,7 +289,7 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onOpen, onAll, onChecko
               </ul>
             </section>
           )}
-          {sum.pieces > 0 && <Strip of={["Free delivery", "Gift-boxed", ...(pieces.every((p) => /3\s?years/.test(p.metal ?? "")) ? ["Plating assured for 3 years"] : []), "Faulty on arrival? Tell us within 7 days", ...(pieces.some((p) => p.check || sizedOf(p)) ? ["A wrong size cannot be exchanged"] : [])]} />}
+          {sum.pieces > 0 && <Strip of={["Free delivery", "COD available", `${percent(PREPAID_RATE)} off prepaid orders`, "Gift-boxed", ...(pieces.every((p) => /3\s?years/.test(p.metal ?? "")) ? ["Plating assured for 3 years"] : []), "Faulty on arrival? Tell us within 7 days"]} />}
         </div>
         {!sum.pieces && (
           <footer>

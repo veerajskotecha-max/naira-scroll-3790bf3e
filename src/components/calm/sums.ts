@@ -50,7 +50,9 @@ export const evenWas = <T extends Priced & { family?: string }>(pieces: T[]): T[
 };
 
 export const percent = (rate: number) => `${Math.round(rate * 100)}%`;
-export const rupees = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+/* One writer for all of them: made anew for every price it kept a slow phone busy for 0.15 s where the whole shop is drawn. */
+const INDIAN = new Intl.NumberFormat("en-IN");
+export const rupees = (n: number) => `₹${INDIAN.format(Math.round(n))}`;
 const COUNT = ["", "", "both", "all three", "all four", "all five", "all six", "all seven", "all eight", "all nine"];
 /** So many pieces, in words. */
 export const allOf = (n: number) => COUNT[n] || `all ${n}`;

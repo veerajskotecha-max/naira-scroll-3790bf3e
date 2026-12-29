@@ -64,7 +64,7 @@ describe("the home page", () => {
 
   it("says what bringing and paying cost where she decides to look around", () => {
     open();
-    expect(screen.getByRole("region", { name: "Demi-fine jewellery" }).textContent).toMatch(/Shop all\s*Free delivery · Cash on delivery/);
+    expect(screen.getByRole("region", { name: "Demi-fine jewellery" }).textContent).toMatch(/Shop all\s*Free delivery · COD available/);
   });
 
   it("leads to the four kinds of pieces", () => {

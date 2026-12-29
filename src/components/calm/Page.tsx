@@ -217,7 +217,7 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
   const ring = piece.choice?.findIndex((c) => c.name === "Size") ?? -1;
   const tone = piece.choice?.flatMap((c, i) => c.of.filter((o) => o.say === picks[i])).find((o) => o.tone)?.tone;
   const { name, metal } = linesOf(now);
-  /* The colour she has chosen, and the wrist or the finger it fits, if that is not hers to choose: a wrong size stays with her. */
+  /* The colour she has chosen, and the wrist or the finger it fits, if that is not hers to choose: it stands there before she buys. */
   const colour = piece.choice?.map((c, i) => (c.name === "Size" ? undefined : picks[i])).find(Boolean);
   const of = [colour ? plainly(piece, colour, tone) : !turns && family.length > 1 ? now.colour : undefined, (piece.place === "hand" || piece.place === "ring") && ring < 0 && !piece.out ? noteOf({ ...now, pre: undefined }) : undefined].filter((s): s is string => !!s);
   /* What was written about this very piece comes first, then what is about the same kind; of those equally close, the shorter ones. */

@@ -247,7 +247,7 @@ describe("the Showpiece bag: the foot", () => {
     expect(foot.textContent).toMatch(/incl\. .+ · Free shipping/);
     const trust = foot.querySelector("[data-bag-trust]") as HTMLElement;
     expect(trust.className).toBe("sp-trust");
-    expect(trust.querySelector("[data-rating-line]")?.textContent).toMatch(/^★Rated 4\.5\/5 · 5,000\+ clients$/);
+    expect(trust.querySelector("[data-rating-line]")?.textContent).toMatch(/^★Rated 4\.5\/5 · 10,000\+ clients$/);
     expect(trust.querySelector("[data-pay-line] .nc-sr")?.textContent).toBe("Pay by UPI, Visa, Mastercard or cash on delivery.");
     /* Above the button, as the owner asked (16 Nov 2026). */
     expect(trust.compareDocumentPosition(foot.querySelector("[data-checkout]") as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

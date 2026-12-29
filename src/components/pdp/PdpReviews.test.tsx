@@ -67,7 +67,7 @@ describe("PdpReviews: the product page's reviews", () => {
     await show();
     expect(screen.getByRole("heading", { level: 2, name: "Reviews" })).toBeTruthy();
     const head = screen.getByRole("heading", { level: 2 }).parentElement as HTMLElement;
-    expect(head.textContent).toBe("Reviews★ 4.5/5 · Trusted by 5,000+ clients");
+    expect(head.textContent).toBe("Reviews★ 4.5/5 · Trusted by 10,000+ clients");
     expect(head.querySelector(".nc-star")?.getAttribute("aria-hidden")).toBe("true");
     expect(document.body.textContent).not.toMatch(/4\.9|\b\d+ reviews\b/);
   });

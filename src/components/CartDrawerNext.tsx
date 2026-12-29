@@ -58,7 +58,7 @@ const CHAIN_HANDLE = "toggle-link-chain";
     Total  incl. 3% GST                    ₹3,448  ₹1,843
     You save ₹1,605 · includes extra 10% off 2 pieces
     Free insured shipping · Arrives 25–27 Nov
-          ★ 4.5/5 · Trusted by 5,000+ clients     (cart/BagTrust)
+          ★ 4.5/5 · Trusted by 10,000+ clients     (cart/BagTrust)
              UPI · Cards · Cash on delivery
     [                   CHECKOUT                    ]
                   7-day returns policy

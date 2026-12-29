@@ -3,7 +3,7 @@ import { INSTAGRAM } from "@/data/contact";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { PREPAID_RATE } from "@/lib/prepaid";
 import { clientsLabel, SHOP_RATING } from "@/lib/trust";
-import { andRecoloured, Cross, indian, listOf, Own, Pic, Recoloured, Ruler, Sign, sizedOf, Stars, To, unparted } from "./bits";
+import { andRecoloured, Cross, indian, listOf, Own, Pic, Recoloured, Ruler, Sign, Stars, To, unparted } from "./bits";
 import { calm } from "./film";
 import type { Ways } from "./Head";
 import Pin from "./Pin";
@@ -26,8 +26,6 @@ export const Her = ({ piece, chosen, onPhoto }: { piece: Piece; chosen?: string;
   );
 };
 
-/** It comes in sizes, and a wrong one stays with her: that is said before she buys. */
-export const strictOf = (piece: Piece) => !!piece.check || !!sizedOf(piece) || !!piece.choice?.some((c) => c.name === "Size");
 /** How large it is, in as few words as there are: the wrist it is made for, or its measure. */
 export const largeOf = (piece: Piece) => {
   const say = [piece.check && piece.fits, piece.measure, piece.fits].find((s) => s && s !== "choose your size") || piece.real?.say[0].replace(/\.$/, "");
@@ -40,7 +38,6 @@ export const Real = ({ piece }: { piece: Piece }) => (
     <h2 className="ca-h">Size</h2>
     <Ruler piece={piece} lazy />
     <p>{largeOf(piece)}</p>
-    {strictOf(piece) && <p className="ca-small">A wrong size cannot be exchanged</p>}
   </section>
 );
 
@@ -101,10 +98,8 @@ export const Know = ({ piece, asks }: { piece: Piece; asks: Asks }) => {
       <Fold title="Delivery & returns">
         {!piece.out && !piece.pre && <Pin />}
         <p>Free, insured and gift-boxed{piece.pre ? ". Finished by hand, it ships within 2 weeks" : ", in 3–5 working days"}.</p>
-        <p>Cash on delivery on most pincodes, or {percent(PREPAID_RATE)} off when you pay online. Prices include GST.</p>
-        <p>
-          Faulty on arrival? Tell us within 7 days: we repair it, replace it or give store credit.{strictOf(piece) && " A wrong size cannot be exchanged."}
-        </p>
+        <p>COD available on most pincodes. {percent(PREPAID_RATE)} off prepaid orders. Prices include GST.</p>
+        <p>Faulty on arrival? Tell us within 7 days: we repair it, replace it or give store credit.</p>
         <p>
           <a href={asks.href} target="_blank" rel="noopener noreferrer">
             WhatsApp {asks.number}

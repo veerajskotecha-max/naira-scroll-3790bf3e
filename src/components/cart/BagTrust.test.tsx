@@ -5,13 +5,13 @@ import { BagTrust, RatingLine } from "./BagTrust";
 afterEach(cleanup);
 
 describe("RatingLine: the rating line above Checkout", () => {
-  /* 5,000 is how many clients bought, not how many rated: "Rated 4.5/5 by
-     5,000+" would claim 5,000 ratings the shop does not have. */
+  /* 10,000 is how many clients bought, not how many rated: "Rated 4.5/5 by
+     10,000+" would claim 10,000 ratings the shop does not have. */
   it("states the rating and the clients as two separate facts", () => {
     const { container } = render(<RatingLine />);
     const text = container.textContent ?? "";
-    expect(text).toContain("Rated 4.5/5 · Trusted by 5,000+ clients");
-    expect(text).not.toMatch(/Rated[^·]*by 5,000/);
+    expect(text).toContain("Rated 4.5/5 · Trusted by 10,000+ clients");
+    expect(text).not.toMatch(/Rated[^·]*by 10,000/);
   });
 
   /* One star glyph stands in for the five drawn ones. The rating is written

@@ -12,7 +12,7 @@ import PayRow from "@/components/pdp/PayRow";
   Both lines are the supporting text style, centred, and nothing in them is
   pressable, so the block never competes with the one filled button under it.
   The figures are the owner's (lib/trust.ts) and are stated as two separate
-  facts: 5,000 is how many clients bought, not how many rated.
+  facts: 10,000 is how many clients bought, not how many rated.
 */
 
 const RATING_TEXT = `${SHOP_RATING}/5 · Trusted by ${clientsLabel} clients`;

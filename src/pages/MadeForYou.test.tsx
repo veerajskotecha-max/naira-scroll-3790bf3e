@@ -20,7 +20,7 @@ const css = readFileSync(resolve(__dirname, "../components/calm/calm.css"), "utf
 const rules = (block: RegExp): Record<string, string> =>
   Object.fromEntries([...css.match(block)![1].matchAll(/([\w-]+):\s*([^;]+);/g)].map((rule) => [rule[1], rule[2]]));
 const PAGE = rules(/^\.ca \{([^}]*)\}/m);
-const NARROW = rules(/@media \(max-width: 345px\) \{[\s\S]*?\.ca \{([^}]*)\}/);
+const NARROW = rules(/@media \(max-width: 345px\) \{\n[\s\S]*?^ {2}\.ca \{([^}]*)\}/m);
 const RAIL = rules(/^\.ca-custom__rail \{([^}]*)\}/m);
 
 /** What a length in the stylesheet comes to on a screen of this size, in px. Below 600px wide: from there on other rules hold. */

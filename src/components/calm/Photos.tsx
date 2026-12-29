@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent as Touch } from "react";
-import { Arrow, Cross, Pic } from "./bits";
+import { andRecoloured, Arrow, Cross, Pic, Recoloured } from "./bits";
 import { calm } from "./film";
 import { standOf } from "./Jewel";
 import type { Piece } from "./types";
@@ -127,9 +127,10 @@ const Photos = ({ shown, piece, onClose }: { /** Which one to begin with, or nul
       >
         {photos.map((p, i) => (
           <li key={p.src} style={{ "--ar": p.ar, ...(p.of === "close" && standOf(piece)) } as CSSProperties} data-of={p.of} data-run={p.run} data-near={(near && i === at) || undefined}>
-            <button type="button" onClick={(e) => tap(e, i)} aria-label={`${p.say}. ${near ? "Step back" : "Go nearer"}`}>
+            <button type="button" onClick={(e) => tap(e, i)} aria-label={`${p.say}${andRecoloured(p.src)}. ${near ? "Step back" : "Go nearer"}`}>
               {Math.abs(i - at) < 2 && p.shade && <Pic src={p.shade} />}
               {Math.abs(i - at) < 2 && <Pic src={p.src} />}
+              <Recoloured src={p.src} large />
             </button>
           </li>
         ))}

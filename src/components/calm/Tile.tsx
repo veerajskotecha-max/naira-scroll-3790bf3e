@@ -61,7 +61,7 @@ export const Put = ({ piece, name, held, look, worn, onAdd }: { piece: Piece; na
   wearing it, whichever the shop shows now. Under it its name, its price and,
   if it comes in several, its colours as real stones.
 */
-const Tile = ({ piece, name, many, on, off, plain, eager, held, look, worn, note: said, i, to, onOpen, onAdd, children }: {
+const Tile = ({ piece, name, many, on, off, plain, list, eager, held, look, worn, note: said, i, to, onOpen, onAdd, children }: {
   piece: Piece;
   /** Its page, in the colour it was asked for in. */
   to?: string;
@@ -75,6 +75,8 @@ const Tile = ({ piece, name, many, on, off, plain, eager, held, look, worn, note
   off?: boolean;
   /** Its photograph, its name and its price, and nothing else. */
   plain?: boolean;
+  /** It stands in one of the shop's lists: a necklace whose chain ends in its photograph is shown there on her, or going out softly. */
+  list?: boolean;
   eager?: boolean;
   held?: boolean;
   /** The colour or metal it stands there in, if it comes in several. */
@@ -92,11 +94,12 @@ const Tile = ({ piece, name, many, on, off, plain, eager, held, look, worn, note
   const gone = piece.out ? "Sold out" : piece.pre ? "Pre-order" : null;
   const note = said ?? (plain ? null : noteOf(piece));
   const extra = said || plain ? null : moreOf(piece);
+  const face = (list && piece.tile?.list) || piece.tile?.piece;
   return (
     <div className="ca-tile" data-on={(on && !!piece.tile?.on) || undefined} style={{ "--i": i ?? 0 } as CSSProperties}>
       <To className="ca-tile__open" to={to ?? pageOf(piece)} onGo={onOpen} aria-label={`View ${say}${many ? `, ${many}` : ""}${gone ? `, ${gone.toLowerCase()}` : ""}`}>
-        <span className="ca-tile__photo" data-ends={piece.ends}>
-          <Pic key={piece.tile?.piece} src={piece.tile?.piece} loading={eager ? undefined : "lazy"} fetchPriority={eager ? "high" : undefined} />
+        <span className="ca-tile__photo" data-ends={face === piece.tile?.piece ? piece.ends : undefined}>
+          <Pic key={face} src={face} loading={eager ? undefined : "lazy"} fetchPriority={eager ? "high" : undefined} />
           {!off && piece.tile?.on && <Pic key={piece.tile.on} src={piece.tile.on} className="ca-tile__on" loading="lazy" />}
         </span>
         <b>{say}</b>
@@ -118,11 +121,11 @@ const Tile = ({ piece, name, many, on, off, plain, eager, held, look, worn, note
 };
 
 /** Pieces two by two, as in the shop. */
-export const Tiles = ({ pieces, held, plain, onOpen, onAdd }: { pieces: Piece[]; held?: Set<string>; plain?: boolean; onOpen: (piece: Piece) => void; onAdd?: (piece: Piece) => void }) => (
+export const Tiles = ({ pieces, held, plain, list, onOpen, onAdd }: { pieces: Piece[]; held?: Set<string>; plain?: boolean; list?: boolean; onOpen: (piece: Piece) => void; onAdd?: (piece: Piece) => void }) => (
   <ul className="ca-tiles">
     {pieces.map((p, i) => (
       <li key={p.handle} data-right={i % 2 === 1 || undefined}>
-        <Tile piece={asPut(p)} off plain={plain} onOpen={() => onOpen(p)} held={holds(held, p)} onAdd={onAdd && (() => onAdd(p))} />
+        <Tile piece={asPut(p)} off plain={plain} list={list} onOpen={() => onOpen(p)} held={holds(held, p)} onAdd={onAdd && (() => onAdd(p))} />
       </li>
     ))}
   </ul>

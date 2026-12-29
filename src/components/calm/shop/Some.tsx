@@ -29,7 +29,7 @@ const Some = ({ children }: { children: (at: At) => ReactNode }) => {
         {children({
           book,
           asks: frame.asks,
-          tiles: (pieces) => <Tiles pieces={pieces} held={held} plain onOpen={onOpen} onAdd={add} />,
+          tiles: (pieces) => <Tiles pieces={pieces} held={held} plain list onOpen={onOpen} onAdd={add} />,
           wear: (handle, whole) => (
             <div className="ca-home__try">
               <Suspense fallback={null}>

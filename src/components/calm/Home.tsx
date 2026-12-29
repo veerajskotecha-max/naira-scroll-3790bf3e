@@ -96,6 +96,7 @@ const Home = ({ tops, kinds, best, from, said, press, films, tryOn, outfits, car
             <To className="ca-buy" to={listOf("All")} onGo={() => onKind("All")}>
               Shop all
             </To>
+            <p className="ca-small ca-top__brings">Free delivery · Cash on delivery</p>
           </div>
         </section>
 
@@ -117,7 +118,7 @@ const Home = ({ tops, kinds, best, from, said, press, films, tryOn, outfits, car
 
         <section className="ca-best" aria-label="Bestsellers">
           <h2 className="ca-h">Bestsellers</h2>
-          <Tiles pieces={best} held={held} plain onOpen={onOpen} onAdd={add} />
+          <Tiles pieces={best} held={held} plain list onOpen={onOpen} onAdd={add} />
           <To className="ca-buy ca-buy--line" to={listOf("All")} onGo={() => onKind("All")}>
             Shop all
           </To>

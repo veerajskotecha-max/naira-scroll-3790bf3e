@@ -446,12 +446,15 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
 .ca-more > .ca-tiles { display: flex; gap: 10px; padding: 0 var(--side); overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 0 var(--side); scrollbar-width: none; }
 .ca-more > .ca-tiles::-webkit-scrollbar { display: none; }
 .ca-more > .ca-tiles > li, .ca-more > .ca-tiles > li[data-right] { --l: 0px; --r: 0px; flex: 0 0 min(41vw, 176px); scroll-snap-align: start; }
+/* The boxes are lower than the photographs, whose piece has white above and below it: so the next row is in sight. */
 .ca-more .ca-tile__photo { aspect-ratio: .92; }
-.ca-more .ca-tile__photo > img { inset: 50% auto auto 0; height: auto; translate: 0 -50%; }
+:is(.ca-all, .ca-best) .ca-tile__photo { aspect-ratio: .96; }
+:is(.ca-more, .ca-all, .ca-best) .ca-tile__photo > img { inset: 50% auto auto 0; height: auto; translate: 0 -50%; }
 /* What runs out of the photograph at its top or foot goes out softly there, also where the box is lower than the photograph. */
 .ca-more { --cut: 6.6%; }
-.ca-more .ca-tile__photo[data-ends="top"] > img { -webkit-mask-image: linear-gradient(transparent var(--cut), #000 calc(var(--cut) + 13%)); mask-image: linear-gradient(transparent var(--cut), #000 calc(var(--cut) + 13%)); }
-.ca-more .ca-tile__photo[data-ends="foot"] > img { -webkit-mask-image: linear-gradient(0deg, transparent var(--cut), #000 calc(var(--cut) + 13%)); mask-image: linear-gradient(0deg, transparent var(--cut), #000 calc(var(--cut) + 13%)); }
+.ca-all, .ca-best { --cut: 8.4%; }
+:is(.ca-more, .ca-all, .ca-best) .ca-tile__photo[data-ends="top"] > img:not(.ca-tile__on) { -webkit-mask-image: linear-gradient(transparent var(--cut), #000 calc(var(--cut) + 13%)); mask-image: linear-gradient(transparent var(--cut), #000 calc(var(--cut) + 13%)); }
+:is(.ca-more, .ca-all, .ca-best) .ca-tile__photo[data-ends="foot"] > img:not(.ca-tile__on) { -webkit-mask-image: linear-gradient(0deg, transparent var(--cut), #000 calc(var(--cut) + 13%)); mask-image: linear-gradient(0deg, transparent var(--cut), #000 calc(var(--cut) + 13%)); }
 .ca-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 2px; }
 /* The words stand where all others do, at the page's own margin on the outside. */
 .ca-tiles > li { --l: var(--side); --r: 10px; min-width: 0; }
@@ -469,6 +472,7 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
 /* She puts them on: the photographs change from the top left on, like a page that is turned. */
 .ca-tile__photo > .ca-tile__on, .ca-tile__photo > .ca-tile__on[data-in] { opacity: 0; transition: opacity 460ms ease calc(var(--i) * 32ms), transform 420ms var(--out); }
 .ca-tile__photo > .ca-tile__on { inset: 0 auto auto 50%; width: auto; min-width: 100%; max-width: none; translate: -50% 0; }
+:is(.ca-all, .ca-best) .ca-tile__photo > .ca-tile__on { inset: 50% auto auto 50%; height: 120%; translate: -50% -50%; }
 .ca-tile[data-on] .ca-tile__on[data-in] { opacity: 1; }
 .ca-tile b, .ca-tile__open small { display: block; padding: 0 var(--r) 0 var(--l); }
 .ca-tile__open .ca-price + small { color: var(--muted); }
@@ -509,6 +513,8 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
 .ca-all > .ca-h small { position: absolute; margin: 1px 0 0 5px; color: var(--muted); font: 400 13px/18px var(--sans); letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .ca-all__offer { margin-top: 4px; padding: 0 var(--side); text-align: center; }
 .ca-all__offer > span { display: block; }
+/* On the smallest phones the offers stay on one line. */
+@media (max-width: 345px) { .ca-all__offer { font-size: 12px; } }
 .ca-kinds { position: sticky; z-index: 20; top: 0; transition: top 260ms var(--out); display: flex; justify-content: space-between; margin-top: 8px; padding: 0 calc(var(--side) - 8px); overflow: auto hidden; background: #fff; scrollbar-width: none; }
 /* When the head comes back, they stand under it, not behind it. */
 .ca-head:not([data-away]) ~ .ca-all .ca-kinds { top: var(--head); }
@@ -521,7 +527,7 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
 .ca-kinds [aria-current]::after { transform: none; }
 .ca-kinds :is(button, a):focus-visible { outline-offset: -4px; }
 /* Hoops or studs: under the kinds, a size smaller. They go on past the edge. */
-.ca-subs { display: flex; gap: 4px; margin: -9px 0 -4px; padding: 0 calc(var(--side) - 8px); overflow: auto hidden; scrollbar-width: none; }
+.ca-subs { display: flex; gap: 4px; margin: -9px 0 4px; padding: 0 calc(var(--side) - 8px); overflow: auto hidden; scrollbar-width: none; }
 .ca-subs::-webkit-scrollbar { display: none; }
 .ca-subs button { position: relative; flex: none; height: 44px; padding: 0 8px; color: var(--muted); font-size: 13px; line-height: 44px; white-space: nowrap; transition: color 200ms ease; }
 .ca-subs button::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 10px; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform 260ms var(--out); }
@@ -946,7 +952,7 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
   .ca-all, .ca-more { --cut: 8.8%; }
   .ca-all .ca-tile__photo[data-ends="top"] > img:not(.ca-tile__on) { -webkit-mask-image: linear-gradient(transparent var(--cut), #000 calc(var(--cut) + 13%)); mask-image: linear-gradient(transparent var(--cut), #000 calc(var(--cut) + 13%)); }
   .ca-all .ca-tile__photo[data-ends="foot"] > img:not(.ca-tile__on) { -webkit-mask-image: linear-gradient(0deg, transparent var(--cut), #000 calc(var(--cut) + 13%)); mask-image: linear-gradient(0deg, transparent var(--cut), #000 calc(var(--cut) + 13%)); }
-  .ca-tile__photo > .ca-tile__on { inset: 50% auto auto 50%; height: 121.25%; translate: -50% -50%; }
+  :is(.ca-all, .ca-best) .ca-tile__photo > .ca-tile__on { height: 121.25%; }
   .ca-tile b, .ca-tiles__wide b { font-size: 15px; line-height: 21px; }
   .ca-tile small, .ca-tiles__wide small { font-size: 14px; line-height: 20px; }
   .ca-all__none { padding: 140px var(--side) 200px; }
@@ -1117,8 +1123,8 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
 /* ---- The home page ---- */
 .ca-top { padding-top: var(--head); }
 /* As much of the photograph as leaves the words under it and the button in sight; at its foot it goes out into the white of the page. */
-.ca-top__photos { position: relative; display: flex; height: calc(100vh - var(--head) - 164px); min-height: 250px; max-height: 136vw; }
-@supports (height: 100svh) { .ca-top__photos { height: calc(100svh - var(--head) - 164px); } }
+.ca-top__photos { position: relative; display: flex; height: calc(100vh - var(--head) - 188px); min-height: 250px; max-height: 136vw; }
+@supports (height: 100svh) { .ca-top__photos { height: calc(100svh - var(--head) - 188px); } }
 .ca-top__photos > li { position: relative; flex: 1; min-width: 0; }
 .ca-top__photos > li + li { display: none; }
 .ca-top__photos a { position: absolute; inset: 0; }
@@ -1134,6 +1140,7 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
 .ca-top__say > .ca-h { font-size: 21px; line-height: 28px; letter-spacing: .045em; }
 .ca-top__say > .ca-small { margin-top: 2px; font-size: 14px; line-height: 20px; }
 .ca-top__say > .ca-buy { margin-top: 9px; }
+.ca-top__say > .ca-top__brings { margin-top: 9px; font-size: 13px; line-height: 19px; }
 /* The four kinds: a photograph each, edge to edge, and its name on white. */
 .ca-gates { margin-top: 26px; }
 .ca-gates > ul { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }

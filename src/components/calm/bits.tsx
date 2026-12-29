@@ -277,7 +277,7 @@ export const ready = (piece: Piece): Piece | null => {
 export const inLook = (piece: Piece, say?: string, asked?: boolean): Piece => {
   const o = say ? looksOf(piece)?.find((x) => x.say === say) : undefined;
   /* She wears another one there: not what was asked for. */
-  return o?.tile ? { ...piece, tile: { piece: o.tile, on: o.her?.on ?? (!asked || !piece.her.in || piece.her.in === say ? piece.tile?.on : undefined) } } : piece;
+  return o?.tile ? { ...piece, tile: { piece: o.tile, list: o.list, on: o.her?.on ?? (!asked || !piece.her.in || piece.her.in === say ? piece.tile?.on : undefined) } } : piece;
 };
 /** A piece as one tap would put it into the bag: in its first colour that can be had. */
 export const asPut = (piece: Piece): Piece => {

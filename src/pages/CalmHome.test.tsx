@@ -62,6 +62,11 @@ describe("the home page", () => {
     expect(said).toContain(`From ${rupees(CHAIN_GIFT.minimum)}Free chain`);
   });
 
+  it("says what bringing and paying cost where she decides to look around", () => {
+    open();
+    expect(screen.getByRole("region", { name: "Demi-fine jewellery" }).textContent).toMatch(/Shop all\s*Free delivery · Cash on delivery/);
+  });
+
   it("leads to the four kinds of pieces", () => {
     open();
     const kinds = screen.getByRole("region", { name: "Shop by kind" });

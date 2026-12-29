@@ -48,10 +48,10 @@ export type Pinned = { at: [number, number]; go: "up" | "right" | "left"; by: nu
 
 export type Photo = { src: string; shade?: string; ar: number; say: string; of: "worn" | "close" | "whole" | /** another view of it, or she wears it once more */ "more"; /** At which sides the piece runs out of its photograph. */ run?: "l" | "r" | "lr" };
 
-/** One thing to choose: a colour with one of its stones, a metal, a size. `tile`: the piece in it, on white. */
+/** One thing to choose: a colour with one of its stones, a metal, a size. `tile`: the piece in it, on white; `list`: the same for the shop's lists. */
 export type Option = {
   /** Its colour as the filter knows it. */
-  tone?: string; say: string; mark?: string; tile?: string; whole?: Whole; out?: boolean;
+  tone?: string; say: string; mark?: string; tile?: string; list?: string; whole?: Whole; out?: boolean;
   /** Her in this one: the photograph, the one from nearer, and it alone, to try on. */
   her?: { on: string; near: string; lay?: Lay; in: string; /** Where the piece is in it, where she was photographed otherwise in this one. */ fx?: number; fy?: number; /** The same photograph where the piece has it already, further down: once is enough. */ twin?: string };
   /** The close-up in this one, taken as the first one is. */
@@ -92,8 +92,8 @@ export type Piece = {
   measure?: string;
   /** How to find out at home whether it fits: the wrists it is made for, and what the ends of a banknote do that is wrapped round one. */
   check?: { size: string; less: string; just: string; more: string };
-  /** Its photographs in the shop, four wide and five high: the piece on white, and she wears it. */
-  tile?: { piece: string; on?: string };
+  /** Its photographs in the shop, four wide and five high: the piece on white, and she wears it. `list`: what the shop's lists show for a necklace that was photographed without its ends: the chain on her, from close by, or the pendant with its chain going out softly. */
+  tile?: { piece: string; on?: string; list?: string };
   /** On its tile a strand runs out of the photograph at the top or the foot. */
   ends?: "top" | "foot";
   /** What there is to choose before it goes into the bag, and which of it can be had together: "Silver / US 7". */

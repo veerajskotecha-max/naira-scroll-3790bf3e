@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { CHAIN_GIFT } from "@/lib/giftOffer";
 import { canBe, Cross, firstPicks, holds, inLook, linesOf, listOf, looksOf, pageOf, Pic, Price, roomy, Tick, To, want, wantedOf } from "./bits";
 import { Marks } from "./Choose";
+import { between, EVERY, FIRST } from "./between";
 import { calm } from "./film";
 import { Foot } from "./Story";
 import { percent, rateAt, rupees } from "./sums";
@@ -74,7 +75,7 @@ const One = ({ card, tones, i, on, off, held, onOpen, onAdd }: { card: Card; ton
     to(picked);
   };
   return (
-    <Tile piece={piece} to={pageOf(picked, look)} name={many > 1 ? card.name : undefined} many={many > 1 ? `${many} colours` : undefined} on={on} off={off} eager={i < 4} i={i % 8} held={holds(held, picked, now)} look={now} worn={on && !look} note={on && none ? `Worn in ${now!.toLowerCase()}, sold out` : undefined} onOpen={go(onOpen)} onAdd={go((p) => onAdd(p, !!now && at >= 0 && !canBe(p, [], at, now)))}>
+    <Tile list piece={piece} to={pageOf(picked, look)} name={many > 1 ? card.name : undefined} many={many > 1 ? `${many} colours` : undefined} on={on} off={off} eager={i < 4} i={i % 8} held={holds(held, picked, now)} look={now} worn={on && !look} note={on && none ? `Worn in ${now!.toLowerCase()}, sold out` : undefined} onOpen={go(onOpen)} onAdd={go((p) => onAdd(p, !!now && at >= 0 && !canBe(p, [], at, now)))}>
       {many > 1 && <Stones card={card} now={piece} onPick={(p) => setTapped(p.handle)} onOpen={go(onOpen)} />}
       {many === 1 && looks && <Marks loading="lazy" label={`Colours of the ${card.name}`} of={looks} now={none ? undefined : now} onPick={(o) => setLook(o.say)} />}
     </Tile>
@@ -264,7 +265,10 @@ const All = ({ ways, cards, words, marks, wide, kind, title, view, held, count, 
     navigator.vibrate?.(6);
     onView({ ...view, on });
   };
-  const mid = asked ? [] : wide.filter((p) => kind === "All" || here.some((c) => c.of.includes(p)));
+  const mid = useMemo(
+    () => (asked ? [] : between(shown, wide.filter((p) => kind === "All" || here.some((c) => c.of.includes(p))))),
+    [asked, wide, kind, here, shown],
+  );
   const tones = useMemo(() => marks.filter((m) => here.some((c) => c.tones.includes(m.key))), [marks, here]);
 
   const only = (one?: Word) => {
@@ -321,13 +325,21 @@ const All = ({ ways, cards, words, marks, wide, kind, title, view, held, count, 
         {/* On a phone what she has filtered comes first. */}
         {(room || !chosen.length) && (
           <p className="ca-small ca-all__offer">
-            {(room || kind === "All") && <span>{kind === "All" ? "Everyday jewellery, free" : "Free"} delivery, cash on delivery</span>}{" "}
-            <span>
-              Extra {percent(rateAt(2))} off any 2, {percent(rateAt(3))} off any 3
-            </span>{" "}
-            <span>
-              Free {rupees(CHAIN_GIFT.worth)} chain on orders from {rupees(CHAIN_GIFT.minimum)}
-            </span>
+            {(room || kind === "All") && <span>{room && kind === "All" ? "Everyday jewellery, free" : "Free"} delivery, cash on delivery</span>}{" "}
+            {room ? (
+              <>
+                <span>
+                  Extra {percent(rateAt(2))} off any 2, {percent(rateAt(3))} off any 3
+                </span>{" "}
+                <span>
+                  Free {rupees(CHAIN_GIFT.worth)} chain on orders from {rupees(CHAIN_GIFT.minimum)}
+                </span>
+              </>
+            ) : (
+              <span>
+                {percent(rateAt(2))} off any 2, {percent(rateAt(3))} off any 3, free chain from {rupees(CHAIN_GIFT.minimum)}
+              </span>
+            )}
           </p>
         )}
         {room ? (
@@ -372,7 +384,7 @@ const All = ({ ways, cards, words, marks, wide, kind, title, view, held, count, 
         )}
         <ul ref={grid} className="ca-tiles" key={kind}>
           {shown.map((card, i) => {
-            const photo = !view.on && i % 12 === 7 && i < shown.length - 4 ? mid[(i - 7) / 12] : undefined;
+            const photo = !view.on && i % EVERY === FIRST ? mid[(i - FIRST) / EVERY] : undefined;
             /* The colour or metal she wears there is the one that is meant. */
             const at = photo?.choice?.findIndex((c) => c.name !== "Size") ?? -1;
             const worn = at >= 0 && photo!.choice![at].of.some((o) => o.say === photo!.her.in) ? photo!.her.in : undefined;

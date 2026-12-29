@@ -10,6 +10,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { useCartSync } from "./hooks/useCartSync";
 import Header from "./components/Header";
 import WishlistDrawer from "./components/WishlistDrawer";
+import CalmBag from "./components/calm/shop/CalmBag";
 import ScrollToTop from "./components/ScrollToTop";
 import PixelEvents from "./components/PixelEvents";
 import ShopperPerformance from "./components/ShopperPerformance";
@@ -17,6 +18,7 @@ import ShopperPerformance from "./components/ShopperPerformance";
 // whole tree unmounts and the shopper sits on a blank page. See the component.
 import ChunkErrorBoundary from "./components/ChunkErrorBoundary";
 import { clearFallbackMark } from "./lib/fallbackGuard";
+import { inNewLook, NEW_LOOK } from "./lib/newLook";
 import { dropPrebuiltPage, PrebuiltPage } from "./lib/prebuiltPage";
 // Global "wow" animation layer — always mounted, so imported eagerly to avoid
 // a flash on first paint (film grain, scroll bloom). The sage page curtain with
@@ -74,14 +76,19 @@ const KeepQuery = ({ to }: { to: string }) => {
    the next through a link reuses the route's component, so it kept the last
    page's state: the next piece opened on image 3 when the shopper had been on
    image 3, with the last piece's panels open and its rails scrolled. */
-const PieceRoute = () => {
+const PieceAnew = () => {
   const { handle } = useParams();
   return <JewelDetailNext key={handle} />;
 };
-const CollectionRoute = () => {
+const CollectionAnew = () => {
   const { slug } = useParams();
   return <JewelleryCategory key={slug} />;
 };
+/* In the new look they are one page each, which goes from one to the next by
+   itself: from the rings to the earrings, or to another colour, only the
+   pieces and photographs change. */
+const PieceRoute = NEW_LOOK ? JewelDetailNext : PieceAnew;
+const CollectionRoute = NEW_LOOK ? JewelleryCategory : CollectionAnew;
 const ProductRoute = () => {
   const { id } = useParams();
   return <ProductDetail key={id} />;
@@ -99,6 +106,8 @@ const Bag = () => (
 
 const AppShell = () => {
   useCartSync();
+  /* The new look's pages are white and have a header of their own (lib/newLook). */
+  const own = inNewLook(useLocation().pathname);
   /* The app's first render replaced whatever the host sent: if that was the
      homepage standing in for a page it had no file for, it was hidden, and
      the page is on screen now (lib/fallbackGuard.ts). */
@@ -109,11 +118,14 @@ const AppShell = () => {
       <ScrollToTop />
       <PixelEvents />
       <ShopperPerformance />
-      <FilmGrain />
-      <ScrollBloom />
-      
-      <Header />
-      <Bag />
+      {!own && (
+        <>
+          <FilmGrain />
+          <ScrollBloom />
+          <Header />
+        </>
+      )}
+      {NEW_LOOK ? <CalmBag /> : <Bag />}
       <WishlistDrawer />
       {/* Empty, except when the app had to start before the landing page's
           code arrived: then it is that pre-built page (lib/prebuiltPage.ts). */}

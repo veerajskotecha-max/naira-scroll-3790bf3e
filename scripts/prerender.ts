@@ -26,6 +26,8 @@ import { productAliasFor, withAliasRedirect } from "../src/lib/productAlias";
 import { withFallbackGuard } from "../src/lib/fallbackGuard";
 import { dropUnusedImagePreloads } from "../src/lib/unusedPreloads";
 import { keepOnlyRoutePreloads, staticClosure, type ViteManifest } from "../src/lib/routePreloads";
+import { inNewLook, pageFileOf } from "../src/lib/newLook";
+import { photographsFirst } from "../src/lib/photographsFirst";
 import { routeKeyFor } from "../src/lib/routeCode";
 import { REPORTING_REQUEST } from "../src/lib/reportingRequests";
 
@@ -171,7 +173,10 @@ const withRoutePreloadsOnly = (html: string, routePath: string): string => {
   // rather than risk dropping the page's own (that cost 1.2 s once).
   if (!manifest) return html;
   const key = routeKeyFor(routePath);
-  return keepOnlyRoutePreloads(html, key ? staticClosure(manifest, `src/pages/${key}.tsx`) : new Set());
+  const own = key ? staticClosure(manifest, `src/pages/${pageFileOf(key)}.tsx`) : new Set<string>();
+  // Without them its first visit is a second slower, and nothing else would say so.
+  if (key && !own.size) console.warn(`prerender: the build does not list the code of ${key}, so ${routePath} is saved without its preloads`);
+  return keepOnlyRoutePreloads(html, own);
 };
 
 /** Routes whose capture was written — the only pages worth a /products/ twin. */
@@ -196,6 +201,12 @@ async function renderAll(browser: Browser, routes: SiteRoute[]) {
   };
 }
 
+/* The new look (src/lib/newLook) is drawn for the width it finds. Its pages are
+   saved as a phone shows them; on a computer they stay hidden until the app,
+   there within the second, has drawn them for its own width. */
+const WIDE = { width: 1280, height: 900 };
+const PHONE = { width: 390, height: 844 };
+
 async function renderWorker(browser: Browser, queue: SiteRoute[]) {
   /*
     Captured with reduced motion on. The header's 3D wordmark skips three.js
@@ -207,7 +218,7 @@ async function renderWorker(browser: Browser, queue: SiteRoute[]) {
     captures ended up with the wrong <head>. With it off, the same pages render
     in about a second and write their <head> within 100 ms.
   */
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+  const page = await browser.newPage({ viewport: WIDE, reducedMotion: "reduce" });
   let skipped = 0;
 
   /* Never let the capture browser talk to Meta: its events would be attributed
@@ -239,6 +250,7 @@ async function renderWorker(browser: Browser, queue: SiteRoute[]) {
         has committed the head — the settle wait and the word count below
         check that directly.
       */
+      await page.setViewportSize(inNewLook(route.path) ? PHONE : WIDE);
       const res = await page.goto(`${ORIGIN}${route.path}`, {
         waitUntil: "domcontentloaded",
         timeout: 30_000,
@@ -329,7 +341,8 @@ async function renderWorker(browser: Browser, queue: SiteRoute[]) {
           /* the assertion below reports it properly */
         });
 
-      const html = withRoutePreloadsOnly(dropUnusedImagePreloads(clean(await page.content())), route.path);
+      const saved = withRoutePreloadsOnly(dropUnusedImagePreloads(clean(await page.content())), route.path);
+      const html = inNewLook(route.path) ? photographsFirst(saved) : saved;
       const words = await page.evaluate(() => (document.body.innerText || "").trim().split(/\s+/).filter(Boolean).length);
       if (words < 20) throw new Error(`only ${words} words rendered`);
 

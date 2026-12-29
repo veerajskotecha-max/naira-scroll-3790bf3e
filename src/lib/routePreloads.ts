@@ -7,7 +7,12 @@
   page code belongs in its first download; the build already writes the
   entry's imports (the links without as="script").
 */
-export type ViteManifest = Record<string, { file: string; imports?: string[] }>;
+export type ViteManifest = Record<string, { file: string; imports?: string[]; name?: string; isDynamicEntry?: boolean }>;
+
+/* A page whose modules another chunk uses too (the product page and the bag) is
+   listed under the chunk's own name, "_CalmPiece-….js", not under its source file. */
+const entryOf = (manifest: ViteManifest, source: string): string =>
+  manifest[source] ? source : Object.keys(manifest).find((key) => manifest[key].isDynamicEntry && manifest[key].name === source.replace(/^.*\/|\.\w+$/g, "")) ?? source;
 
 /** The page chunk behind a source file, plus everything it statically imports, as "/assets/…" URLs. */
 export const staticClosure = (manifest: ViteManifest, source: string): Set<string> => {
@@ -18,7 +23,7 @@ export const staticClosure = (manifest: ViteManifest, source: string): Set<strin
     files.add("/" + entry.file);
     entry.imports?.forEach(visit);
   };
-  visit(source);
+  visit(entryOf(manifest, source));
   return files;
 };
 

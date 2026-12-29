@@ -224,9 +224,9 @@ const Footer = ({ compact = false, slim = false }: { compact?: boolean; slim?: b
               className="font-nf-label text-[14px] leading-relaxed mb-6 max-w-[280px]"
               style={{ color: CREAM_MUTED }}
             >
-              Demi-fine jewellery, 18K gold coated and crafted in Nashik for
-              the woman who carries her heritage with ease. Made-to-measure
-              handmade outfits on request.
+              Demi-fine jewellery, 18K gold coated and crafted for the woman
+              who carries her heritage with ease. Made-to-measure handmade
+              outfits on request.
             </p>
             <div className="flex gap-3">
               <SocialIcon href="https://www.instagram.com/nairaflore/" label="Instagram">

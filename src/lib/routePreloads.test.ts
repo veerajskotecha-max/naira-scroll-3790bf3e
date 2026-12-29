@@ -7,6 +7,7 @@ const manifest: ViteManifest = {
   "src/pages/JewelDetail.tsx": { file: "assets/JewelDetail-J.js", imports: ["index.html", "_vendor-V.js", "_Footer-F.js"] },
   "_Footer-F.js": { file: "assets/Footer-F.js" },
   "src/components/CustomerReviews.tsx": { file: "assets/CustomerReviews-C.js" },
+  "_CalmPiece-P.js": { file: "assets/CalmPiece-P.js", name: "CalmPiece", isDynamicEntry: true, imports: ["index.html", "_Footer-F.js"] },
 };
 
 describe("staticClosure", () => {
@@ -14,6 +15,16 @@ describe("staticClosure", () => {
     expect([...staticClosure(manifest, "src/pages/JewelDetail.tsx")].sort()).toEqual(
       ["/assets/Footer-F.js", "/assets/JewelDetail-J.js", "/assets/index-E.js", "/assets/vendor-V.js"],
     );
+  });
+
+  it("finds a page that shares its code with another chunk by its name", () => {
+    expect([...staticClosure(manifest, "src/pages/CalmPiece.tsx")].sort()).toEqual(
+      ["/assets/CalmPiece-P.js", "/assets/Footer-F.js", "/assets/index-E.js", "/assets/vendor-V.js"],
+    );
+  });
+
+  it("knows nothing of a page that is not in the build", () => {
+    expect(staticClosure(manifest, "src/pages/Nowhere.tsx").size).toBe(0);
   });
 });
 

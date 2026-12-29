@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
+import { inNewLook } from "@/lib/newLook";
 
 /**
  * Scroll management on navigation.
@@ -78,8 +79,10 @@ const documentReturned = () => {
 /* Content (grids, images) may still be mounting, so the offset is re-applied
    for a short window and late layout shifts cannot win. The shopper's own
    touch, wheel or key ends it at once: re-applying the offset under a finger
-   that has started to scroll fights her. */
-const restoreTo = (target: number, card?: CardSpot) => {
+   that has started to scroll fights her. `drawn`: the list is there with the
+   page (lib/newLook), so there is nothing to wait for. */
+const pathOf = (href: string) => href.split(/[?#]/)[0];
+const restoreTo = (target: number, card?: CardSpot, drawn = false) => {
   const until = performance.now() + (card ? 3000 : 900);
   let raf = 0;
   let stopped = false;
@@ -95,12 +98,13 @@ const restoreTo = (target: number, card?: CardSpot) => {
   window.addEventListener("keydown", stop, opts);
   const step = () => {
     if (stopped) return;
-    const link = card && Array.from(document.querySelectorAll<HTMLAnchorElement>('a[aria-label^="View "]'))
-      .find((el) => el.getAttribute("href") === card.href);
+    const links = card ? Array.from(document.querySelectorAll<HTMLAnchorElement>('a[aria-label^="View "]')) : [];
+    // In the colour she looked at it in last, its link is another one than the one she tapped.
+    const link = links.find((el) => el.getAttribute("href") === card!.href) ?? links.find((el) => pathOf(el.getAttribute("href") ?? "") === pathOf(card!.href));
     // A saved pixel offset can point into the footer while the catalogue mounts.
     // Follow the actual card instead, including later image and ordering changes.
     if (link) jumpTo(window.scrollY + link.getBoundingClientRect().top - card!.top);
-    else if (!card || performance.now() >= until) jumpTo(target);
+    else if (!card || drawn || performance.now() >= until) jumpTo(target);
     if (performance.now() < until) raf = requestAnimationFrame(step);
     else stop();
   };
@@ -189,7 +193,7 @@ const ScrollToTop = () => {
          back to the spot itself, unless she is already scrolling it. */
       if (navigationType === "POP" && !isProductPath(pathname) && documentReturned() && window.scrollY < 40) {
         const target = kept(key, pathname);
-        if (target > 0) return restoreTo(target, cards.get(`${key}|${pathname}`) ?? keptCard(key, pathname));
+        if (target > 0) return restoreTo(target, cards.get(`${key}|${pathname}`) ?? keptCard(key, pathname), inNewLook(pathname));
       }
       return;
     }
@@ -198,7 +202,7 @@ const ScrollToTop = () => {
 
     if (navigationType === "POP" && !isProductPath(pathname)) {
       const target = positions.get(key) ?? kept(key, pathname);
-      if (target > 0) return restoreTo(target, cards.get(`${key}|${pathname}`) ?? keptCard(key, pathname));
+      if (target > 0) return restoreTo(target, cards.get(`${key}|${pathname}`) ?? keptCard(key, pathname), inNewLook(pathname));
     }
 
     jumpTo(0);

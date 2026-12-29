@@ -25,7 +25,8 @@ export const keepPrebuiltPage = (root: Element): void => {
   // 10 s, and a slow start reaches here later than that.
   if (isStandInPage()) return;
   const header = root.querySelector(":scope > header");
-  for (let el = header?.nextElementSibling; el; el = el.nextElementSibling) kept.push(el);
+  // A page of the new look has its header inside it (lib/newLook.ts).
+  for (let el = header ? header.nextElementSibling : root.querySelector(":scope > .ca"); el; el = el.nextElementSibling) kept.push(el);
 };
 
 /**

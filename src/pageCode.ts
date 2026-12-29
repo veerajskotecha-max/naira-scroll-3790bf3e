@@ -1,4 +1,5 @@
 import { lazyRoute, type LazyRoute } from "./lib/lazyRoute";
+import { NEW_LOOK } from "./lib/newLook";
 import { routeKeyFor, type RouteKey } from "./lib/routeCode";
 
 /*
@@ -7,14 +8,25 @@ import { routeKeyFor, type RouteKey } from "./lib/routeCode";
   costs that page nothing — and the homepage's hero, lookbook and GSAP no
   longer ride along in the first download of every other page.
 */
+/* The new look (lib/newLook): the whole shop and its collections are one page. Where a
+   visit begins on the page of a piece, that page's code comes together with what the piece
+   is made from; from then on the code alone is waited for. */
+const LANDED = typeof window === "undefined" ? "" : window.location.pathname;
+const CalmShop = lazyRoute(() => import("./pages/CalmShop.tsx"));
+const CalmPiece = lazyRoute(async () => {
+  const [page, { prepare }] = await Promise.all([import("./pages/CalmPiece.tsx"), import("./components/calm/shop/files")]);
+  if (window.location.pathname === LANDED) await prepare(LANDED);
+  return page;
+});
+
 export const Index = lazyRoute(() => import("./pages/Index.tsx"));
 export const ProductDetail = lazyRoute(() => import("./pages/ProductDetail.tsx"));
 // Unknown / retired URLs land on a brand "Coming soon" page instead of a raw 404.
 export const CatchAll = lazyRoute(() => import("./pages/CatchAll.tsx"));
 export const MadeForYou = lazyRoute(() => import("./pages/MadeForYou.tsx"));
-export const Jewellery = lazyRoute(() => import("./pages/Jewellery.tsx"));
+export const Jewellery = NEW_LOOK ? CalmShop : lazyRoute(() => import("./pages/Jewellery.tsx"));
 // The product page (/jewellery/:handle; also at /preview/jewellery/:handle).
-export const JewelDetailNext = lazyRoute(() => import("./pages/JewelDetailNext.tsx"));
+export const JewelDetailNext = NEW_LOOK ? CalmPiece : lazyRoute(() => import("./pages/JewelDetailNext.tsx"));
 export const Concepts = lazyRoute(() => import("./pages/Concepts.tsx"));
 export const RingLab = lazyRoute(() => import("./pages/RingLab.tsx"));
 export const RingExample = lazyRoute(() => import("./pages/RingExample.tsx"));
@@ -24,7 +36,7 @@ export const TermsOfService = lazyRoute(() => import("./pages/TermsOfService.tsx
 export const ExchangeReturnPolicy = lazyRoute(() => import("./pages/ExchangeReturnPolicy.tsx"));
 export const FAQs = lazyRoute(() => import("./pages/FAQs.tsx"));
 export const CartCheckoutRedirect = lazyRoute(() => import("./pages/CartCheckoutRedirect.tsx"));
-export const JewelleryCategory = lazyRoute(() => import("./pages/JewelleryCategory.tsx"));
+export const JewelleryCategory = NEW_LOOK ? CalmShop : lazyRoute(() => import("./pages/JewelleryCategory.tsx"));
 export const Journal = lazyRoute(() => import("./pages/Journal.tsx"));
 export const JournalArticle = lazyRoute(() => import("./pages/JournalArticle.tsx"));
 export const Gifting = lazyRoute(() => import("./pages/Gifting.tsx"));

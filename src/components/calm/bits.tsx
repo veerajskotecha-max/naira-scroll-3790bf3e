@@ -1,4 +1,5 @@
 import { useEffect, useState, type AnchorHTMLAttributes, type CSSProperties, type ImgHTMLAttributes } from "react";
+import { recolouredOf } from "@/data/recoloured";
 import { rupees } from "./sums";
 import type { Asks, Option, Piece, Whole } from "./types";
 
@@ -81,6 +82,14 @@ export const Cut = ({ piece, small, className = "", ...rest }: { piece: Piece; s
     </span>
   );
 };
+
+/** On a photograph taken in one colour and coloured to show another: it says so, and, where it is looked at large, what it was photographed in. */
+export const Recoloured = ({ src, large }: { src?: string; large?: boolean }) => {
+  const as = recolouredOf(src);
+  return as ? <span className="ca-made">{large ? `Photographed in ${as[0].toLowerCase()}, recoloured to ${as[1].toLowerCase()}` : "Recoloured photo"}</span> : null;
+};
+/** The same for one who hears the page: behind the name of the photograph. */
+export const andRecoloured = (src?: string) => (recolouredOf(src) ? ", a recoloured photo" : "");
 
 const CM = [1, 2, 3, 4, 5, 6, 7, 8];
 /** The piece standing on a ruler, about as large on a phone as it is in the hand, in the middle if there is room at its sides; the ruler begins where it does and ends with the next whole centimetre. */

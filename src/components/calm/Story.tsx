@@ -3,7 +3,7 @@ import { INSTAGRAM } from "@/data/contact";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { PREPAID_RATE } from "@/lib/prepaid";
 import { clientsLabel, SHOP_RATING } from "@/lib/trust";
-import { Cross, indian, listOf, Own, Pic, Ruler, Sign, sizedOf, Stars, To, unparted } from "./bits";
+import { andRecoloured, Cross, indian, listOf, Own, Pic, Recoloured, Ruler, Sign, sizedOf, Stars, To, unparted } from "./bits";
 import { calm } from "./film";
 import type { Ways } from "./Head";
 import Pin from "./Pin";
@@ -17,8 +17,9 @@ export const Her = ({ piece, chosen, onPhoto }: { piece: Piece; chosen?: string;
   const other = !!piece.her.in && !!chosen && !chosen.split(", ").some((c) => piece.her.in!.split(" and ").includes(c));
   return (
     <section className="ca-her" aria-label="She wears it">
-      <button type="button" onClick={onPhoto} aria-label={`${piece.name}, worn. Open the photographs`}>
+      <button type="button" onClick={onPhoto} aria-label={`${piece.name}, worn${andRecoloured(piece.her.near)}. Open the photographs`}>
         <Pic key={piece.her.near} src={piece.her.near} loading="lazy" style={{ aspectRatio: `1 / ${piece.her.tall}` }} />
+        <Recoloured src={piece.her.near} />
       </button>
       {other && <p className="ca-her__in">She wears it in {piece.her.in!.toLowerCase()}</p>}
     </section>

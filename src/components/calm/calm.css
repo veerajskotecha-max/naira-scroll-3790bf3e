@@ -167,8 +167,8 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
   .ca-slides li[data-of="close"][data-run] > button { -webkit-mask-image: linear-gradient(transparent, #000 40px); mask-image: linear-gradient(transparent, #000 40px); }
   /* The rail goes on a little below, behind the name, so that a shadow is not cut off. */
   .ca-slides { bottom: -56px; }
-  .ca-slides li[data-of="real"] > div { bottom: 82px; }
-  .ca-slides .ca-ruler { --unit: min(var(--cm), (100cqw - 16px) / var(--cms), (100cqh - 72px) / (var(--cms) * var(--tall))); --from: max(8px, (100cqw - var(--unit) * var(--cms)) / 2); }
+  .ca-slides li[data-of="real"] > div { bottom: calc(82px + var(--made, 0px)); }
+  .ca-slides .ca-ruler { --unit: min(var(--cm), (100cqw - 16px) / var(--cms), (100cqh - 72px - var(--made, 0px)) / (var(--cms) * var(--tall))); --from: max(8px, (100cqw - var(--unit) * var(--cms)) / 2); }
 }
 /* One small line for each photograph, the one that is there in ink. The thumb finds them, however small they are. */
 .ca-slides__at { position: absolute; z-index: 1; left: 0; right: 0; bottom: -12px; display: flex; justify-content: center; }
@@ -198,6 +198,12 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 @media (max-width: 345px), (max-height: 660px) { .ca-peek { --tall: clamp(54px, 116px + (100svh - 780px) * .45, 64px); top: calc(var(--head) + 28px); min-width: 50px; } .ca-peek > span:last-child { margin-top: 1px; } }
 .ca-worn { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; container-type: size; }
 .ca .ca-worn > img { --w: max(100cqw, 100cqh / var(--ar)); --h: calc(var(--w) * var(--ar)); position: absolute; width: var(--w); height: var(--h); left: clamp(100cqw - var(--w), 50cqw - var(--fx) * var(--w), 0px); top: clamp(100cqh - var(--h), 50cqh - var(--fy) * var(--h), 0px); }
+/* A photograph that was coloured to show another colour says so: on a small white tab in its lower corner, and where the piece stands on white, under it. */
+.ca-made { position: absolute; z-index: 1; left: 0; bottom: 0; padding: 5px 11px 0 var(--side); background: #fff; color: var(--muted); font-size: 12px; line-height: 17px; white-space: nowrap; pointer-events: none; }
+.ca-slides li[data-of="worn"]:not(:first-child) .ca-made { opacity: calc(var(--in, 0) * 3 - 2); }
+/* Under the ruler it has a line of its own. */
+.ca-slides li[data-made] { --made: 20px; }
+.ca-slides li:is([data-of="close"], [data-of="real"]) .ca-made { left: 50%; bottom: 84px; padding: 0; background: none; transform: translateX(-50%); }
 .ca-first__foot > .ca-small { margin: 3px -8px 0; text-align: center; text-wrap: balance; }
 .ca-first__foot > :is(.ca-two, .ca-buy) { margin-top: 14px; }
 /* The colours: real stones side by side, the chosen one a little higher. */
@@ -805,6 +811,9 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
 .ca-view li button { position: absolute; inset: 0; display: block; overflow: hidden; cursor: zoom-in; touch-action: pan-x pinch-zoom; }
 .ca-view li button:focus-visible { outline-offset: -5px; }
 .ca-view li img { position: absolute; left: var(--left, calc(50vw - var(--w) / 2)); top: var(--top, max(26px, calc(var(--high) / 2 - var(--w) * var(--ar) / 2))); width: var(--w); height: calc(var(--w) * var(--ar)); }
+.ca-view .ca-made { left: max(0px, var(--left, calc(50vw - var(--w) / 2))); top: min(var(--high), calc(var(--top, max(26px, calc(var(--high) / 2 - var(--w) * var(--ar) / 2))) + var(--w) * var(--ar))); bottom: auto; transform: translateY(-100%); }
+.ca-view li:is([data-of="whole"], [data-of="close"]) .ca-made { left: 50%; top: auto; bottom: max(28px, env(safe-area-inset-bottom)); padding: 0; background: none; transform: translateX(-50%); }
+.ca-view li[data-near] .ca-made { display: none; }
 .ca-view li[data-near] { --near: calc(var(--w) * 2); overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .ca-view li[data-near] button { position: relative; inset: auto; width: var(--near); height: calc(var(--near) * var(--ar)); overflow: visible; cursor: zoom-out; }
 .ca-view li[data-near] img { left: 0; top: 0; width: 100%; height: 100%; }
@@ -957,6 +966,8 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
   .ca-shots > li:not([data-of="worn"], [data-of="stage"]) > button > img { --w: min(100%, 125% / var(--ar)); position: absolute; left: 50%; top: 50%; width: var(--w); translate: -50% -50%; }
   .ca-shots > li:is([data-of="whole"], [data-of="close"]) > button > img { width: calc(var(--w) * .94); }
   .ca-shots > li > button > .ca-worn { position: absolute; inset: 0; }
+  .ca-made { padding-left: 12px; }
+  .ca-shots > li:is([data-of="whole"], [data-of="close"]) .ca-made { left: 50%; bottom: 14px; padding: 0; background: none; transform: translateX(-50%); }
   .ca-shots > li > button > small { position: absolute; left: 0; right: 0; bottom: 14px; color: var(--muted); font-size: 14px; line-height: 20px; text-align: center; }
   /* An odd number: the first is as wide as two. */
   .ca-shots[data-odd] > li:last-child { grid-column: 1 / -1; aspect-ratio: 2.1; }

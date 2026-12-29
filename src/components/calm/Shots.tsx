@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { inOther, Pic } from "./bits";
+import { andRecoloured, inOther, Pic, Recoloured } from "./bits";
 import { Worn } from "./Slides";
 import type { Piece } from "./types";
 
@@ -30,9 +30,10 @@ const Shots = ({ piece, first, colour, stage, onTap, onIn }: {
   return (
     <ul className="ca-shots" data-odd={list.length % 2 ? "" : undefined} aria-label={`Photographs of the ${piece.name}`}>
       {stage && <li data-of="stage">{stage}</li>}
-      {list.map((p, i) => (
-        <li key={p.src} data-of={p.of} data-run={p.run} style={{ "--ar": p.ar } as CSSProperties}>
-          <button type="button" onClick={() => onTap(p.n)} aria-label={`${p.say}. Open the photographs`}>
+      {list.map((p, i) => {
+        const src = (p.of === "worn" && piece.her.near) || p.src;
+        return <li key={p.src} data-of={p.of} data-run={p.run} style={{ "--ar": p.ar } as CSSProperties}>
+          <button type="button" onClick={() => onTap(p.n)} aria-label={`${p.say}${andRecoloured(src)}. Open the photographs`}>
             {p.of === "worn" && piece.her.near ? (
               <Worn piece={piece} />
             ) : (
@@ -42,9 +43,10 @@ const Shots = ({ piece, first, colour, stage, onTap, onIn }: {
               </>
             )}
             {p.of === "whole" && p.src !== first && colours.has(p.say) && <small>{p.say}</small>}
+            <Recoloured src={src} />
           </button>
-        </li>
-      ))}
+        </li>;
+      })}
     </ul>
   );
 };

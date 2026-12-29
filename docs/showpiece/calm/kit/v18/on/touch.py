@@ -6,7 +6,7 @@ K=S.K; T={
  'emerald-deco-hoops':dict(grey=.85), 'tri-row-baguette-hoops':dict(grey=.8), 'verdant-circlet-hoops':dict(grey=.7),
  'fish-drop-earrings':dict(), }
 def one(n,src,l,o,t):
-    c=E.pic(src); mir=l.get('side',1)<0; ax,ay=l['at']; c=c[:,::-1] if mir else c; ax=1-ax if mir else ax; w=l['w']*K*o.get('f',1)*t.get('f',1); s=w/c.shape[1]; a=c[...,3]/255; C=c[...,:3].copy(); wt=cv2.GaussianBlur(a,(0,0),2)[...,None]; D=np.where(a[...,None]>.6,C,cv2.GaussianBlur(C*a[...,None],(0,0),2)/np.maximum(wt,1e-3)).astype(np.float32)
+    c=E.pic(src); mir=l.get('side',1)<0; ax,ay=l['at']; c=c[:,::-1] if mir else c; ax=1-ax if mir else ax; w=l['w']*K*o.get('f',1)*t.get('f',1)*S.EF.get(n.split('~')[0],1.); s=w/c.shape[1]; a=c[...,3]/255; C=c[...,:3].copy(); wt=cv2.GaussianBlur(a,(0,0),2)[...,None]; D=np.where(a[...,None]>.6,C,cv2.GaussianBlur(C*a[...,None],(0,0),2)/np.maximum(wt,1e-3)).astype(np.float32)
     if t.get('gold'): D=B.onegold(D,a,dict(gold=t['gold'],rich=t['rich']))
     if t.get('grey'): g=B.lab(D.clip(0,255).astype(np.float32)); k=t['grey']*S.sm(g[...,1],-9.,-3.); g[...,1]*=1-k; g[...,2]=g[...,2]*(1-k)-1.*k; D=S.bgr(g)
     X=E.EAR[0]+o.get('dx',0); Y=E.EAR[1]+o.get('dy',0); A=np.float32([[s,0,X*K-ax*w],[0,s,Y*K-ay*w*c.shape[0]/c.shape[1]]]); pre=np.dstack([D*a[...,None],a]).astype(np.float32); f=1/s; pre=cv2.GaussianBlur(pre,(0,0),.42*f) if f>1.15 else pre

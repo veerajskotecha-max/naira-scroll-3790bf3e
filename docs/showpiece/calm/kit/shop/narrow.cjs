@@ -1,0 +1,9 @@
+// the rating, the payment marks and the bag on the narrowest phones: is each of them on one line and inside the screen?
+const { chromium } = require('playwright'); const { start } = require('./lib.cjs');
+(async () => { const browser = await chromium.launch(); const sizes = [[320, 568], [344, 882], [360, 640], [375, 667]];
+  await Promise.all(sizes.map(async ([w, h]) => { const { page: p, go, close, errors } = await start(w, h, { calm: true, browser });
+    await go('/jewellery/noir-baguette-bracelet'); await p.waitForTimeout(1800); await p.screenshot({ path: `ship/pic/nar-${w}-page.png` });
+    const look = (n) => p.evaluate((n) => { const out = []; for (const s of ['.ca-pays', '.ca-rated', '.ca-trust', '.ca-when', '.ca-buy', '.ca-bag__free', '.ca-kinds', '.ca-parts']) for (const e of document.querySelectorAll(s)) { const r = e.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) continue; const kids = [...e.children].map((k) => k.getBoundingClientRect()).filter((k) => k.width); const right = Math.max(r.right, ...kids.map((k) => k.right)), left = Math.min(r.left, ...kids.map((k) => k.left)); out.push(`${s} ${Math.round(left)}–${Math.round(right)} h${Math.round(r.height)}`); } return [n, innerWidth, 'over ' + (document.documentElement.scrollWidth - innerWidth), ...out].join(' | '); }, n);
+    console.log(await look('page'));
+    await p.locator('.ca-buy:visible', { hasText: /^Add to bag/ }).first().click(); await p.waitForTimeout(3000); if (!(await p.locator('.ca-bag').count())) { await p.locator('header button[aria-label*="bag" i]:visible, .ca-head button[aria-label*="bag" i]:visible').first().click(); await p.waitForTimeout(1200); }
+    await p.waitForTimeout(700); await p.screenshot({ path: `ship/pic/nar-${w}-bag.png` }); console.log(await look('bag')); console.log(w, errors); await close(); })); await browser.close(); })();

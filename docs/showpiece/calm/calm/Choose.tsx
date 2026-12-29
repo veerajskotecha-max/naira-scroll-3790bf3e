@@ -23,9 +23,10 @@ export const Marks = <T extends { say: string; mark?: string; out?: boolean }>({
 );
 
 /** What there is to choose of a piece: its colour or metal by a photograph of it, its size in figures. What cannot be had is struck through. */
-const Choose = ({ piece, picks, missing, how, onHow, onPick }: { piece: Piece; picks: Picks; /** She was asked for it. */ missing?: boolean; /** How to find out her size is shown under the sizes. */ how?: boolean; /** The way there stands right under the sizes; with it each says its millimetres, too. */ onHow?: () => void; onPick: (picks: Picks) => void }) => (
+const Choose = ({ piece, picks, only, missing, how, onHow, onPick }: { piece: Piece; picks: Picks; /** The rest of it is settled. */ only?: "Size"; /** She was asked for it. */ missing?: boolean; /** How to find out her size is shown under the sizes. */ how?: boolean; /** The way there stands right under the sizes; with it each says its millimetres, too. */ onHow?: () => void; onPick: (picks: Picks) => void }) => (
   <>
     {piece.choice!.map((c, at) => {
+      if (only && c.name !== only) return null;
       /* Another colour is always there to be looked at; a size it does not come in is let go. */
       const take = (say: string) => {
         navigator.vibrate?.(5);

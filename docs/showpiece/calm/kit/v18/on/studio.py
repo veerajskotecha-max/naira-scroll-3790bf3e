@@ -4,7 +4,8 @@ All points are thousandths of the photo's width; places on her are centimetres o
 import cv2,json,sys,os,numpy as np; sys.path[:0]=['on','py','../models','../all']
 import sam, brace as B
 from scipy import ndimage as nd
-K=100.; PIERCE=(18.0,5.5); disk=lambda r:cv2.getStructuringElement(2,(2*r+1,)*2); sig=lambda m:1/(1+np.exp(-m)); lin=lambda X:(np.clip(X,0,255)/255)**2.2; bgr=lambda l:cv2.cvtColor(l.astype(np.float32),cv2.COLOR_LAB2BGR).clip(0,1)*255; sm=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+K=100.; PIERCE=(18.0,5.5); EF=json.load(open('on/earf.json')); # EF: how much smaller than stated a pair stands, where the shop's own worn photo shows it so
+disk=lambda r:cv2.getStructuringElement(2,(2*r+1,)*2); sig=lambda m:1/(1+np.exp(-m)); lin=lambda X:(np.clip(X,0,255)/255)**2.2; bgr=lambda l:cv2.cvtColor(l.astype(np.float32),cv2.COLOR_LAB2BGR).clip(0,1)*255; sm=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 exec(open('on/studiodata.py').read())
 def crop(r):
     I=cv2.imread(f"on/full/{r['src']}.jpg"); U=I.shape[1]/1000; x0,y0,x1,y1=r['box']; p=r.get('pad',.14)*max(x1-x0,y1-y0); X0,Y0,X1,Y1=[int(round(v)) for v in (max(0,(x0-p)*U),max(0,(y0-p)*U),min(I.shape[1],(x1+p)*U),min(I.shape[0],(y1+p)*U))]; return I[Y0:Y1,X0:X1],U,X0,Y0
@@ -67,10 +68,10 @@ def lay(n,o=None,tag=None):
     for cx,cy,rr,b in r.get('soft',[]): # a pearl without the reflection of the photographer's lamp
         z=np.zeros(A.shape,np.float32); cv2.circle(z,tuple(int(round(v)) for v in q((cx,cy))),int(rr*U),1.,-1,16); z=cv2.GaussianBlur(z,(0,0),rr*U*.12)[...,None]; C=C*(1-z)+cv2.GaussianBlur(C.astype(np.float32),(0,0),b*U)*z
     # its size and stand
-    (p0,p1,mm)=r['mm']; per=np.hypot(*(q(p1)-q(p0)))/(mm/10); s=K/per; t=np.radians(r.get('turn',0))
+    (p0,p1,mm)=r['mm']; mm=mm*EF.get(n.split('+')[0].split('~')[0],1.); per=np.hypot(*(q(p1)-q(p0)))/(mm/10); s=K/per; t=np.radians(r.get('turn',0))
     if r.get('axis'): a0,a1=[q(p) for p in r['axis']]; v=a1-a0; t+=np.arctan2(v[0],v[1])
     # t: how far it has to be turned (clockwise on the screen is positive for a foot that stands to the right)
-    c_,s_=np.cos(t),np.sin(t); Rm=np.array([[c_,-s_],[s_,c_]]); F=np.array([[-1,0],[0,1]]) if r.get('flip') else np.eye(2); Mx=np.diag([r.get('sx',1.),1.])@F@Rm*s; X,Y=r.get('put',PIERCE); at=q(r['at']); T=np.array([X*K,Y*K])-Mx@at; f=1/s
+    c_,s_=np.cos(t),np.sin(t); Rm=np.array([[c_,-s_],[s_,c_]]); F=np.array([[-1,0],[0,1]]) if r.get('flip') else np.eye(2); Mx=np.diag([r.get('sx',1.),1.])@F@Rm*s; X,Y=r.get('put',PIERCE); e_=EF.get(n.split('+')[0].split('~')[0],1.); X,Y=(PIERCE[0]+(X-PIERCE[0])*e_,PIERCE[1]+(Y-PIERCE[1])*e_) if '+' in n else (X,Y); at=q(r['at']); T=np.array([X*K,Y*K])-Mx@at; f=1/s
     pre=np.dstack([C*A[...,None],A]).astype(np.float32); sg=max(0,.45*f) if f>1 else 0; pre=cv2.GaussianBlur(pre,(0,0),sg) if sg>.5 else pre
     size=(2300,1300); P=cv2.warpAffine(pre,np.hstack([Mx,T[:,None]]).astype(np.float32),size,flags=cv2.INTER_CUBIC); a=P[...,3].clip(0,1); O=P[...,:3]/np.maximum(a,1e-3)[...,None]
     if f>1.2: O=np.clip(O+(O-cv2.GaussianBlur(O*a[...,None],(0,0),1.1)/np.maximum(cv2.GaussianBlur(a,(0,0),1.1),1e-3)[...,None])*r.get('sharp',.3)*sm(a,.6,1.)[...,None],0,255)

@@ -114,3 +114,6 @@ def _(o): o.gold([(11.2,27.),(18.4,27.),(18.4,33.),(11.2,33.)],only=RED,k=1.,dl=
 def _(o): o.gold(ALL,only=RED,k=1.,dl=4)
 @recipe('clover-garland-bracelet~White')
 def _(o): o.tint(ALL,lambda l:np.dstack([np.where(np.hypot(l[...,1],l[...,2])<9,np.clip((l[...,0]-60)*1.12+68,0,99),l[...,0]),l[...,1],l[...,2]]),0)
+# bands at their stated width (taken off flat, laid again)
+import wfixdata19; wfixdata19.fill(R)
+import wfixdata20; wfixdata20.fill(R)

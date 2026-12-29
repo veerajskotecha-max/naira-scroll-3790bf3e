@@ -1,6 +1,6 @@
 # The calm shop: Shop All, every product page, offers and bag on white (28 Dec 2026, version 18)
 
-The third trial. The owner turned down the tidied pages ("this is basic") and then the coloured trial in `../colour` ("this getting too gaudy"), and left the choice to us: "U decide but make it 10/10". This one stands between them. **A trial only. Nothing of this is in the live code, and nothing goes there without a new yes.** The owner's copy, open to anyone with the link since the owner shared it (so nothing private may be on it): https://claude.ai/artifact/3otRADKyQyYdLdm1oFGmR8
+The third trial. The owner turned down the tidied pages ("this is basic") and then the coloured trial in `../colour` ("this getting too gaudy"), and left the choice to us: "U decide but make it 10/10". This one stands between them. **Since 29 Dec 2026 it is the live shop** (see "In the real shop"); up to version 18 it was a trial only, and every section below that one speaks of the trial. The owner's copy, open to anyone with the link since the owner shared it (so nothing private may be on it): https://claude.ai/artifact/3otRADKyQyYdLdm1oFGmR8
 
 ## What it is
 
@@ -26,6 +26,42 @@ The owner asked: is the live page the higher one? Rated blind, side by side, it 
 - Plain words beside the wrist check: "A wrong size cannot be exchanged." That is the shop's policy, not a choice of the page.
 
 **Pieces on her:** in versions 11 to 14 bracelets stood as large as in the live photographs and earrings a little larger than life. **Version 15 went back to the real measurements** (see "True sizes on her"). **Her arm is cut out of another photograph**, and every reviewer saw it. What joined it to the picture (`kit/on-her/sheets.py`): the colour of the edge is taken from further inside the skin, the edge is as soft as the lens makes it, a warm light shade lies under it instead of a dark halo, the tone of the arm follows the neck, nails and metal keep their own light. The pictures of her stand on a warm white wall; hair against pure white looks cut out.
+
+## In the real shop (live since 29 Dec 2026, 12:00 UTC: `9d31f8d`)
+
+The owner's words that lead here: 28 Dec "Ship it live on e everything ready pleaze"; 29 Dec "Other pages track orde and everything on website home shd be white make sire"; 29 Dec, with the picture of the three marks, "This version goes live and sizing is always in us and keep sizing guide like last one we had exact dame in white on drop down".
+
+**What a visitor sees:** every page of the shop on white with one head, one menu, one foot, the same letters (Velista for headings, Jost), black or outlined buttons, and no hovers, washes, grain or cards. Home shows jewellery first; the custom outfits have one page (`/customize`), no outfit is shown singly. The two bracelet pages of the adverts keep their own layout and words.
+
+**One switch.** `src/lib/newLook.ts`: `inNewLook` is true for every address but `/admin…`. `FILES` names the page that takes a former page's place. Nothing of the former pages was deleted.
+
+**What lies where**
+
+- `src/components/calm/` the pages; `src/components/calm/shop/` what joins them to the shop: `cart.ts` (the shop's own bag, codes and payment page), `catalogue.ts` (the prepared pieces and what Shopify says of them today), `files.ts` (one small file of texts and photographs per product page), `useFrame.tsx`, `Some.tsx` (the frame of the smaller pages).
+- `src/data/calm/index.json` the light list of all pieces; `public/assets/j/` photographs and `j/d/` page files. A name carries the first 8 letters of the sha1 of what is in it, so a browser may keep it: whoever changes a picture or a page file gives it a new name and writes the new name everywhere (`kit/shop/putin.py`, then `tidy.py`).
+- `src/components/calm/traits.ts` the three marks under the price. "Zirconia stones" only where the piece's own words say cubic zirconia; "PVD" on every piece; never "waterproof".
+- `src/components/calm/Guide.tsx` and `/assets/j/guide-1/` the size guide: ring chart in US sizes and one card per piece, on white, in a drop-down. Ring sizes are US everywhere.
+- `src/data/recoloured.ts` the 22 pictures that are recoloured from another metal or colour; they carry the label "Recoloured photo".
+
+**What follows Shopify by itself:** price, old price, stock, title, sizes and colours that can be had, a new piece. The words "pre-order" follow stock, not the tag. **What is prepared:** words, photographs, the try-on, which pieces go together.
+
+**Wording in force** (the owner, 29 Dec): "COD available", "5% off prepaid orders", "Easy 7 day exchange and returns", "10,000+ clients", 4.5. The product page, bag, Returns, FAQs and policies say the same: a manufacturing fault or a wrong size, within 7 days, by WhatsApp: repair, replacement or store credit.
+
+**Buy now takes the whole bag along,** with the offer all its pieces earn.
+
+**Speed** on a slow phone line (1.6 Mbit/s, 150 ms) with a phone four times slower than this machine, middle of three: main photograph of home 4.0 → 1.6 s, Shop All 3.0 → 1.7 s, product pages 2.3 → 1.4 s; all 222 product pages 1.39 s in the middle, 1.86 s for the slowest tenth.
+
+- The saved page shows its photographs, the program starts after them (`src/lib/photographsFirst.ts`, `programAfter`). A page's first photograph must carry `fetchpriority="high"`: that is how it is found.
+- Google's Jost has no "₹" and no word joiner: with "Jost" in a list of fonts its files are fetched for them. The shop's own letters are called "Naira Sans" for that reason.
+
+**Learned**
+
+- Tailwind's leftover `:not([hidden]) ~ :not([hidden])` rules and `inert` make the browser work out the looks of everything in the same parent again, whenever something is put in before it. What comes and goes has a box of its own; what lies under a sheet gets `aria-hidden` and keeps its focus out, not `inert`. On Shop All that took the answer to a tap from 0.3 to 1.2 s down to 0.03 to 0.2 s.
+- `mix-blend-mode` can fail on iPhones: nothing blends any more.
+- Safari's `100vh` is the height without its bars. `text-wrap: balance` breaks a short label word by word there: `white-space: nowrap`.
+- Three browser checks at once give false alarms; two at most, and none beside a build.
+- Look at the bag with every kind of thing in it: an outfit, two dear pieces and one cheap one (a third can make the total smaller), a ring with and without a size, a sold-out piece.
+- Two texts of the shop may say different sizes: the photograph and a ruler decide, and the owner is asked.
 
 ## Version 18 (28 Dec 2026)
 
@@ -174,7 +210,7 @@ Between "too plain" (1) and "too gaudy" (10), where 5 is right, round 4 gave 4.5
 - `kit/` the scripts that made the data and the pictures and that check the page. After a change of data: `calm/data.py`, `calm/words.py`, `calm/arms.py`, one after the other, then the build.
 - `p/` the pictures. All are the shop's own photographs, cropped or cut out. **Her slip is mustard in the shop's photographs and ivory here** (its light and folds are the photograph's own); the grey smudges around eight close-ups are cleaned to white; four baguettes have their stray purple stones at the blurred end corrected; the seven close-ups share one shadow, a picture of its own beneath them, so that no line shows where two colours meet (`kit/shade.py`); the small navy ring is toned to the navy of its own close-up; the green hoops are shown as the pair they are, cut from the shop's own still without the cardamom pod beside them; the blurred far side of the Molten bangle is left out; the close-up of the Carré bracelet is turned by 13 degrees so that it leaves the screen at the sides; one badly cut reflection inside the dome earring is mended (`kit/metal.py`). Nothing is generated.
 
-## Before it can go into the real shop
+## Before it could go into the real shop (done, 29 Dec 2026)
 
 1. Points 1, 2, 4, 6, 7, 8 and 11 of the list in `../colour/README.md` hold here too (choices of size and metal, sold-out state, adding three pieces in one request, prerender at phone width, pieces without a cut-out, saved codes, old browsers).
 2. The teaching wave plays once per visit to a page; in the shop it should play once per shopper.

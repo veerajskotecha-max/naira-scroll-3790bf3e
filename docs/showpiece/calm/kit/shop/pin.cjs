@@ -1,0 +1,9 @@
+// the pincode: typed once, answered, known in the bag; a wrong one; links in folded text are underlined
+const { start } = require('./lib.cjs');
+(async () => { for (const [w, h] of [[390, 844], [1440, 900]]) { const { page: p, go, close, errors } = await start(w, h, { calm: true }); await go('/jewellery/woven-gold-hoops'); await p.waitForTimeout(1500);
+  const box = p.locator('.ca-pin input:visible'); const n = await box.count(); let opened = '';
+  if (!n) { for (const t of ['Delivery and returns', 'Delivery & returns']) { const b = p.locator('.ca-fold h3 button', { hasText: t }).first(); if (await b.count()) { await b.scrollIntoViewIfNeeded(); await b.click(); await p.waitForTimeout(500); opened = t; break; } } }
+  const i = p.locator('.ca-pin input:visible').first(); console.log(w, 'fields at once', n, 'after opening', opened, await p.locator('.ca-pin input:visible').count());
+  if (await p.locator('.ca-pin input:visible').count()) { await i.scrollIntoViewIfNeeded(); const y0 = await p.evaluate(() => scrollY); for (const code of ['400001', '000000', '110001']) { await i.fill(''); await i.type(code, { delay: 20 }); await p.waitForTimeout(500); console.log('  ', code, '->', await p.locator('.ca-pin [role="status"]:visible').first().innerText(), '| moved', await p.evaluate((y) => Math.round(scrollY - y), y0)); } }
+  console.log('  links', await p.evaluate(() => [...document.querySelectorAll('.ca-fold__in :is(p, dd) a')].map((a) => a.innerText.slice(0, 30) + ': ' + getComputedStyle(a).textDecorationLine).slice(0, 8)));
+  await p.locator('.ca-buy:visible', { hasText: /^Add to bag/ }).first().click(); await p.waitForTimeout(2800); console.log('  bag says', (await p.locator('.ca-bag header').first().innerText().catch(() => 'closed')).replace(/\n/g, ' | ')); console.log('  ', errors); await close(); } })();

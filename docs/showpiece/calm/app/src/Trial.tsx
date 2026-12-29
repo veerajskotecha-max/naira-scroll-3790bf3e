@@ -4,13 +4,13 @@ import Menu from "@/components/calm/Menu";
 import Page from "@/components/calm/Page";
 import Shop from "@/components/calm/Shop";
 import { entryOf } from "@/components/calm/find";
-import { HUES } from "@/components/calm/goes";
+import { HUES, ideasOf, likeOf, matesOf, type Kin } from "@/components/calm/goes";
 import type { Ways } from "@/components/calm/Head";
-import { PLACES, type Cart, type Line, type Piece, type Place, type Reel } from "@/components/calm/types";
-import type { Pools } from "@/components/calm/Wear";
+import type { Cart, Line, Piece, Reel } from "@/components/calm/types";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import also from "./also.json";
 import data from "./calm.json";
+import ties from "./kin.json";
 import rest from "./more.json";
 import films from "./reels.json";
 import wrote from "./reviews.json";
@@ -31,13 +31,17 @@ const out = runs as unknown as Record<string, "l" | "r" | "lr" | undefined>;
 /* How everything lies on her: a piece, one of its colours, the earrings of a set. */
 const lay = lays as unknown as Record<string, Lay>;
 const model = { photo: lay["/her"], hand: lay["/hand"] };
+/* What belongs together, and what is like what. */
+const kin = ties as unknown as Kin;
+/* A ring has a place of its own on her. */
+const rings = new Set(shop.cards.filter((c) => c.kind === "Rings").flatMap((c) => c.of));
 /* What a piece with a page of its own from before does not have yet (its place in the shop, what there is to choose) is added to it. */
 const all = (rest as unknown as Piece[]).map((p) => {
     const was = first.get(p.handle);
     if (!was) return p;
-    return was.jewel ? { ...was, ...p, her: { ...was.her, ...p.her } } : { ...p, whole: was.whole, her: { ...was.her, near: p.her.near, tall: p.her.tall, in: p.her.in, fx: p.her.fx, fy: p.her.fy }, with: p.with ?? was.with };
+    return was.jewel ? { ...was, ...p, her: { ...was.her, ...p.her } } : { ...p, whole: was.whole, her: { ...was.her, near: p.her.near, tall: p.her.tall, in: p.her.in, fx: p.her.fx, fy: p.her.fy } };
   })
-  .map((p) => ({ ...p, her: { ...p.her, lay: lay[p.handle], ear: lay[`${p.handle}/ear`] } }))
+  .map((p) => ({ ...p, place: rings.has(p.handle) ? ("ring" as const) : p.place, her: { ...p.her, lay: lay[p.handle], ear: lay[`${p.handle}/ear`] } }))
   /* The same photographs of her with its other colours. */
   .map((p) => {
     const of = (worn as unknown as Record<string, Record<string, Partial<Option>>>)[p.handle];
@@ -49,9 +53,8 @@ const all = (rest as unknown as Piece[]).map((p) => {
   })
   /* The further photographs of a piece come after the first ones, and last how it arrives. */
   .map((p) => ({ ...p, photos: [...(p.photos ?? []), ...(further[p.handle] ?? []), ...further[""]!].map((f) => (out[f.src] ? { ...f, run: out[f.src] } : f)) }));
-/* What is silver itself and goes with a piece she has chosen in silver. */
-const SILVER: Partial<Record<Place, string[]>> = { ear: ["silver-drop-earrings", "riviere-huggies-silver", "tri-row-baguette-hoops"], neck: ["serpentine-whisper-chain-silver"], hand: ["crystal-baguette-bracelet-silver", "prism-riviere-bracelet", "silver-dome-ring"] };
 const by = new Map(all.map((p) => [p.handle, p]));
+const find = (handle: string) => by.get(handle);
 const pick = (handles: string[] = []) => handles.map((h) => by.get(h)).filter((p): p is Piece => !!p);
 /* The films; on a piece's own page the ones it is in come first, then those with a piece worn in the same place. */
 /* On the link the films travel inside scripts: one version there holds only so many files, and pictures have the first claim. */
@@ -111,10 +114,10 @@ const ASKS = { href: `https://wa.me/919561557935?text=${encodeURIComponent("Hell
 
 /* What was written about the same kind of piece comes first. */
 const kind: Record<string, (p: Piece) => boolean> = {
-  "Blush cluster ring": (p) => /ring/i.test(p.name) && p.place === "hand",
+  "Blush cluster ring": (p) => p.place === "ring",
   "Pearl drop studs": (p) => p.place === "ear",
   "Solitaire pendant and studs": (p) => p.place === "neck",
-  "Baguette bracelet and two pairs of hoops": (p) => p.place !== "neck" && !/ring$/i.test(p.name),
+  "Baguette bracelet and two pairs of hoops": (p) => p.place === "ear" || p.place === "hand",
 };
 const saidOf = (p: Piece) => [...wrote].sort((a, b) => Number(kind[b.on]?.(p) ?? 0) - Number(kind[a.on]?.(p) ?? 0));
 /* For a wrist it does not fit: the one like it in the same colour and the next size, the stones that adjust, and the flexible bangle, which takes any wrist its hand goes through. */
@@ -181,17 +184,17 @@ const Trial = () => {
   const piece = at.handle ? by.get(at.handle)! : null;
   const page = piece ? piece.family ?? piece.handle : at.kind;
   const family = useMemo(() => (piece?.family ? all.filter((p) => p.family === piece.family) : piece ? [piece] : []), [page]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pools = useMemo<Pools>(() => Object.fromEntries(PLACES.filter((p) => p !== piece?.place).map((p) => [p, pick([...new Set([...(piece?.with?.[p] ?? []), ...(piece?.choice?.some((c) => c.of.some((o) => o.say === "Silver")) ? SILVER[p] ?? [] : [])])])])), [piece]);
-  /* For the bag: what goes with this piece, or else with the last one put in; places she has nothing for yet first. */
+  /* For the bag: what matches this piece, or else the last one put in, most closely; places she has nothing for yet first. */
   const ideas = useMemo(() => {
-    const last = (piece && cart.lines.some((l) => (l.piece.of ?? l.piece.handle) === piece.handle) ? piece : [...cart.lines].reverse().find((l) => l.piece.with)?.piece) ?? piece;
+    const last = (piece && cart.lines.find((l) => (l.piece.of ?? l.piece.handle) === piece.handle)?.piece) ?? cart.lines.at(-1)?.piece ?? piece;
+    const whole = last && find(last.of ?? last.handle);
+    const said = last?.chosen?.split(", ");
+    const goes = whole ? ideasOf(matesOf(kin, find, whole, said && whole.choice?.map((c) => c.of.find((o) => said.includes(o.say))?.say))) : [];
     const full = new Set(cart.lines.map((l) => l.piece.place));
-    const of = PLACES.map((p) => pick(last?.with?.[p]));
-    const mixed = Array.from({ length: 8 }, (_, i) => of.map((l) => l[i])).flat().filter(Boolean);
-    return [...new Set([...mixed.filter((p) => !full.has(p.place)), ...mixed, ...best])].filter((p) => !p.out && !p.pre && !p.choice);
+    return [...new Set([...goes.filter((p) => !full.has(p.place)), ...goes, ...best])];
   }, [cart.lines, piece]);
   const more = useMemo(() => {
-    const like = pick(piece?.like).filter((p) => (p.family ?? p.handle) !== page && !p.out);
+    const like = piece ? likeOf(kin, find, piece).map((m) => m.whole).filter((p) => p !== piece && (p.family ?? p.handle) !== page) : [];
     return [...new Set([...like, ...best.filter((p) => p.place === piece?.place && (p.family ?? p.handle) !== page)])].slice(0, 8);
   }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
   const said = useMemo(() => (piece ? saidOf(piece) : []), [page]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -300,7 +303,7 @@ const Trial = () => {
   return (
     <>
       {piece ? (
-        <Page key={page} piece={piece} family={family} model={model} pools={pools} ideas={ideas} chain={chain} cart={cart} asks={asksOf(piece)} said={said} reels={mine} press={PRESS} more={more} othersOf={othersOf} ways={ways} up={up} trailed={trailed} onColour={colour} onOpen={open} onMenu={ask(false)} onFind={ask(true)} onHome={() => kind("All")} checkoutNote={note}>
+        <Page key={page} piece={piece} family={family} model={model} kin={kin} find={find} ideas={ideas} chain={chain} cart={cart} asks={asksOf(piece)} said={said} reels={mine} press={PRESS} more={more} othersOf={othersOf} ways={ways} up={up} trailed={trailed} onColour={colour} onOpen={open} onMenu={ask(false)} onFind={ask(true)} onHome={() => kind("All")} checkoutNote={note}>
           {foot}
         </Page>
       ) : (

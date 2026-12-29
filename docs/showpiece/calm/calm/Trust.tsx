@@ -127,7 +127,7 @@ const Sure = ({ icon, title, say }: { icon: keyof typeof ICONS; title: string; s
 */
 const Trust = ({ piece, assured, pieces, asks, onFit, children }: { piece: Piece; /** Its three years are named by the buttons already. */ assured?: boolean; pieces: number; asks: Asks; /** To the check of her wrist. */ onFit?: () => void; children?: ReactNode }) => {
   const wide = useWide();
-  const sized = piece.place === "hand" && !!(piece.sized || piece.check || piece.fits || piece.choice?.some((c) => c.name === "Size"));
+  const sized = (piece.place === "hand" || piece.place === "ring") && !!(piece.sized || piece.check || piece.fits || piece.choice?.some((c) => c.name === "Size"));
   return (
   <div className="ca-sure">
     {!piece.out && !piece.pre && <Steps price={piece.price} pieces={pieces} />}

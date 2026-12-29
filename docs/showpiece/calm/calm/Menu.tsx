@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Cross, linesOf, looksOf, lower, Pic, Price, want, wantedOf } from "./bits";
+import { Cross, linesOf, looksOf, lower, Own, Pic, Price, want, wantedOf } from "./bits";
 import { find, type Entry } from "./find";
 import { Help } from "./Story";
 import { noteOf } from "./Tile";
@@ -7,6 +7,14 @@ import type { Asks, Piece } from "./types";
 import { useOver } from "./useOver";
 import { useWide } from "./useWide";
 
+/** The shop's other pages, each said once. */
+const PAGES = [
+  ["Home", "/"],
+  ["Gifting", "/gifting"],
+  ["Track an order", "/track-order"],
+  ["Delivery & returns", "/exchange-return-policy"],
+  ["Contact", "/contact"],
+] as const;
 const MOST = 40; // so many are shown; whoever has more than that types on
 
 /** What tells one from the next that looks like it: how many colours there are, and its size. */
@@ -109,6 +117,7 @@ const Menu = ({ open, seek, again, of, faces, list, tips, subs = {}, seen, now, 
   return (
     <div ref={box} tabIndex={-1} className="ca-over ca-over--side" data-going={!open || undefined} role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <nav className="ca-sheet ca-menu">
+        <div className="ca-menu__top">
         <button type="button" className="ca-x" onClick={onClose} aria-label="Close the menu">
           <Cross />
         </button>
@@ -130,6 +139,7 @@ const Menu = ({ open, seek, again, of, faces, list, tips, subs = {}, seen, now, 
             </button>
           )}
         </form>
+        </div>
         {asking ? (
           <div className="ca-found">
             <p className="ca-small" role="status">
@@ -169,14 +179,18 @@ const Menu = ({ open, seek, again, of, faces, list, tips, subs = {}, seen, now, 
             ))}
           </ul>
         )}
+        {/* The shop makes two things. The other one stands beside the jewellery, not among it, and is always in sight. */}
+        {!asking && !typing && !seek && (
+          <Own asks={asks} to="/customize" className="ca-menu__made">
+            <span>
+              <b className="ca-h">Custom outfits</b>
+              <small>Made to your measurements</small>
+            </span>
+            <Pic src="p/made.webp" />
+          </Own>
+        )}
         <footer className="ca-small">
-          <Help asks={asks} only={2} />
-          {!asking && (
-            <>
-              <p>Free delivery in 3–5 working days</p>
-              <p>Faulty on arrival? Tell us within 7 days</p>
-            </>
-          )}
+          <Help asks={asks} of={PAGES} label="The shop's other pages" />
           <p>
             Questions?{" "}
             <a className="ca-link" href={asks.href} target="_blank" rel="noopener noreferrer">

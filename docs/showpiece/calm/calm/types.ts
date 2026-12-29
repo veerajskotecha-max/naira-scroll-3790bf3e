@@ -2,8 +2,9 @@
   The calm page: white, small type, large photographs of the real pieces, and
   one gesture. A thumb drawn along the stones changes their colour.
 */
-export type Place = "ear" | "neck" | "hand";
-export const PLACES: readonly Place[] = ["ear", "neck", "hand"];
+/** Where on her a piece is worn. */
+export type Place = "ear" | "neck" | "hand" | "ring";
+export const PLACES: readonly Place[] = ["ear", "neck", "hand", "ring"];
 
 /** Points of a photo, as shares of its width and height. */
 export type Shape = [number, number][];
@@ -118,10 +119,6 @@ export type Piece = {
   about?: string;
   details?: string[];
   photos?: Photo[];
-  /** What is most like it, best first. */
-  like?: string[];
-  /** What to wear with it, best first. */
-  with?: Partial<Record<Place, string[]>>;
   /** Pieces that are one another in another colour, photographed alike. */
   family?: string;
   colour?: string;
@@ -148,4 +145,4 @@ export type Words = { text: string; on: string; when: string; stars: number; pho
 /** One of the shop's own films: a still of it, and the pieces that are in it. */
 export type Reel = { film: string; /** Where the film does not lie as a file of its own: this brings it, and says where it then is. */ bring?: () => Promise<string>; cover: string; of: Piece[] };
 /** Where a question goes: the link that opens the chat, and the number to read. */
-export type Asks = { href: string; number: string; /** Where the shop's own pages are: returns, an order on its way, privacy. */ home?: string };
+export type Asks = { href: string; number: string; /** Where the shop's own pages are: returns, an order on its way, privacy. */ home?: string; /** In the shop itself: there without loading everything anew. */ go?: (to: string) => void };

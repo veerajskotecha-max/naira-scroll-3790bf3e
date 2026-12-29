@@ -3,7 +3,7 @@ import { useBackToClose } from "@/hooks/useBackToClose";
 import { PREPAID_RATE } from "@/lib/prepaid";
 import { formatDeliveryDate } from "@/lib/serviceability";
 import { clientsLabel, SHOP_RATING } from "@/lib/trust";
-import { Cross, indian, linesOf, Pic, Ruler, Sign, Stars, tooWide, unparted } from "./bits";
+import { Cross, indian, linesOf, Own, Pic, Ruler, Sign, Stars, tooWide, unparted } from "./bits";
 import { calm } from "./film";
 import type { Ways } from "./Head";
 import { dayFor, usePin } from "./Pin";
@@ -303,13 +303,13 @@ const HELP = [
   ["Terms", "/terms"],
 ] as const;
 /** The shop's own pages: what happens to a faulty piece, where an order is, who is behind it. */
-export const Help = ({ asks, only = HELP.length }: { asks: Asks; /** So many of them. */ only?: number }) => (
-  <ul className="ca-help" aria-label="Help">
-    {HELP.slice(0, only).map(([say, to]) => (
+export const Help = ({ asks, of = HELP, label = "Help" }: { asks: Asks; of?: readonly (readonly [say: string, to: string])[]; label?: string }) => (
+  <ul className="ca-help" aria-label={label}>
+    {of.map(([say, to]) => (
       <li key={to}>
-        <a href={`${asks.home ?? ""}${to}`} {...(asks.home ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+        <Own asks={asks} to={to}>
           {say}
-        </a>
+        </Own>
       </li>
     ))}
   </ul>
@@ -324,6 +324,9 @@ export const Foot = ({ asks, ways }: { asks: Asks; /** The kinds of pieces; the 
             {i ? k : "Shop all"}
           </button>
         ))}
+        <Own asks={asks} to="/customize">
+          Custom outfits
+        </Own>
       </nav>
     )}
     <Help asks={asks} />

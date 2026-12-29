@@ -1,0 +1,16 @@
+// AT=port DPR=2 node offerpics.cjs <w>x<h> <out prefix>    the one offer everywhere it is seen: list, product page (empty bag, one in it), bag with one, two, three, a mixed pair; the made-up cart, nothing leaves
+const { chromium } = require('playwright'); const { start } = require('./lib.cjs'); const { newPrices } = require('./newprices.cjs'); const [w, h] = process.argv[2].split('x').map(Number); const out = process.argv[3]; const wide = w >= 900;
+(async () => {
+  const b = await chromium.launch(); const lane = async (name, f) => { const s = await start(w, h, { calm: true, browser: b }); const seen = process.env.PRICES ? await newPrices(s.page, process.env.PRICES) : null; try { await f(s.page, s.go, name); } catch (e) { console.log(name, 'STOPPED', String(e).slice(0, 260)); } console.log(name, s.errors.join(' | ').slice(0, 300) || 'no errors', s.asked.length ? 'ASKED ' + s.asked : '', seen ? seen.size + ' prices written over' : ''); await s.close(); };
+  const shot = (p, n) => p.screenshot({ path: `${out}-${n}.png` });
+  const put = async (p, go, handle, n) => { await go(`/jewellery/${handle}`); await p.waitForTimeout(700); const size = p.locator('.ca-first__foot .ca-sizes button:not([disabled])'); if (await size.count()) { await size.nth(1).click(); await p.waitForTimeout(200); }
+    await p.locator('.ca-first__foot .ca-buy').filter({ hasText: /add to bag/i }).first().click(); await p.waitForFunction((n) => document.querySelectorAll('.ca-bag__rows > li .ca-many').length >= n, n, { timeout: 9000 }); await p.waitForTimeout(1500); };
+  const bag = (list, n) => lane(n, async (p, go) => { for (const [i, x] of list.entries()) await put(p, go, x, i + 1); await shot(p, n); console.log(n, await p.evaluate(() => [...document.querySelectorAll('.ca-gains, .ca-bag footer .ca-sum p, .ca-next h3')].map((e) => e.innerText.replace(/\s+/g, ' ')).join(' | '))); });
+  await Promise.all([
+    lane('list', async (p, go) => { await go('/jewellery'); await shot(p, 'list'); await p.evaluate(() => window.scrollTo({ top: 620, behavior: 'instant' })); await p.waitForTimeout(900); await shot(p, 'list2'); }),
+    lane('page', async (p, go) => { await go('/jewellery/fine-tennis-bracelet'); await p.waitForTimeout(900); await shot(p, 'page'); const y = await p.evaluate(() => { const e = document.querySelector('.ca-offers'); return e ? e.getBoundingClientRect().top + scrollY : 0; }); await p.evaluate((y) => window.scrollTo({ top: y - 420, behavior: 'instant' }), y); await p.waitForTimeout(700); await shot(p, 'page2'); console.log('page', await p.evaluate(() => [...document.querySelectorAll('.ca-first .ca-price, .ca-first__foot .ca-price, .ca-offers')].map((e) => e.innerText.replace(/\s+/g, ' ')).join(' | '))); }),
+    bag(['fine-tennis-bracelet'], 'bag1'),
+  ]);
+  await Promise.all([bag(['fine-tennis-bracelet', 'slim-pave-huggies'], 'bag2'), bag(['fine-tennis-bracelet', 'slim-pave-huggies', 'bold-nocturne-chain'], 'bag3'),
+    lane('home', async (p, go) => { await go('/'); await shot(p, 'home'); console.log('home', await p.evaluate(() => [...document.querySelectorAll('.ca-offers, [class*=offer]')].map((e) => e.innerText.replace(/\s+/g, ' ')).join(' | '))); })]);
+  await b.close(); })();

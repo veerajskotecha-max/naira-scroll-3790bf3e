@@ -88,3 +88,4 @@ def twin_heart_necklace(n): # 42 cm, pendant 8.5 mm across
 def petite_heart_trio_necklace(n): # 42 cm, gold heart 7 mm
     x,y=10.09,22.6; A=Tape('petite-heart-trio-necklace~1',[(228,262),(250,292),(270,320),(290,350),(310,382),(330,412),(350,445),(370,475),(390,508),(400,526)],150,.075,period=.18); B=Tape('petite-heart-trio-necklace~1',[(602,540),(615,520),(632,496),(655,466),(680,434),(705,402),(730,370),(755,340),(780,312),(800,290)],150,.075,period=.18)
     L,Q=way(yl=y-.10,EL=(x-.66,y-.12),ER=(x+.62,y-.10)); n.chain(A,L,flip=True); n.chain(B,Q); return n.put('n-trio',(x,y),325,(515,625),clear=.7,turn=-3)
+import nfixdata20; nfixdata20.fill(R)

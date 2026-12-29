@@ -1,6 +1,6 @@
-import { useEffect, useState, type CSSProperties, type ImgHTMLAttributes } from "react";
+import { useEffect, useState, type AnchorHTMLAttributes, type CSSProperties, type ImgHTMLAttributes } from "react";
 import { rupees } from "./sums";
-import type { Option, Piece, Whole } from "./types";
+import type { Asks, Option, Piece, Whole } from "./types";
 
 /** Several photographs may stand under one another in one file: "file.webp#top,tall,high" is the part that begins at `top`, `tall` high, of `high` in all, counted in widths. */
 export const partOf = (src?: string) => {
@@ -162,7 +162,7 @@ export const Price = ({ piece, many = 1, off }: { piece: Pick<Piece, "price" | "
 export const unparted = (s: string) => s.replace(/-/g, "-\u2060");
 
 /** For the middle of a line. */
-export const lower = (s?: string) => s?.replace(/^(?!Indian\b)[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+export const lower = (s?: string) => s?.replace(/^(?!Indian\b)[A-Z](?=[a-z]|\s[a-z])/, (c) => c.toLowerCase());
 /** Its name on one line, and what comes under it: "Crystal Baguette Bracelet, silver" leaves its metal to the second, and two earrings are a pair. */
 export const linesOf = (p: Piece) => {
   const [name, metal] = p.name.split(", ");
@@ -209,7 +209,7 @@ export const chosenOf = (piece: Piece, picks: (string | undefined)[]): Piece => 
   const said = picks.filter(Boolean) as string[];
   const as = piece.choice.map((c, i) => c.of.find((o) => o.say === picks[i]));
   const seen = as.find((o) => o?.whole);
-  return { ...piece, her: herIn(piece.her, as.find((o) => o?.her)), handle: `${piece.handle}~${said.join(" / ")}`, of: piece.handle, chosen: said.join(", "), whole: seen?.whole ?? piece.whole, small: seen?.whole ? undefined : piece.small, choice: undefined };
+  return { ...piece, her: herIn(piece.her, as.find((o) => o?.her)), handle: said.length ? `${piece.handle}~${said.join(" / ")}` : piece.handle, of: piece.handle, chosen: said.join(", "), whole: seen?.whole ?? piece.whole, small: seen?.whole ? undefined : piece.small, choice: undefined };
 };
 /** Whether this can be had, with what has been chosen of the others. */
 export const canBe = (piece: Piece, picks: (string | undefined)[], at: number, say: string) => {
@@ -267,3 +267,17 @@ export const holds = (held: Set<string> | undefined, piece: Piece, look?: string
   const say = look ?? (piece.choice?.some((c) => c.name !== "Size") ? firstPicks(piece).find((_, i) => piece.choice![i].name !== "Size") : undefined);
   return held.has(piece.handle) || (!!say && held.has(`${piece.handle}~${say}`));
 };
+
+/** A way to one of the shop's own pages. From elsewhere it opens beside this one; in the shop it goes there without loading everything anew. */
+export const Own = ({ asks, to, ...rest }: { asks: Asks; to: string } & AnchorHTMLAttributes<HTMLAnchorElement>) => (
+  <a
+    {...rest}
+    href={`${asks.home ?? ""}${to}`}
+    {...(asks.home ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    onClick={(e) => {
+      if (!asks.go || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      asks.go(to);
+    }}
+  />
+);

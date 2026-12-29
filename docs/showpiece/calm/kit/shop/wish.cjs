@@ -1,0 +1,7 @@
+const { start } = require('./lib.cjs'); const { chromium } = require('playwright');
+(async () => { const browser = await chromium.launch(); const item = [{ id: 'heartbead-bracelet', name: 'Heartbead Bracelet', price: '₹999', image: 'https://cdn.shopify.com/s/files/1/0000/x.jpg', kind: 'jewellery' }];
+  await Promise.all([['/', 'home'], ['/jewellery', 'list']].map(async ([path, n]) => { const { page: p, c, go, close } = await start(390, 844, { browser, calm: true });
+    await c.addInitScript((i) => localStorage.setItem('naira-wishlist', JSON.stringify(i)), item); await go(path); await p.waitForTimeout(1200);
+    if (n === 'home') await p.locator('header button[aria-label*="wishlist" i]:visible').first().click(); else { await p.getByRole('button', { name: 'Menu', exact: true }).click(); await p.waitForTimeout(500); await p.locator('.ca-menu button', { hasText: /^Wishlist/ }).click(); }
+    await p.waitForTimeout(1000); await p.screenshot({ path: `ship/pic/wish-${n}.png` });
+    console.log(n, await p.evaluate(() => { const t = [...document.querySelectorAll('h2,h3,p,span,button,a,div')].filter((e) => /^(Heartbead Bracelet|₹999|Remove|YOUR WISHLIST|Your Wishlist)$/i.test(e.innerText?.trim() || '') && e.getBoundingClientRect().width); return t.map((e) => { const s = getComputedStyle(e); return `${e.tagName} ${e.innerText.trim()} | ${s.fontFamily.slice(0, 40)} ${s.fontWeight} ${s.fontSize} ${s.color} ${s.letterSpacing}`; }); })); await close(); })); await browser.close(); })();

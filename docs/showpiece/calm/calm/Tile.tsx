@@ -28,7 +28,7 @@ export const noteOf = (piece: Piece) => {
   const sizes = sizesOf(piece);
   if (sizes) return /^adjusts/.test(piece.size ?? "") ? `Adjustable, ${inIndia(sizes)}` : inIndia(sizes).replace("Indian", "Indian sizes");
   /* A bracelet without a stated wrist says how long or how wide inside it is. */
-  const round = piece.place === "hand" && /cm (long|inside|across)|mm inside/.test(piece.size ?? "") ? piece.size!.replace(/^[a-z]/, (c) => c.toUpperCase()) : null;
+  const round = (piece.place === "hand" || piece.place === "ring") && /cm (long|inside|across)|mm inside/.test(piece.size ?? "") ? piece.size!.replace(/^[a-z]/, (c) => c.toUpperCase()) : null;
   return round ?? (piece.size === "two open bands" ? "Adjustable, about 17 mm inside" : null);
 };
 

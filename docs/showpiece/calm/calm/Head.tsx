@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import NairaWordmark from "@/components/NairaWordmark";
+import { Own } from "./bits";
+import type { Asks } from "./types";
 import { useWide } from "./useWide";
 
 /** The kinds of pieces, for the header of a wide page. */
 export type Ways = { of: readonly string[]; now?: string; onPick: (kind: string) => void };
 
 /** Menu, name, what she looks for, bag. It leaves as the page is read downwards and comes back on the first move up. On a computer it stays, with the kinds of pieces at its left. */
-const Head = ({ count, stay, ways, onBag, onMenu, onFind, onHome }: { count: number; ways?: Ways; /** It does not leave: there is something in the bag. */ stay?: boolean; onBag: () => void; onMenu: () => void; /** The menu, ready to be typed into. */ onFind: () => void; onHome: () => void }) => {
+const Head = ({ count, stay, ways, asks, onBag, onMenu, onFind, onHome }: { count: number; ways?: Ways; asks: Asks; /** It does not leave: there is something in the bag. */ stay?: boolean; onBag: () => void; onMenu: () => void; /** The menu, ready to be typed into. */ onFind: () => void; onHome: () => void }) => {
   const wide = useWide() && !!ways;
   const [away, setAway] = useState(false);
   const last = useRef(0);
@@ -43,6 +45,11 @@ const Head = ({ count, stay, ways, onBag, onMenu, onFind, onHome }: { count: num
       <button type="button" className="ca-head__name" onClick={onHome} aria-label="Naira, to the top of the page">
         <NairaWordmark still className="ca-mark" />
       </button>
+      {wide && (
+        <Own asks={asks} to="/customize" className="ca-head__made">
+          Custom outfits
+        </Own>
+      )}
       <button type="button" className="ca-head__find" onClick={onFind} aria-label="Search">
         <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
           <circle cx="8.6" cy="8.6" r="5.9" />

@@ -187,10 +187,15 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-rated span { margin: 0 3px; }
 .ca-rated u { text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: #BDB6B0; }
 .ca-rated::after { content: ""; position: absolute; inset: -12px -20px; }
-.ca-when { margin-top: 11px; font-size: 14px; line-height: 20px; text-align: center; color: var(--muted); }
+.ca-when { margin-top: 11px; font-size: 13px; line-height: 20px; text-align: center; color: var(--muted); }
 .ca-when + .ca-when { margin-top: 0; }
 :is(.ca-when, .ca-of) > span { display: inline-block; }
 :is(.ca-when, .ca-of) > span + span::before { content: "\00b7"; margin: 0 6px; }
+/* Where the second line has no room for both, each stands on a line of its own, without the point between them. */
+@media (max-width: 374px) {
+  .ca-when + .ca-when > span { display: block; }
+  .ca-when + .ca-when > span + span::before { content: none; }
+}
 .ca-pays { display: flex; align-items: center; justify-content: center; gap: 11px; height: 20px; margin-top: 13px; color: var(--muted); font-size: 13px; line-height: 20px; white-space: nowrap; }
 .ca-pays svg { flex: none; stroke: none; }
 /* She wears it, small, over the white beside the stones that turn. */

@@ -28,7 +28,7 @@ const SORTS: [Sort, string][] = [
   ["low", "Price, low to high"],
   ["high", "Price, high to low"],
 ];
-const there = (p: Piece) => !p.out && !p.pre;
+const there = (p: Piece) => !p.out;
 
 /** Studs or hoops, and with a heart: any word of a group, every group that has one. The colours the same way. */
 const fits = (card: Card, view: View, words: Word[]) => {

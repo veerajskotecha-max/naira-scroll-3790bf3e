@@ -1,5 +1,5 @@
 import { CHAIN_GIFT } from "@/lib/giftOffer";
-import { clientsLabel, SHOP_RATING } from "@/lib/trust";
+import { clientsLabel, RETURNS, SHOP_RATING } from "@/lib/trust";
 import { captured } from "@/lib/newLook";
 import { PREPAID_RATE } from "@/lib/prepaid";
 import { deliveryRangeFromNow, formatDeliveryDate } from "@/lib/serviceability";
@@ -54,18 +54,19 @@ export const Pays = () => (
   </p>
 );
 
-/** All that is said under the buttons: when it would be with her, by the whole country or by her pincode once she has typed it, that she can pay in cash, and what paying before saves. */
-export const When = ({ pre }: { /** It is made for her first. */ pre?: boolean }) => {
+/** All that is said under the buttons: when it would be with her, by the whole country or by her pincode once she has typed it, that she can pay in cash, that it may come back, and what paying before saves. */
+export const When = () => {
   const day = dayFor(usePin());
   /* The pages saved with the shop name no days: these are counted from the day she comes. */
   const days = day ? ` by ${formatDeliveryDate(day.by)}` : captured() ? "" : `, ${unparted(deliveryRangeFromNow())}`;
   return (
     <>
       <p className="ca-when">
-        <span>{pre ? "Ships free within 2 weeks" : `Free delivery${days}`}</span>
+        <span>Free delivery{days}</span>
         {(!day || day.cod) && <span>COD available</span>}
       </p>
       <p className="ca-when">
+        <span>{RETURNS}</span>
         <span>{percent(PREPAID_RATE)} off prepaid orders</span>
       </p>
     </>

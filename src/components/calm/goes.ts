@@ -31,7 +31,7 @@ export const mateOf = (said: string, find: Find): Mate | null => {
   const [handle, say] = (tie ? said.slice(1) : said).split("~");
   const whole = find(handle);
   /* Nothing is recommended that she cannot have at once. */
-  if (!whole || whole.out || whole.pre) return null;
+  if (!whole || whole.out) return null;
   return mateIn(whole, tie, say) ?? (say ? null : whole.choice?.find((c) => c.name !== "Size")?.of.map((o) => mateIn(whole, tie, o.say)).find(Boolean) ?? null);
 };
 const sure = <T,>(all: (T | null)[]) => all.filter((x): x is T => !!x);
@@ -46,7 +46,7 @@ export const matesOf = (kin: Kin, find: Find, piece: Piece, picks: (string | und
 /** What is like a piece: its own other colours, the same design in further ones, then what looks like it. */
 export const likeOf = (kin: Kin, find: Find, piece: Piece, picks: (string | undefined)[] = firstPicks(piece)): Mate[] => {
   const say = colourOf(piece, picks);
-  const colours = piece.out || piece.pre ? [] : piece.choice?.find((c) => c.name !== "Size")?.of.filter((o) => o.say !== say).map((o) => mateIn(piece, 2, o.say)) ?? [];
+  const colours = piece.out ? [] : piece.choice?.find((c) => c.name !== "Size")?.of.filter((o) => o.say !== say).map((o) => mateIn(piece, 2, o.say)) ?? [];
   return sure([...colours, ...(kin[piece.handle]?.like ?? []).map((x) => mateOf(x, find))]);
 };
 /** For the bag: what matches a piece most closely, of every place one after the other; none of which a size has to be chosen. */

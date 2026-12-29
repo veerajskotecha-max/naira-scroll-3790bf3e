@@ -14,6 +14,6 @@ export const hubFaqs = [
   },
   {
     q: "What ring sizes do you make?",
-    a: "We make US 5, US 6 and US 7. US 6 is in stock and ships now; US 5 and US 7 are available on pre-order with delivery in 45 days. Message the atelier on WhatsApp if you are between sizes.",
+    a: "Most of our rings adjust to fit US 5 to US 9. The others come in set sizes, and each page shows the ones in stock. Where a ring comes in US 6 only, US 5 and US 7 are made to order in 45 days. Message us on WhatsApp if you are between sizes.",
   },
 ];

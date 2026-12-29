@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef, useState, type CSSProperties } from "react";
 import { CHAIN_GIFT } from "@/lib/giftOffer";
 import { PREPAID_RATE } from "@/lib/prepaid";
+import { RETURNS } from "@/lib/trust";
 import { PROMO_EVENT } from "@/lib/promo";
 import { SHOP_RATING } from "@/lib/trust";
 import { Cross, Cut, linesOf, listOf, pageOf, Price, sizedOf, To } from "./bits";
@@ -200,7 +201,6 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onOpen, onAll, onChecko
                       {p.chosen && <small>{p.chosen}</small>}
                       {fit && <small>{fit}</small>}
                       {quantity < 1 && <small>Sold out meanwhile</small>}
-                      {p.pre && <small>Ships within 2 weeks</small>}
                     </div>
                     <span className="ca-price">
                       <Price piece={p} many={quantity} />
@@ -289,7 +289,7 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onOpen, onAll, onChecko
               </ul>
             </section>
           )}
-          {sum.pieces > 0 && <Strip of={["Free delivery", "COD available", `${percent(PREPAID_RATE)} off prepaid orders`, "Gift-boxed", ...(pieces.every((p) => /3\s?years/.test(p.metal ?? "")) ? ["Plating assured for 3 years"] : []), "Faulty on arrival? Tell us within 7 days"]} />}
+          {sum.pieces > 0 && <Strip of={["Free delivery", "COD available", `${percent(PREPAID_RATE)} off prepaid orders`, "Gift-boxed", ...(pieces.every((p) => /3\s?years/.test(p.metal ?? "")) ? ["Plating assured for 3 years"] : []), RETURNS]} />}
         </div>
         {!sum.pieces && (
           <footer>

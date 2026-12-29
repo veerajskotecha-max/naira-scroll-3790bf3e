@@ -5,29 +5,31 @@ import Frame from "@/components/calm/shop/Frame";
 import { Read } from "@/components/calm/shop/Reads";
 import PageSEO from "@/components/PageSEO";
 
-/* Jewellery first: it is what most orders are. The rules are the ones that
-   stood here before (a manufacturing fault, 7 days, WhatsApp, repair or
-   replacement or store credit); only the examples were a clothes shop's. */
+/* Jewellery first: it is what most orders are. The rules: a manufacturing
+   fault or a wrong size (the owner, 29 Dec 2026: "Wrong sizes too"), 7 days,
+   WhatsApp, and a repair, a replacement or store credit. */
 const sections = [
   {
     id: "jewellery",
     title: "Jewellery",
     content: (
       <>
-        <p>If a piece reaches you with a manufacturing fault, such as a loose or missing stone, a clasp that does not close, a broken link or a flaw in the plating, tell us on WhatsApp <strong>within 7 days of delivery</strong>.</p>
+        <p>If a piece is faulty or its size is wrong, tell us on WhatsApp <strong>within 7 days of delivery</strong>.</p>
+        <p>A fault is a loose or missing stone, a clasp that does not close, a broken link or a flaw in the plating.</p>
         <p>Please send us:</p>
         <ul>
           <li>Your order number</li>
-          <li>Photos of the fault</li>
+          <li>Photos of the fault, or the size you need</li>
           <li>A few words about what is wrong</li>
         </ul>
         <p>Once we have looked at it, we offer you one of these:</p>
         <ul>
           <li>A repair</li>
-          <li>A replacement</li>
+          <li>A replacement, in the right size if the size was wrong</li>
           <li>Store credit</li>
         </ul>
         <p>A refund to the way you paid may be considered case by case.</p>
+        <p>Between two sizes? Our <Link to="/journal/ring-size-guide-india">ring size guide</Link> helps you choose.</p>
       </>
     ),
   },
@@ -43,7 +45,6 @@ const sections = [
         </ul>
         <p>Reasons that are not a fault:</p>
         <ul>
-          <li>A size or length that does not suit you. Our <Link to="/journal/ring-size-guide-india">ring size guide</Link> helps you choose</li>
           <li>A colour that looks slightly different on your screen</li>
           <li>Small irregularities that belong to work done by hand</li>
         </ul>
@@ -66,10 +67,10 @@ const ExchangeReturnPolicy = () => (
   <Frame>
     <PageSEO
       title="Exchange & Return Policy"
-      description="How returns work at Naira Flore: 7 days to tell us about a faulty piece of jewellery, what we offer you, and what we cannot take back."
+      description="How exchanges and returns work at Naira Flore: 7 days to tell us about a faulty piece or a wrong size, what we offer you, and what we cannot take back."
       canonical="https://nairaflore.com/exchange-return-policy"
     />
-    <Paper title="Exchange &amp; return policy" say="If a piece is faulty, tell us within 7 days of delivery.">
+    <Paper title="Exchange &amp; return policy" say="Easy 7 day exchange and returns, if a piece is faulty or its size is wrong.">
       <div className="ca-reads">
         {sections.map((s, i) => (
           <Read key={s.title} title={s.title} id={s.id} open={!i}>

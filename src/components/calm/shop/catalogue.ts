@@ -72,7 +72,7 @@ export const savedText = (what: unknown) => JSON.stringify(what).replace(/</g, "
 
 /* What Shopify says of a piece. `of`: every variant, its number, what it costs, what it cost, and whether it can be had. */
 type Variant = [key: string, id: number, price: number, was: number, there: number];
-type State = { name?: string; price: number; was?: number; out?: 1; pre?: 1; id: number; choice?: [Choice["name"], string[]][]; of?: Variant[] };
+type State = { name?: string; price: number; was?: number; out?: 1; id: number; choice?: [Choice["name"], string[]][]; of?: Variant[] };
 
 const GID = "gid://shopify/ProductVariant/";
 const number = (gid: string) => Number(gid.split("/").pop());
@@ -85,7 +85,6 @@ const before = (p: Light): State =>
     price: p.price,
     was: p.was ?? undefined,
     out: p.out ? 1 : undefined,
-    pre: p.pre ? 1 : undefined,
     id: p.id,
     choice: p.choice?.map((c) => [c.name, c.of.map((o) => o.say)]),
     of: p.ids && Object.entries(p.ids).map(([key, id]): Variant => [key, id, p.price, p.was ?? 0, Number(!!p.ok?.includes(key))]),
@@ -108,7 +107,6 @@ const now = (live: JewelPiece, p?: Light): State => {
     price: live.price,
     was: higher(live.compareAtPrice, live.price),
     out: live.availableForSale ? undefined : 1,
-    pre: live.availableForSale && live.tags?.some((t) => t.trim().toLowerCase() === "pre-order") ? 1 : undefined,
     id: number(live.variantId),
     choice: options.length ? options.map((o, i) => [names[i], o.values.map((v) => sayOf(names[i], v))]) : undefined,
     of: options.length ? live.variants!.map((v): Variant => [options.map((o, i) => sayOf(names[i], v.options[o.name])).join(" / "), number(v.id), v.price, higher(v.compareAtPrice, v.price) ?? 0, Number(v.availableForSale)]) : undefined,
@@ -144,7 +142,6 @@ const build = (p: Light, state: State, page?: Partial<Piece>): Piece => {
     price: state.price,
     was: state.was,
     out: state.out && true,
-    pre: state.pre && true,
     bare: strange(p, state) || undefined,
     variantId: GID + state.id,
     her: page?.her ?? her,
@@ -184,7 +181,6 @@ const bareOf = (live: JewelPiece): Piece => {
     price: state.price,
     was: state.was,
     out: state.out && true,
-    pre: state.pre && true,
     variantId: live.variantId,
     her: { on: "", ar: 1.25, fx: 0.5, fy: 0.5 },
     whole: { src: photo, thumb: photo, ar: 1.25 },
@@ -258,7 +254,7 @@ const write = (jewellery: JewelPiece[] | null, file: PageFile | null): Book => {
     find: (handle) => by.get(handle),
     cards: ordered,
     words: index.words,
-    best: ordered.map((c) => c.of[0]).filter((p) => !p.out && !p.pre && !p.choice && !p.bare),
+    best: ordered.map((c) => c.of[0]).filter((p) => !p.out && !p.choice && !p.bare),
     said: (handle) => lives?.get(handle),
     kindOf: (handle) => kinds.get(handle) ?? kind.get(handle) ?? KINDS[0],
   };

@@ -21,7 +21,7 @@ const MOST = 40; // so many are shown; whoever has more than that types on
 /** What tells one from the next that looks like it: how many colours there are, and its size. */
 const factOf = (p: Piece) => {
   const n = p.choice?.find((c) => c.name !== "Size")?.of.length ?? 0;
-  const size = noteOf(p) ?? (p.pre ? undefined : p.measure);
+  const size = noteOf(p) ?? p.measure;
   const say = [n > 1 && `${n} ${/Metal|Finish/.test(p.choice!.find((c) => c.name !== "Size")!.name) ? "metals" : "colours"}`, size && (n > 1 ? lower(size) : size)].filter(Boolean).join(", ");
   return say.replace(/^[a-z]/, (c) => c.toUpperCase());
 };
@@ -112,7 +112,7 @@ const Menu = ({ open, seek, again, of, faces, made, list, tips, subs = {}, also 
               <b>{linesOf(p).name}</b>
               <small className="ca-price">
                 <Price piece={p} />
-                {(p.out || p.pre) && <em>{p.out ? "Sold out" : "Pre-order"}</em>}
+                {p.out && <em>Sold out</em>}
               </small>
               {factOf(p) && <small>{factOf(p)}</small>}
             </span>

@@ -6,7 +6,6 @@ import type { Piece } from "./types";
 export const sayOf = (piece: Piece, held: boolean, look?: string, worn?: boolean) => {
   if (piece.out) return "Sold out";
   if (held) return "In your bag";
-  if (piece.pre) return "Pre-order";
   const at = piece.choice?.findIndex((c) => c.name !== "Size") ?? -1;
   if (piece.bare && at >= 0) return `Choose ${piece.choice![at].name.toLowerCase()}`;
   if (look && at >= 0 && !canBe(piece, [], at, look)) return worn ? "Choose colour" : `${look} is sold out`;
@@ -22,7 +21,6 @@ const sizesOf = (piece: Piece) => {
 /** What decides whether it is for her at all: when it comes, the wrists it fits, and the sizes of a ring, as they are counted in India. */
 export const noteOf = (piece: Piece) => {
   if (piece.out) return null;
-  if (piece.pre) return "Ships within 2 weeks";
   if (piece.fits) return piece.fits;
   const one = piece.sized && piece.size?.match(/^US \d/)?.[0];
   if (one) return `Indian size ${INDIAN[one]} only`;
@@ -35,7 +33,7 @@ export const noteOf = (piece: Piece) => {
 
 /** What a computer has room for besides: the US sizes of a ring, and of everything else how large it is. */
 export const moreOf = (piece: Piece) => {
-  if (piece.out || piece.pre) return null;
+  if (piece.out) return null;
   const us = (piece.sized && piece.size?.match(/^US \d/)?.[0]) || sizesOf(piece);
   if (us && !piece.fits) return ` (${us})`;
   return noteOf(piece) ? null : piece.measure?.replace(/^[a-z]/, (c) => c.toUpperCase()) ?? null;
@@ -91,7 +89,7 @@ const Tile = ({ piece, name, many, on, off, plain, list, eager, held, look, worn
   children?: ReactNode;
 }) => {
   const say = name ?? linesOf(piece).name;
-  const gone = piece.out ? "Sold out" : piece.pre ? "Pre-order" : null;
+  const gone = piece.out ? "Sold out" : null;
   const note = said ?? (plain ? null : noteOf(piece));
   const extra = said || plain ? null : moreOf(piece);
   const face = (list && piece.tile?.list) || piece.tile?.piece;

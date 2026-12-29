@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { INSTAGRAM } from "@/data/contact";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { PREPAID_RATE } from "@/lib/prepaid";
-import { clientsLabel, SHOP_RATING } from "@/lib/trust";
+import { clientsLabel, RETURNS, SHOP_RATING } from "@/lib/trust";
 import { andRecoloured, Cross, indian, listOf, Own, Pic, Recoloured, Ruler, Sign, Stars, To, unparted } from "./bits";
 import { calm } from "./film";
 import type { Ways } from "./Head";
@@ -96,10 +96,10 @@ export const Know = ({ piece, asks }: { piece: Piece; asks: Asks }) => {
         </Fold>
       )}
       <Fold title="Delivery & returns">
-        {!piece.out && !piece.pre && <Pin />}
-        <p>Free, insured and gift-boxed{piece.pre ? ". Finished by hand, it ships within 2 weeks" : ", in 3–5 working days"}.</p>
+        {!piece.out && <Pin />}
+        <p>Free, insured and gift-boxed, in 3–5 working days.</p>
         <p>COD available on most pincodes. {percent(PREPAID_RATE)} off prepaid orders. Prices include GST.</p>
-        <p>Faulty on arrival? Tell us within 7 days: we repair it, replace it or give store credit.</p>
+        <p>{RETURNS}: tell us within 7 days if a piece is faulty or its size is wrong. We repair it, replace it or give store credit.</p>
         <p>
           <a href={asks.href} target="_blank" rel="noopener noreferrer">
             WhatsApp {asks.number}

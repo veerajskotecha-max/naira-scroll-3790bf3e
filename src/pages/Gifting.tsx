@@ -19,7 +19,7 @@ const FOR = [
 ];
 const PICKS = 6;
 /* Easy to give: here now, and nothing one has to know of her first. */
-const easy = (book: Book) => (p: Piece) => !p.out && !p.pre && book.kindOf(p.handle) !== "Rings" && !p.choice;
+const easy = (book: Book) => (p: Piece) => !p.out && book.kindOf(p.handle) !== "Rings" && !p.choice;
 
 /** Gifting hub: a merchandised entry point rather than a new catalogue. */
 const Gifting = () => (

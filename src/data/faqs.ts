@@ -42,11 +42,15 @@ export const faqSections = [
     items: [
       {
         q: "What is your return policy?",
-        a: "A piece with a manufacturing fault may be returned within 7 days of delivery: for jewellery, a loose or missing stone, a clasp that does not close, a broken link or a flaw in the plating; for ready-made outfits, damaged embroidery, incorrect stitching, fabric flaws or staining. After review, we offer repair, replacement, or store credit. Refunds to the original payment method are considered case-by-case.",
+        a: "Jewellery that is faulty or the wrong size, and a ready-made outfit with a fault, may be returned within 7 days of delivery. A fault is, for jewellery, a loose or missing stone, a clasp that does not close, a broken link or a flaw in the plating; for outfits, damaged embroidery, incorrect stitching, fabric flaws or staining. After review, we offer repair, replacement, or store credit. Refunds to the original payment method are considered case-by-case.",
       },
       {
         q: "Are made-to-measure pieces returnable?",
         a: "No. All custom-designed pieces are made to your unique specifications and are therefore non-returnable and non-exchangeable. Since each garment is crafted exclusively for you, we cannot accept returns, exchanges, or offer refunds on made-to-measure pieces.",
+      },
+      {
+        q: "What if the size is wrong?",
+        a: "Tell us on WhatsApp within 7 days of delivery, with your order number and the size you need.",
       },
       {
         q: "What if I receive a defective product?",

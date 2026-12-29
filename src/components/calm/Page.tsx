@@ -210,7 +210,7 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
     buy.current?.scrollIntoView({ block: "center", behavior: calm() ? ("instant" as ScrollBehavior) : "smooth" });
   };
   const gone = piece.out ? "Ask when it is back" : null;
-  const buying = mine ? "View your bag" : not ?? (piece.pre ? "Pre-order" : "Add to bag");
+  const buying = mine ? "View your bag" : not ?? "Add to bag";
   /* The photograph shows another one than was chosen. */
   const unseen = piece.choice?.flatMap((c, i) => c.of.filter((o) => c.name !== "Size" && o.say === picks[i] && !o.whole && c.of.some((x) => x.whole)))[0];
   /* A ring whose size is to be chosen says that where the sizes stand. */
@@ -219,7 +219,7 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
   const { name, metal } = linesOf(now);
   /* The colour she has chosen, and the wrist or the finger it fits, if that is not hers to choose: it stands there before she buys. */
   const colour = piece.choice?.map((c, i) => (c.name === "Size" ? undefined : picks[i])).find(Boolean);
-  const of = [colour ? plainly(piece, colour, tone) : !turns && family.length > 1 ? now.colour : undefined, (piece.place === "hand" || piece.place === "ring") && ring < 0 && !piece.out ? noteOf({ ...now, pre: undefined }) : undefined].filter((s): s is string => !!s);
+  const of = [colour ? plainly(piece, colour, tone) : !turns && family.length > 1 ? now.colour : undefined, (piece.place === "hand" || piece.place === "ring") && ring < 0 && !piece.out ? noteOf(now) : undefined].filter((s): s is string => !!s);
   /* What was written about this very piece comes first, then what is about the same kind; of those equally close, the shorter ones. */
   const heard = useMemo(() => {
     const near = { ear: /earring|hoops|studs/i, neck: /pendant|necklace|chain/i, hand: /bracelet/i, ring: /\bring\b/i }[piece.place];
@@ -293,7 +293,7 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
           See pieces like it
         </button>
       ) : (
-        <When pre={piece.pre} />
+        <When />
       )}
     </div>
   );
@@ -408,7 +408,7 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
               </button>
             )}
             <button type="button" className="ca-buy" onClick={buyIt}>
-              {mine ? "View bag" : not === "Choose your size" ? "Choose size" : not ?? (piece.pre ? "Pre-order" : "Add to bag")}
+              {mine ? "View bag" : not === "Choose your size" ? "Choose size" : not ?? "Add to bag"}
             </button>
           </div>
         )}

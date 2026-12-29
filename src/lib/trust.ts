@@ -14,3 +14,6 @@ export const CLIENTS_SERVED = 10000;
 
 /** "10,000+" — Indian grouping, as every price on the site. */
 export const clientsLabel = `${CLIENTS_SERVED.toLocaleString("en-IN")}+`;
+
+/** What may come back: a faulty piece and a wrong size, within 7 days (the owner, 29 Dec 2026). The rules stand on /exchange-return-policy. */
+export const RETURNS = "Easy 7 day exchange and returns";

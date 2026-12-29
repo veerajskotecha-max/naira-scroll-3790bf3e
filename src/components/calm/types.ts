@@ -104,9 +104,8 @@ export type Piece = {
   of?: string;
   /** What each of these costs, and its number in the shop: "Silver / US 7". */
   offers?: Record<string, Offer>;
-  /** Sold out; or made to order. */
+  /** Sold out. Whatever else there is can be had at once: Shopify stops selling a piece when the last one is gone. */
   out?: boolean;
-  pre?: boolean;
   /** How long a necklace is, and its extender, in centimetres. */
   long?: [number, number];
   /* From here on: only pieces with a page of their own. */

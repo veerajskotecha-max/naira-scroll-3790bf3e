@@ -334,7 +334,7 @@ const All = ({ ways, cards, words, marks, wide, kind, title, view, held, count, 
                 </span>
               </>
             ) : (
-              /* What the line over the head says already (Line.tsx) is not said again right under it. */
+              /* What the line below the head says already (Line.tsx) is not said again right under it. */
               <span>COD available · Free chain from {rupees(CHAIN_GIFT.minimum)}</span>
             )}
           </p>

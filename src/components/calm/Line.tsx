@@ -6,7 +6,7 @@ import { percent } from "./sums";
 const SAYS = [OFFER_WORDS.name, `${percent(PREPAID_RATE)} off prepaid orders`, "Free shipping"];
 
 /*
-  One slim line over the head of every page (the owner, 30 Dec 2026). All of it
+  One slim line right below the head of every page (the owner, 30 Dec 2026). All of it
   is in sight at once, so nobody waits for a line to come round: it stands to be
   read, and runs through now and then. It goes with the page as she reads on,
   the head stays. Read out once; on a computer, and for whoever asked for less

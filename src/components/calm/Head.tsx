@@ -8,7 +8,7 @@ import { useWide } from "./useWide";
 /** The kinds of pieces, for the header of a wide page. */
 export type Ways = { of: readonly string[]; now?: string; onPick: (kind: string) => void };
 
-/** What every order gets, in one line, and under it: menu, name, what she looks for, bag. It leaves as the page is read downwards and comes back on the first move up. On a computer it stays, with the kinds of pieces at its left. */
+/** Menu, name, what she looks for, bag; and right below it, in one line, what every order gets. It leaves as the page is read downwards and comes back on the first move up. On a computer it stays, with the kinds of pieces at its left. */
 const Head = ({ count, stay, ways, asks, onBag, onMenu, onFind, onHome }: { count: number; ways?: Ways; asks: Asks; /** It does not leave: there is something in the bag. */ stay?: boolean; onBag: () => void; onMenu: () => void; /** The menu, ready to be typed into. */ onFind: () => void; onHome: () => void }) => {
   const wide = useWide() && !!ways;
   const [away, setAway] = useState(false);
@@ -28,7 +28,6 @@ const Head = ({ count, stay, ways, asks, onBag, onMenu, onFind, onHome }: { coun
   }, []);
   return (
     <>
-      <Line />
       <header className="ca-head" data-away={(away && !stay && !wide) || undefined} data-wide={wide || undefined} data-stay={stay || undefined} onFocus={() => setAway(false)}>
         {wide ? (
           <nav className="ca-head__ways" aria-label="Kinds of pieces">
@@ -70,6 +69,7 @@ const Head = ({ count, stay, ways, asks, onBag, onMenu, onFind, onHome }: { coun
           {wide && <em aria-hidden="true">Bag</em>}
         </button>
       </header>
+      <Line />
     </>
   );
 };

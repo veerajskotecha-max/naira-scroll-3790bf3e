@@ -65,7 +65,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("the line over the head of every page", () => {
+describe("the line below the head of every page", () => {
   it("names what every order gets, the offer first, and is read out once", () => {
     render(<Line />);
     const line = screen.getByRole("complementary");

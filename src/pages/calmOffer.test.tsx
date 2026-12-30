@@ -72,12 +72,12 @@ afterEach(() => {
   document.head.innerHTML = "";
 });
 
-/** The line over the head: one on every page, with the offer first. */
-const line = () => [...document.querySelectorAll(".ca-line > p")].map((p) => p.textContent);
+/** The line right below the head: one on every page, with the offer first. */
+const line = () => [...document.querySelectorAll(".ca-head + .ca-line > p")].map((p) => p.textContent);
 const LINE = [`${OFFER_WORDS.name}. 5% off prepaid orders. Free shipping.`];
 
 describe("the offers on the list pages", () => {
-  it.each(["/jewellery", "/jewellery/collections/rings"])("of %s: the line over the head, and under the title what it does not say", (path) => {
+  it.each(["/jewellery", "/jewellery/collections/rings"])("of %s: the line below the head, and under the title what it does not say", (path) => {
     open(path);
     expect(line()).toEqual(LINE);
     expect(said(".ca-all__offer")).toEqual([[`COD available · Free chain from ${rupees(CHAIN_GIFT.minimum)}`]]);

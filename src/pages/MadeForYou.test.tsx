@@ -22,7 +22,7 @@ const rules = (block: RegExp): Record<string, string> =>
 const PAGE = rules(/^\.ca \{([^}]*)\}/m);
 const NARROW = rules(/@media \(max-width: 345px\) \{\n[\s\S]*?^ {2}\.ca \{([^}]*)\}/m);
 const RAIL = rules(/^\.ca-custom__rail \{([^}]*)\}/m);
-/* The line over the head takes its height from the first screen too. */
+/* The line below the head takes its height from the first screen too. */
 const OVER = css.match(/--over: ([\d.]+px);/)![1];
 
 /** What a length in the stylesheet comes to on a screen of this size, in px. Below 600px wide: from there on other rules hold. */

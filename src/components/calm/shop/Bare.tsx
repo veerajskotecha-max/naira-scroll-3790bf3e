@@ -9,7 +9,7 @@ const Bare = ({ title, children }: { title: ReactNode; children?: ReactNode }) =
   return (
     <div className="ca ca--page">
       <main className="ca-bare">
-        <NairaWordmark still className="ca-mark" />
+        <NairaWordmark ink className="ca-mark" />
         <h1 className="ca-h">{title}</h1>
         {children}
       </main>

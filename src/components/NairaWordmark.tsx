@@ -37,7 +37,13 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
   `still` keeps it flat on a product page: a visitor who lands there from an
   ad never downloads three.js, and one who arrives from the homepage has the
   scene put away until they leave (owner's choice, 27 Oct 2026).
+
+  `ink` is the name as it stands at the top of every page: black, letters and
+  flower (the owner, 30 Dec 2026: "Make top logo on all pages black"). The
+  flower stands on the I's stem and would melt into it, so a hair of white goes
+  round it; and it stays still, for the turning one is blush.
 */
+const INK = "#1A1614";
 const START_AFTER_LOAD_MS = 5000;
 
 type NetworkInfo = { saveData?: boolean; effectiveType?: string };
@@ -50,7 +56,7 @@ const keepFlatFlower = (): boolean => {
   const lowMemory = typeof nav.deviceMemory === "number" && nav.deviceMemory < 4;
   return reduced || Boolean(nav.connection?.saveData) || slowNetwork || lowMemory;
 };
-const NairaWordmark = ({ className = "", still = false }: { className?: string; still?: boolean }) => {
+const NairaWordmark = ({ className = "", still = false, ink = false }: { className?: string; still?: boolean; ink?: boolean }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
   /* A scene put away leaves its canvas behind; the next one gets a new canvas. */
@@ -58,7 +64,7 @@ const NairaWordmark = ({ className = "", still = false }: { className?: string; 
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || still) return;
+    if (!canvas || still || ink) return;
     if (keepFlatFlower()) return;
 
     let cancelled = false;
@@ -102,7 +108,7 @@ const NairaWordmark = ({ className = "", still = false }: { className?: string; 
         setCanvasKey((k) => k + 1);
       }
     };
-  }, [still]);
+  }, [still, ink]);
 
   const flowerLeft = F.cx - (FLOWER_ASPECT / 2) * F.height;
   const flowerTop = F.cy - F.height / 2;
@@ -110,13 +116,13 @@ const NairaWordmark = ({ className = "", still = false }: { className?: string; 
   return (
     <span className={`relative block ${className}`}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="NAIRA" className="block h-auto w-full overflow-visible">
-        <path d={WORDMARK.d} style={{ fill: "var(--nf-sage)" }} />
+        <path d={WORDMARK.d} style={{ fill: ink ? INK : "var(--nf-sage)" }} />
         <path
           d={PATH}
           data-flower
           transform={`translate(${flowerLeft} ${flowerTop}) scale(${F.height})`}
           className={`transition-opacity duration-700 ${live ? "opacity-0" : "opacity-100"}`}
-          style={{ fill: "var(--nf-blush)" }}
+          style={ink ? { fill: INK, stroke: "#fff", strokeWidth: 0.05, paintOrder: "stroke" } : { fill: "var(--nf-blush)" }}
         />
       </svg>
       <canvas

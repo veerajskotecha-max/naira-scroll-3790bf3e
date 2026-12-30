@@ -43,7 +43,7 @@ const Head = ({ count, stay, ways, asks, onBag, onMenu, onFind, onHome }: { coun
         </button>
       )}
       <To to="/" className="ca-head__name" onGo={onHome} aria-label="Naira Flore, home">
-        <NairaWordmark still className="ca-mark" />
+        <NairaWordmark ink className="ca-mark" />
       </To>
       {wide && (
         <Own asks={asks} to="/customize" className="ca-head__made">

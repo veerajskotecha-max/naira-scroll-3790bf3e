@@ -35,6 +35,19 @@ describe("NairaWordmark", () => {
     expect(flower.style.fill).toBe("var(--nf-blush)");
   });
 
+  /* The owner, 30 Dec 2026: "Make top logo on all pages black". All of it, with
+     a hair of white round the flower, which else melts into the I it stands on. */
+  it("is all black at the top of a page, the flower apart from its letter", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    const { container } = render(<NairaWordmark ink />);
+    const [letters, flower] = [...container.querySelectorAll("path")];
+    expect([letters.style.fill, flower.style.fill]).toEqual(["#1A1614", "#1A1614"]);
+    expect(flower.style.stroke).toBe("#fff");
+    await afterLoad(12000);
+    expect(mount).not.toHaveBeenCalled();
+  });
+
   /* Reduced motion asks for no turning flower; downloading three.js for it
      would be 146 KB spent on nothing. */
   it("never loads the scene with reduced motion on", async () => {

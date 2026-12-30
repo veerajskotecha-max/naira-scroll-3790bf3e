@@ -110,8 +110,7 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 /* What she looks for stands beside her bag, where the thumb of a right hand is. */
 .ca-head > :is(.ca-head__find, .ca-head__bag) { grid-row: 1; grid-column: 3; justify-self: end; }
 .ca-head > .ca-head__find { width: 44px; margin-right: 44px; }
-/* The name in the shop's own two colours, sage and the blush of the flower (the owner, 29 Dec 2026). */
-.ca-mark { --nf-sage: #99B4AF; --nf-blush: #FFBDA8; display: block; width: 104px; }
+.ca-mark { display: block; width: 104px; }
 .ca-mark svg { display: block; width: 100%; height: auto; overflow: visible; stroke: none; }
 .ca-mark canvas { display: none; }
 

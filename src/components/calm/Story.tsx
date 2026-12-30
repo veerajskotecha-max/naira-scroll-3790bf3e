@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type R
 import { INSTAGRAM } from "@/data/contact";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { PREPAID_RATE } from "@/lib/prepaid";
-import { clientsLabel, RETURNS, SHOP_RATING } from "@/lib/trust";
+import { clientsLabel, RETURN_OFFERS, RETURNS, SHOP_RATING } from "@/lib/trust";
 import { andRecoloured, Cross, listOf, Own, Pic, Recoloured, Ruler, Sign, Stars, To, unparted } from "./bits";
 import { calm } from "./film";
 import Guide, { cardOf } from "./Guide";
@@ -113,7 +113,7 @@ export const Know = ({ piece, chosen, asks, guide, at }: { piece: Piece; chosen?
         {!piece.out && <Pin />}
         <p>Free, insured and gift-boxed, in 3–5 working days.</p>
         <p>COD available on most pincodes. {percent(PREPAID_RATE)} off prepaid orders. Prices include GST.</p>
-        <p>{RETURNS}: tell us within 7 days if a piece is faulty or its size is wrong. We repair it, replace it or give store credit.</p>
+        <p>{RETURNS}: tell us within 7 days if a piece is faulty or its size is wrong. We offer {RETURN_OFFERS}.</p>
         <p>
           <a href={asks.href} target="_blank" rel="noopener noreferrer">
             WhatsApp {asks.number}

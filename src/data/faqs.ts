@@ -1,3 +1,5 @@
+import { RETURN_OFFERS } from "@/lib/trust";
+
 /** The questions the shop is asked, as they stand on /faqs. */
 export const faqSections = [
   {
@@ -42,7 +44,7 @@ export const faqSections = [
     items: [
       {
         q: "What is your return policy?",
-        a: "Jewellery that is faulty or the wrong size, and a ready-made outfit with a fault, may be returned within 7 days of delivery. A fault is, for jewellery, a loose or missing stone, a clasp that does not close, a broken link or a flaw in the plating; for outfits, damaged embroidery, incorrect stitching, fabric flaws or staining. After review, we offer repair, replacement, or store credit. Refunds to the original payment method are considered case-by-case.",
+        a: `Jewellery that is faulty or the wrong size, and a ready-made outfit with a fault, may be returned within 7 days of delivery. A fault is, for jewellery, a loose or missing stone, a clasp that does not close, a broken link or a flaw in the plating; for outfits, damaged embroidery, incorrect stitching, fabric flaws or staining. After review, we offer ${RETURN_OFFERS}.`,
       },
       {
         q: "Are made-to-measure pieces returnable?",

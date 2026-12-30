@@ -7,7 +7,8 @@ import PageSEO from "@/components/PageSEO";
 
 /* Jewellery first: it is what most orders are. The rules: a manufacturing
    fault or a wrong size (the owner, 29 Dec 2026: "Wrong sizes too"), 7 days,
-   WhatsApp, and a repair, a replacement or store credit. */
+   WhatsApp, and a repair, a replacement, store credit or a refund (the owner,
+   30 Dec 2026: "Refund is also there"). */
 const sections = [
   {
     id: "jewellery",
@@ -27,8 +28,8 @@ const sections = [
           <li>A repair</li>
           <li>A replacement, in the right size if the size was wrong</li>
           <li>Store credit</li>
+          <li>A refund</li>
         </ul>
-        <p>A refund to the way you paid may be considered case by case.</p>
         <p>Between two sizes? Our <Link to="/journal/ring-size-guide-india">ring size guide</Link> helps you choose.</p>
       </>
     ),

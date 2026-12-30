@@ -17,3 +17,6 @@ export const clientsLabel = `${CLIENTS_SERVED.toLocaleString("en-IN")}+`;
 
 /** What may come back: a faulty piece and a wrong size, within 7 days (the owner, 29 Dec 2026). The rules stand on /exchange-return-policy. */
 export const RETURNS = "Easy 7 day exchange and returns";
+
+/** What the shop offers then, in the same words wherever they are listed (the owner, 30 Dec 2026: "Refund is also there"). */
+export const RETURN_OFFERS = "a repair, a replacement, store credit or a refund";

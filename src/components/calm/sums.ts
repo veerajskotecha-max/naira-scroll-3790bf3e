@@ -7,23 +7,20 @@ import { freeOf, freeUpTo } from "@/lib/theOffer";
   Every figure on the page and in the bag, by the shop's own rules (theOffer.ts,
   promo.ts, giftOffer.ts, prepaid.ts). Nothing is priced anywhere else.
 */
-type Priced = { price: number; was?: number | null; quantity?: number };
+type Priced = { price: number; quantity?: number };
 
 export const sumOf = (lines: readonly Priced[]) => {
   const many = (l: Priced) => l.quantity ?? 1;
   const { free } = freeOf(lines);
   const pieces = lines.reduce((n, l) => n + many(l), 0);
   const goods = lines.reduce((n, l) => n + l.price * many(l), 0);
-  const mrp = lines.reduce((n, l) => n + Math.max(l.price, l.was ?? 0) * many(l), 0);
   const offer = resolveCartDiscount({ totalItems: pieces, promoCode: getPromoCode(), lines });
   const total = discountedSubtotal(goods, offer);
   return {
     pieces,
+    /** What they come to without the offer. */
     goods,
     total,
-    mrp,
-    /** Under the MRP, offers included. */
-    saves: Math.max(0, mrp - total),
     /** What the offer takes off: the pieces that are free, at their own prices. */
     off: goods - total,
     /** How many of each line are free, line by line. */
@@ -38,12 +35,6 @@ export const sumOf = (lines: readonly Priced[]) => {
     /** The total when it is paid online: a further 5% taken at the checkout. */
     online: Math.round(total * (1 - PREPAID_RATE)),
   };
-};
-
-/** A crossed-out price in a family of colours only if every colour has one. Or it comes and goes under the thumb, at the same price. */
-export const evenWas = <T extends Priced & { family?: string }>(pieces: T[]): T[] => {
-  const some = new Set(pieces.filter((p) => p.family && !(p.was && p.was > p.price)).map((p) => p.family));
-  return pieces.map((p) => (p.was && some.has(p.family) ? { ...p, was: null } : p));
 };
 
 export const percent = (rate: number) => `${Math.round(rate * 100)}%`;

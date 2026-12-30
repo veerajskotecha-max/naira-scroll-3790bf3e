@@ -182,19 +182,15 @@ describe("CleanStepper: the bag's quantity", () => {
 });
 
 describe("CleanPrice: the price row", () => {
-  it("shows the price, the struck MRP, the saving and the note, in that order", () => {
-    const { container } = render(<CleanPrice id="product-price" price="₹1,049" compareAt="₹1,749" percentOff={40} note="incl. 3% GST" />);
+  it("names the price as the MRP it is, with the tax line after it, and crosses nothing out", () => {
+    const { container } = render(<CleanPrice id="product-price" price="₹2,299" note="incl. of all taxes" />);
     const row = container.querySelector("#product-price")!;
-    expect([...row.children].map((child) => child.textContent)).toEqual(["₹1,049", "₹1,749", "40% off", "incl. 3% GST"]);
-    expect(row.querySelector("del")?.textContent).toBe("₹1,749");
+    expect([...row.children].map((child) => child.textContent)).toEqual(["MRP ₹2,299", "incl. of all taxes"]);
+    expect(row.querySelector("del, s")).toBeNull();
   });
-  it("shows no MRP and no saving when there is nothing saved", () => {
-    const { container, rerender } = render(<CleanPrice price="₹999" compareAt="₹999" percentOff={0} />);
-    expect(container.textContent).toBe("₹999");
-    rerender(<CleanPrice price="₹999" compareAt={null} percentOff={12} />);
-    expect(container.textContent).toBe("₹999");
-    rerender(<CleanPrice price="₹999" />);
-    expect(container.textContent).toBe("₹999");
+  it("is the price alone without a note", () => {
+    const { container } = render(<CleanPrice price="₹999" />);
+    expect(container.textContent).toBe("MRP ₹999");
   });
 });
 

@@ -66,8 +66,10 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-price > small { margin-left: 8px; }
 .ca-price s { margin-left: 8px; color: var(--muted); text-decoration-thickness: 1px; }
 .ca-price em { margin-left: 8px; font-style: normal; }
+.ca-mrp { color: var(--muted); }
+:is(.ca-first__foot, .ca-dock) .ca-mrp { font-size: 13px; }
 .ca-price em.ca-gone { display: inline-block; margin-left: 10px; padding: 0 8px; border: 1px solid var(--ink); font-size: 13px; line-height: 22px; vertical-align: 2px; }
-.ca-tile small > span, .ca-tile small[data-extra] { display: none; }
+.ca-tile small:not(.ca-price) > span, .ca-tile small[data-extra] { display: none; }
 .ca-link { position: relative; font-size: 13px; line-height: 19px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: #BDB6B0; }
 /* However small the words, a thumb finds them. */
 .ca-link::after { content: ""; position: absolute; inset: -13px -12px; }
@@ -208,6 +210,9 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-first__foot { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 var(--side) 14px; }
 .ca-first__foot > .ca-price { margin-top: 3px; font-size: 17px; line-height: 24px; }
 .ca-first__foot > .ca-price > :is(s, em, small) { display: inline-block; font-size: 14px; }
+.ca-first__foot > .ca-price > small { font-size: 13px; }
+/* What the shop's offer makes of it, in ink under its price. */
+.ca-first__foot > .ca-deal { color: var(--ink); font-size: 14px; line-height: 20px; }
 /* A colour with a long name goes under its price. */
 .ca-first__foot > .ca-price { white-space: normal; text-align: center; }
 .ca-rated { position: relative; margin: 6px 0 5px; color: var(--muted); font-size: 14px; line-height: 20px; }
@@ -1081,7 +1086,7 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
   .ca-buying .ca-first__foot .ca-ring .ca-open, .ca-buying .ca-first__foot .ca-ring > .ca-small { text-align: left; }
   /* The colours come after the price. */
   .ca-buying .ca-first__foot > * { order: 2; }
-  .ca-buying .ca-first__foot > :is(.ca-rated, .ca-h, .ca-price, .ca-of) { order: 0; }
+  .ca-buying .ca-first__foot > :is(.ca-rated, .ca-h, .ca-price, .ca-deal, .ca-of) { order: 0; }
   .ca-buying .ca-first__foot > .ca-stones { order: 1; justify-content: flex-start; margin: 4px 0 0 -9px; }
   .ca-buying .ca-first__foot > .ca-buy { margin-top: 20px; }
   .ca-buying .ca-when { justify-content: flex-start; }

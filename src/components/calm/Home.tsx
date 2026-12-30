@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { linesOf, listOf, Own, pageOf, Pic, To } from "./bits";
+import { linesOf, listOf, Own, pageOf, Pic, Price, To } from "./bits";
 import Head, { type Ways } from "./Head";
 import { calm } from "./film";
 import Reels from "./Reels";
@@ -78,11 +78,11 @@ const Home = ({ tops, kinds, best, from, said, press, films, tryOn, outfits, car
           <ul className="ca-top__photos">
             {tops.map(({ shot, piece, kind }, i) => (
               <li key={shot.src}>
-                <To to={piece ? pageOf(piece) : listOf(kind)} onGo={() => (piece ? onOpen(piece) : onKind(kind))} aria-label={piece ? `${piece.name}, ${rupees(piece.price)}` : kind}>
+                <To to={piece ? pageOf(piece) : listOf(kind)} onGo={() => (piece ? onOpen(piece) : onKind(kind))} aria-label={piece ? `${piece.name}, MRP ${rupees(piece.price)}` : kind}>
                   <Pic src={shot.src} alt={shot.say} fetchPriority={i ? undefined : "high"} loading={i ? "lazy" : undefined} style={{ "--at": shot.at } as CSSProperties} />
                   {piece && !piece.out && (
                     <span className="ca-top__piece">
-                      {linesOf(piece).name} <span className="ca-price">{rupees(piece.price)}</span>
+                      {linesOf(piece).name} <span className="ca-price"><Price piece={piece} /></span>
                     </span>
                   )}
                 </To>

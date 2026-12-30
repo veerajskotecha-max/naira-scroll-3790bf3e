@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useBackToClose } from "@/hooks/useBackToClose";
+import { OFFER_WORDS } from "@/lib/theOffer";
 import { Adds, Flight, nod, outOf, wayOf, type Out } from "./Adds";
 import { chosenOf, fetchInTurn, heldOf, herIn, holds, linesOf, listOf, openPicks, pageOf, plainly, Price, ready as asIs, To, want } from "./bits";
 import Choose, { lacks, Marks, Quick, type Picks } from "./Choose";
@@ -270,9 +271,10 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
         {metal && <span className="ca-sr">, {metal}</span>}
       </h1>
       <p className="ca-price">
-        <Price piece={now} off={!piece.out} />
-        {piece.out && <em className="ca-gone">Sold out</em>}
+        <Price piece={now} />
+        {piece.out ? <em className="ca-gone">Sold out</em> : <small>incl. of all taxes</small>}
       </p>
+      {!piece.out && <p className="ca-small ca-deal">{OFFER_WORDS.name}</p>}
       {of.length > 0 && (
         <p className="ca-small ca-of">
           {of.map((s) => (

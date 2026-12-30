@@ -23,7 +23,6 @@ import { cartKeyOf } from "@/lib/cartLines";
 import { useReveal } from "@/components/pdp/useReveal";
 import NearView from "@/components/pdp/NearView";
 import { bestsellerHandles, SALES_SCORES } from "@/lib/shopOrder";
-import { discountPercent } from "@/components/jewellery/JewelPriceTag";
 import { CleanDropdown, CleanDropdowns, CleanFact, CleanFacts, CleanPrice, CleanStyles, cleanButton, percent } from "@/components/clean";
 import PdpStyles from "@/components/pdp/PdpStyles";
 import { useQuery } from "@tanstack/react-query";
@@ -60,7 +59,6 @@ import { reportShopperPerformance } from "@/lib/shopperPerformance";
 import { OFFER_WORDS } from "@/lib/theOffer";
 import { clipText, fitTitle } from "@/lib/clipText";
 import { withShopperTags } from "@/lib/shopperTags";
-import { GST_LABEL } from "@/lib/gst";
 import { PREPAID_RATE } from "@/lib/prepaid";
 import { RETURN_OFFERS, RETURNS, SHOP_RATING, clientsLabel } from "@/lib/trust";
 
@@ -702,7 +700,6 @@ const JewelDetailNext = () => {
       }
     : piece;
   const variantSoldOut = Boolean(variant && !variant.availableForSale);
-  const saving = shown.compareAtPrice && shown.compareAtPrice > shown.price ? shown.compareAtPrice - shown.price : 0;
   const steel = /stainless steel/i.test(piece.materials);
   const waterproof = /waterproof/i.test(piece.materials) || /waterproof/i.test(listedCare ?? "");
   /* A pre-order is a sold-out piece, or a ring size we do not stock (US 5 / 7). */
@@ -1158,14 +1155,12 @@ const JewelDetailNext = () => {
               </button>
             </div>
 
-            {/* Price, the MRP it replaces and the saving, as the percentage shoppers compare. */}
+            {/* The price, named as the MRP it is, and the tax line. */}
             <CleanPrice
               id="product-price"
               className="mt-1.5"
               price={shown.priceLabel}
-              compareAt={saving > 0 ? shown.compareAtLabel : null}
-              percentOff={saving > 0 ? discountPercent(shown) : null}
-              note={`incl. ${GST_LABEL}`}
+              note="incl. of all taxes"
             />
             {/* One sentence that sells the piece, its own (lib: renew `ledeOf`). */}
             {lede && <p className="nc-text rn-lede">{lede}</p>}
@@ -1559,15 +1554,7 @@ const JewelDetailNext = () => {
               </span>
             ) : isRing && !isPreorder && sizeInStock ? (
               <span>Size {sizeInStock}</span>
-            ) : (
-              saving > 0 &&
-              shown.compareAtLabel && (
-                <del>
-                  <span className="nc-sr">was </span>
-                  {shown.compareAtLabel}
-                </del>
-              )
-            )}
+            ) : null}
           </p>
           <button
             type="button"

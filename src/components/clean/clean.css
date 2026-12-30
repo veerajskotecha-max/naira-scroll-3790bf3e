@@ -112,8 +112,7 @@
 /* ── price row ────────────────────────────────────────────────── */
 .nf-clean .nc-price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px; }
 .nf-clean .nc-price__now { font: 500 20px/24px var(--nc-font); color: var(--nc-ink); }
-.nf-clean .nc-price__was { font: 400 13px/20px var(--nc-font); color: var(--nc-muted); text-decoration: line-through; }
-.nf-clean .nc-price__off { font: 400 13px/20px var(--nc-font); color: var(--nc-gold); }
+.nf-clean .nc-price__mrp { font: 400 13px/20px var(--nc-font); color: var(--nc-muted); }
 .nf-clean .nc-price__note { font: 400 13px/20px var(--nc-font); color: var(--nc-muted); }
 /* The same figure inside a sheet (the bag's total): it keeps the phone's size
    at every width, as the sheet's heading does, because the drawer is as

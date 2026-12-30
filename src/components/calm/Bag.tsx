@@ -340,11 +340,11 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onOpen, onAll, onChecko
               <p className="ca-sum__total">
                 <span>Total</span>
                 <span>
-                  {/* What the same pieces come to at their crossed-out prices, the one above the other in every row. */}
-                  {sum.saves > 0 && (
+                  {/* What the same pieces come to without the offer, the one above the other in every row. */}
+                  {sum.off > 0 && (
                     <s>
                       <span className="ca-sr">instead of </span>
-                      {rupees(sum.mrp)}
+                      {rupees(sum.goods)}
                     </s>
                   )}
                   {rupees(sum.total)}

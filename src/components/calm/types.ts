@@ -58,6 +58,7 @@ export type Option = {
   jewel?: string };
 export type Choice = { name: "Colour" | "Metal" | "Size"; of: Option[] };
 
+/** `was`: the crossed-out price, if Shopify holds one. It is shown nowhere (see `Price` in bits.tsx). */
 export type Offer = { id: string; price: number; was?: number | null };
 
 export type Piece = {

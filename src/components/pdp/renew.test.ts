@@ -250,7 +250,7 @@ describe("renew.css", () => {
   it("adds no face, radius, shadow or gradient, and no text under 11px", () => {
     expect(css).not.toMatch(/font-family|border-radius|box-shadow|text-shadow|gradient\(/);
     const sizes = [...css.matchAll(/font-size:\s*(\d+)px/g)].map((m) => Number(m[1]));
-    expect(Math.min(...sizes)).toBe(11);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(11);
     expect(css).not.toMatch(/!important/);
   });
 

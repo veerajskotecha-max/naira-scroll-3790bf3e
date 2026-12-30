@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { CHAIN_GIFT } from "@/lib/giftOffer";
 import Bag from "./Bag";
+import { Price } from "./bits";
 import Page from "./Page";
 import { rupees, sumOf } from "./sums";
 import type { Cart, Line, Piece } from "./types";
@@ -133,15 +134,27 @@ describe("the foot of the bag", () => {
     return { was: total.querySelector("s")?.lastChild?.textContent, total: total.lastElementChild!.lastChild!.textContent, button: document.querySelector(".ca-bag footer .ca-buy")!.textContent };
   };
 
-  it("crosses out what the pieces come to without any offer, and names the amount on the button", () => {
-    const p = { ...piece("fine-tennis-bracelet"), price: 1000, was: 1400 };
-    expect(foot([{ piece: p, quantity: 1 }])).toEqual({ was: "₹1,400", total: "₹1,000", button: "Checkout · ₹1,000" });
-    cleanup();
+  it("crosses out what the pieces come to without the offer, and names the amount on the button", () => {
+    const p = { ...piece("fine-tennis-bracelet"), price: 1000 };
     /* Two of it: one is free. */
-    expect(foot([{ piece: p, quantity: 2 }])).toEqual({ was: "₹2,800", total: "₹1,000", button: "Checkout · ₹1,000" });
+    expect(foot([{ piece: p, quantity: 2 }])).toEqual({ was: "₹2,000", total: "₹1,000", button: "Checkout · ₹1,000" });
   });
 
-  it("crosses out nothing where nothing is saved", () => {
-    expect(foot([{ piece: { ...piece("fine-tennis-bracelet"), price: 1000, was: null }, quantity: 1 }])).toEqual({ was: undefined, total: "₹1,000", button: "Checkout · ₹1,000" });
+  it("crosses out nothing where nothing is saved, also when Shopify holds a higher price", () => {
+    expect(foot([{ piece: { ...piece("fine-tennis-bracelet"), price: 1000, was: 1400 }, quantity: 1 }])).toEqual({ was: undefined, total: "₹1,000", button: "Checkout · ₹1,000" });
+  });
+});
+
+describe("the price of a piece", () => {
+  it("is its MRP and says so, with nothing crossed out and no percentage, whatever Shopify holds", () => {
+    const crossed = { ...piece("fine-tennis-bracelet"), price: 2299, was: 3299 };
+    const { container } = render(<Price piece={crossed} />);
+    expect(container.textContent).toBe("MRP ₹2,299");
+    expect(container.querySelector("s")).toBeNull();
+  });
+
+  it("is a plain sum in the bag, where it stands for so many of it", () => {
+    const { container } = render(<Price piece={{ ...piece("fine-tennis-bracelet"), price: 2299 }} many={2} />);
+    expect(container.textContent).toBe("₹4,598");
   });
 });

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { asPut, holds, pageOf, partOf, Pic, To } from "./bits";
+import { asPut, holds, pageOf, partOf, Pic, Price, To } from "./bits";
 import { calm, saving } from "./film";
-import { rupees } from "./sums";
 import type { Piece, Reel } from "./types";
 
 const Play = ({ on }: { on: boolean }) => (
@@ -57,7 +56,7 @@ const Film = ({ own, reel, near, play, loud, held, onPlay, onLoud, onStuck, onOp
                 <Pic src={asPut(p).tile?.piece} loading="lazy" />
                 <span>
                   <b>{p.name}</b>
-                  <small className="ca-price">{rupees(p.price)}</small>
+                  <small className="ca-price"><Price piece={p} /></small>
                 </span>
               </To>
               {!here && <button type="button" className="ca-next__put" onClick={() => (p.out ? onOpen(p) : onAdd(p))} aria-label={p.out ? `${p.name} is sold out. Look at it` : has ? `${p.name} is in your bag` : `Add the ${p.name} to your bag`}>

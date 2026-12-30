@@ -48,8 +48,6 @@
 /* ── the head ─────────────────────────────────────────────────── */
 /* One sentence under the price: the piece's own first line. */
 .nf-clean .rn-lede { margin-top: 6px; color: var(--nc-muted); text-wrap: pretty; }
-/* The saving as a small tag: ink on pale gold, the one filled word by the price. */
-.nf-clean.rn-page #product-price .nc-price__off { align-self: center; padding: 2px 7px; background: var(--rn-gold-wash); font-weight: 500; font-size: 11px; line-height: 16px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--nc-ink); }
 
 /* ── three quick benefits: a tick and two words each, no boxes ─── */
 /* Two to a row, the second row starting under the first; three short ones

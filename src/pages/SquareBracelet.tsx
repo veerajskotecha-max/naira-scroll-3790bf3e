@@ -6,7 +6,6 @@ import { press } from "@/components/calm/shop/press";
 import { Press } from "@/components/calm/Story";
 import JsonLd from "@/components/JsonLd";
 import PincodeChecker from "@/components/product/PincodeChecker";
-import { discountPercent } from "@/components/jewellery/JewelPriceTag";
 import { ImageLightbox } from "@/components/ui/image-lightbox";
 import { CleanDropdown, CleanDropdowns, CleanFact, CleanFacts, CleanPrice, CleanStyles, cleanButton } from "@/components/clean";
 import BaguetteStack from "@/components/baguette/BaguetteStack";
@@ -35,7 +34,6 @@ import { allColours, handleFromLink, leadPhotoOf, linkNameOf, openingColour, pho
 import { cartKeyOf } from "@/lib/cartLines";
 import { fitTitle } from "@/lib/clipText";
 import { galleryAlt } from "@/lib/galleryAlt";
-import { GST_LABEL } from "@/lib/gst";
 import { coatingOf, hasZirconeStone } from "@/lib/jewelleryPresentation";
 import { addWorkingDays, deliveryRangeFromNow, formatDeliveryDate, getServiceability, isValidPincode } from "@/lib/serviceability";
 import { OG_IMAGE_SIZE, shopifyImage, shopifyOgImage, shopifySrcSet } from "@/lib/shopifyImage";
@@ -302,7 +300,6 @@ const SquareBracelet = () => {
 
   const piece = selected.piece;
   const soldOut = !isBuyable(selected);
-  const saving = piece.compareAtPrice && piece.compareAtPrice > piece.price ? piece.compareAtPrice - piece.price : 0;
   const finish = coatingOf(piece);
   const specs = specsOf(piece);
   const lede = ledeOf(piece.blurb);
@@ -619,9 +616,7 @@ const SquareBracelet = () => {
                         id="square-price"
                         className="mt-1.5"
                         price={piece.priceLabel}
-                        compareAt={saving > 0 ? piece.compareAtLabel : null}
-                        percentOff={saving > 0 ? discountPercent(piece) : null}
-                        note={`incl. ${GST_LABEL}`}
+                        note="incl. of all taxes"
                       />
                       {/* What paying online saves, under the price it comes off (lib/prepaid). */}
                       <p className="sq-prepaid" data-prepaid>

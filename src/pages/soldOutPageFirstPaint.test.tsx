@@ -90,7 +90,9 @@ describe("a sold-out piece's product page before the catalogue arrives", () => {
     await screen.findByRole("heading", { level: 1, name: /Molten Bloom Hoops/ });
     expect(actions()).toEqual(["Pre-order on WhatsApp"]);
     expect(screen.queryByRole("button", { name: /Buy now/i })).toBeNull();
-    expect(document.querySelector("#product-price")?.textContent).toMatch(/₹1,300.*₹1,859/);
+    /* One price, named as the MRP it is; the higher one the mock still holds is shown nowhere. */
+    expect(document.querySelector("#product-price")?.textContent).toBe("MRP ₹1,300incl. of all taxes");
+    expect(document.body.textContent).not.toMatch(/₹1,859/);
     /* The lead time sits right under the button (the renewed page's promise line). */
     expect(document.querySelector("#product-actions + [data-ship]")?.textContent).toMatch(/Hand-finished for you and shipped within 2 weeks, gift-boxed/);
     /* A reserved piece is paid for on WhatsApp: no "in stock", no ways to pay, no offer. */

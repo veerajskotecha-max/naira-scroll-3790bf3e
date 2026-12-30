@@ -153,17 +153,16 @@ export const Stars = ({ value, size = 14 }: { value: number; size?: number }) =>
   );
 };
 
-/** What it costs, and next to it its MRP, if the shop gives one. */
-export const Price = ({ piece, many = 1, off }: { piece: Pick<Piece, "price" | "was">; many?: number; /** And how much less that is. */ off?: boolean }) => (
+/**
+ * What a piece costs: its MRP, and no second price crossed out beside it, whatever
+ * Shopify holds (the owner, 30 Dec 2026: "Dont show discounted prices show it
+ * mrp"). What comes off comes off by the offer. `many`: what so many of it come
+ * to, in the bag.
+ */
+export const Price = ({ piece, many }: { piece: Pick<Piece, "price">; many?: number }) => (
   <>
-    {rupees(piece.price * many)}
-    {!!piece.was && piece.was > piece.price && (
-      <s>
-        <span className="ca-sr">MRP </span>
-        {rupees(piece.was * many)}
-      </s>
-    )}
-    {off && !!piece.was && piece.was > piece.price && <em>{Math.round((1 - piece.price / piece.was) * 100)}% off</em>}
+    {many === undefined && <span className="ca-mrp">MRP </span>}
+    {rupees(piece.price * (many ?? 1))}
   </>
 );
 

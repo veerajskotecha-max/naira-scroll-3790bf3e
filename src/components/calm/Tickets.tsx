@@ -26,7 +26,7 @@ const Tickets = ({ price }: { /** Of the piece this page is about. */ price: num
     <section className="ca-tickets" aria-label="Offers" data-tickets>
       <div className="ca-tickets__top">
         <h2>Offers</h2>
-        <small>Applied in your bag, no code needed</small>
+        <small>Applied automatically in your bag</small>
         {([-1, 1] as const).map((by) => (
           <button key={by} type="button" onClick={() => go(by)} disabled={at === (by < 0 ? "first" : "last")} aria-label={by < 0 ? "The offers before" : "More offers"}>
             <svg viewBox="0 0 8 14" width="6" height="11" aria-hidden="true">

@@ -14,7 +14,7 @@ import { PREORDER_NOTE_SHORT } from "@/data/jewellery";
 
   Each fact is one line at 360px, because the budget is the Instagram in-app
   browser — half of all sessions — where the visible page is ~640px tall. "Applied
-  in your bag" is left to the Pairing Offer section further down; here it
+  in your bag" is left to the offer's own section further down; here it
   wrapped the line and pushed the COD line below the screen.
 
   The COD fee is NOT quoted here — the owner's call, to keep the product page

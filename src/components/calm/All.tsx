@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CHAIN_GIFT } from "@/lib/giftOffer";
+import { OFFER_WORDS } from "@/lib/theOffer";
 import { canBe, Cross, firstPicks, holds, inLook, linesOf, listOf, looksOf, pageOf, Pic, Price, roomy, Tick, To, want, wantedOf } from "./bits";
 import { Marks } from "./Choose";
 import { between, EVERY, FIRST } from "./between";
 import { calm } from "./film";
 import { Foot } from "./Story";
-import { percent, rateAt, rupees } from "./sums";
+import { rupees } from "./sums";
 import Tile, { noteOf, Put } from "./Tile";
 import type { Ways } from "./Head";
 import type { Asks, Piece } from "./types";
@@ -325,20 +326,16 @@ const All = ({ ways, cards, words, marks, wide, kind, title, view, held, count, 
         {/* On a phone what she has filtered comes first. */}
         {(room || !chosen.length) && (
           <p className="ca-small ca-all__offer">
-            {(room || kind === "All") && <span>{room && kind === "All" ? "Everyday jewellery, free" : "Free"} delivery, COD available</span>}{" "}
             {room ? (
               <>
-                <span>
-                  Extra {percent(rateAt(2))} off any 2, {percent(rateAt(3))} off any 3
-                </span>{" "}
+                <span>{kind === "All" ? "Everyday jewellery, free" : "Free"} delivery, COD available</span> <span>{OFFER_WORDS.line}</span>{" "}
                 <span>
                   Free {rupees(CHAIN_GIFT.worth)} chain on orders from {rupees(CHAIN_GIFT.minimum)}
                 </span>
               </>
             ) : (
-              <span>
-                {percent(rateAt(2))} off any 2, {percent(rateAt(3))} off any 3, free chain from {rupees(CHAIN_GIFT.minimum)}
-              </span>
+              /* What the line over the head says already (Line.tsx) is not said again right under it. */
+              <span>COD available · Free chain from {rupees(CHAIN_GIFT.minimum)}</span>
             )}
           </p>
         )}

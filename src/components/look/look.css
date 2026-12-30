@@ -8,8 +8,8 @@
                   little more air.
     c, "Showpiece": every Atelier rule here, plus its own in show.css.
 
-  The offers keep one colour each wherever they are said: gold for a saving
-  on the price, sage for buying more, blush for the gift.
+  Two colours mean the same wherever they stand: gold is a saving on the
+  price, sage the shop's one offer.
 */
 html[data-look] {
   --lk-save: #C99A4C;
@@ -17,8 +17,6 @@ html[data-look] {
   --lk-more: #99B4AF;
   --lk-more-deep: #5F8279;
   --lk-more-wash: #E7EEEA;
-  --lk-gift: #FFBDA8;
-  --lk-gift-wash: #FCE7DE;
 }
 
 /* ---------- the menu ---------- */
@@ -32,15 +30,14 @@ html:is([data-look="b"], [data-look="c"]) .lk-menu { font-family: var(--nf-font-
 html:is([data-look="b"], [data-look="c"]) .lk-menu-sub { font-family: var(--nf-font-editorial); font-size: 19px; font-weight: 500; letter-spacing: 0; text-transform: none; opacity: 0.8; }
 html:is([data-look="b"], [data-look="c"]) .lk-menu-aux { font-family: var(--nf-font-label); font-size: 12px; font-weight: 400; letter-spacing: 0.14em; }
 
-/* ---------- the offers, in one line above a grid ---------- */
+/* ---------- the offer, in one line above a grid ---------- */
 .lk-offerkey { display: flex; flex-wrap: wrap; gap: 2px 12px; font: 400 11px/18px var(--nf-font-label); color: rgba(26, 22, 20, 0.72); }
 .lk-offerkey > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .lk-offerkey i[data-code] { flex: none; width: 7px; height: 7px; }
 .lk-offerkey i[data-code="more"] { background: var(--lk-more); }
-.lk-offerkey i[data-code="gift"] { background: var(--lk-gift); }
 
 /* ---------- the product page ---------- */
-html[data-look] { --lk-more-ink: #4A6B63; --lk-gift-line: #D98C73; }
+html[data-look] { --lk-more-ink: #4A6B63; }
 
 /* Smaller words: the photograph and the price carry the first screen. */
 html[data-look] .nf-clean.rn-page .nc-title { font-size: 20px; line-height: 26px; }
@@ -83,26 +80,20 @@ html:is([data-look="b"], [data-look="c"]) .nf-clean .rn-actions .nc-btn,
 html:is([data-look="b"], [data-look="c"]) .nf-clean .rn-panel--bundle .nc-btn,
 html:is([data-look="b"], [data-look="c"]) .nf-clean .rn-bar .nc-btn { font-size: 14px; letter-spacing: 0.03em; text-transform: none; }
 
-/* The offers, each in its own colour. Buying more is sage: its steps, the
-   note above the buttons and the bundle that earns it. The gift is blush. A
-   saving on a price stays gold, as the price line already is.
+/* The offer is sage: its steps, the note above the buttons and the bundle
+   that earns it. A saving on a price stays gold, as the price line already
+   is.
 
-   The two looks differ in how loudly they say it. "Atelier" sets the two
-   buy-more panels on a soft sage. "Quiet" keeps them as plain page content
-   between two hairlines, because a coloured box reads as an advert and is
-   skipped, and lets the small square and the sage words carry the colour. */
-html:is([data-look="b"], [data-look="c"]) .nf-clean .rn-panel[data-offer-ladder],
+   The two looks differ in how loudly they say it. "Atelier" sets the bundle
+   on a soft sage. "Quiet" keeps it as plain page content between two
+   hairlines, because a coloured box reads as an advert and is skipped, and
+   lets the small square and the sage words carry the colour. */
 html:is([data-look="b"], [data-look="c"]) .nf-clean .rn-panel--bundle { background: var(--lk-more-wash); }
-html[data-look="a"] .nf-clean .rn-panel[data-offer-ladder],
 html[data-look="a"] .nf-clean .rn-panel--bundle { padding-inline: 0; background: transparent; border-block: 1px solid var(--nc-rule); }
-html[data-look] .nf-clean .rn-panel[data-offer-ladder] .rn-panel__head .nc-label::before,
 html[data-look] .nf-clean .rn-panel--bundle [data-bundle-label]::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; background: var(--lk-more); vertical-align: 1px; }
 html[data-look] .nf-clean .rn-milestones__track > span { background: var(--lk-more-deep); }
 html[data-look] .nf-clean .rn-milestones__track > i[data-reached] { background: var(--lk-more-deep); border-color: var(--lk-more-deep); }
-html[data-look] .nf-clean .rn-milestones__track > i:last-of-type { border-color: var(--lk-gift-line); }
-html[data-look] .nf-clean .rn-milestones__track > i:last-of-type[data-reached] { background: var(--lk-gift); border-color: var(--lk-gift-line); }
 html[data-look] .nf-clean .rn-milestones__rungs li[data-reached] .rn-milestones__rate { color: var(--lk-more-ink); }
-html[data-look] .nf-clean .rn-milestones__rungs li[data-chain-gift] .rn-milestones__rate { align-self: center; padding: 0 7px; background: var(--lk-gift-wash); color: var(--nc-ink); }
 html[data-look] .nf-clean .rn-offer-note,
 html[data-look] .nf-clean .rn-panel--bundle [data-bundle-label],
 html[data-look] .nf-clean section[aria-labelledby="complete-the-look"] .nc-label--gold { color: var(--lk-more-ink); }

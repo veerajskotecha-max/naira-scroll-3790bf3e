@@ -3,11 +3,12 @@ import { CHAIN_GIFT } from "@/lib/giftOffer";
 import { PREPAID_RATE } from "@/lib/prepaid";
 import { RETURNS } from "@/lib/trust";
 import { PROMO_EVENT } from "@/lib/promo";
+import { freeCount, OFFER_WORDS, offerHead, offerNext } from "@/lib/theOffer";
 import { SHOP_RATING } from "@/lib/trust";
 import { Cross, Cut, linesOf, listOf, pageOf, Price, sizedOf, To } from "./bits";
 import { calm } from "./film";
 import Strip from "./Strip";
-import { allOf, most, nextRate, percent, rupees, sumOf } from "./sums";
+import { percent, rupees, sumOf } from "./sums";
 import { Tiles } from "./Tile";
 import { Pays } from "./Trust";
 import type { Cart, Line, Piece } from "./types";
@@ -24,21 +25,27 @@ const Got = () => (
 
 /*
   The two rewards, first of all in the bag, each in one line over a bar that is
-  filled as far as the bag has come: one goes by pieces, the other by rupees,
-  those of the total with the offer already taken off, as the checkout counts
-  them. Once it is hers it is ticked.
+  filled as far as the bag has come. One goes by pieces, a part of its bar for
+  every two of them, half full with the one that is paid for; the other by
+  rupees, those of the total with the offer already taken off, as the checkout
+  counts them. Once it is hers it is ticked.
 */
+const PAIRS = 6; // no more parts than can be told apart
+const FEW = 4; // so many free ones to choose from are enough
 const Gains = ({ sum }: { sum: ReturnType<typeof sumOf> }) => {
-  const full = sum.pieces >= most.pieces;
+  const free = freeCount(sum.pieces);
+  const full = free > 0 && sum.pieces % 2 === 0;
+  const pairs = Math.max(1, Math.ceil(sum.pieces / 2));
+  const parts = Math.min(PAIRS, pairs);
   return (
     <ul className="ca-gains" aria-label="Offers">
       <li data-got={full || undefined}>
         <b>
-          {full ? "" : `Buy ${most.pieces}, `}{percent(most.rate)} off {full && <Got />}
+          {offerHead(sum.pieces)} {full && <Got />}
         </b>
         <i aria-hidden="true">
-          {Array.from({ length: most.pieces }, (_, i) => (
-            <u key={i} style={{ "--to": sum.pieces > i ? 1 : 0 } as CSSProperties} />
+          {Array.from({ length: parts }, (_, i) => (
+            <u key={i} style={{ "--to": i < parts - 1 ? 1 : 1 - (pairs * 2 - sum.pieces) / 2 } as CSSProperties} />
           ))}
         </i>
       </li>
@@ -55,9 +62,9 @@ const Gains = ({ sum }: { sum: ReturnType<typeof sumOf> }) => {
 };
 
 /*
-  The bag: every piece at its own price, one line for what the offer takes off,
-  one total, one button. Between them the one next step there is, a piece that
-  makes the offer better.
+  The bag: every piece at its own price, the free ones marked as such, one line
+  for what the offer takes off, one total, one button. Between them the one next
+  step there is: the piece that would be free, or one that brings the chain.
 */
 const Bag = ({ open, onClose, cart, ideas, first, chain, onOpen, onAll, onCheckout }: {
   open: boolean;
@@ -108,12 +115,15 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onOpen, onAll, onChecko
   const lines = cart.lines.map((l) => ({ ...l.piece, quantity: l.quantity }));
   const sum = sumOf(lines);
   const held = new Set(cart.lines.map((l) => l.piece.handle));
-  const rate = nextRate(sum.pieces, sum.rate);
-  const others = ideas.filter((p) => !held.has(p.handle) && p.handle !== out?.piece.handle && p.name !== chain.name);
-  /* Once no further piece makes the offer better there is the free chain: then only pieces are shown that bring it by themselves. */
-  const bring = rate === null && !sum.chain ? others.filter((p) => p.price >= sum.chainShort) : [];
+  const others = sum.pieces ? ideas.filter((p) => !held.has(p.handle) && p.handle !== out?.piece.handle && p.name !== chain.name) : [];
+  /* With one piece, or three, the next one is free: those that cost nothing come first, dearer ones only where these are few. */
+  const next = sum.pieces % 2 > 0;
+  const gifts = others.filter((p) => p.price <= sum.upTo);
+  /* With two, or four, there is the free chain. Only pieces that add just their own price: a cheaper one would take the place of the one that is free. The first ones are those that bring the chain by themselves. */
+  const own = others.filter((p) => p.price >= sum.dearest);
+  const bring = own.filter((p) => p.price >= sum.chainShort);
   /* With both of them earned there is nothing left to say. */
-  const offers = sum.pieces && (rate !== null || !sum.chain) ? (bring.length ? bring : others).slice(0, 8) : [];
+  const offers = (next ? (gifts.length < FEW ? [...gifts, ...others.filter((p) => p.price > sum.upTo)] : gifts) : sum.chain ? [] : bring.length ? bring : own).slice(0, 8);
   const pieces = cart.lines.map((l) => l.piece);
 
   /* What did not go in, and why. */
@@ -187,7 +197,9 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onOpen, onAll, onChecko
             </div>
           )}
           <ul className="ca-bag__rows" aria-label="In your bag">
-            {cart.lines.map(({ piece: p, quantity }) => {
+            {cart.lines.map(({ piece: p, quantity }, i) => {
+              /* How many of it are free. */
+              const free = sum.free[i];
               /* What was chosen of it, and whom it fits. */
               const fit = p.check ? p.fits : sizedOf(p) && !/US \d/.test(p.chosen ?? "") ? linesOf({ ...p, chosen: undefined, tone: undefined, pair: undefined }).under : undefined;
               return (
@@ -201,9 +213,24 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onOpen, onAll, onChecko
                       {p.chosen && <small>{p.chosen}</small>}
                       {fit && <small>{fit}</small>}
                       {quantity < 1 && <small>Sold out meanwhile</small>}
+                      {free > 0 && free < quantity && (
+                        <small className="ca-bag__free">
+                          {free} of {quantity} free
+                        </small>
+                      )}
                     </div>
                     <span className="ca-price">
-                      <Price piece={p} many={quantity} />
+                      {free > 0 && free === quantity ? (
+                        <>
+                          Free
+                          <s>
+                            <span className="ca-sr">instead of </span>
+                            {rupees(p.price * quantity)}
+                          </s>
+                        </>
+                      ) : (
+                        <Price piece={p} many={quantity - free} />
+                      )}
                     </span>
                     <div className="ca-bag__foot">
                       <div className="ca-many" role="group" aria-label={`How many of ${p.name}`}>
@@ -265,20 +292,22 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onOpen, onAll, onChecko
           </ul>
           {offers.length > 0 && (
             <section className="ca-next" aria-label="Pieces that go with it">
-              <h3>{rate === null ? `Free chain from ${rupees(CHAIN_GIFT.minimum)}` : `Add one more, ${percent(rate)} off ${allOf(sum.pieces + 1)}`}</h3>
+              <h3>{next ? offerNext(sum.pieces, sum.upTo) : `Free chain from ${rupees(CHAIN_GIFT.minimum)}`}</h3>
               <ul key={sum.pieces} tabIndex={0} aria-label="Swipe for more">
                 {offers.map((p) => {
-                  /* What it costs her: the difference in the total, with the offer it brings taken off all of them. Beside two dear pieces a small one can make the total less. */
-                  const then = sumOf([...lines, p]);
-                  const adds = then.total - sum.total;
+                  /* What it costs her: the difference in the total. Nothing, where it is the free one; the difference in price, where it is dearer than the one that is free then. */
+                  const adds = sumOf([...lines, p]).total - sum.total;
                   return (
                     <li key={p.handle}>
-                      <To to={pageOf(p)} onGo={() => onOpen(p)} aria-label={`Open ${p.name}, ${adds < 0 ? `takes ${rupees(-adds)} off` : `adds ${rupees(adds)} to`} your total`}>
+                      <To to={pageOf(p)} onGo={() => onOpen(p)} aria-label={`Open ${p.name}, ${adds > 0 ? `adds ${rupees(adds)} to your total` : `free instead of ${rupees(p.price)}`}`}>
                         <Cut piece={p} small loading="lazy" />
                         <b>{linesOf(p).name}</b>
                       </To>
                       <div className="ca-next__add">
-                        <p>{rupees(p.price)}</p>
+                        <p>
+                          {!adds ? "Free" : adds < p.price ? `+${rupees(adds)}` : rupees(p.price)}
+                          {adds < p.price && <s>{rupees(p.price)}</s>}
+                        </p>
                         <button type="button" className="ca-next__put" onClick={() => put(p)} aria-label={`Add ${p.name} to your bag`}>
                           Add
                         </button>
@@ -302,9 +331,9 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onOpen, onAll, onChecko
         {sum.pieces > 0 && (
           <footer>
             <div className="ca-sum" aria-live="polite">
-              {sum.rate > 0 && (
+              {sum.off > 0 && (
                 <p>
-                  <span>{percent(sum.rate)} off</span>
+                  <span>{OFFER_WORDS.name}</span>
                   <span>−{rupees(sum.off)}</span>
                 </p>
               )}

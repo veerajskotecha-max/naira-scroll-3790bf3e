@@ -219,7 +219,7 @@ export const startFastrrCheckout = async (
   const products = toFastrrProducts(items);
   if (!products.length) return false;
   /* The free Toggle Link Chain (giftOffer.ts): an order whose pieces come to
-     ₹4,000 or more after its one coupon gets the ₹0 gift listing as one more
+     ₹5,000 or more after its one coupon gets the ₹0 gift listing as one more
      line. Fastrr prices it from Shopify, so it adds nothing to the total and
      the coupon still applies to the rest; its stock comes off the gift
      listing. Never a second one, and never in a bag that does not earn it. */

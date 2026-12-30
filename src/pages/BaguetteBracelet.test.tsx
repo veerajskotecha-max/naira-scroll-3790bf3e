@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { JewelPiece } from "@/data/jewellery";
 import { baguetteBraceletSnapshot } from "@/data/baguetteBraceletSnapshot";
+import { OFFER_WORDS } from "@/lib/theOffer";
 import { cartLineFor } from "@/lib/variants";
 
 /*
@@ -107,8 +108,8 @@ describe("the Baguette Bracelet page: the colours", () => {
     expect(page().dataset.colour).toBe("violet");
     expect(swatch("Violet").getAttribute("aria-checked")).toBe("true");
     expect(screen.getAllByRole("radio").map((radio) => radio.getAttribute("aria-label"))).toEqual(["Violet", "Silver", "Navy", "Pink", "Clear", "Rouge", "Noir"]);
-    expect(lede()).toMatch(/^Violet, cut in steps\. .*Seven colours, ₹1,299 each\.$/);
-    expect(document.querySelector("#baguette-price")?.textContent).toContain("₹1,299");
+    expect(lede()).toMatch(/^Violet, cut in steps\. .*Seven colours, ₹2,299 each\.$/);
+    expect(document.querySelector("#baguette-price")?.textContent).toContain("₹2,299");
   });
 
   /* Picking a colour changes which listing the whole page sells. A lede or a
@@ -130,7 +131,7 @@ describe("the Baguette Bracelet page: the colours", () => {
 
     await act(async () => void fireEvent.click(screen.getByRole("button", { name: /^Add to bag/ })));
     expect(mocks.addItem).toHaveBeenCalledTimes(1);
-    expect(mocks.addItem.mock.calls[0][0]).toMatchObject({ id: handleOf("Navy"), variantId: listing("Navy").variantId, price: 1299 });
+    expect(mocks.addItem.mock.calls[0][0]).toMatchObject({ id: handleOf("Navy"), variantId: listing("Navy").variantId, price: 2299 });
     expect(viewContents()).toHaveLength(1);
   });
 
@@ -151,7 +152,7 @@ describe("the Baguette Bracelet page: the colours", () => {
     mocks.pieces = baguetteBraceletSnapshot.filter((piece) => piece.handle !== handleOf("Pink"));
     openPage();
     expect(screen.getAllByRole("radio")).toHaveLength(6);
-    expect(lede()).toMatch(/Six colours, ₹1,299 each\.$/);
+    expect(lede()).toMatch(/Six colours, ₹2,299 each\.$/);
   });
 });
 
@@ -184,6 +185,24 @@ describe("the Baguette Bracelet page: selling", () => {
     expect(mocks.setDrawerOpen).toHaveBeenCalledWith(true);
     expect(mocks.addItem).not.toHaveBeenCalled();
     expect(document.querySelector('[data-stack-colour="violet"]')?.textContent).toContain("In your bag");
+  });
+
+  /* Every colour is ₹2,299, and one of every two pieces is free: beside one
+     bracelet or three the next adds nothing, beside two it is one to pay for. */
+  it("says beside the buttons what Violet does to a bag of none, one, two or three", () => {
+    const note = (...colours: string[]) => {
+      cleanup();
+      mocks.items = colours.map((colour) => ({ ...cartLineFor(listing(colour)), quantity: 1, lineId: colour }));
+      openPage();
+      return document.querySelector("[data-offer-note]")?.textContent;
+    };
+    expect(note()).toBe("");
+    expect(note("Navy")).toBe("Free with what is in your bag.");
+    expect(note("Navy", "Pink")).toBe(`1 piece free in your bag. ${OFFER_WORDS.even}.`);
+    expect(note("Navy", "Pink", "Noir")).toBe("Free with what is in your bag.");
+    /* Violet itself in the bag is not sold again: what one more piece does. */
+    expect(note("Violet")).toBe(`This piece is in your bag. ${OFFER_WORDS.odd}.`);
+    expect(note("Violet", "Navy")).toBe(`This piece is in your bag. ${OFFER_WORDS.even}.`);
   });
 
   it("hands Buy now the chosen colour's line, once", async () => {

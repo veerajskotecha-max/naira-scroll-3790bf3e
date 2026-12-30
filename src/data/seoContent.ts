@@ -366,7 +366,7 @@ export const categoryLandings: CategoryLanding[] = [
     intro: [
       "Not all gold plating is the same. Thickness, base metal and seal decide whether a piece looks like gold in two years or in two weeks, and almost nobody selling plated jewellery online will tell you which of the three they cut corners on.",
       "Our finish is an 18K gold layer over a hypoallergenic, nickel-free base, sealed with an anti-tarnish coat. It is heavier than the flash-plating used on costume jewellery, which is why our pieces cost more and last considerably longer.",
-      "Every piece in Naira Petite carries the same finish specification, whether it is a ₹1,500 stud or a full pavé bracelet. Care instructions ship with the box.",
+      "Every piece in Naira Petite carries the same finish specification, whether it is a pair of studs or a full pavé bracelet. Care instructions ship with the box.",
     ],
     bullets: [
       {

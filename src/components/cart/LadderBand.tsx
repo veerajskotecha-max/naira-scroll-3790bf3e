@@ -4,13 +4,12 @@ const pct = (rate: number) => `${Math.round(rate * 100)}%`;
 
 /*
   The ladder across the top of the bag, as the CRO plan draws it: one line
-  saying what the discount applies to ("A second piece takes 10% off your
-  bag"), over a track whose rungs are labelled where they sit, 10% at the
-  second piece and 20% at the third (the two rungs of 25 Nov 2026; the 30%
-  at a fourth piece is gone). Each rung is centred in its own share of the
-  track (`rungPosition`), so its label never meets the next one. The bar
-  measures the whole ladder, so a piece always moves it forward; one piece
-  fills half of the way to the first rung.
+  saying what the discount applies to ("A second piece takes 50% off your
+  bag"), over a track whose rungs are labelled where they sit, one rung since
+  the shop has one offer (lib/theOffer.ts). Each rung is centred in its own
+  share of the track (`rungPosition`), so its label never meets the next one.
+  The bar measures the whole ladder, so a piece always moves it forward; one
+  piece fills half of the way to the first rung.
   `appliedRate` is the discount the bag actually gets (a typed code can give as
   much as a rung), so the line never offers a saving already in hand.
 */

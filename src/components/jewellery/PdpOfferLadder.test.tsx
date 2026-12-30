@@ -4,13 +4,19 @@ import { readFileSync } from "fs";
 import { resolve } from "path";
 import PdpOfferLadder from "./PdpOfferLadder";
 import { PROMO_EVENT } from "@/lib/promo";
+import { OFFER_WORDS } from "@/lib/theOffer";
 
-const cart = vi.hoisted(() => ({ totalItems: 0, subtotal: 0, setDrawerOpen: vi.fn() }));
+const cart = vi.hoisted(() => ({ items: [] as Array<{ price: number; quantity: number }>, totalItems: 0, subtotal: 0, setDrawerOpen: vi.fn() }));
 vi.mock("@/contexts/CartContext", () => ({ useCart: () => cart }));
+/* The bag as Shopify last confirmed it: one piece at each of these prices. */
+const inBag = (...prices: number[]) => {
+  cart.items = prices.map((price) => ({ price, quantity: 1 }));
+  cart.totalItems = prices.length;
+  cart.subtotal = prices.reduce((sum, price) => sum + price, 0);
+};
 
 beforeEach(() => {
-  cart.totalItems = 0;
-  cart.subtotal = 0;
+  inBag();
   cart.setDrawerOpen.mockClear();
   localStorage.clear();
 });
@@ -18,9 +24,8 @@ afterEach(cleanup);
 
 /* The offer is a row of the product page's facts table, so it renders inside one. */
 const row = (ui: React.ReactElement) => render(<dl>{ui}</dl>);
-const rung = (n: 2 | 3) => document.querySelector(`[data-rung="${n}"]`) as HTMLElement;
-const marks = () =>
-  ([2, 3] as const).map((n) => (rung(n).hasAttribute("data-current") ? "current" : rung(n).hasAttribute("data-reached") ? "reached" : "open"));
+const rung = () => document.querySelector('[data-rung="2"]') as HTMLElement;
+const mark = () => (rung().hasAttribute("data-current") ? "current" : rung().hasAttribute("data-reached") ? "reached" : "open");
 const status = (container: HTMLElement) => container.querySelector("[aria-live] > p")?.textContent;
 const source = () => readFileSync(resolve(__dirname, "PdpOfferLadder.tsx"), "utf8");
 
@@ -29,24 +34,20 @@ const source = () => readFileSync(resolve(__dirname, "PdpOfferLadder.tsx"), "utf
   became the OFFER row of the product page's table: the same rungs, the same
   per-piece prices and the same sentences from promo.ts, as plain words.
 */
-describe("PdpOfferLadder: Buy 2 / Buy 3 on the product page", () => {
-  /* Rates are literals so this fails alongside OfferProgress.test.tsx if
-     promo.ts moves without the Shopify codes: Buy 2 at 10% and Buy 3 at 20%,
-     no Buy 4 since 25 Nov 2026, each said as extra. The figures are this
-     piece's own price at each rung, rounded as the bag rounds, worked by
-     hand: 999 x 0.9 / 0.8 = 899.10 / 799.20; 1,199: 1,079.10 / 959.20;
-     1,499: 1,349.10 / 1,199.20; 2,399: 2,159.10 / 1,919.20. */
+describe("PdpOfferLadder: the offer on the older product page", () => {
+  /* Two of one piece cost what one of them costs, so each comes to half of
+     that, rounded as the bag rounds: two at ₹999 are ₹999, ₹499.50 each, said
+     as ₹500. The step itself is called by the offer's name. */
   it.each([
-    [999, "₹899", "₹799"],
-    [1199, "₹1,079", "₹959"],
-    [1499, "₹1,349", "₹1,199"],
-    [2399, "₹2,159", "₹1,919"],
-  ])("prices a ₹%i piece at each of the two rungs", (price, two, three) => {
-    const { container } = row(<PdpOfferLadder price={price} />);
-    expect(document.querySelectorAll("[data-rung]")).toHaveLength(2);
-    expect(rung(2).textContent).toBe(`Buy 2 · extra 10% off${two} each`);
-    expect(rung(3).textContent).toBe(`Buy 3 · extra 20% off${three} each`);
-    expect(container.textContent).not.toMatch(/Buy 4|30%/);
+    [999, "₹500 each"],
+    [1199, "₹600 each"],
+    [1499, "₹750 each"],
+    [2399, "₹1,200 each"],
+  ])("prices a ₹%i piece with the offer", (price, each) => {
+    row(<PdpOfferLadder price={price} />);
+    expect(document.querySelectorAll("[data-rung]")).toHaveLength(1);
+    expect(rung().querySelector(".nc-rung__each")?.textContent).toBe(each);
+    expect(rung().textContent).toBe(`${OFFER_WORDS.name}${each}`);
   });
 
   it("is the OFFER row of the facts table: a caps label and its values, no box", () => {
@@ -55,7 +56,7 @@ describe("PdpOfferLadder: Buy 2 / Buy 3 on the product page", () => {
     expect(fact.querySelector("dt")?.textContent).toBe("Offer");
     const ladder = fact.querySelector("dd [data-offer-ladder]") as HTMLElement;
     expect(ladder.getAttribute("role")).toBe("group");
-    expect(ladder.getAttribute("aria-label")).toBe("Buy more, pay less");
+    expect(ladder.getAttribute("aria-label")).toBe("Offer");
     expect(container.innerHTML).not.toMatch(/border|bg-|font-nf|font-cormorant|text-nf|tracking-/);
   });
 
@@ -64,71 +65,62 @@ describe("PdpOfferLadder: Buy 2 / Buy 3 on the product page", () => {
   it("says it is applied in the bag, names no code and has nothing to tap while the bag is empty", () => {
     const { container } = row(<PdpOfferLadder price={999} />);
     expect(status(container)).toBe("Applied in your bag. No code needed.");
-    expect(container.textContent).not.toMatch(/BUY2|BUY3|BUY4|NAIRA10|FRIENDSANDFAMILY/);
+    expect(container.textContent).not.toMatch(/B1G1|BUY2|BUY3|NAIRA10|FRIENDSANDFAMILY/);
     expect(container.querySelectorAll("a, button")).toHaveLength(0);
     expect(container.querySelector("[data-offer-ladder]")?.getAttribute("data-state")).toBe("0");
-    expect(marks()).toEqual(["open", "open"]);
+    expect(mark()).toBe("open");
     // One line, and no room held for a second, so nothing below it is pushed down.
     expect((container.querySelector("[aria-live]") as HTMLElement).className).not.toMatch(/min-h-/);
   });
 
-  it("follows the bag: one piece in it, this one prices as the second", () => {
-    cart.totalItems = 1;
-    cart.subtotal = 1199;
-    const { container } = row(<PdpOfferLadder price={999} />);
-    expect(status(container)).toBe("Add to bag for 10% off everything: it adds ₹779, not ₹999.");
-    expect(marks()).toEqual(["open", "open"]);
+  /* Beside ₹1,199 a ₹999 piece is the free one: ₹1,199 to pay, as before.
+     Beside ₹999 one of ₹2,399 is paid for and the ₹999 is free: ₹1,400 more. */
+  it.each([
+    [1199, 999, "Free with what is in your bag."],
+    [999, 2399, "Adds ₹1,400 to your total, not ₹2,399: the lower-priced piece is free."],
+  ])("follows the bag: one piece in it at ₹%i, this one at ₹%i counts as the second", (bag, price, says) => {
+    inBag(bag);
+    const { container } = row(<PdpOfferLadder price={price} />);
+    expect(status(container)).toBe(says);
+    expect(mark()).toBe("open");
   });
 
-  /* 2,198 at 10% is 1,978 (1,978.20); with another 999, 3,197 at 20% is
-     2,558 (2,557.60), so this piece adds 580. */
-  it("marks the rung the bag has reached and prices this piece as the third", () => {
-    cart.totalItems = 2;
-    cart.subtotal = 2198;
-    const { container } = row(<PdpOfferLadder price={999} />);
-    expect(marks()).toEqual(["current", "open"]);
-    expect(status(container)).toBe("Add to bag for 20% off everything: it adds ₹580, not ₹999.");
+  /* Of ₹2,399 + ₹999 the ₹999 is free. With one more at ₹999 one of the two at
+     ₹999 is free still: ₹3,398 to pay after ₹2,399, ₹999 more.
+     Of ₹2,399 + ₹1,499 + ₹999 the ₹999 is free. With one at ₹1,599 the ₹1,499 is
+     free as well: ₹3,998 to pay after ₹3,898, ₹100 more. */
+  it.each([
+    [[2399, 999], 999, "Buy 1 more, get 1 more free. This one adds ₹999 to your total."],
+    [[2399, 1499, 999], 1599, "Adds ₹100 to your total, not ₹1,599: the lower-priced piece is free."],
+  ])("follows the bag: pieces of different prices in it, %j, each counts at its own", (bag, price, says) => {
+    inBag(...bag);
+    const { container } = row(<PdpOfferLadder price={price} />);
+    expect(status(container)).toBe(says);
   });
 
-  /* Three pieces are the top since 25 Nov 2026. The gold Buy 3 column prices
-     this piece at ₹799 (999 at 20% is 799.20). The line under it adds no
-     second figure for the piece (the whole bag rounded again can sit ₹1
-     away): one figure, in the column, and no richer rate promised. */
-  it("at three pieces, every rung is reached and the line says the bag has 20%", () => {
-    cart.totalItems = 3;
-    cart.subtotal = 2997;
+  /* The gold step says what two of this piece come to, each. The line under it
+     says what this one adds to the bag there is, all of it at ₹999 here: as the
+     third or the seventh it is paid for, as the fourth it is free. */
+  it.each([
+    [2, "Buy 1 more, get 1 more free. This one adds ₹999 to your total."],
+    [3, "Free with what is in your bag."],
+    [6, "Buy 1 more, get 1 more free. This one adds ₹999 to your total."],
+  ])("at %i pieces the offer is on the bag, and the line says what this piece adds to it", (pieces, says) => {
+    inBag(...Array<number>(pieces).fill(999));
     const { container } = row(<PdpOfferLadder price={999} />);
-    expect(marks()).toEqual(["reached", "current"]);
-    expect(rung(2).hasAttribute("data-passed")).toBe(true);
-    expect(container.querySelector("[data-offer-ladder]")?.getAttribute("data-state")).toBe("3");
-    expect(status(container)).toBe("20% off is on your bag, this piece included.");
-    expect(rung(3).textContent).toContain("₹799 each");
-    expect(status(container)).not.toMatch(/₹/);
-    // The rung the bag has is said, not only drawn.
-    expect(rung(3).textContent).toContain("in your bag");
-  });
-
-  it("keeps Buy 3 as the bag's rung at four pieces and past them", () => {
-    cart.totalItems = 4;
-    cart.subtotal = 3996;
-    const four = row(<PdpOfferLadder price={999} />);
-    expect(marks()).toEqual(["reached", "current"]);
-    expect(four.container.querySelector("[data-offer-ladder]")?.getAttribute("data-state")).toBe("3");
-    expect(status(four.container)).toBe("20% off is on your bag, this piece included.");
-    cleanup();
-    cart.totalItems = 6;
-    cart.subtotal = 5994;
-    const six = row(<PdpOfferLadder price={999} />);
-    expect(marks()).toEqual(["reached", "current"]);
-    expect(six.container.querySelector("[data-offer-ladder]")?.getAttribute("data-state")).toBe("3");
+    expect(mark()).toBe("current");
+    expect(container.querySelector("[data-offer-ladder]")?.getAttribute("data-state")).toBe("2");
+    expect(status(container)).toBe(says);
+    expect(rung().textContent).toContain("₹500 each");
+    // The step the bag has is said, not only drawn.
+    expect(rung().textContent).toContain("in your bag");
   });
 
   /* With pieces in the bag the one control is View bag: a text link with a
      full 44px target (clean.css `nc-tap`), floated to the right of the first
      line so the sentence runs round it. */
   it("opens the bag from View bag once it holds a piece", () => {
-    cart.totalItems = 1;
-    cart.subtotal = 999;
+    inBag(999);
     const { container } = row(<PdpOfferLadder price={999} />);
     const button = screen.getByRole("button", { name: "View bag" });
     expect(button.className).toMatch(/\bnc-tap\b/);
@@ -143,8 +135,7 @@ describe("PdpOfferLadder: Buy 2 / Buy 3 on the product page", () => {
      room from the first piece on, so a size chosen below never jumps as the
      sentence changes with the choice. */
   it("holds two lines' room for the sentence while the bag has pieces", () => {
-    cart.totalItems = 2;
-    cart.subtotal = 1998;
+    inBag(999, 999);
     const live = () => document.querySelector("[aria-live]") as HTMLElement;
     const { rerender } = row(<PdpOfferLadder price={999} />);
     expect(live().className).toMatch(/min-h-\[40px\]/);
@@ -152,22 +143,14 @@ describe("PdpOfferLadder: Buy 2 / Buy 3 on the product page", () => {
     expect(live().className).toMatch(/min-h-\[40px\]/);
   });
 
-  /* A typed code is never offered back as a saving the shopper has. NAIRA10
-     (10%) matches Buy 2, so the line names Buy 3 and its 20%;
-     FRIENDSANDFAMILY (20%) matches Buy 3, the top rung since 25 Nov 2026,
-     so the line calls it the best price and names no rung. */
-  it("follows a typed code as it changes", () => {
+  /* The codes of the offers that have ended, kept from an earlier visit. */
+  it.each(["NAIRA10", "FRIENDSANDFAMILY", "BUY3"])("says nothing of a kept %s", (code) => {
     const { container } = row(<PdpOfferLadder price={999} />);
     act(() => {
-      localStorage.setItem("naira-promo-code", "NAIRA10");
+      localStorage.setItem("naira-promo-code", code);
       window.dispatchEvent(new CustomEvent(PROMO_EVENT));
     });
-    expect(container.querySelector("[aria-live]")?.textContent).toBe("Your code takes 10% off. 3 pieces take 20%.");
-    act(() => {
-      localStorage.setItem("naira-promo-code", "FRIENDSANDFAMILY");
-      window.dispatchEvent(new CustomEvent(PROMO_EVENT));
-    });
-    expect(container.querySelector("[aria-live]")?.textContent).toBe("Your code takes 20% off, the best price.");
+    expect(container.querySelector("[aria-live]")?.textContent).toBe("Applied in your bag. No code needed.");
   });
 
   /* A sold-out size or metal is reserved on WhatsApp and never reaches the
@@ -176,15 +159,14 @@ describe("PdpOfferLadder: Buy 2 / Buy 3 on the product page", () => {
      jump under the finger), and no rung is marked as the bag's, since this
      choice cannot join it. */
   it("quotes no per-piece price for a pre-order choice", () => {
-    cart.totalItems = 2;
-    cart.subtotal = 1998;
+    inBag(999, 999);
     const { container } = row(<PdpOfferLadder price={999} preorder />);
     expect(container.textContent).not.toMatch(/₹/);
     expect(status(container)).toBe("Not on pre-orders. In-stock pieces only.");
     expect(container.querySelector("[data-offer-ladder] ul")?.hasAttribute("data-muted")).toBe(true);
-    expect(rung(2).textContent).toBe("Buy 2 · extra 10% off");
-    expect(marks()).toEqual(["open", "open"]);
+    expect(mark()).toBe("open");
     expect(container.querySelectorAll("button")).toHaveLength(0);
+    expect(rung().textContent).toBe(OFFER_WORDS.name);
   });
 
   it("renders nothing without a price to work from", () => {
@@ -192,20 +174,19 @@ describe("PdpOfferLadder: Buy 2 / Buy 3 on the product page", () => {
     expect(container.querySelector("dl")?.innerHTML).toBe("");
   });
 
-  /* The phone's buy bar keeps off the rungs' list while it is on screen
-     (JewelDetailNext reads `[data-offer-ladder] ul`). Everything that marks a
-     rung, the reached one's gold included, is on the list's own items. */
-  it("keeps the rungs in one list, the element the buy bar keeps off", () => {
-    cart.totalItems = 2;
-    cart.subtotal = 1998;
+  /* The phone's buy bar keeps off this block while it is on screen
+     (JewelDetailNext reads `[data-offer-ladder]`). Everything that marks the
+     step, the reached one's gold included, is on the list inside it. */
+  it("keeps the step in a list inside the block the buy bar keeps off", () => {
+    inBag(999, 999);
     const { container } = row(<PdpOfferLadder price={999} />);
     const list = container.querySelector("[data-offer-ladder] ul") as HTMLElement;
     expect(list.className).toMatch(/\bnc-rungs\b/);
-    expect([...list.children].map((li) => li.getAttribute("data-rung"))).toEqual(["2", "3"]);
-    expect(rung(2).closest("[data-offer-ladder] ul")).toBe(list);
-    expect(rung(2).hasAttribute("data-current")).toBe(true);
+    expect([...list.children].map((li) => li.getAttribute("data-rung"))).toEqual(["2"]);
+    expect(rung().closest("[data-offer-ladder] ul")).toBe(list);
+    expect(rung().hasAttribute("data-current")).toBe(true);
     const page = readFileSync(resolve(__dirname, "../../pages/JewelDetailNext.tsx"), "utf8");
-    expect(page).toContain('document.querySelector("[data-offer-ladder] ul")');
+    expect(page).toContain('document.querySelector("[data-offer-ladder]")');
   });
 
   /* On a 320px phone three columns were 68px each and "Buy 2 · 10%" is as

@@ -42,9 +42,9 @@ describe("redesigned product page", () => {
     expect(effect).toMatch(/getElementById\("product-price"\)/);
     expect(effect).toMatch(/const notFullyShown = r\.bottom < 0 \|\| r\.bottom > window\.innerHeight/);
     expect(effect).toMatch(/const next = notFullyShown && priceClear && offerClear/);
-    /* ...nor over the offer's rungs while they are fully on screen. */
-    expect(effect).toMatch(/querySelector\("\[data-offer-ladder\] ul"\)/);
-    expect(effect).toMatch(/const offerClear = !rungs \|\| rungs\.bottom > window\.innerHeight \|\| rungs\.bottom < window\.innerHeight - barHeight/);
+    /* ...nor over the offer while it is fully on screen. */
+    expect(effect).toMatch(/querySelector\("\[data-offer-ladder\]"\)/);
+    expect(effect).toMatch(/const offerClear = !offer \|\| offer\.bottom > window\.innerHeight \|\| offer\.bottom < window\.innerHeight - barHeight/);
     /* 20 Nov 2026: the offer became a row of the table, and the gap between
        the rungs' foot and the button's grew past the bar's own height. On a
        360x640 phone the bar left for the rungs, came back for 40px of scroll
@@ -133,15 +133,14 @@ describe("redesigned product page", () => {
     expect(code.indexOf("rn-lede")).toBeLessThan(code.indexOf('id="product-actions"'));
   });
 
-  /* The owner (2 Nov 2026): the offer on the product page, priced for the
-     piece. 25 Nov 2026: a padded panel whose line fills with the bag, under
-     the buttons and their reassurance (so Add to cart stays on a tall
-     phone's first screen) and before the dropdowns. Once, priced from the
-     chosen variant; a piece sold out altogether is reserved on WhatsApp,
-     outside the bag, and is offered nothing. 23 Dec 2026, in the shop's
-     look ("c"): the same offer as a row of stones (look/ShowOffer), in the
-     same place, under the same guard and from the same price. */
-  it("puts the buy-more offer in a panel under the buttons and reassurance, before the dropdowns", () => {
+  /* The owner (2 Nov 2026): the offer on the product page. 25 Nov 2026:
+     under the buttons and their reassurance (so Add to cart stays on a tall
+     phone's first screen) and before the dropdowns. Once; a piece sold out
+     altogether is reserved on WhatsApp, outside the bag, and is offered
+     nothing. 23 Dec 2026, in the shop's look ("c"): the same offer as a row
+     of stones (look/ShowOffer), priced from the chosen variant, in the same
+     place and under the same guard. */
+  it("puts the shop's one offer under the buttons and reassurance, before the dropdowns", () => {
     const offer = code.indexOf("<PdpOfferTracker");
     expect(offer).toBeGreaterThan(code.indexOf('id="product-actions"'));
     expect(offer).toBeGreaterThan(code.indexOf("<PdpTrust"));
@@ -323,7 +322,7 @@ describe("redesigned product page", () => {
     expect(code).toMatch(/const inBag = !isPreorder && items\.some\(\(item\) => cartKeyOf\(item\) === cartKeyOf\(cartItem\(\)\)\);/);
     /* What adding it does to a bag that holds pieces is said just above. */
     expect(code.indexOf("data-offer-note")).toBeLessThan(code.indexOf('id="product-actions"'));
-    expect(code).toMatch(/const offerNote = !isPreorder && totalItems > 0 \? offerLine\(\{ subtotal, totalItems, promoCode \}, shown\.price, inBag\) : "";/);
+    expect(code).toMatch(/const offerNote = !isPreorder && totalItems > 0 \? offerLine\(\{ subtotal, totalItems, promoCode, lines: items \}, shown\.price, inBag\) : "";/);
     /* In stock, the date a visitor is quoted and the way to a pincode check;
        a piece that cannot ship now says its one lead time instead. */
     const promise = actions.slice(actions.indexOf('className="rn-ship"'));

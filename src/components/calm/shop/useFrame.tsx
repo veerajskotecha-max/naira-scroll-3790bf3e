@@ -20,13 +20,13 @@ import { toTop, useWhite } from "./white";
 type Way = [say: string, kind: Kind, words: string[], tones?: string[]];
 /* In the menu, under each kind: the words are short there. */
 const SUBS: Record<Kind, Way[]> = {
-  All: [["Hearts", "All", ["Hearts"]], ["Pearls", "All", [], ["pearl"]], ["Under ₹1,000", "All", ["p1"]]],
+  All: [["Hearts", "All", ["Hearts"]], ["Pearls", "All", [], ["pearl"]], ["Under ₹2,000", "All", ["p1"]]],
   Earrings: [["Hoops", "Earrings", ["Hoops"]], ["Studs", "Earrings", ["Studs"]], ["Drops", "Earrings", ["Drops"]]],
   Necklaces: [["Pendants", "Necklaces", ["Pendants"]], ["Chains", "Necklaces", ["Chains"]], ["Sets", "Necklaces", ["Sets"]]],
   Bracelets: [["Tennis", "Bracelets", ["Tennis"]], ["Bangles & cuffs", "Bracelets", ["Bangles"]]],
   Rings: [["Adjustable", "Rings", ["Adjustable"]], ["Bands", "Rings", ["Bands"]]],
 };
-const TIPS: Way[] = [["Hoops & huggies", "Earrings", ["Hoops"]], ["Studs", "Earrings", ["Studs"]], ["Pendants", "Necklaces", ["Pendants"]], ["Chains", "Necklaces", ["Chains"]], ["Tennis bracelets", "Bracelets", ["Tennis"]], ["Bangles & cuffs", "Bracelets", ["Bangles"]], ["Adjustable rings", "Rings", ["Adjustable"]], ["Hearts", "All", ["Hearts"]], ["Pearls", "All", [], ["pearl"]], ["Under ₹1,000", "All", ["p1"]]];
+const TIPS: Way[] = [["Hoops & huggies", "Earrings", ["Hoops"]], ["Studs", "Earrings", ["Studs"]], ["Pendants", "Necklaces", ["Pendants"]], ["Chains", "Necklaces", ["Chains"]], ["Tennis bracelets", "Bracelets", ["Tennis"]], ["Bangles & cuffs", "Bracelets", ["Bangles"]], ["Adjustable rings", "Rings", ["Adjustable"]], ["Hearts", "All", ["Hearts"]], ["Pearls", "All", [], ["pearl"]], ["Under ₹2,000", "All", ["p1"]]];
 const FACES = ["cushion-halo-ring", "woven-gold-hoops", "bold-nocturne-chain", "prism-riviere-bracelet", "baguette-eternity-band"];
 
 /* Every piece with the words it can be found by: its kind, its colours, what a shopper calls it. */

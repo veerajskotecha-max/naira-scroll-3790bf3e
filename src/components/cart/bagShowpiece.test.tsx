@@ -4,13 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { JewelPiece } from "@/data/jewellery";
 
 /*
-  The Showpiece bag (lib/look.ts), every shopper's since 23 Dec 2026. The
-  offer is a row of stones, the free chain is shown with its photograph before
-  and after it is earned, pieces are offered at any size of bag, and the foot
-  is shorter. Every figure is worked out as it was before. The former bag (the
-  last block) is kept behind ?look=now. The cart is a stand-in; nothing
-  reaches Shopify.
+  The Showpiece bag (lib/look.ts), every shopper's from 23 Dec 2026 until the
+  calm bag took its place. The offer is a row of stones, pieces are offered at
+  any size of bag, and the foot is shorter. Every figure is worked out here by
+  hand from the offer's own rule (lib/theOffer.ts): one of every two pieces is
+  free, always those that cost least. The former bag (the last block) is kept
+  behind ?look=now. The cart is a stand-in; nothing reaches Shopify.
 */
+const adds = (amount: number) => `Adds ₹${amount.toLocaleString("en-IN")} to your total`;
 type Line = { id: string; variantId: string; name: string; price: number; priceLabel: string; currencyCode: string; image: string; quantity: number; lineId: string | null; selectedOptions?: Array<{ name: string; value: string }> };
 const line = (id: string, name: string, price: number, more: Partial<Line> = {}): Line => ({
   id, variantId: `gid://shopify/ProductVariant/${id}`, name, price, priceLabel: `₹${price.toLocaleString("en-IN")}`, currencyCode: "INR", image: `${id}.jpg`, quantity: 1, lineId: `line-${id}`, ...more,
@@ -95,13 +96,13 @@ describe("the Showpiece bag: the offer as a row of stones", () => {
     const row = one('[data-stack="bag"]');
     expect(row).not.toBeNull();
     expect(row?.nextElementSibling?.hasAttribute("data-bag-list") || row?.parentElement?.querySelector("[data-bag-list]")).toBeTruthy();
-    expect([...document.querySelectorAll("[data-setting]")].map((el) => el.getAttribute("data-state"))).toEqual(["set", "open", "open", "open"]);
+    expect([...document.querySelectorAll("[data-setting]")].map((el) => el.getAttribute("data-state"))).toEqual(["set", "open"]);
   });
 
   it("sets one stone for each piece, a line of two counted twice", () => {
-    open([{ ...hoops, quantity: 2 }, bracelet]);
-    expect([...document.querySelectorAll("[data-setting]")].map((el) => el.getAttribute("data-state"))).toEqual(["set", "set", "set", "open"]);
-    expect(text('[data-stack="bag"] [role="status"]')).toMatch(/^20% off your bag, the best price\. ₹\d[\d,]* more for the free chain$/);
+    open([{ ...hoops, quantity: 2 }]);
+    expect([...document.querySelectorAll("[data-setting]")].map((el) => el.getAttribute("data-state"))).toEqual(["set", "set"]);
+    expect(text('[data-stack="bag"] [role="status"]')).toBe("1 piece free");
   });
 
   it("a line that names only a size carries no swatch: a swatch sits beside a colour's word", () => {
@@ -119,57 +120,32 @@ describe("the Showpiece bag: the offer as a row of stones", () => {
   });
 });
 
-describe("the Showpiece bag: the free chain", () => {
-  it("is shown before it is earned, with what it is worth and what earns it; the row above says how far", () => {
-    open([hoops]);
-    const gift = one("[data-bag-list] [data-gift-card]");
-    expect(gift?.getAttribute("data-gift-card")).toBe("ahead");
-    expect(gift?.hasAttribute("data-gift-line")).toBe(false);
-    expect(gift?.textContent).toBe("A gift worth ₹999Toggle Link ChainFree when your bag reaches ₹4,000 after discounts");
-    /* The distance is said once, where it is always in view. */
-    expect(gift?.textContent).not.toMatch(/to go/);
-    expect(text('[data-stack="bag"] .sp-stack__steps li[data-gift]')).toMatch(/₹2,951 to go$/);
-    expect(gift?.querySelector("img")?.getAttribute("src")).toMatch(/toggle-link-chain/);
-    expect(gift?.querySelector<HTMLElement>(".sp-gift__meter")?.style.getPropertyValue("--p")).toBe(String(1049 / 4000));
-  });
-
-  it("is the order's free line once the pieces come to ₹4,000 after the offer", () => {
-    /* 2,399 + 2,049 = 4,448 at 10% is 4,003.20 → ₹4,003. */
-    open([bracelet, { ...hoops, price: 2049, priceLabel: "₹2,049" }]);
-    const gift = one("[data-bag-list] [data-gift-line]");
-    expect(gift?.getAttribute("data-gift-card")).toBe("earned");
-    expect(gift?.textContent).toMatch(/Your free gift/);
-    expect(gift?.textContent).toMatch(/Added to your order at checkout/);
-    expect(gift?.querySelector("del")?.textContent).toBe("worth ₹999");
-    expect(gift?.textContent).toMatch(/Free$/);
-    expect(gift?.querySelector(".sp-gift__meter")).toBeNull();
-  });
-
-  it("is never offered for sale beside the bag working toward it", () => {
-    open([hoops]);
-    expect(one('[data-goes="toggle-link-chain"]')).toBeNull();
-  });
-});
-
 describe("the Showpiece bag: the pieces that go with it", () => {
   it("each says what it would do to this bag, by the bag's own arithmetic", () => {
     open([hoops]);
     const card = one('[data-goes="prism-riviere-bracelet"]');
-    /* 1,049 + 2,399 = 3,448 at 10% is 3,103.20 → ₹3,103: 2,054 more than now. */
+    /* The ₹1,049 hoops are free beside the ₹2,399 bracelet, 30% of ₹3,448:
+       ₹2,399 to pay, ₹1,350 more than the hoops alone. */
     expect(card?.getAttribute("data-earns")).toBe("more");
-    expect(card?.querySelector(".sp-goes__why")?.textContent).toBe("Takes your bag to 10% off");
-    expect(card?.querySelector("[data-addon-effect]")?.textContent).toBe("Adds ₹2,054 to your total");
+    expect(card?.querySelector(".sp-goes__why")?.textContent).toBe("Takes your bag to 30% off");
+    expect(card?.querySelector("[data-addon-effect]")?.textContent).toBe(adds(1350));
     expect(one("[data-goes-with]")?.hasAttribute("data-pinned")).toBe(true);
   });
 
-  it("are still offered at three pieces, where a piece can earn the free chain", () => {
+  /* Three pieces, one of them free: 2,399 + 1,299 = 3,698 to pay, the 1,049
+     free. A fourth makes it two. */
+  it("are still offered at three pieces, where one more brings the second free one", () => {
     open([bracelet, hoops, studs]);
-    /* 4,747 at 20% is ₹3,798: the necklace takes it past ₹4,000. */
+    /* A dearer one, at 1,899: the 1,049 and the 1,299 are free, 2,348 of 6,646
+       or 35%, and 2,399 + 1,899 = 4,298 are to pay, 600 more. */
     const card = one('[data-goes="bold-nocturne-chain"]');
-    expect(card?.getAttribute("data-earns")).toBe("gift");
-    expect(card?.querySelector(".sp-goes__why")?.textContent).toBe("Earns your free chain");
+    expect(card?.getAttribute("data-earns")).toBe("more");
+    expect(card?.querySelector(".sp-goes__why")?.textContent).toBe("Takes your bag to 35% off");
+    expect(card?.querySelector("[data-addon-effect]")?.textContent).toBe(adds(600));
+    /* The chain at 999 is itself one of the two free ones: 3,698 to pay as before. */
+    expect(one('[data-goes="toggle-link-chain"] [data-addon-effect]')?.textContent).toBe("Your total stays the same");
     /* A necklace and a second pair of hoops go with all three; a bracelet or more studs do not. */
-    expect([...document.querySelectorAll("[data-goes]")].map((el) => el.getAttribute("data-goes")).sort()).toEqual(["baguette-huggies", "bold-nocturne-chain"]);
+    expect([...document.querySelectorAll("[data-goes]")].map((el) => el.getAttribute("data-goes")).sort()).toEqual(["baguette-huggies", "bold-nocturne-chain", "toggle-link-chain"]);
   });
 
   it("a piece sold in colours is offered in the colour chosen in the bag: pictured, priced, linked and added as that colour", async () => {
@@ -179,8 +155,8 @@ describe("the Showpiece bag: the pieces that go with it", () => {
     expect(card.querySelector("img")?.getAttribute("src")).toMatch(/huggies-amethyst/);
     expect(card.querySelector("a.sp-goes__name")?.getAttribute("href")).toBe("/jewellery/baguette-huggies?colour=amethyst");
     expect(card.querySelector(".sp-goes__name .gm")?.getAttribute("data-kind")).toBe("stone");
-    /* 899 + 1,299 = 2,198 at 10% is 1,978.20 → ₹1,978: 1,079 more than now. */
-    expect(card.querySelector("[data-addon-effect]")?.textContent).toBe("Adds ₹1,079 to your total");
+    /* The ₹899 band is free beside the ₹1,299 pair: ₹400 more to pay. */
+    expect(card.querySelector("[data-addon-effect]")?.textContent).toBe(adds(400));
     const add = card.querySelector("button") as HTMLElement;
     expect(add.getAttribute("aria-label")).toBe("Add Baguette Huggies, Amethyst, to bag");
     await act(async () => {
@@ -229,13 +205,18 @@ describe("the Showpiece bag: the pieces that go with it", () => {
   });
 
   it("scroll with the list, unpinned, once nothing here earns anything more", () => {
-    /* Three pieces at 20% with the chain earned: a fourth earns nothing new. */
-    open([bracelet, { ...hoops, price: 2049, priceLabel: "₹2,049" }, studs]);
+    /* Two pieces, and the ₹1,049 hoops are the free one: a third is one to pay
+       for. The studs add their own ₹1,299. The ₹999 chain costs less than the
+       hoops, so it would be the free one and the hoops paid for: ₹1,049 more. */
+    open([bracelet, hoops]);
     const row = one("[data-goes-with]");
     expect(row).not.toBeNull();
     expect(row?.hasAttribute("data-pinned")).toBe(false);
     expect(row?.hasAttribute("data-bag-addon")).toBe(false);
     expect(row?.querySelector(".sp-goes__why")?.textContent).toBe("Goes with your bag");
+    expect(row?.querySelector("[data-earns]")).toBeNull();
+    expect(row?.querySelector('[data-goes="petal-flower-studs"] [data-addon-effect]')?.textContent).toBe(adds(1299));
+    expect(row?.querySelector('[data-goes="toggle-link-chain"] [data-addon-effect]')?.textContent).toBe(adds(1049));
   });
 });
 
@@ -262,22 +243,14 @@ describe("the former bag (?look=now) is as it was", () => {
   it("keeps its ladder, its one suggestion and its plain Checkout", () => {
     open([hoops]);
     expect(one("[data-ladder]")).not.toBeNull();
-    expect(one("[data-stack], [data-gift-card], [data-goes-with], .sp-trust, .sp-linemark")).toBeNull();
+    expect(one("[data-stack], [data-goes-with], .sp-trust, .sp-linemark")).toBeNull();
     expect(one("[data-bag-addon]")?.getAttribute("data-bag-addon")).toBe("toggle-link-chain");
     expect(text("[data-checkout]")).toBe("Checkout");
     expect(one("[data-bag-foot]")?.textContent).not.toMatch(/Free shipping/);
   });
 
-  it("shows no gift until it is earned, and then its plain line", () => {
-    open([hoops]);
-    expect(one("[data-gift-line]")).toBeNull();
-    cleanup();
-    open([bracelet, { ...hoops, price: 2049, priceLabel: "₹2,049" }]);
-    expect(text("[data-gift-line]")).toMatch(/Free gift, added to your order at checkout/);
-  });
-
-  it("offers nothing at three pieces, and a line's choices carry no mark", () => {
-    open([bracelet, hoops, band]);
+  it("offers nothing once the bag has the offer, and a line's choices carry no mark", () => {
+    open([bracelet, band]);
     expect(one("[data-bag-addon]")).toBeNull();
     expect(one("[data-bag-list] .gm")).toBeNull();
   });

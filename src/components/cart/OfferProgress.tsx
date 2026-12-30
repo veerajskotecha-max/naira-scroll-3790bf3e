@@ -8,12 +8,13 @@ import {
   quantityOfferProgress,
   rungPosition,
 } from "@/lib/promo";
+import { OFFER_WORDS } from "@/lib/theOffer";
 
 const pct = (rate: number) => `${Math.round(rate * 100)}%`;
 const pieces = (n: number) => (n === 1 ? "1 piece" : `${n} pieces`);
 
 /**
- * The buy-more ladder, across the top of the bag.
+ * The offer's ladder, across the top of the bag.
  *
  * Three decisions worth keeping:
  *
@@ -23,9 +24,8 @@ const pieces = (n: number) => (n === 1 ? "1 piece" : `${n} pieces`);
  *  - Every rung sits on the track, in order, so a shopper can SEE that the
  *    richer rung is further along. A list of percentages states the offer; a
  *    track makes the next piece feel close. Each rung takes an equal share
- *    of the track (`rungPosition`), so its label has room at any width: two
- *    rungs since 25 Nov 2026 (Buy 2 and Buy 3; Buy 4 is gone), each with
- *    half.
+ *    of the track (`rungPosition`), so its label has room at any width; with
+ *    the shop's one offer (lib/theOffer.ts) it is the whole track.
  *  - The bar measures the whole ladder rather than the current rung, so
  *    adding a piece always moves it forward instead of resetting to empty
  *    each time a rung is cleared.
@@ -61,7 +61,7 @@ const OfferProgress = ({ totalItems, quiet = false, appliedRate }: { totalItems:
         {!quiet && (
           <p className="flex shrink-0 items-center gap-1 text-[11px] font-medium uppercase tracking-[var(--nf-track-10)] text-[var(--nf-accent-quiet)] sm:tracking-[var(--nf-track-16)]">
             <span aria-hidden="true">&#10022;</span>
-            Pairing Offer
+            {OFFER_WORDS.name}
           </p>
         )}
 

@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CartProvider, useCart } from "@/contexts/CartContext";
+import { THE_OFFER } from "@/lib/theOffer";
 
 /* From the final check of d8a943d (scratchpad owner-oct30/checkout/final,
    scenarios plus-lostcart-buynow and plus-stale1-buynow): the bag shows 2 of
@@ -79,13 +80,13 @@ describe("Buy Now puts a piece back in as many times as the bag showed it", () =
   afterEach(() => vi.unstubAllGlobals());
 
   /* Guard: what a working cart hands off, which the two cases below match. */
-  it("hands off the bag's 2 with Buy 2 when Shopify still has the line", async () => {
+  it("hands off the bag's 2 with Buy 1 Get 1 free when Shopify still has the line", async () => {
     bag([[bracelet, "gid://shopify/CartLine/b", 2]]);
     shopify([bagCart([line("gid://shopify/CartLine/b", bracelet.variantId, 2)])]);
     const { result } = renderHook(() => useCart(), { wrapper: CartProvider });
     await act(async () => { await result.current.buyNow(bracelet); });
     expect(handedOff()).toEqual([["47501788348578", 2]]);
-    expect(coupon()).toBe("BUY2");
+    expect(coupon()).toBe("B1G1");
     expect(events("AddToCart")).toHaveLength(0);
   });
 
@@ -97,12 +98,12 @@ describe("Buy Now puts a piece back in as many times as the bag showed it", () =
     await act(async () => { await result.current.buyNow(bracelet); });
     expect(ops.slice(0, 2)).toEqual([["cartLinesUpdate", "gid://shopify/Cart/bag", 2], ["cartCreate", undefined, 2]]);
     expect(handedOff()).toEqual([["47501788348578", 2]]);
-    expect(coupon()).toBe("BUY2");
+    expect(coupon()).toBe("B1G1");
     expect(holds(carts.find((c) => c.id === stored().cartId))).toEqual([["47501788348578", 2]]);
     expect(result.current.items.map((i) => [i.id, i.quantity])).toEqual([["prism-riviere-bracelet", 2]]);
     expect(events("AddToCart")).toEqual([expect.objectContaining({ id: "prism-riviere-bracelet", price: 2399, quantity: 2 })]);
-    /* The bag's charged Total: 2 x 2399 with Buy 2's 10% off (baa72ac). */
-    expect(events("InitiateCheckout")).toEqual([expect.objectContaining({ value: 4318, num_items: 2 })]);
+    /* The bag's charged Total: 2 x 2399 with the offer off. */
+    expect(events("InitiateCheckout")).toEqual([expect.objectContaining({ value: Math.round(2 * 2399 * (1 - THE_OFFER.rate)), num_items: 2 })]);
     expect(toastError).not.toHaveBeenCalled();
   });
 
@@ -114,7 +115,7 @@ describe("Buy Now puts a piece back in as many times as the bag showed it", () =
     await act(async () => { await result.current.buyNow(bracelet); });
     expect(ops[0]).toEqual(["cartLinesUpdate", "gid://shopify/Cart/bag", 2]);
     expect(handedOff()).toEqual([["47501788348578", 2]]);
-    expect(coupon()).toBe("BUY2");
+    expect(coupon()).toBe("B1G1");
     expect(holds(carts.find((c) => c.id === stored().cartId))).toEqual([["47501788348578", 2]]);
     expect(result.current.items.map((i) => [i.id, i.quantity])).toEqual([["prism-riviere-bracelet", 2]]);
     expect(events("AddToCart")).toEqual([expect.objectContaining({ id: "prism-riviere-bracelet", price: 2399, quantity: 2 })]);
@@ -126,7 +127,7 @@ describe("Buy Now puts a piece back in as many times as the bag showed it", () =
     const { result } = renderHook(() => useCart(), { wrapper: CartProvider });
     await act(async () => { await result.current.buyNow(bracelet); });
     expect(handedOff()).toEqual([["47501788348578", 2]]);
-    expect(coupon()).toBe("BUY2");
+    expect(coupon()).toBe("B1G1");
     expect(result.current.items.map((i) => [i.id, i.quantity])).toEqual([["prism-riviere-bracelet", 2]]);
   });
 });

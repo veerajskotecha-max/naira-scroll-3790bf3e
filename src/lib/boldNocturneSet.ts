@@ -3,8 +3,9 @@ import { NOCTURNE_HANDLES } from "@/data/boldNocturneSet";
 import { liveCatalogue } from "@/hooks/useLiveJewellery";
 import type { ShopifyProductNode } from "@/lib/shopify";
 import { placeSoldOut } from "@/lib/shopOrder";
-import { discountedSubtotal, QUANTITY_OFFERS, resolveCartDiscount } from "@/lib/promo";
+import { discountedSubtotal, resolveCartDiscount } from "@/lib/promo";
 import { withShopperTags } from "@/lib/shopperTags";
+import { OFFER_WORDS, offerNext } from "@/lib/theOffer";
 
 /**
  * A piece as the page carries it between the build and the browser: without
@@ -51,9 +52,8 @@ export const withCatalogue = (set: readonly JewelPiece[], catalogue: readonly Je
   );
 };
 
-/** The buy-more offer in the site's words, always as "extra", from promo.ts. */
-export const offerLine = (): string =>
-  QUANTITY_OFFERS.map((offer) => `Buy ${offer.minQuantity}, extra ${Math.round(offer.rate * 100)}% off`).join(" · ");
+/** The offer in the site's words, with what it makes of the set, which is three pieces, and of a fourth. */
+export const offerLine = (): string => `${OFFER_WORDS.name}: 1 of the 3 is free. ${offerNext(3)}.`;
 
 /**
  * What the whole set costs in one bag, by promo.ts's own resolver and
@@ -64,7 +64,7 @@ export const offerLine = (): string =>
 export const setTotal = (pieces: readonly Pick<JewelPiece, "price" | "availableForSale">[]) => {
   if (pieces.length !== NOCTURNE_HANDLES.length || pieces.some((p) => p.availableForSale === false)) return null;
   const full = pieces.reduce((sum, p) => sum + p.price, 0);
-  const discount = resolveCartDiscount({ totalItems: pieces.length });
+  const discount = resolveCartDiscount({ totalItems: pieces.length, lines: pieces });
   return { full, rate: discount.rate, withOffer: discountedSubtotal(full, discount) };
 };
 

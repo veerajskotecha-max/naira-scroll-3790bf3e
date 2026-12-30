@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { CHAIN_GIFT } from "@/lib/giftOffer";
+import { offerNext, offerNow } from "@/lib/theOffer";
 import { heldOf, holds, ready } from "./bits";
 import { Quick } from "./Choose";
-import { allOf, nextRate, percent, rupees, sumOf } from "./sums";
+import { rupees, sumOf } from "./sums";
 import type { Cart, Piece } from "./types";
 
 const STAYS = 5200; // so long what a piece has done for the bag is said
@@ -26,7 +27,6 @@ export const useAdding = ({ cart, bag, onBag, onOpen }: { cart: Cart; /** The ba
 
   const held = useMemo(() => heldOf(cart.lines), [cart.lines]);
   const sum = useMemo(() => sumOf(cart.lines.map((l) => ({ ...l.piece, quantity: l.quantity }))), [cart.lines]);
-  const more = nextRate(sum.pieces);
   const put = (piece: Piece) => {
     navigator.vibrate?.(10);
     cart.add([piece]);
@@ -53,7 +53,7 @@ export const useAdding = ({ cart, bag, onBag, onOpen }: { cart: Cart; /** The ba
         <div className="ca-news" data-on={(on && sum.pieces > 0) || undefined} role="status" {...(on ? {} : { inert: "" })}>
           <p>
             <b>Added to your bag</b>
-            <small>{more ? `One more: extra ${percent(more)} off ${allOf(sum.pieces + 1)}` : sum.chain ? `Extra ${percent(sum.rate)} off, and a free chain` : `Extra ${percent(sum.rate)} off. Free chain from ${rupees(CHAIN_GIFT.minimum)}`}</small>
+            <small>{sum.pieces % 2 ? offerNext(sum.pieces, sum.upTo) : sum.chain ? `${offerNow(sum.pieces)}, and a free chain` : `${offerNow(sum.pieces)}. Free chain from ${rupees(CHAIN_GIFT.minimum)}`}</small>
           </p>
           <button type="button" onClick={onBag}>
             View bag

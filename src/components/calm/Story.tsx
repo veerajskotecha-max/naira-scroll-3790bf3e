@@ -78,7 +78,7 @@ const Fold = ({ title, show, late, children }: { title: string; show?: boolean |
 const BESIDES = /sold here|detachable|on each of two fingers|rather than (?:amethyst|sapphire|emerald|solid)|, not (?:emerald|a pearl)|no piercing|slides onto the|slides on at the|slip it on sideways/i;
 const besides = (about = "") => (about.match(/[^.!?]+(?:\.\d[^.!?]*)*[.!?]+/g) ?? []).filter((s) => BESIDES.test(s)).join("");
 
-/** All there is to read about it, under the buttons, in four lines that open. `guide`: how often she has asked for the size guide; `at`: where it stands. */
+/** All there is to read about it, under the buttons, in lines that open. `guide`: how often she has asked for the size guide; `at`: where it stands. */
 export const Know = ({ piece, chosen, asks, guide, at }: { piece: Piece; chosen?: string; asks: Asks; guide?: number; at?: RefObject<HTMLDivElement> }) => {
   /* What the list says of its care stands under Care; what the ruler says besides its first words, here. */
   const rows = [...detailsOf(piece, chosen).map((d) => [d.slice(0, d.indexOf(": ")), d.slice(d.indexOf(": ") + 2)]), ...(piece.check ? [["Fits", piece.fits!.replace(/^Fits /, "")]] : []), ...(piece.also ? [["Other sizes", piece.also]] : [])];

@@ -437,19 +437,17 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     const lines = latest.items;
     const value = Number(lines.reduce((sum, i) => sum + i.price * i.quantity, 0).toFixed(2));
 
-    /* The one discount the order actually gets. The bag earns BUY2 on two
-       pieces and BUY3 on three or more, nothing on one (the rungs of 25 Nov
-       2026; Buy 4 is gone); a typed code can discount one piece, tie BUY2
-       (NAIRA10), beat it or tie BUY3 (FRIENDSANDFAMILY). Resolved once here
-       so the code put on the cart, the code handed to Fastrr, the total shown
-       in the drawer and the value Meta is told are all the same discount. */
+    /* The one discount the order actually gets: B1G1 from two pieces on, one
+       of every two free, those that cost least (lib/theOffer.ts); nothing on
+       one. Resolved once here, from the pieces themselves, so the code put on
+       the cart, the code handed to Fastrr, the total shown in the drawer and
+       the value Meta is told are all the same discount. */
     const resolved = resolveCartDiscount({
       totalItems: lines.reduce((sum, i) => sum + i.quantity, 0),
       promoCode: getPromoCode(),
+      lines,
     });
-    /* What the shopper is about to be charged: the bag's Total. It was the
-       sum before the discount (4397 for a three-piece bag that BUY3 charges
-       3518 at 20%). */
+    /* What the shopper is about to be charged: the bag's Total. */
     const charged = discountedSubtotal(value, resolved) + SHIPPING_CHARGE;
     trackPixel("InitiateCheckout", {
       currency: lines[0]?.currencyCode || "INR",
@@ -511,12 +509,8 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       /* One piece with no typed code earns no code (the first rung is two
          pieces): take an earlier rung's off the cart (it stayed there after
          a removal). Not awaited, so the checkout is never held up; Shopify
-         holds BUY2 and BUY3 to their own minimums, so the price cannot
-         change whichever way the call lands. (A BUY4 left on a cart from
-         before 25 Nov 2026 is replaced above by the rung the bag now earns;
-         were that call to fail, it could only count in Shopify's own
-         checkout, since Fastrr takes the one coupon it is handed, and only
-         until BUY4 is switched off.) */
+         holds B1G1 to two pieces, so the price cannot change whichever way
+         the call lands. */
       void (async () => {
         try {
           await applyCartDiscountCodes(cartId, []);
@@ -639,7 +633,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
      What else is in the bag goes along, with the offer the bag earns, exactly
      as from its Checkout button (the owner, 29 Dec 2026: "Yes, fix Buy now").
      Until then only this piece went, at full price: a shopper with two pieces
-     who tapped Buy Now on a third saw neither them nor her 20% off. */
+     who tapped Buy Now on a third saw neither them nor her offer. */
   const buyNow = useCallback(async (item: Omit<CartItem, "quantity" | "lineId">, quantity = 1) => {
     const latest = loadCart();
     const inBag = latest.items.find((line) => line.lineId && keyOf(line) === keyOf(item));

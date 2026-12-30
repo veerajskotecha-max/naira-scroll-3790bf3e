@@ -1,18 +1,17 @@
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { THE_OFFER } from "@/lib/theOffer";
 import PdpBuyFacts from "./PdpBuyFacts";
 
 afterEach(cleanup);
 
 describe("PdpBuyFacts", () => {
-  /* The ladder is the only discount most ad visitors never saw — it sat about
-     one and a half screens down. Rates are literals so this fails alongside
-     OfferProgress.test.tsx if promo.ts moves without the Shopify codes. */
-  it("states both rungs of the multi-buy ladder, and no Buy 4", () => {
+  /* The offer is the only discount most ad visitors never saw — it sat about
+     one and a half screens down. */
+  it("states the shop's one offer, and no other", () => {
     const { container } = render(<PdpBuyFacts arrivesBy="Thu, 1 Oct" />);
-    expect(screen.getByText("Buy 2, save 10%")).toBeTruthy();
-    expect(screen.getByText("Buy 3, save 20%")).toBeTruthy();
-    expect(container.textContent).not.toMatch(/Buy 4|30%/);
+    const said = [...(container.textContent ?? "").matchAll(/Buy \d, save \d+%/g)].map(([text]) => text);
+    expect(said).toEqual([`Buy 2, save ${Math.round(THE_OFFER.rate * 100)}%`]);
   });
 
   /* The owner keeps the COD fee off the product page; the bag states it in

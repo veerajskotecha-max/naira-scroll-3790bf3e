@@ -61,14 +61,22 @@
   .nf-clean .rn-sure[data-row] { display: flex; flex-wrap: nowrap; gap: 6px 16px; }
 }
 
-/* ── a padded panel: the offer, the bundle ─────────────────────── */
+/* ── a padded panel: the bundle, the stack ─────────────────────── */
 .nf-clean .rn-panel { padding: 14px 14px 12px; background: var(--nc-linen); }
 .nf-clean .rn-panel--bundle { padding-bottom: 20px; }
 /* On a phone too narrow for both, the gold label drops under the heading. */
 .nf-clean .rn-panel__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; min-height: 20px; }
 
-/* The offer: a 2px line that fills as the bag does, a stop at each step,
-   and each step in three short lines centred under its stop. */
+/* The offer: its name in the middle, between two hairlines, and one small
+   line under it (pdp/PdpOfferTracker). */
+/* The row of tickets of the other pages (calm/Tickets): on a phone it runs to both edges of the screen, on a computer it is as wide as the column. */
+.nf-clean .rn-tickets { --side: 16px; max-width: none; margin: 26px -16px 0; }
+.nf-clean .rn-tickets .ca-tickets { margin: 0; }
+@media (min-width: 900px) {
+  .nf-clean .rn-tickets { margin: 28px 0 0; }
+}
+/* A 2px line that fills as the bag does, a stop at each step, and each step in
+   three short lines centred under its stop. */
 .nf-clean .rn-steps { position: relative; margin: 14px 0 10px; height: 8px; }
 .nf-clean .rn-steps__line { position: absolute; left: 0; right: 0; top: 3px; height: 2px; background: var(--nc-rule); overflow: hidden; }
 .nf-clean .rn-steps__ghost, .nf-clean .rn-steps__fill { position: absolute; left: 0; top: 0; bottom: 0; transform-origin: left center; transition: width 600ms var(--nc-ease); }
@@ -90,7 +98,6 @@
 .nf-clean .rn-rung__each { font: 400 13px/20px var(--nc-font); color: var(--nc-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .nf-clean .rn-rungs li[data-current] .rn-rung__name, .nf-clean .rn-rungs li[data-current] .rn-rung__rate { color: var(--nc-gold); }
 .nf-clean .rn-rungs li[data-passed] .rn-rung__rate, .nf-clean .rn-rungs[data-muted] .rn-rung__rate { color: var(--nc-muted); }
-.nf-clean .rn-offer__line { margin-top: 12px; text-align: center; text-wrap: balance; }
 /* What adding this piece does to the bag, beside the button it is about. */
 .nf-clean .rn-offer-note { margin-top: 16px; text-wrap: pretty; }
 
@@ -168,7 +175,7 @@
 .nf-clean .rn-bundle__sum { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-top: 12px; }
 .nf-clean .rn-bundle__total { display: inline-flex; align-items: baseline; gap: 8px; font-weight: 500; font-size: 20px; line-height: 24px; color: var(--nc-ink); font-variant-numeric: tabular-nums; }
 .nf-clean .rn-bundle__total del { font-weight: 400; font-size: 13px; line-height: 20px; color: var(--nc-muted); }
-/* "Tick one more for 20% off all three": a row of its own under the total. */
+/* "Tick one more: both at half price": a row of its own under the total. */
 .nf-clean .rn-bundle__nudge { flex-basis: 100%; }
 .nf-clean .rn-tick-in { animation: rn-tick var(--nc-slow) var(--nc-ease); }
 @keyframes rn-tick {
@@ -198,17 +205,16 @@
 .nf-clean .rn-bagsteps { position: relative; }
 .nf-clean .rn-bagsteps > i { position: absolute; top: -3px; width: 8px; height: 8px; margin-left: -4px; background: var(--nc-ivory); border: 1px solid var(--nc-muted); transform: rotate(45deg); transition: background-color var(--nc-slow) ease, border-color var(--nc-slow) ease; }
 .nf-clean .rn-bagsteps > i[data-reached] { background: var(--nc-gold-line); border-color: var(--nc-gold-line); }
-/* Quantity thresholds and the spend-based gift share one display, not one coupon. */
+/* The former bag's offer: a stop for each rung and its words under it (pdp/OfferMilestones). */
 .nf-clean .rn-milestones { margin-top: 14px; }
 .nf-clean .rn-milestones__track { position: relative; height: 1px; background: var(--nc-rule); margin: 4px 0 12px; }
 .nf-clean .rn-milestones__track > span { display: block; height: 100%; background: var(--nc-gold-line); }
 .nf-clean .rn-milestones__track > i { position: absolute; top: -3px; width: 7px; height: 7px; margin-left: -3.5px; transform: rotate(45deg); background: var(--nc-ivory); border: 1px solid var(--nc-muted); }
 .nf-clean .rn-milestones__track > i[data-reached] { background: var(--nc-gold-line); border-color: var(--nc-gold-line); }
-.nf-clean .rn-milestones__rungs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; list-style: none; text-align: center; }
+.nf-clean .rn-milestones__rungs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; list-style: none; text-align: center; }
 .nf-clean .rn-milestones__rungs li { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
-.nf-clean .rn-milestones__name { font: 400 11px/16px var(--nc-font); color: var(--nc-muted); }
+.nf-clean .rn-milestones__name { font: 400 12px/16px var(--nc-font); color: var(--nc-muted); }
 .nf-clean .rn-milestones__rate { font: 400 13px/18px var(--nc-font); color: var(--nc-ink); }
-.nf-clean .rn-milestones__detail { font: 400 11px/16px var(--nc-font); color: var(--nc-muted); }
 .nf-clean .rn-milestones__rungs li[data-reached] .rn-milestones__rate { color: var(--nc-gold); }
 .nf-clean .rn-milestones[data-compact] { margin: 0; padding: 14px 10px 10px; border-bottom: 1px solid var(--nc-rule); }
 .nf-clean .rn-milestones[data-compact] .rn-milestones__track { margin-bottom: 10px; }

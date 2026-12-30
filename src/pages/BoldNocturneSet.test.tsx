@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { index } from "@/components/calm/shop/catalogue";
+import { offerLine } from "@/lib/boldNocturneSet";
+import { OFFER_WORDS } from "@/lib/theOffer";
 
 /* No network: Shopify never answers, so every test sees the first paint. */
 vi.mock("@/lib/shopify", async (importOriginal) => ({
@@ -80,13 +83,17 @@ describe("the Bold Nocturne set's page", () => {
   });
 
   /* Priced by promo.ts (resolveCartDiscount, discountedSubtotal) from the
-     listings' prices, never typed: ₹1,299 + ₹1,599 + ₹1,799 at the extra 20%. */
-  it("says the offer as extra and prices the three together", () => {
+     listings' prices, never typed. One of the three is free, the one that costs
+     least: 2,299 + 2,899 + 3,199 = 8,397, less the 2,299 of the drops, 6,098. */
+  it("says the shop's one offer and prices the three together with it", () => {
     open();
-    const said = three().textContent ?? "";
-    expect(said).toContain("Buy 2, extra 10% off · Buy 3, extra 20% off");
-    expect(said).toContain("₹4,697");
-    expect(said).toContain("₹3,758");
+    const prices = ["bold-nocturne-drops", "bold-nocturne-bracelet", "bold-nocturne-chain"].map((handle) => index.pieces.find((p) => p.handle === handle)!.price);
+    const full = prices.reduce((sum, price) => sum + price, 0);
+    const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+    const said = three().querySelector(".ca-set__sum")?.textContent ?? "";
+    expect(said).toBe(`All three ${inr(full)} ${inr(full - Math.min(...prices))}${offerLine()}`);
+    expect(said).toContain(OFFER_WORDS.name);
+    expect(document.querySelector("main")?.textContent).not.toMatch(/Buy 2\W*(extra )?10%|Buy 3|50% off|\bhalf\b|free chain(?! from ₹5,000)|₹4,000/i);
   });
 });
 

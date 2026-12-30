@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { JewelPiece } from "@/data/jewellery";
-import { CHAIN_GIFT } from "./giftOffer";
-import { QUANTITY_OFFERS } from "./promo";
-import { STACK_SETTINGS, bagSuggestions, chainShort, lineMark, offerAtSetting, offeredAs, stackLines, stackUnits } from "./showBag";
+import { STACK_SETTINGS, bagSuggestions, lineMark, offerAtSetting, offeredAs, stackLines, stackUnits } from "./showBag";
 import { STONE_CROPS } from "./stoneCrops";
+import { THE_OFFER } from "./theOffer";
 import { TONES, markFill } from "./tone";
 
 /* Look "c", "Showpiece" (lib/look.ts): what the Showpiece bag and the row of
@@ -101,11 +100,9 @@ describe("lineMark: the mark a bag line is drawn with", () => {
 });
 
 describe("the row of settings", () => {
-  it("has one setting for each piece up to the richest step", () => {
-    expect(STACK_SETTINGS).toBe(QUANTITY_OFFERS[QUANTITY_OFFERS.length - 1].minQuantity);
-    expect(offerAtSetting(1)).toBeNull();
-    expect(offerAtSetting(2)).toBe(QUANTITY_OFFERS[0]);
-    expect(offerAtSetting(3)).toBe(QUANTITY_OFFERS[1]);
+  it("has one setting for each piece up to the offer, which stands at the last", () => {
+    expect(STACK_SETTINGS).toBe(THE_OFFER.minQuantity);
+    expect([1, 2, 3].map(offerAtSetting)).toEqual([null, THE_OFFER, null]);
   });
 
   it("stackUnits: one mark for each piece, a line of two counted twice, no more than the row holds", () => {
@@ -118,25 +115,22 @@ describe("the row of settings", () => {
       ],
       byHandle,
     );
-    expect(units.map((u) => u.tone.key)).toEqual(["red", "red", "pearl"]);
+    expect(units.map((u) => u.tone.key)).toEqual(["red", "red"]);
+    /* A row of more settings goes on to the next line. */
+    expect(stackUnits([line("baroque-shell-bracelet", "Baroque Shell Bracelet"), line("mesh-band-ring", "Mesh Band Ring", 2, [{ name: "Metal", value: "Silver" }])], byHandle, 3).map((u) => u.tone.key)).toEqual(["pearl", "silver", "silver"]);
     expect(stackUnits([], byHandle)).toEqual([]);
   });
 
-  it("stackLines: the first line reaches the last filled setting; the second runs on to the gift only once every setting is filled", () => {
-    expect(stackLines(0, 0, false)).toEqual({ filled: 0, pieces: 0, toGift: 0 });
-    expect(stackLines(1, 899, false)).toEqual({ filled: 1, pieces: 0, toGift: 0 });
-    expect(stackLines(2, 2968, false)).toEqual({ filled: 2, pieces: 0.5, toGift: 0 });
-    expect(stackLines(3, 3478, false)).toEqual({ filled: 3, pieces: 1, toGift: 3478 / CHAIN_GIFT.minimum });
-    expect(stackLines(5, 5076, true)).toEqual({ filled: 3, pieces: 1, toGift: 1 });
-    /* Two dear pieces earn the gift before the third setting is filled. */
-    expect(stackLines(2, 4003, true)).toEqual({ filled: 2, pieces: 0.5, toGift: 0 });
-  });
-
-  it("chainShort: whole rupees still to go, never less than none", () => {
-    expect(chainShort(3478)).toBe(522);
-    expect(chainShort(3999.5)).toBe(1);
-    expect(chainShort(4000)).toBe(0);
-    expect(chainShort(5076)).toBe(0);
+  it("stackLines: the line reaches the last setting that holds a piece, and no further", () => {
+    expect([0, 1, 2, 3, 5].map((pieces) => stackLines(pieces))).toEqual([
+      { filled: 0, pieces: 0 },
+      { filled: 1, pieces: 0 },
+      { filled: 2, pieces: 1 },
+      { filled: 2, pieces: 1 },
+      { filled: 2, pieces: 1 },
+    ]);
+    /* A row of three settings has a setting half way. */
+    expect([1, 2, 3].map((pieces) => stackLines(pieces, 3).pieces)).toEqual([0, 0.5, 1]);
   });
 });
 
@@ -202,9 +196,14 @@ describe("bagSuggestions: the pieces offered beside the bag", () => {
     expect(new Set(picks.map((p) => p.category === "Earrings" ? (/hoop|huggie/i.test(p.name) ? "hoops" : "earrings") : p.category)).size).toBe(3);
   });
 
-  it("never offers the free gift, a piece already in the bag, a ring, a pre-order, a piece that needs a size, a sold-out piece or one not held in depth", () => {
+  it("never offers a piece already in the bag, a ring, a pre-order, a piece that needs a size, a sold-out piece or one not held in depth", () => {
     const picks = handles(bagSuggestions(["cushion-halo-ring"], catalogue, 20));
-    for (const never of ["toggle-link-chain", "cushion-halo-ring", "shallow-stock-necklace", "marquise-drop-choker", "fine-tennis-bracelet", "duo-link-necklace"]) expect(picks).not.toContain(never);
+    for (const never of ["cushion-halo-ring", "shallow-stock-necklace", "marquise-drop-choker", "fine-tennis-bracelet", "duo-link-necklace"]) expect(picks).not.toContain(never);
+  });
+
+  /* While it was the free gift from ₹4,000 it was never offered for money. */
+  it("offers the Toggle Link Chain like any other piece, now that it is no gift", () => {
+    expect(handles(bagSuggestions(["cushion-halo-ring"], catalogue, 20))).toContain("toggle-link-chain");
   });
 
   it("never offers a second piece of a kind the shop does not pair with itself", () => {

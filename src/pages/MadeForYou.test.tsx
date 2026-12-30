@@ -22,10 +22,13 @@ const rules = (block: RegExp): Record<string, string> =>
 const PAGE = rules(/^\.ca \{([^}]*)\}/m);
 const NARROW = rules(/@media \(max-width: 345px\) \{\n[\s\S]*?^ {2}\.ca \{([^}]*)\}/m);
 const RAIL = rules(/^\.ca-custom__rail \{([^}]*)\}/m);
+/* The line over the head takes its height from the first screen too. */
+const OVER = css.match(/--over: ([\d.]+px);/)![1];
 
 /** What a length in the stylesheet comes to on a screen of this size, in px. Below 600px wide: from there on other rules hold. */
 const px = (length: string, wide: number, high: number): number => {
   const sum = length
+    .replace(/var\(--over, 0px\)/g, OVER)
     .replace(/var\((--[\w-]+)\)/g, (_, name) => `(${px((wide <= 345 && NARROW[name]) || PAGE[name], wide, high)})`)
     .replace(/([\d.]+)(px|vw|svh)/g, (_, n, unit) => `(${n} * ${unit === "px" ? 1 : (unit === "vw" ? wide : high) / 100})`)
     .replace(/\b(calc|min|max)\(/g, (_, how) => (how === "calc" ? "(" : `Math.${how}(`));

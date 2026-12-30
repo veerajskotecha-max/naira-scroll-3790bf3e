@@ -2,15 +2,19 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { baguetteBraceletSnapshot } from "@/data/baguetteBraceletSnapshot";
 import { coloursOf, type BaguetteColour } from "@/lib/baguetteBracelet";
+import { OFFER_WORDS } from "@/lib/theOffer";
 import { cartLineFor } from "@/lib/variants";
 import BaguetteStack from "./BaguetteStack";
 
 /*
   "Stack the colours" prices several colours together through promo.ts and
-  adds them with one press. Every figure here is a literal on purpose (as in
-  renewParts.test.tsx): a rate that moves in promo.ts and not in Shopify fails
-  this file instead of quoting a total the checkout does not charge.
+  adds them with one press. Every bracelet is ₹2,299, and one of every two is
+  free: she pays for one of two, for two of three and for two of four. The sums
+  are written out here by hand; the offer's own words are read from
+  lib/theOffer.ts, and typed out in theOffer.test.ts.
 */
+const EACH = 2299;
+
 type Line = ReturnType<typeof cartLineFor> & { quantity: number; lineId: string | null };
 const cart = vi.hoisted(() => ({
   items: [] as Line[],
@@ -49,51 +53,111 @@ const tile = (colour: string) => document.querySelector(`[data-stack-colour="${c
 const box = (colour: string) => tile(colour).querySelector("input") as HTMLInputElement;
 const total = () => document.querySelector("[data-stack-total]")?.textContent ?? "";
 const sum = () => document.querySelector(".rn-bundle__sum")?.textContent ?? "";
+const label = () => document.querySelector("[data-stack-label]")?.textContent;
+const nudge = () => document.querySelector("[data-stack-nudge]")?.textContent;
 const addButton = () => document.querySelector("[data-stack-add]") as HTMLButtonElement;
 
 describe("Stack the colours: the figures", () => {
-  it("opens on the colour being looked at and Clear, at two pieces: ₹2,338, saving ₹260", () => {
+  it("opens on the colour being looked at and Clear, the two with the offer on them", () => {
     stack();
+    expect(baguetteBraceletSnapshot.every((piece) => piece.price === EACH)).toBe(true);
     expect(box("Violet").checked).toBe(true);
     expect(box("Clear").checked).toBe(true);
-    expect(total()).toContain("₹2,338");
-    expect(total()).toContain("₹2,598");
-    expect(sum()).toContain("You save ₹260");
-    expect(document.querySelector("[data-stack-label]")?.textContent).toBe("2 pieces · extra 10% off");
-    expect(document.querySelector("[data-stack-nudge]")?.textContent).toBe("Tick one more for 20% off all three.");
-    expect(addButton().textContent).toBe("Add 2 pieces₹2,338");
+    /* 2 × 2,299 = 4,598, and one of the two is free: 2,299 to pay. */
+    expect(total()).toBe("2 pieces together: ₹2,299was ₹4,598");
+    expect(sum()).toContain("You save ₹2,299");
+    expect(label()).toBe("1 piece free");
+    /* A third is one to pay for, so nothing nudges for it. */
+    expect(nudge()).toBeUndefined();
+    expect(addButton().textContent).toBe("Add 2 pieces₹2,299");
   });
 
-  it("is ₹3,118 at three pieces, saving ₹779", () => {
+  it("makes every second colour free, and says how many are", () => {
     stack();
     fireEvent.click(box("Navy"));
-    expect(total()).toContain("₹3,118");
-    expect(sum()).toContain("You save ₹779");
-    expect(document.querySelector("[data-stack-label]")?.textContent).toBe("3 pieces · extra 20% off");
-    /* Buy 3 is the top step: a fourth earns no more, so nothing nudges for it. */
-    expect(document.querySelector("[data-stack-nudge]")).toBeNull();
-  });
-
-  it("is ₹4,157 at four pieces, saving ₹1,039", () => {
-    stack();
-    fireEvent.click(box("Navy"));
+    /* Three come to 6,897. One is free: 4,598 to pay. */
+    expect(total()).toBe("3 pieces together: ₹4,598was ₹6,897");
+    expect(sum()).toContain("You save ₹2,299");
+    expect(label()).toBe("1 piece free");
+    expect(addButton().textContent).toBe("Add 3 pieces₹4,598");
+    /* The fourth is free too, and it is said before she ticks it. */
+    expect(nudge()).toBe("Tick one more, it is free.");
     fireEvent.click(box("Noir"));
-    expect(total()).toContain("₹4,157");
-    expect(sum()).toContain("You save ₹1,039");
-    expect(addButton().textContent).toBe("Add 4 pieces₹4,157");
+    /* Four come to 9,196. Two are free: still 4,598 to pay. */
+    expect(total()).toBe("4 pieces together: ₹4,598was ₹9,196");
+    expect(sum()).toContain("You save ₹4,598");
+    expect(label()).toBe("2 pieces free");
+    expect(nudge()).toBeUndefined();
+    expect(addButton().textContent).toBe("Add 4 pieces₹4,598");
   });
 
-  /* With a piece in the bag the figure is the change to the bag's total: on
-     its own, ₹1,039 read as the price of one ₹1,299 bracelet. */
-  it("with one ₹1,299 piece already in the bag, one ticked colour adds ₹1,039 to the total", () => {
+  it("with one colour ticked names the offer, at the piece's own price, and says what a second does", () => {
+    stack();
+    fireEvent.click(box("Clear"));
+    expect(label()).toBe(OFFER_WORDS.name);
+    expect(total()).toBe("1 piece: ₹2,299");
+    expect(sum()).not.toContain("You save");
+    expect(nudge()).toBe("Tick one more, it is free.");
+  });
+
+  /* With a piece in the bag the figure is the change to the bag's total, never
+     a price for the ticked ones alone. A second piece of the same price is free
+     and changes nothing, and that is said in words, not as "₹0". */
+  it("with one piece already in the bag, says what the ticked colours do to its total", () => {
     inTheBag("Violet");
     stack();
     expect(box("Clear").checked).toBe(true);
     expect([...document.querySelectorAll(".bq-tile input:checked:not(:disabled)")]).toHaveLength(1);
-    expect(total().replace(/\s+/g, " ")).toBe("Adds₹1,039to your total");
-    expect(document.querySelector("[data-stack-label]")?.textContent).toBe("Extra 10% off your whole bag");
-    expect(document.querySelector("[data-stack-nudge]")?.textContent).toBe("Tick one more for 20% off your whole bag.");
+    expect(total()).toBe("Your total stays the same");
+    expect(sum()).toContain("You save ₹2,299");
+    expect(label()).toBe("1 piece free");
+    expect(nudge()).toBeUndefined();
     expect(addButton().textContent).toBe("Add 1 piece");
+    fireEvent.click(box("Navy"));
+    /* Three with the one in the bag: 4,598 to pay, less the 2,299 there. */
+    expect(total()).toBe("Adds₹2,299to your total");
+    expect(sum()).toContain("You save ₹2,299");
+    expect(nudge()).toBe("Tick one more, it is free.");
+    expect(addButton().textContent).toBe("Add 2 pieces");
+  });
+
+  it("with two or three in the bag, counts on from them", () => {
+    inTheBag("Navy", "Pink");
+    stack();
+    /* 2,299 to pay for the two. With Violet and Clear there are four, two of
+       them free: 4,598, 2,299 more. */
+    expect(total()).toBe("Adds₹2,299to your total");
+    expect(sum()).toContain("You save ₹2,299");
+    expect(label()).toBe("1 piece free");
+    expect(nudge()).toBeUndefined();
+    /* The label is about what the ticks bring: one more free piece, the ₹2,299.
+       Violet alone is the third: it is paid in full, and the next one is free. */
+    fireEvent.click(box("Clear"));
+    expect(total()).toBe("Adds₹2,299to your total");
+    expect(sum()).not.toContain("You save");
+    expect(label()).toBe(OFFER_WORDS.name);
+    expect(nudge()).toBe("Tick one more, it is free.");
+    cleanup();
+    inTheBag("Navy", "Pink", "Rouge");
+    stack();
+    /* 4,598 to pay for the three. Violet is the free fourth, Clear is paid. */
+    expect(total()).toBe("Adds₹2,299to your total");
+    expect(sum()).toContain("You save ₹2,299");
+    expect(label()).toBe("1 piece free");
+    fireEvent.click(box("Clear"));
+    expect(total()).toBe("Your total stays the same");
+    expect(sum()).toContain("You save ₹2,299");
+    expect(label()).toBe("1 piece free");
+    expect(nudge()).toBeUndefined();
+  });
+
+  /* A code of an ended offer kept from an earlier visit changes none of it. */
+  it("takes nothing off for a code of an ended offer", () => {
+    localStorage.setItem("naira-promo-code", "FRIENDSANDFAMILY");
+    stack();
+    fireEvent.click(box("Clear"));
+    expect(total()).toBe("1 piece: ₹2,299");
+    expect(label()).toBe(OFFER_WORDS.name);
   });
 });
 

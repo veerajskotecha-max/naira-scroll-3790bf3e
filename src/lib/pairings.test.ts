@@ -197,21 +197,20 @@ describe("bagAddOns: the one piece the bag offers", () => {
     expect([...offered].some((h) => kindOf(byHandle(h)) === "ring")).toBe(false);
   });
 
+  /* (Asked as for one piece, so that the count, which ends the suggestion
+     from two on, does not hide the choice.) */
   it("pairs with the piece added last, never one already in the bag or sold out", () => {
-    expect(pick(["cushion-halo-ring", "woven-gold-hoops"])).toEqual(["toggle-link-chain"]);
-    expect(pick(["prism-riviere-bracelet", "woven-gold-hoops"])).not.toContain("woven-gold-hoops");
+    expect(pick(["cushion-halo-ring", "woven-gold-hoops"], 1)).toEqual(["toggle-link-chain"]);
+    expect(pick(["prism-riviere-bracelet", "woven-gold-hoops"], 1)).not.toContain("woven-gold-hoops");
     const soldOut = live.map((p) => (p.handle === "woven-gold-hoops" ? { ...p, availableForSale: false } : p));
     expect(pick(["prism-riviere-bracelet"], 1, soldOut)).not.toContain("woven-gold-hoops");
   });
 
-  /* The add-on stops at the ladder's top rung: three pieces since Buy 4 went
-     on 25 Nov 2026. With two in the bag the third piece is the one that
-     takes the whole bag from 10% to 20%, so it is still offered; a fourth
-     brings no step, so the bag stops suggesting one. */
-  it("offers nothing once the bag holds three pieces, or for a bag it cannot read", () => {
-    expect(bagAddOns(["prism-riviere-bracelet"], 2, live)).not.toBeNull();
-    expect(bagAddOns(["prism-riviere-bracelet"], 3, live)).toBeNull();
-    expect(bagAddOns(["prism-riviere-bracelet"], 4, live)).toBeNull();
+  /* The add-on is the piece that brings the bag to the offer (two pieces). A
+     bag that has it gains no further step, so the bag stops suggesting. */
+  it("offers nothing once the bag has the offer, or for a bag it cannot read", () => {
+    expect(bagAddOns(["prism-riviere-bracelet"], 1, live)).not.toBeNull();
+    for (const pieces of [2, 3, 4]) expect(bagAddOns(["prism-riviere-bracelet"], pieces, live)).toBeNull();
     expect(bagAddOns(["not-in-catalogue"], 1, live)).toBeNull();
     expect(bagAddOns([], 0, live)).toBeNull();
   });

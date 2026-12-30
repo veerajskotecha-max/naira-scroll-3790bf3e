@@ -2,12 +2,17 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { JewelPiece } from "@/data/jewellery";
+import { OFFER_WORDS } from "@/lib/theOffer";
 
 /*
   What the renewed layer adds to the bag (25 Nov 2026): one piece that goes
   with it, one tap away, priced by what it does to this bag; and the total
   before the offer, struck, beside the one that is charged. The cart is a
   stand-in (nothing reaches Shopify); the rupees are the bag's own resolver's.
+
+  The offer (lib/theOffer.ts) makes one of every two pieces free, the one that
+  costs less. Here that is the hoops at ₹1,049 beside the bracelet at ₹2,399:
+  of ₹3,448 there is ₹2,399 to pay, 30% less.
 */
 type Line = { id: string; variantId: string; name: string; price: number; priceLabel: string; currencyCode: string; image: string; quantity: number; lineId: string | null };
 const line = (id: string, name: string, price: number): Line => ({
@@ -60,6 +65,9 @@ const open = (items: Line[], more: Record<string, unknown> = {}) => {
   );
 };
 const text = (selector: string) => document.querySelector(selector)?.textContent ?? null;
+/* The row under a line's name: the price struck, then what is off that line. */
+const linePrices = () => [...document.querySelectorAll("[data-line-price]")].map((row) => row.textContent);
+const struck = (price: string, off: string) => `was ${price}${off} off`;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -79,10 +87,12 @@ describe("the former bag's suggestion (?look=now): one piece that goes with it",
     open([hoops]);
     const row = document.querySelector("[data-bag-list] [data-bag-addon]") as HTMLElement;
     expect(row.getAttribute("data-bag-addon")).toBe("toggle-link-chain");
-    /* 1,049 + 999 = 2,048 at 10% is 1,843.20 → 1,843: it adds 794, not 999. */
-    expect(row.textContent).toMatch(/A second piece takes 10% off your bag/);
+    /* "Add one more: the lower-priced one is free". */
+    expect(row.textContent).toContain(OFFER_WORDS.odd);
     expect(row.textContent).toMatch(/Toggle Link Chain/);
-    expect(row.textContent).toMatch(/Adds ₹794 to your total/);
+    /* 1,049 + 999 = 2,048, and the 999 is the free one: 1,049 to pay, as
+       before. It adds nothing, and that is said in words, not as "Adds ₹0". */
+    expect(row.querySelector("[data-addon-effect]")?.textContent).toBe("Your total stays the same");
     expect(row.querySelector("del")).toBeNull();
     /* It comes after the lines, inside the part that scrolls. */
     const list = document.querySelector("[data-bag-list]") as HTMLElement;
@@ -97,13 +107,10 @@ describe("the former bag's suggestion (?look=now): one piece that goes with it",
     expect(clarity.event).toHaveBeenCalledWith("bag_pair_added");
   });
 
-  it("counts the whole bag moving up a step", () => {
+  /* A third piece is one to pay for again: there is no step to sell it by. */
+  it("offers nothing more once the bag has the offer", () => {
     open([hoops, bracelet]);
-    const row = document.querySelector("[data-bag-addon]") as HTMLElement;
-    expect(row.getAttribute("data-bag-addon")).toBe("toggle-link-chain");
-    /* 3,448 at 10% is 3,103 (3,103.20); with the chain 4,447 at 20% is 3,557.60 → 3,558: it adds 455. */
-    expect(row.textContent).toMatch(/A third piece takes 20% off your bag/);
-    expect(row.textContent).toMatch(/Adds ₹455 to your total/);
+    expect(document.querySelector("[data-bag-addon]")).toBeNull();
   });
 
   it("offers nothing when the catalogue has no match, and nothing in an empty bag", () => {
@@ -125,7 +132,8 @@ describe("the former bag's suggestion (?look=now): one piece that goes with it",
 describe("the bag's total, against the total before the offer", () => {
   it("strikes the pre-offer total beside the one charged, once an offer applies", () => {
     open([hoops, bracelet]);
-    expect(text("[data-total]")).toBe("₹3,103");
+    /* 1,049 + 2,399, less the hoops. */
+    expect(text("[data-total]")).toBe("₹2,399");
     expect(text("[data-total-was]")).toBe("was ₹3,448");
     expect(document.querySelector("[data-total-was]")?.tagName).toBe("DEL");
 
@@ -179,23 +187,25 @@ describe("the bag keeps the saving against MRP the product page showed", () => {
   it("two pieces: one saving, the offer inside it, and each line's rate worked against its MRP", () => {
     withMrp();
     open([hoops, bracelet]);
-    /* 3,448 at 10% is 3,103.20 → 3,103; at MRP the two are 5,748. */
-    expect(text("[data-total]")).toBe("₹3,103");
+    /* At MRP the two are 1,749 + 3,999 = 5,748; the bracelet alone is to pay. */
+    expect(text("[data-total]")).toBe("₹2,399");
     expect(text("[data-total-was]")).toBe("was ₹5,748");
 
-    /* 944 against 1,749 and 2,159 against 3,999 are both 46% off: "10% off"
-       beside a struck MRP would be the wrong sum. */
-    expect([...document.querySelectorAll("[data-line-total]")].map((total) => total.textContent)).toEqual(["₹944", "₹2,159"]);
-    expect([...document.querySelectorAll("[data-line-price]")].map((row) => row.textContent)).toEqual(["was ₹1,74946% off", "was ₹3,99946% off"]);
+    /* The rate beside a struck MRP is what the piece costs against that MRP:
+       all of it off the free hoops, and 2,399 of 3,999 is 40% off. The bag's
+       own 30% beside them would be the wrong sum. */
+    expect(linePrices()).toEqual([struck("₹1,749", "100%"), struck("₹3,999", "40%")]);
+    expect(text("[data-bag-list]")).not.toContain("30% off");
   });
 
   it("a piece the catalogue has no MRP for keeps the price it replaces, and the totals still add up", () => {
     live.value = { jewellery: [{ ...catalogue[0], compareAtPrice: 3999 }, catalogue[1], catalogue[2]], isLoading: false };
     open([hoops, bracelet]);
-    expect([...document.querySelectorAll("[data-line-price]")].map((row) => row.textContent)).toEqual(["was ₹1,04910% off", "was ₹3,99946% off"]);
-    /* 1,049 + 3,999 at MRP, against 3,103 charged. */
+    expect(text("[data-total]")).toBe("₹2,399");
+    /* 1,049 at its price and 3,999 at its MRP. */
     expect(text("[data-total-was]")).toBe("was ₹5,048");
-
+    /* The hoops are free: all of their ₹1,049 is off, not the bag's 30%. */
+    expect(linePrices()).toEqual([struck("₹1,049", "100%"), struck("₹3,999", "40%")]);
   });
 
   it("an MRP that is not above the price is not an MRP", () => {

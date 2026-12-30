@@ -3,17 +3,17 @@ import { join } from "node:path";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
-import { QUANTITY_OFFERS } from "@/lib/promo";
+import { CHAIN_GIFT } from "@/lib/giftOffer";
 import Bag from "./Bag";
 import Page from "./Page";
-import { eachAt, rupees, sumOf } from "./sums";
+import { rupees, sumOf } from "./sums";
 import type { Cart, Line, Piece } from "./types";
 import type { Model } from "./Wear";
 
 /*
   Buying on the page of a piece (the owner, 30 Dec 2026): one button, it always
-  adds, and that is seen; the piece is in stock; what two and three cost, in
-  rupees; and in the bag what it would have cost, and the amount on the button.
+  adds, and that is seen; the piece is in stock; the offers as tickets, in rupees
+  of this piece; and in the bag what it would have cost, and the amount on the button.
 */
 const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
 type Listed = Piece & { page: string };
@@ -108,14 +108,16 @@ describe("what is said around it", () => {
     expect(document.body.textContent).not.toMatch(/in stock/i);
   });
 
-  it("is what two and three of it cost, each, as the bag counts them", () => {
+  it("is what two and four of it come to, as the bag counts them, and when the chain is free", () => {
     const p = piece("fine-tennis-bracelet");
     open(p);
-    const cells = within(screen.getByRole("list", { name: "Offers" })).getAllByRole("listitem");
-    QUANTITY_OFFERS.forEach(({ minQuantity: n, rate }, i) => {
-      expect(cells[i].textContent).toBe(`Buy ${n}, ${Math.round(rate * 100)}% off${rupees(eachAt(p.price, n))} each`);
-      expect(Math.abs(eachAt(p.price, n) * n - sumOf([{ price: p.price, quantity: n }]).total)).toBeLessThanOrEqual(n / 2);
-    });
+    const tickets = within(screen.getByRole("region", { name: "Offers" })).getAllByRole("listitem").map((ticket) => ticket.textContent);
+    expect(tickets).toHaveLength(3);
+    [2, 4].forEach((n, i) => expect(tickets[i]).toContain(`${n} pieces for ${rupees(sumOf([{ price: p.price, quantity: n }]).total)}`));
+    expect(tickets[2]).toContain(`orders of ${rupees(CHAIN_GIFT.minimum)} or more`);
+    cleanup();
+    open({ ...p, out: true });
+    expect(screen.queryByRole("region", { name: "Offers" })).toBeNull();
   });
 });
 
@@ -135,8 +137,8 @@ describe("the foot of the bag", () => {
     const p = { ...piece("fine-tennis-bracelet"), price: 1000, was: 1400 };
     expect(foot([{ piece: p, quantity: 1 }])).toEqual({ was: "₹1,400", total: "₹1,000", button: "Checkout · ₹1,000" });
     cleanup();
-    const two = 2000 * (1 - QUANTITY_OFFERS[0].rate);
-    expect(foot([{ piece: p, quantity: 2 }])).toEqual({ was: "₹2,800", total: rupees(two), button: `Checkout · ${rupees(two)}` });
+    /* Two of it: one is free. */
+    expect(foot([{ piece: p, quantity: 2 }])).toEqual({ was: "₹2,800", total: "₹1,000", button: "Checkout · ₹1,000" });
   });
 
   it("crosses out nothing where nothing is saved", () => {

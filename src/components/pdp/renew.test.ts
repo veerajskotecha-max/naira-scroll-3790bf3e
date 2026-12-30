@@ -2,14 +2,23 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { addOnEffect } from "@/lib/promo";
+import { OFFER_WORDS } from "@/lib/theOffer";
 import { bundleEffect, ledeOf, nextPieceLine, OFFER_OPEN_LINE, offerLine, oneOf, setLede } from "./renew";
 
 /*
   The renewed product page's own wording and arithmetic (renew.ts) and its
-  stylesheet (renew.css). The figures are worked by hand against promo.ts:
-  two pieces take 10% off both, three 20%, four 30%, rounded as the bag
-  rounds its total.
+  stylesheet (renew.css). The figures are worked out here from the offer as the
+  shop says it, not from its code: one of every two pieces in the bag is free,
+  always the ones that cost least. So she pays for the dearer half of them, and
+  of three or five for the odd one too. The offer's own words are read from
+  lib/theOffer.ts.
 */
+const total = (prices: readonly number[]) => prices.reduce((sum, price) => sum + price, 0);
+const toPay = (prices: readonly number[]) => total([...prices].sort((a, b) => b - a).slice(0, Math.ceil(prices.length / 2)));
+const bagOf = (...prices: number[]) => ({ subtotal: total(prices), totalItems: prices.length, lines: prices.map((price) => ({ price })) });
+const inr = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
+const ENDED = ["BUY2", "BUY3", "NAIRA10", "FRIENDSANDFAMILY"];
+
 describe("ledeOf: one sentence of the piece's own description, under the price", () => {
   it("takes a short first sentence, with its full stop", () => {
     expect(ledeOf("Texture does the talking here. These hoops measure about 25mm across.")).toBe("Texture does the talking here.");
@@ -56,92 +65,123 @@ describe("setLede: a piece sold as a set says what is in it", () => {
 });
 
 describe("bundleEffect: what ticked pieces add to the bag, by the bag's own arithmetic", () => {
-  const empty = { subtotal: 0, totalItems: 0 };
+  const empty = bagOf();
 
-  /* The offer of 25 Nov 2026, as literals: 10% at two pieces, 20% at three,
-     and no richer step at four. */
-  it("prices two pieces together at 10% off both, three at 20%, and four at 20% too", () => {
-    /* 1,049 + 999 = 2,048; at 10% 1,843.20 → 1,843. */
-    expect(bundleEffect(empty, [1049, 999])).toEqual({ sum: 2048, adds: 1843, saves: 205, rate: 0.1 });
-    /* + 699 = 2,747; at 20% 2,197.60 → 2,198. */
-    expect(bundleEffect(empty, [1049, 999, 699])).toEqual({ sum: 2747, adds: 2198, saves: 549, rate: 0.2 });
-    /* + 899 = 3,646; still 20%: 2,916.80 → 2,917. */
-    expect(bundleEffect(empty, [1049, 999, 699, 899])).toEqual({ sum: 3646, adds: 2917, saves: 729, rate: 0.2 });
-  });
-
-  it("takes nothing off one piece on its own", () => {
-    expect(bundleEffect(empty, [1049])).toEqual({ sum: 1049, adds: 1049, saves: 0, rate: 0 });
-  });
-
-  it("counts the pieces already in the bag: what these add, not a price for them alone", () => {
-    /* One ₹2,399 piece in the bag (nothing off). Adding 1,049 + 999 makes
-       three: 4,447 at 20% is 3,557.60 → 3,558; less the 2,399 already there,
-       they add 1,159 and save 889 against their own 2,048. */
-    expect(bundleEffect({ subtotal: 2399, totalItems: 1 }, [1049, 999])).toEqual({ sum: 2048, adds: 1159, saves: 889, rate: 0.2 });
-  });
-
-  it("is promo.ts's addOnEffect when one piece is added", () => {
-    for (const bag of [empty, { subtotal: 2399, totalItems: 1 }, { subtotal: 3698, totalItems: 2 }, { subtotal: 5597, totalItems: 3 }]) {
-      const one = addOnEffect(bag, 1049);
-      expect(bundleEffect(bag, [1049])).toMatchObject({ adds: one.adds, saves: one.saves, rate: one.rate });
+  it("leaves the cheaper half of them free, of two, three or four", () => {
+    for (const prices of [[1899, 1799], [1899, 1799, 1599], [1899, 1799, 1599, 1599]]) {
+      const sum = total(prices);
+      const adds = toPay(prices);
+      expect(bundleEffect(empty, prices)).toEqual({ sum, adds, saves: sum - adds, rate: (sum - adds) / sum });
     }
   });
 
-  it("honours a typed code where it beats the step", () => {
-    /* FRIENDSANDFAMILY is 20%: on two pieces it beats Buy 2's 10%. */
-    const effect = bundleEffect({ subtotal: 0, totalItems: 0, promoCode: "FRIENDSANDFAMILY" }, [1049, 999]);
-    expect(effect.rate).toBe(0.2);
-    expect(effect.adds).toBe(1638);
+  it("reads like this in rupees", () => {
+    /* 1,899 + 1,799 = 3,698, and the 1,799 is free. */
+    expect(bundleEffect(empty, [1899, 1799])).toEqual({ sum: 3698, adds: 1899, saves: 1799, rate: 1799 / 3698 });
+    /* With a third of 1,599 it is 5,297. One of three is free, the 1,599: 3,698 to pay. */
+    expect(bundleEffect(empty, [1899, 1799, 1599])).toEqual({ sum: 5297, adds: 3698, saves: 1599, rate: 1599 / 5297 });
+    /* A fourth of 1,599 is free too: 3,198 off 6,896, and still 3,698 to pay. */
+    expect(bundleEffect(empty, [1899, 1799, 1599, 1599])).toEqual({ sum: 6896, adds: 3698, saves: 3198, rate: 3198 / 6896 });
+  });
+
+  it("gives nothing away with one piece on its own", () => {
+    expect(bundleEffect(empty, [1899])).toEqual({ sum: 1899, adds: 1899, saves: 0, rate: 0 });
+  });
+
+  it("counts the pieces already in the bag: what these add, not a price for them alone", () => {
+    /* One ₹4,299 piece in the bag. With 1,899 + 1,799 there are three, 7,997
+       before the offer, and the 1,799 is free: 6,198 to pay, 1,899 more than
+       the 4,299 already there. */
+    expect(bundleEffect(bagOf(4299), [1899, 1799])).toEqual({ sum: 3698, adds: 1899, saves: 1799, rate: 1799 / 7997 });
+    /* One of ₹899 in the bag is itself the free one of the three: 3,698 to
+       pay, 2,799 more than the 899. */
+    expect(bundleEffect(bagOf(899), [1899, 1799])).toEqual({ sum: 3698, adds: 2799, saves: 899, rate: 899 / 4597 });
+  });
+
+  it("says no saving where the piece adds more than its own price", () => {
+    /* 2,899 + 2,499 in the bag, the 2,499 free. With one of 899 that one is
+       free instead, and the 2,499 is paid. */
+    expect(bundleEffect(bagOf(2899, 2499), [899])).toEqual({ sum: 899, adds: 2499, saves: 0, rate: 899 / 6297 });
+  });
+
+  it("never makes the total less, whatever is added to whatever bag", () => {
+    for (const bag of [[], [1599], [4299, 899], [2899, 2499, 899], [1799, 1799, 1799, 1799]]) {
+      for (const prices of [[699], [1899], [4899], [1899, 1799], [4899, 1799, 699]]) {
+        const { adds } = bundleEffect(bagOf(...bag), prices);
+        expect(adds).toBe(toPay([...bag, ...prices]) - toPay(bag));
+        expect(adds).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  it("is promo.ts's addOnEffect when one piece is added", () => {
+    for (const bag of [empty, bagOf(4299), bagOf(4299, 2699), bagOf(4299, 2699, 1799)]) {
+      const one = addOnEffect(bag, 1899);
+      expect(bundleEffect(bag, [1899])).toMatchObject({ adds: one.adds, saves: one.saves, rate: one.rate });
+    }
+  });
+
+  it("is the same with a code of an ended offer", () => {
+    for (const promoCode of ENDED) {
+      for (const prices of [[1899], [1899, 1799]]) expect(bundleEffect({ ...empty, promoCode }, prices)).toEqual(bundleEffect(empty, prices));
+    }
   });
 });
 
 describe("offerLine: what adding this piece does to the bag, in words that say whose figure it is", () => {
-  it("says that any pieces count, and that nothing is typed, on an empty bag", () => {
-    expect(offerLine({ subtotal: 0, totalItems: 0 }, 1049)).toBe(OFFER_OPEN_LINE);
-    expect(OFFER_OPEN_LINE).toBe("Mix any pieces. The discount applies in your bag, no code needed.");
+  it("says that it is on every piece, and which one is free, on an empty bag", () => {
+    expect(offerLine(bagOf(), 1899)).toBe(OFFER_OPEN_LINE);
+    expect(OFFER_OPEN_LINE).toBe(OFFER_WORDS.how);
   });
 
-  it("says the step the bag reaches and what its total goes up by, never a third price for the piece", () => {
-    /* One ₹2,399 piece in the bag. With this one: 3,448 at 10% is 3,103.20 → 3,103; up by 704. */
-    expect(offerLine({ subtotal: 2399, totalItems: 1 }, 1049)).toBe("Add to bag and everything in it gets 10% off. Your total goes up by ₹704, not ₹1,049.");
-    /* Two pieces (3,698, at 10%: 3,328). With this one: 4,747 at 20% is 3,797.60 → 3,798; up by 470. */
-    expect(offerLine({ subtotal: 3698, totalItems: 2 }, 1049)).toBe("Add to bag and everything in it gets 20% off. Your total goes up by ₹470, not ₹1,049.");
+  it("beside one piece says that this one is free, or what it adds to the total and which one is free then, never a third price for it", () => {
+    for (const inTheBag of [1099, 1899, 4299, 12000]) for (const price of [1099, 1899, 4299, 8999]) {
+      /* Of two she pays for the dearer one. */
+      const adds = Math.max(inTheBag, price) - inTheBag;
+      const line = adds === 0 ? "Free with what is in your bag." : `Your total goes up by ${inr(adds)}, not ${inr(price)}: the lower-priced piece is free.`;
+      expect(offerLine(bagOf(inTheBag), price)).toBe(line);
+    }
   });
 
-  it("says a drop as a drop, never as a negative sum", () => {
-    /* 2,749 + 2,399 = 5,148 at 10% is 4,633. With a ₹599 piece: 5,747 at 20% is 4,597.60 → 4,598: 35 less.
-       On the way to 10% the figures are for the wording only: one ₹12,000
-       piece, nothing off; with a ₹1,049 one, 13,049 at 10% is 11,744.10 →
-       11,744: 256 less. And 9,441 with 1,049 more: 10,490 at 10% is 9,441. */
-    expect(offerLine({ subtotal: 5148, totalItems: 2 }, 599)).toBe("Add to bag and everything in it gets 20% off. Your total drops by ₹35.");
-    expect(offerLine({ subtotal: 12000, totalItems: 1 }, 1049)).toBe("Add to bag and everything in it gets 10% off. Your total drops by ₹256.");
-    expect(offerLine({ subtotal: 9441, totalItems: 1 }, 1049)).toBe("Add to bag and everything in it gets 10% off. Your total stays the same.");
+  it("reads like this in rupees", () => {
+    /* 1,899 and 4,299: the 1,899 is free, so 4,299 to pay, 2,400 more than now. */
+    expect(offerLine(bagOf(1899), 4299)).toBe("Your total goes up by ₹2,400, not ₹4,299: the lower-priced piece is free.");
+    expect(offerLine(bagOf(4299), 1899)).toBe("Free with what is in your bag.");
+    expect(offerLine(bagOf(1899), 1899)).toBe("Free with what is in your bag.");
   });
 
-  it("names the rate a full bag already has, and leaves the figure to the steps", () => {
-    /* Three pieces are the top since 25 Nov 2026: a fourth, or a fifth, gets the bag's 20%. */
-    expect(offerLine({ subtotal: 5697, totalItems: 3 }, 1049)).toBe("Your bag already has 20% off. This piece gets it too.");
-    expect(offerLine({ subtotal: 7196, totalItems: 4 }, 1049)).toBe("Your bag already has 20% off. This piece gets it too.");
+  it("says the same of a fourth piece", () => {
+    /* 4,299 and 2,699 to pay, the 1,799 free. A fourth is free up to 2,699. */
+    const three = bagOf(4299, 2699, 1799);
+    expect(offerLine(three, 2699)).toBe("Free with what is in your bag.");
+    /* One of 3,199 is paid in place of the 2,699, 500 more. */
+    expect(offerLine(three, 3199)).toBe("Your total goes up by ₹500, not ₹3,199: the lower-priced piece is free.");
+  });
+
+  it("says what is free in a bag of two or four already and that it goes on, and gives no figure", () => {
+    expect(offerLine(bagOf(1899, 1799), 1899)).toBe(`1 piece free in your bag. ${OFFER_WORDS.even}.`);
+    expect(offerLine(bagOf(1899, 1799, 1599, 1599), 1899)).toBe(`2 pieces free in your bag. ${OFFER_WORDS.even}.`);
+    /* A cheaper third takes the free place, and the ₹1,799 she had for nothing is paid: said, since the button names ₹899. */
+    expect(offerLine(bagOf(1899, 1799), 899)).toBe(`1 piece free in your bag. ${OFFER_WORDS.even}. This one adds ₹1,799 to your total.`);
   });
 
   it("stops selling a piece the bag already holds, and says what one more would do", () => {
-    expect(offerLine({ subtotal: 1049, totalItems: 1 }, 1049, true)).toBe("This piece is in your bag. One more piece takes 10% off everything.");
-    expect(offerLine({ subtotal: 3448, totalItems: 2 }, 1049, true)).toBe("This piece is in your bag. One more piece takes 20% off everything.");
-    expect(offerLine({ subtotal: 5697, totalItems: 3 }, 1049, true)).toBe("This piece is in your bag, with 20% off.");
-    expect(offerLine({ subtotal: 7196, totalItems: 4 }, 1049, true)).toBe("This piece is in your bag, with 20% off.");
+    for (const bag of [bagOf(1899), bagOf(1899, 1899, 1899)]) expect(offerLine(bag, 1899, true)).toBe(`This piece is in your bag. ${OFFER_WORDS.odd}.`);
+    for (const bag of [bagOf(1899, 1899), bagOf(1899, 1899, 1899, 1899)]) expect(offerLine(bag, 1899, true)).toBe(`This piece is in your bag. ${OFFER_WORDS.even}.`);
   });
 
-  it("keeps promo.ts's own sentence for a typed code", () => {
-    expect(offerLine({ subtotal: 0, totalItems: 0, promoCode: "NAIRA10" }, 1049)).toMatch(/^Your code takes 10% off\./);
+  it("is the same with a code of an ended offer", () => {
+    for (const promoCode of ENDED) for (const bag of [bagOf(), bagOf(2199), bagOf(2199, 1599), bagOf(2199, 1599, 1599)]) {
+      expect(offerLine({ ...bag, promoCode }, 1899)).toBe(offerLine(bag, 1899));
+    }
   });
 
-  it("never says 0% off, and never a rate the bag does not give", () => {
+  it("never says a percentage, a sum that is none, or that nothing is free", () => {
     for (const totalItems of [0, 1, 2, 3, 4, 5]) {
-      for (const inBag of [false, true]) {
-        const line = offerLine({ subtotal: totalItems * 1200, totalItems }, 1049, inBag && totalItems > 0);
-        expect(line).not.toMatch(/\b0% off|NaN|undefined|₹-/);
-        // No rate the offer does not have (Buy 4's 30% is gone).
-        expect(line).not.toMatch(/30%|15%/);
+      const bag = bagOf(...Array.from({ length: totalItems }, () => 2199));
+      for (const price of [899, 2199, 4299]) for (const inBag of [false, true]) {
+        const line = offerLine(bag, price, inBag && totalItems > 0);
+        expect(line).not.toMatch(/%|\b0 pieces|NaN|undefined|₹-|₹0\b/);
         expect(line.length).toBeGreaterThan(10);
       }
     }
@@ -149,15 +189,15 @@ describe("offerLine: what adding this piece does to the bag, in words that say w
 });
 
 describe("nextPieceLine and oneOf: the small words", () => {
-  it("names the piece a richer step starts at, as the bag's foot always has", () => {
-    expect(nextPieceLine(1, 0, 0.1)).toBe("A second piece takes 10% off your bag");
-    expect(nextPieceLine(2, 0.1, 0.2)).toBe("A third piece takes 20% off your bag");
+  it("says what the next piece does while that is the free one: with one in the bag, three or five", () => {
+    for (const totalItems of [1, 3, 5]) expect(nextPieceLine(totalItems)).toBe(OFFER_WORDS.odd);
+    /* And up to what price, where that is known. */
+    expect(nextPieceLine(1, 1899)).toBe("Add one more, free up to ₹1,899");
+    expect(nextPieceLine(3, 1799)).toBe("Add one more, free up to ₹1,799");
   });
 
-  it("says nothing when one more piece reaches no richer step", () => {
-    /* A fourth piece beside three: the bag stays at the top step's 20%. */
-    expect(nextPieceLine(3, 0.2, 0.2)).toBe("");
-    expect(nextPieceLine(1, 0.2, 0.2)).toBe("");
+  it("says nothing while the next piece is one to pay for", () => {
+    for (const totalItems of [0, 2, 4]) expect(nextPieceLine(totalItems)).toBe("");
   });
 
   it("names one piece of a category", () => {

@@ -8,7 +8,7 @@ import look5 from "@/assets/exhibition/look-5.webp";
 import look6 from "@/assets/exhibition/look-6.webp";
 import look7 from "@/assets/exhibition/look-7.webp";
 import floralBg from "@/assets/floral-pattern-bg.webp";
-import { QUANTITY_OFFERS, TOP_QUANTITY_OFFER } from "@/lib/promo";
+import { OFFER_WORDS } from "@/lib/theOffer";
 
 const exhibition = [
   { img: look1, name: "Lotus drape" },
@@ -173,22 +173,15 @@ const HeroSection = () => {
               <span className="naira-word" style={{ animationDelay: ".90s" }}>worn.</span>
             </span>
           </h1>
-          {/* The buy-more offer, quietly, as a label under the headline (the
-              owner, 2 Nov 2026). Rates from promo.ts, so it moves with the
-              ladder; it rises after "worn." lands. Two rungs since 25 Nov
-              2026 (Buy 2 at 10%, Buy 3 at 20%; Buy 4 is gone), each said as
-              extra, on top of the prices already marked down: a phone gets
-              the top of the ladder in one line at 11px, the most it can read
-              without wrapping at 320px, and a wider screen gets every rung. */}
+          {/* The shop's one offer, quietly, as a label under the headline
+              (the owner, 2 Nov 2026), in its own words (lib/theOffer.ts); it
+              rises after "worn." lands. */}
           <p
             data-hero-offer
             style={{ ...jost, animationDelay: "1.05s" }}
             className="mt-4 lg:mt-6 text-[12px] tracking-nf-16 sm:tracking-nf-16 uppercase font-medium text-nf-gold-text"
           >
-            <span data-hero-offer-short className="sm:hidden">Up to extra {Math.round(TOP_QUANTITY_OFFER.rate * 100)}% off when you buy more</span>
-            <span data-hero-offer-ladder className="hidden sm:inline">
-              {QUANTITY_OFFERS.map((offer) => `Buy ${offer.minQuantity}, extra ${Math.round(offer.rate * 100)}% off`).join(" · ")}
-            </span>
+            {OFFER_WORDS.line}
           </p>
         </div>
 

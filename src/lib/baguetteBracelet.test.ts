@@ -26,8 +26,8 @@ const piece = (handle: string, over: Partial<JewelPiece> = {}): JewelPiece => ({
   category: "Bracelets",
   sku: "",
   number: "",
-  price: 1299,
-  priceLabel: "₹1,299",
+  price: 2299,
+  priceLabel: "₹2,299",
   variantId: `gid://shopify/ProductVariant/${handle}`,
   availableForSale: true,
   image: `${CDN}/${handle}-01.jpg?v=1`,
@@ -174,14 +174,14 @@ describe("the counts and the price, in words", () => {
   });
 
   it("says the price once while every colour shares it", () => {
-    expect(priceLine(all())).toBe("₹1,299 each");
+    expect(priceLine(all())).toBe("₹2,299 each");
   });
 
-  /* "₹1,299 each" over colours Shopify prices apart would be a price some
+  /* "₹2,299 each" over colours Shopify prices apart would be a price some
      colours do not have. */
   it("says the lowest, as a start, when Shopify prices them apart", () => {
-    const colours = all().map((entry, index) => (index === 2 ? { ...entry, piece: { ...entry.piece, price: 1199 } } : entry));
-    expect(priceLine(colours)).toBe("from ₹1,199");
+    const colours = all().map((entry, index) => (index === 2 ? { ...entry, piece: { ...entry.piece, price: 2199 } } : entry));
+    expect(priceLine(colours)).toBe("from ₹2,199");
     expect(priceLine([])).toBe("");
   });
 });
@@ -204,18 +204,28 @@ describe("stackOpening", () => {
   });
 });
 
+/* One of every two pieces is free. Told how many pieces there are, what the
+   ticked ones add to her total, and what they add with one more. */
 describe("stackNudge", () => {
-  it("names how many the next step covers", () => {
-    expect(stackNudge(1, 0, 0.1, false)).toBe("Tick one more for 10% off both.");
-    expect(stackNudge(2, 0.1, 0.2, false)).toBe("Tick one more for 20% off all three.");
-    expect(stackNudge(1, 0.1, 0.2, true)).toBe("Tick one more for 20% off your whole bag.");
+  it("says that one more is free, when the total stays as it is", () => {
+    /* One of 2,299 is paid. Of two still only one. */
+    expect(stackNudge(1, 2299, 2299)).toBe("Tick one more, it is free.");
+    /* Of three two are paid, 4,598, and of four too. */
+    expect(stackNudge(3, 4598, 4598)).toBe("Tick one more, it is free.");
   });
 
-  /* From the top step one more piece earns nothing more: a nudge there would
-     sell a piece on a promise the offer does not make. */
-  it("says nothing when one more reaches no richer step", () => {
-    expect(stackNudge(3, 0.2, 0.2, false)).toBe("");
-    expect(stackNudge(0, 0, 0, false)).toBe("");
+  /* Beside one of 1,799 one of 1,999 is not free: it is paid, and the 1,799
+     is free. "It is free" there would be untrue by ₹200. */
+  it("says only that the lower-priced one is free, when one more costs her something", () => {
+    expect(stackNudge(1, 1799, 1999)).toBe("Tick one more: the lower-priced one is free.");
+  });
+
+  /* With two or four, the free ones are hers and the next is one to pay for: a
+     nudge there would sell a piece on a promise the offer does not make. */
+  it("says nothing while the next one is one to pay for", () => {
+    expect(stackNudge(2, 2299, 4598)).toBe("");
+    expect(stackNudge(4, 4598, 6897)).toBe("");
+    expect(stackNudge(0, 0, 0)).toBe("");
   });
 });
 

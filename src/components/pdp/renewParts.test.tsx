@@ -1,7 +1,8 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { JewelPiece } from "@/data/jewellery";
+import { OFFER_WORDS } from "@/lib/theOffer";
 import { RETURNS } from "@/lib/trust";
 import PdpAssurances from "./PdpAssurances";
 import PdpBundle from "./PdpBundle";
@@ -9,6 +10,7 @@ import PdpOfferTracker from "./PdpOfferTracker";
 import PdpTrust from "./PdpTrust";
 
 const cart = vi.hoisted(() => ({
+  items: [] as Array<{ price: number; quantity: number }>,
   totalItems: 0,
   subtotal: 0,
   isLoading: false,
@@ -16,10 +18,15 @@ const cart = vi.hoisted(() => ({
   addItem: vi.fn<(line: { id: string }) => Promise<string>>(async () => "line"),
 }));
 vi.mock("@/contexts/CartContext", () => ({ useCart: () => cart }));
+/* The bag holds one piece at each of these prices. */
+const holds = (...prices: number[]) => {
+  cart.items = prices.map((price) => ({ price, quantity: 1 }));
+  cart.totalItems = prices.length;
+  cart.subtotal = prices.reduce((sum, price) => sum + price, 0);
+};
 
 beforeEach(() => {
-  cart.totalItems = 0;
-  cart.subtotal = 0;
+  holds();
   cart.isLoading = false;
   cart.setDrawerOpen.mockClear();
   cart.addItem.mockClear();
@@ -42,25 +49,26 @@ const piece = (over: Partial<JewelPiece>): JewelPiece => ({
   materials: "",
   ...over,
 });
-const chain = piece({ handle: "toggle-link-chain", name: "Toggle Link Chain", price: 999, priceLabel: "₹999" });
-const bracelet = piece({ handle: "ribbon-bead-bracelet", name: "Ribbon Bead Bracelet", category: "Bracelets", price: 699, priceLabel: "₹699", variantId: "gid://shopify/ProductVariant/2" });
+const chain = piece({ handle: "toggle-link-chain", name: "Toggle Link Chain", price: 1799, priceLabel: "₹1,799" });
+const bracelet = piece({ handle: "ribbon-bead-bracelet", name: "Ribbon Bead Bracelet", category: "Bracelets", price: 1599, priceLabel: "₹1,599", variantId: "gid://shopify/ProductVariant/2" });
+const huggies = piece({ handle: "brushed-gold-huggies", name: "Brushed Gold Huggies", category: "Earrings", price: 1299, priceLabel: "₹1,299", variantId: "gid://shopify/ProductVariant/3" });
 const sized = piece({
   handle: "baguette-eternity-band",
   name: "Baguette Eternity Band",
   category: "Rings",
-  price: 899,
-  priceLabel: "₹899",
+  price: 1599,
+  priceLabel: "₹1,599",
   options: [{ name: "Size", values: ["6", "7"] }],
   variants: [
-    { id: "gid://shopify/ProductVariant/6", title: "6", availableForSale: true, price: 899, options: { Size: "6" } },
-    { id: "gid://shopify/ProductVariant/7", title: "7", availableForSale: true, price: 899, options: { Size: "7" } },
+    { id: "gid://shopify/ProductVariant/6", title: "6", availableForSale: true, price: 1599, options: { Size: "6" } },
+    { id: "gid://shopify/ProductVariant/7", title: "7", availableForSale: true, price: 1599, options: { Size: "7" } },
   ],
 });
 const anchor = {
   name: "Woven Gold Hoops",
   image: "https://cdn.shopify.com/hoops.jpg",
-  price: 1049,
-  line: { id: "woven-gold-hoops", variantId: "gid://shopify/ProductVariant/9", name: "Woven Gold Hoops", price: 1049, priceLabel: "₹1,049", currencyCode: "INR", image: "" },
+  price: 1899,
+  line: { id: "woven-gold-hoops", variantId: "gid://shopify/ProductVariant/9", name: "Woven Gold Hoops", price: 1899, priceLabel: "₹1,899", currencyCode: "INR", image: "" },
 };
 const bundle = (pieces: JewelPiece[] = [chain, bracelet, sized], more: { anchorInBag?: boolean; anchorNoun?: string } = {}) =>
   render(
@@ -142,59 +150,64 @@ describe("PdpTrust: what the shop already promises, under the buttons", () => {
   });
 });
 
-describe("PdpOfferTracker: shared gift eligibility", () => {
-  /* At three pieces, 20% off: ₹4,999 is ₹3,999 and ₹5,000 is ₹4,000, the line for the chain. */
-  it.each([[4999, false], [5000, true]] as const)("uses discounted subtotal %i for the gift", (subtotal, eligible) => {
-    cart.totalItems = 3;
-    cart.subtotal = subtotal;
-    render(<PdpOfferTracker price={1049} />);
-    expect(document.querySelector("[data-chain-gift]")?.hasAttribute("data-reached")).toBe(eligible);
+/* The product page's tickets, in the figures of this piece; what the bag holds
+   does not change them (theOffer.test.ts has the sums). */
+describe("PdpOfferTracker: the offers beside a bracelet", () => {
+  it.each([[[]], [[1899]], [[1899, 1799, 1599]]])("are the shop's three tickets with %j in the bag", (inBag) => {
+    holds(...inBag);
+    render(<PdpOfferTracker price={2299} />);
+    const tickets = within(screen.getByRole("region", { name: "Offers" })).getAllByRole("listitem");
+    expect(tickets.map((ticket) => ticket.querySelector("h3")?.textContent)).toEqual(["2 pieces for ₹2,299", "4 pieces for ₹4,598", "Free Toggle Link Chain"]);
   });
-  it("keeps a pre-order from earning any milestone", () => {
-    cart.totalItems = 3;
-    cart.subtotal = 7000;
-    render(<PdpOfferTracker price={1049} preorder />);
-    expect(document.querySelectorAll("[data-rung][data-reached], [data-chain-gift][data-reached]")).toHaveLength(0);
-  });
-  it("opens the existing bag rather than adding another piece", () => {
-    cart.totalItems = 3;
-    render(<PdpOfferTracker price={1049} />);
-    fireEvent.click(screen.getByRole("button", { name: "View bag" }));
-    expect(cart.setDrawerOpen).toHaveBeenCalledWith(true);
-    expect(cart.addItem).not.toHaveBeenCalled();
+
+  /* A pre-order is reserved on WhatsApp, outside the bag. */
+  it("promises a pre-order nothing", () => {
+    render(<PdpOfferTracker price={2299} preorder />);
+    expect(document.querySelector("[data-offer-ladder]")?.textContent).toBe("This offer is for in-stock pieces, not pre-orders.");
+    expect(document.querySelector("[data-tickets]")).toBeNull();
   });
 });
 
+/* One of every two pieces is free, always the ones that cost least. */
 describe("PdpBundle: complete the look, ticked and totalled", () => {
   const label = () => document.querySelector("[data-bundle-label]")?.textContent;
+  const nudge = () => document.querySelector("[data-bundle-nudge]")?.textContent;
+  const tick = (name: RegExp) => fireEvent.click(screen.getByRole("checkbox", { name }));
 
   it("starts with the best match ticked and totals the two by the bag's arithmetic", () => {
     bundle();
     const boxes = screen.getAllByRole("checkbox") as HTMLInputElement[];
     expect(boxes.map((box) => box.checked)).toEqual([true, false]);
-    /* 1,049 + 999 = 2,048 at 10% is 1,843.20 → 1,843. */
-    expect(sum()).toMatch(/₹1,843was ₹2,048/);
-    expect(sum()).toMatch(/You save ₹205/);
-    expect(addButton().textContent).toBe("Add 2 pieces₹1,843");
-    expect(document.querySelector(".rn-panel__head")?.textContent).toBe("Complete the look2 pieces · 10% off");
+    /* 1,899 + 1,799 = 3,698, and the 1,799 is free: 1,899 to pay. */
+    expect(sum()).toMatch(/₹1,899was ₹3,698/);
+    expect(sum()).toMatch(/You save ₹1,799/);
+    expect(addButton().textContent).toBe("Add 2 pieces₹1,899");
+    expect(document.querySelector(".rn-panel__head")?.textContent).toBe("Complete the look1 piece free");
+    /* A third is one to pay for, so nothing is said of it. */
+    expect(nudge()).toBeUndefined();
   });
 
   it("re-totals as pieces are ticked and unticked, and its gold label follows the ticks", () => {
-    bundle();
-    /* One more tick would reach the next step, and the panel says so. */
-    expect(document.querySelector("[data-bundle-nudge]")?.textContent).toBe("Tick one more for 20% off all three.");
-    fireEvent.click(screen.getByRole("checkbox", { name: /Ribbon Bead Bracelet/ }));
-    /* 2,747 at 20% is 2,197.60 → 2,198. */
-    expect(sum()).toMatch(/₹2,198was ₹2,747/);
-    expect(sum()).toMatch(/You save ₹549/);
-    expect(addButton().textContent).toBe("Add 3 pieces₹2,198");
+    bundle([chain, bracelet, huggies]);
+    tick(/Ribbon Bead Bracelet/);
+    /* 1,899 + 1,799 + 1,599 = 5,297. One of three is free, the 1,599: 3,698 to pay. */
+    expect(sum()).toMatch(/₹3,698was ₹5,297/);
+    expect(sum()).toMatch(/You save ₹1,599/);
+    expect(addButton().textContent).toBe("Add 3 pieces₹3,698");
+    expect(label()).toBe("1 piece free");
+    /* One more tick is the next free one, and the panel says so. */
+    expect(nudge()).toBe(`${OFFER_WORDS.odd}.`);
+    tick(/Brushed Gold Huggies/);
+    /* With 1,299 more it is 6,596. Two of four are free, 1,599 + 1,299 = 2,898: still 3,698 to pay. */
+    expect(sum()).toMatch(/₹3,698was ₹6,596/);
+    expect(sum()).toMatch(/You save ₹2,898/);
+    expect(addButton().textContent).toBe("Add 4 pieces₹3,698");
     /* "2 pieces · 10% off" over a sum at the next step's rate was the stale label the reviews found. */
-    expect(label()).toBe("3 pieces · 20% off");
-    expect(document.querySelector("[data-bundle-nudge]")).toBeNull();
-    fireEvent.click(screen.getByRole("checkbox", { name: /Ribbon Bead Bracelet/ }));
-    fireEvent.click(screen.getByRole("checkbox", { name: /Toggle Link Chain/ }));
+    expect(label()).toBe("2 pieces free");
+    expect(nudge()).toBeUndefined();
+    for (const name of [/Brushed Gold Huggies/, /Ribbon Bead Bracelet/, /Toggle Link Chain/]) tick(name);
     expect(sum()).toBe("Tick a piece to add it with this one.");
-    expect(label()).toBe("2 pieces · 10% off");
+    expect(label()).toBe(OFFER_WORDS.name);
     expect(addButton().disabled).toBe(true);
     expect(addButton().textContent).toBe("Add together");
   });
@@ -213,17 +226,19 @@ describe("PdpBundle: complete the look, ticked and totalled", () => {
   });
 
   it("says what the pieces add to a bag that already holds some, as a change in its total", () => {
-    cart.totalItems = 1;
-    cart.subtotal = 2399;
+    holds(4299);
     bundle();
-    /* Three pieces: 4,447 at 20% is 3,557.60 → 3,558, less the 2,399 there: adds 1,159, saves 889. */
-    expect(document.querySelector("[data-bundle-total]")?.textContent).toBe("Adds₹1,159to your total");
-    expect(sum()).toMatch(/You save ₹889/);
+    /* Three pieces with the 4,299, and the 1,799 is free: 4,299 + 1,899 = 6,198 to pay,
+       less the 4,299 there: adds 1,899, saves 1,799. */
+    expect(document.querySelector("[data-bundle-total]")?.textContent).toBe("Adds₹1,899to your total");
+    expect(sum()).toMatch(/You save ₹1,799/);
     /* No struck price beside it, and no figure in the button: here it is not
        a price for these pieces. */
     expect(document.querySelector("[data-bundle-total] del")).toBeNull();
     expect(addButton().textContent).toBe("Add 2 pieces");
-    expect(label()).toBe("20% off your whole bag");
+    expect(label()).toBe("1 piece free");
+    /* The bag's piece counts: one more tick makes four. */
+    expect(nudge()).toBe(`${OFFER_WORDS.odd}.`);
   });
 
   it("adds this piece and each ticked piece, in order, and opens the bag at the tap", async () => {
@@ -236,13 +251,19 @@ describe("PdpBundle: complete the look, ticked and totalled", () => {
   });
 
   it("does not add this piece a second time once the bag holds it", async () => {
-    /* The bag: the hoops themselves (1,049). */
-    cart.totalItems = 1;
-    cart.subtotal = 1049;
+    /* The bag: the hoops themselves (1,899). */
+    holds(1899);
     bundle([chain, bracelet], { anchorInBag: true });
     expect(document.querySelector("[data-bundle-anchor]")?.textContent).toMatch(/Woven Gold HoopsIn your bag/);
-    /* The total is for the ticked piece alone: 2,048 at 10% is 1,843, less the 1,049 there. */
-    expect(document.querySelector("[data-bundle-total]")?.textContent).toBe("Adds₹794to your total");
+    /* The total is for the ticked pieces alone. With the bracelet too there are three, and
+       the 1,599 is free: 1,899 + 1,799 to pay, less the 1,899 there. */
+    tick(/Ribbon Bead Bracelet/);
+    expect(document.querySelector("[data-bundle-total]")?.textContent).toBe("Adds₹1,799to your total");
+    expect(addButton().textContent).toBe("Add 2 pieces");
+    tick(/Ribbon Bead Bracelet/);
+    /* The chain alone is the free one of two, and nothing is added. */
+    expect(document.querySelector("[data-bundle-total]")?.textContent).toBe("Your total stays the same");
+    expect(sum()).toMatch(/You save ₹1,799/);
     expect(addButton().textContent).toBe("Add 1 piece");
     await act(async () => void fireEvent.click(addButton()));
     expect(cart.addItem.mock.calls.map(([line]) => line.id)).toEqual(["toggle-link-chain"]);

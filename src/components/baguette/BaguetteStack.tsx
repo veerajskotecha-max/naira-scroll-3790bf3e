@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/contexts/CartContext";
-import { cleanButton, percent, rupees } from "@/components/clean";
+import { cleanButton, rupees } from "@/components/clean";
 import { Tick } from "@/components/pdp/PdpAssurances";
 import { bundleEffect } from "@/components/pdp/renew";
 import { usePromoCode } from "@/components/pdp/usePromoCode";
 import { isBuyable, stackNudge, stackOpening, swatchOf, type BaguetteColour } from "@/lib/baguetteBracelet";
 import { cartKeyOf } from "@/lib/cartLines";
-import { QUANTITY_OFFERS, resolveCartDiscount } from "@/lib/promo";
+import { freeCount, offerHead } from "@/lib/theOffer";
 import { cartLineFor } from "@/lib/variants";
 
 /*
   "Stack the colours": every colour as a tile to tick, the total for what is
   ticked, and one button that adds them together. The product page's bundle
   (pdp/PdpBundle) for a bracelet whose natural second piece is itself in
-  another colour, and the place the buy-more offer (Buy 2, Buy 3) is put to
+  another colour, and the place the shop's one offer (lib/theOffer) is put to
   work rather than only described.
 
   The colour being looked at starts ticked with Clear beside it (lib
@@ -46,7 +46,7 @@ const stonesOf = (entry: BaguetteColour, width: number) => swatchOf(entry.piece,
 
 const BaguetteStack = ({ colours, selected, className = "mt-10 lg:mt-12", tilePhoto = stonesOf }: Props) => {
   const { items, addItem, setDrawerOpen, isLoading, totalItems, subtotal } = useCart();
-  const promoCode = usePromoCode();
+  const bag = { subtotal, totalItems, promoCode: usePromoCode(), lines: items };
   const [adding, setAdding] = useState(false);
 
   const bagKeys = useMemo(() => new Set(items.map((item) => cartKeyOf(item))), [items]);
@@ -71,11 +71,12 @@ const BaguetteStack = ({ colours, selected, className = "mt-10 lg:mt-12", tilePh
   const chosen = open.filter((entry) => picked.has(entry.handle));
   const prices = chosen.map((entry) => entry.piece.price);
   const count = prices.length;
-  const effect = bundleEffect({ subtotal, totalItems, promoCode }, prices);
+  const effect = bundleEffect(bag, prices);
   const bagHasPieces = totalItems > 0;
-  /* One more tick, when there is a colour left to tick and it would reach a richer step. */
-  const oneMore = count > 0 && count < open.length ? resolveCartDiscount({ totalItems: totalItems + count + 1, promoCode }).rate : 0;
-  const nudge = stackNudge(count, effect.rate, oneMore, bagHasPieces);
+  /* One more tick, while there is a colour left to tick: said of the dearest of
+     them, so it holds for whichever she ticks. */
+  const left = count > 0 ? open.filter((entry) => !picked.has(entry.handle)).map((entry) => entry.piece.price) : [];
+  const nudge = left.length ? stackNudge(totalItems + count, effect.adds, bundleEffect(bag, [...prices, Math.max(...left)]).adds) : "";
 
   const toggle = (handle: string) => {
     setTouched(true);
@@ -101,17 +102,10 @@ const BaguetteStack = ({ colours, selected, className = "mt-10 lg:mt-12", tilePh
 
   if (colours.length < 2) return null;
 
-  /* The gold label follows the ticks: the step these pieces reach. Before a
-     step is reached it is the offer's first, said as the offer is said
-     everywhere: "extra", on top of the price a piece already sells at. */
-  const first = QUANTITY_OFFERS[0];
-  const label = !(count > 0 && effect.rate > 0)
-    ? `Buy ${first.minQuantity} · extra ${percent(first.rate)} off`
-    : bagHasPieces
-      ? `Extra ${percent(effect.rate)} off your whole bag`
-      : `${count} pieces · extra ${percent(effect.rate)} off`;
-  const total =
-    effect.adds > 0 ? rupees(effect.adds) : effect.adds < 0 ? `Your total drops by ${rupees(-effect.adds)}` : "Your total stays the same";
+  /* The gold label follows the ticks: the offer by its name, then how many
+     more are free with them than in the bag as it is. */
+  const label = offerHead(2 * (freeCount(totalItems + count) - freeCount(totalItems)));
+  const total = effect.adds > 0 ? rupees(effect.adds) : "Your total stays the same";
 
   return (
     <section className={`rn-panel rn-panel--bundle rn-reveal ${className}`.trim()} aria-labelledby="stack-the-colours" data-stack>

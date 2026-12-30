@@ -147,17 +147,9 @@ export const stackOpening = (colours: readonly BaguetteColour[], selected: strin
   return [first, partner].flatMap((entry) => (entry ? [entry.handle] : []));
 };
 
-/**
- * What one more tick would do, in the panel's own words. Empty when one more
- * piece reaches no richer step of the offer.
- */
-export const stackNudge = (count: number, rateNow: number, rateNext: number, bagHasPieces: boolean): string => {
-  if (!(rateNext > rateNow)) return "";
-  const percent = `${Math.round(rateNext * 100)}%`;
-  if (bagHasPieces) return `Tick one more for ${percent} off your whole bag.`;
-  const all = count + 1;
-  return `Tick one more for ${percent} off ${all === 2 ? "both" : `all ${(COUNT[all] ?? String(all)).toLowerCase()}`}.`;
-};
+/** What one more tick would do: `adds` is what these pieces bring to her total, `then` what they bring with one more. Empty while the next one is one to pay for. */
+export const stackNudge = (pieces: number, adds: number, then: number): string =>
+  pieces % 2 === 0 ? "" : then <= adds ? "Tick one more, it is free." : "Tick one more: the lower-priced one is free.";
 
 /**
  * A piece as the page carries it between the build and the browser: the

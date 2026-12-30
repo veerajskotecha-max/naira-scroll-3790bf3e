@@ -3,7 +3,6 @@ import { cardCover } from "@/lib/cardCover";
 import { colourOption, variantPhoto } from "@/lib/colourCards";
 import { DEEP_STOCK, isPreorder, kindOf, matchScore } from "@/lib/pairings";
 import { QUANTITY_OFFERS, TOP_QUANTITY_OFFER } from "@/lib/promo";
-import { CHAIN_GIFT } from "@/lib/giftOffer";
 import { pieceMark } from "@/lib/stonePhoto";
 import { TONES, markFill, materialOf, toneKeyOf, toneOfValue, type Tone, type ToneMaterial } from "@/lib/tone";
 import { choiceNeeded, chosenOf, oneTapVariant } from "@/lib/variants";
@@ -11,7 +10,7 @@ import { choiceNeeded, chosenOf, oneTapVariant } from "@/lib/variants";
 /*
   Look "c", "Showpiece" (lib/look.ts). What the Showpiece bag and the row of
   stones on a piece's page need to know, and nothing that prices anything:
-  every rupee still comes from promo.ts and giftOffer.ts.
+  every rupee still comes from promo.ts.
 
     - the mark a bag line is shown with (a photograph of its own stone or metal);
     - the row of settings the offer is drawn on;
@@ -57,7 +56,7 @@ export const lineMark = (line: Line, piece?: JewelPiece): StackMark => {
 };
 
 /** How many settings the row has for pieces: one for each piece up to the richest step. */
-export const STACK_SETTINGS = TOP_QUANTITY_OFFER.minQuantity;
+export const STACK_SETTINGS: number = TOP_QUANTITY_OFFER.minQuantity;
 
 /** The first pieces in the bag, one mark each, a line of two counted twice. */
 export const stackUnits = (lines: readonly Line[], byHandle: ReadonlyMap<string, JewelPiece>, max = STACK_SETTINGS): StackMark[] => {
@@ -73,22 +72,13 @@ export const stackUnits = (lines: readonly Line[], byHandle: ReadonlyMap<string,
 /** The step a setting stands for: the offer earned with that many pieces, if there is one. */
 export const offerAtSetting = (pieces: number) => QUANTITY_OFFERS.find((offer) => offer.minQuantity === pieces) ?? null;
 
-/**
- * How far the row's two lines are drawn, each from 0 to 1. The first runs
- * between the piece settings and reaches the last one that holds a piece. The
- * second runs on from there to the gift, as far as the bag's total has come
- * toward it, and only once every piece setting is filled (the same reading
- * as the shop's offer bar): before that the gift's own card says how far.
- */
-export const stackLines = (totalItems: number, goodsTotal: number, chain: boolean, settings = STACK_SETTINGS) => {
+/** How far the line between the settings is drawn, from 0 to 1: it reaches the
+    last setting that holds a piece. */
+export const stackLines = (totalItems: number, settings = STACK_SETTINGS) => {
   const filled = Math.min(Math.max(totalItems, 0), settings);
   const pieces = settings > 1 ? Math.max(0, filled - 1) / (settings - 1) : filled ? 1 : 0;
-  const toGift = filled < settings ? 0 : chain ? 1 : Math.min(1, Math.max(0, goodsTotal / CHAIN_GIFT.minimum));
-  return { filled, pieces, toGift };
+  return { filled, pieces };
 };
-
-/** Rupees still to go before the free chain, on the bag's total after its discount. */
-export const chainShort = (goodsTotal: number) => Math.max(0, Math.ceil(CHAIN_GIFT.minimum - goodsTotal));
 
 /** A piece as it is offered beside the bag: in one colour, and pictured,
     priced, linked and marked as that colour. */
@@ -125,9 +115,6 @@ const picturedAsAdded = (piece: JewelPiece, prefer: Record<string, string>) => {
   return !variant || !colourOption(piece) || Boolean(variantPhoto(piece, variant));
 };
 
-/* The free gift is never offered for sale beside the bag that is working
-   toward it. */
-const GIFT_HANDLE = "toggle-link-chain";
 /* As lib/pairings counts a piece buyable. */
 const buyable = (piece: JewelPiece) => piece.availableForSale !== false && Boolean(piece.variantId) && Boolean(piece.image);
 
@@ -156,7 +143,6 @@ export const bagSuggestions = (inBag: readonly string[], catalogue: readonly Jew
     .filter(
       (piece) =>
         stock(piece) > 0 &&
-        piece.handle !== GIFT_HANDLE &&
         !taken.has(piece.handle) &&
         kindOf(piece) !== "ring" &&
         buyable(piece) &&

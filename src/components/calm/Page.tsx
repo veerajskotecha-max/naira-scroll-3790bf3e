@@ -14,8 +14,9 @@ import Shots from "./Shots";
 import Slides, { Worn } from "./Slides";
 import Stones from "./Stones";
 import { Foot, Her, Know, Press, Real, Said } from "./Story";
+import Tickets from "./Tickets";
 import { noteOf, Tiles } from "./Tile";
-import Offers, { Rated, When } from "./Trust";
+import { Rated, When } from "./Trust";
 import type { Asks, Cart, Piece, Reel, Words } from "./types";
 import { useWide } from "./useWide";
 import Wear, { wearable, type Model } from "./Wear";
@@ -23,8 +24,8 @@ import "./calm.css";
 
 /*
   The whole of a product page: photographs, a name, a price, buttons. The first
-  screen is the jewel and what she buys it with; then the offers and, closed,
-  four lines that hold all there is to read; she wears it; how large it is;
+  screen is the jewel and what she buys it with; then the offers, as tickets;
+  the lines that hold all there is to read, closed; she wears it; how large it is;
   what to wear with it; what customers say; who wrote about the shop; the films
   it is in; the next pieces; and who is behind the shop.
 */
@@ -220,7 +221,6 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
     if (say) want(whole, say);
     onOpen(whole);
   };
-  const mine = held.has(now.handle);
   const not = lacks(piece, picks);
   const buyIt = (by: Element) => {
     if (!not) return add([now], by);
@@ -311,7 +311,7 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
   );
   const below = (
     <>
-      {!piece.out && <Offers pieces={count + (mine ? 0 : 1)} price={now.price} />}
+      {!piece.out && <Tickets key={`offers-${page}`} price={now.price} />}
       <Know key={page} piece={piece} chosen={now.chosen} asks={asks} guide={guide} at={guideAt} />
     </>
   );

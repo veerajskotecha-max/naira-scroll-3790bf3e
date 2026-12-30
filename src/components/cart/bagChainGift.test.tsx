@@ -1,13 +1,18 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { JewelPiece } from "@/data/jewellery";
+import { OFFER_WORDS } from "@/lib/theOffer";
 
 /*
-  The free Toggle Link Chain in the bag (11 Dec 2026): once the pieces come
-  to ₹4,000 or more after the offer, the bag shows the chain as a free line
-  (the checkout hand-off adds it to the order, fastrr.ts), and stops offering
-  the same chain for ₹999. The cart is a stand-in; nothing reaches Shopify.
+  The free Toggle Link Chain comes with every order of ₹5,000 or more after
+  the offer (lib/giftOffer.ts; the owner, 30 Dec 2026), and the calm bag, the
+  one shoppers have, says so. The former bag, in both of its looks, has no
+  place for it: it shows no gift at any size or total and says nothing of one,
+  and the chain is offered beside the bag like any other piece, free only when
+  it is the lower-priced one of two. The cart is a stand-in; nothing reaches
+  Shopify. What is handed to the checkout is lib/fastrr.test.ts and
+  lib/giftOffer.test.ts.
 */
 type Line = { id: string; variantId: string; name: string; price: number; priceLabel: string; currencyCode: string; image: string; quantity: number; lineId: string | null };
 const line = (id: string, name: string, price: number): Line => ({
@@ -59,7 +64,6 @@ const open = (items: Line[], more: Record<string, unknown> = {}) => {
     </MemoryRouter>,
   );
 };
-const text = (selector: string) => document.querySelector(selector)?.textContent ?? null;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -70,68 +74,39 @@ beforeEach(() => {
 afterEach(cleanup);
 
 
-const ring = line("verdant-eternity-band", "Verdant Eternity Band", 1951);
+/* One piece, two, and three that come to ₹8,448 with the ₹1,951 one free:
+   2,399 + 6,049, well over the ₹5,000 the chain comes from. */
+const bags = [[hoops], [bracelet, hoops], [bracelet, { ...hoops, price: 6049, priceLabel: "₹6,049" }, line("verdant-eternity-band", "Verdant Eternity Band", 1951)]];
 
-/* 2,399 + 2,049 = 4,448 at 10% is 4,003.20 → ₹4,003. */
-const earning = [bracelet, { ...hoops, price: 2049, priceLabel: "₹2,049" }];
-/* 2,399 + 1,951 = 4,350 at 10% is 3,915: under, though the pieces add to more. */
-const short = [bracelet, ring];
-
-/* How the chain looks before and after it is earned is bagShowpiece.test.tsx's. */
-describe("the free chain in the bag", () => {
-  it("shows the chain as a free line once the pieces come to ₹4,000 after the offer", () => {
-    open(earning);
-    const gift = document.querySelector("[data-bag-list] [data-gift-line]") as HTMLElement;
-    expect(gift).not.toBeNull();
-    expect(gift.textContent).toMatch(/Toggle Link Chain/);
-    expect(gift.textContent).toMatch(/Added to your order at checkout/);
-    expect(gift.querySelector("del")?.textContent).toMatch(/₹999/);
-    expect(gift.textContent).toMatch(/Free$/);
+describe.each(["c", "now"] as const)("no gift in the former bag, look %s", (which) => {
+  beforeEach(() => {
+    look.value = which;
   });
 
-  it("says the chain is in the order only from ₹4,000 after the offer", () => {
-    open(short);
-    expect(document.querySelector("[data-gift-line]")).toBeNull();
-    expect(document.querySelector("[data-bag-list]")?.textContent).not.toMatch(/Added to your order/);
-    expect(document.querySelector("[data-gift-card]")?.textContent).toMatch(/Free when your bag reaches ₹4,000 after discounts/);
-  });
-
-  it("never offers for ₹999 the chain it gives free", () => {
-    for (const items of [earning, short, [hoops]]) {
+  it("at any size and total: no line for one, no word of one, only the pieces she chose", () => {
+    for (const items of bags) {
       open(items);
-      expect(document.querySelector('[data-goes="toggle-link-chain"], [data-bag-addon="toggle-link-chain"]')).toBeNull();
+      expect(document.querySelectorAll("[data-bag-list] [data-line]")).toHaveLength(items.length);
+      expect(document.querySelector("[data-gift-line], [data-gift-card], [data-chain-gift], [data-gift]")).toBeNull();
+      expect(document.body.textContent).not.toMatch(/free chain|free gift|worth ₹|₹[45],000|to go/i);
       cleanup();
     }
   });
-});
 
-describe("the free chain in the former bag (?look=now)", () => {
-  beforeEach(() => {
-    look.value = "now";
-  });
-
-  it("shows the chain as a free line once the pieces come to ₹4,000 after the offer", () => {
-    open(earning);
-    const gift = document.querySelector("[data-bag-list] [data-gift-line]") as HTMLElement;
-    expect(gift).not.toBeNull();
-    expect(gift.textContent).toMatch(/Toggle Link Chain/);
-    expect(gift.textContent).toMatch(/Free gift, added to your order at checkout/);
-    expect(gift.querySelector("del")?.textContent).toMatch(/₹999/);
-    expect(gift.textContent).toMatch(/Free$/);
-  });
-
-  it("shows no gift line below ₹4,000 after the offer", () => {
-    open(short);
-    expect(document.querySelector("[data-gift-line]")).toBeNull();
-  });
-
-  it("does not offer the chain for ₹999 to a bag that gets it free", () => {
-    open(earning);
-    expect(document.querySelector("[data-bag-addon]")?.getAttribute("data-bag-addon")).not.toBe("toggle-link-chain");
-  });
-
-  it("still offers the chain to a bag that has not earned it", () => {
-    open([hoops]);
-    expect(document.querySelector("[data-bag-addon]")?.getAttribute("data-bag-addon")).toBe("toggle-link-chain");
+  /* With the offer the lower-priced one of two is free. Beside hoops of ₹1,049
+     that is the ₹999 chain, and there is ₹1,049 to pay as before; beside hoops
+     of ₹699 it is the hoops, and the chain is paid for at its own price: ₹999,
+     ₹300 more than before. */
+  it.each([
+    [1049, "Your total stays the same"],
+    [699, "Adds ₹300 to your total"],
+  ])("offers the chain like any other piece beside hoops of ₹%i, and not as a gift", (price, says) => {
+    open([{ ...hoops, price, priceLabel: `₹${price.toLocaleString("en-IN")}` }]);
+    const chain = document.querySelector('[data-goes="toggle-link-chain"], [data-bag-addon="toggle-link-chain"]');
+    expect(chain).not.toBeNull();
+    expect(chain?.textContent).toMatch(/Toggle Link Chain/);
+    expect(chain?.querySelector("[data-addon-effect]")?.textContent).toContain(says);
+    /* "Free" is a word of the offer's own sentence over it, and of nothing else. */
+    expect(chain?.textContent?.replace(OFFER_WORDS.odd, "")).not.toMatch(/free|gift/i);
   });
 });

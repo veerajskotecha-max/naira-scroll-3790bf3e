@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "@/contexts/CartContext";
-import { cleanButton, percent, rupees } from "@/components/clean";
+import { cleanButton, rupees } from "@/components/clean";
 import { cardCover } from "@/lib/cardCover";
 import { colourOption, variantPhoto } from "@/lib/colourCards";
-import { QUANTITY_OFFERS, resolveCartDiscount } from "@/lib/promo";
 import { shopifyImage } from "@/lib/shopifyImage";
+import { freeCount, offerHead, offerNext } from "@/lib/theOffer";
 import { cartLineFor, choiceNeeded, oneTapVariant, variantLabel } from "@/lib/variants";
 import type { JewelPiece } from "@/data/jewellery";
 import { Tick } from "./PdpAssurances";
@@ -16,8 +16,8 @@ import { usePromoCode } from "./usePromoCode";
   "Complete the look" as a bundle: this piece and the pieces that go with it,
   each with a box to tick, the total for what is ticked, and one button that
   adds them together. The reel's cart ("complete your setup and save") with
-  the shop's real offer: two pieces take 10% off both, three or more 20%
-  (the rates are promo.ts's; these are the ones of 25 Nov 2026).
+  the shop's real offer, in its own words (lib/theOffer.ts) and at promo.ts's
+  rate.
 
   The pieces are the page's own pairings (lib/pairings `completeTheLook`), in
   its order; the best match starts ticked, so the saving is on the page before
@@ -51,10 +51,8 @@ type Props = {
   prefer?: Record<string, string>;
 };
 
-const COUNT_WORD = ["", "one", "two", "three", "four", "five", "six"];
-
 const PdpBundle = ({ title, anchor, anchorInBag = false, anchorNoun = "This piece", pieces, hrefFor, prefer }: Props) => {
-  const { addItem, setDrawerOpen, isLoading, totalItems, subtotal } = useCart();
+  const { items, addItem, setDrawerOpen, isLoading, totalItems, subtotal } = useCart();
   const promoCode = usePromoCode();
 
   const rows = useMemo(
@@ -91,10 +89,10 @@ const PdpBundle = ({ title, anchor, anchorInBag = false, anchorNoun = "This piec
      already holds it. */
   const prices = [...(anchorInBag ? [] : [anchor.price]), ...chosen.map((row) => row.price)];
   const count = prices.length;
-  const effect = bundleEffect({ subtotal, totalItems, promoCode }, prices);
+  const effect = bundleEffect({ subtotal, totalItems, promoCode, lines: items }, prices);
   const bagHasPieces = totalItems > 0;
-  /* One more tick, when it would reach a richer step. */
-  const oneMore = chosen.length > 0 && chosen.length < rows.length ? resolveCartDiscount({ totalItems: totalItems + count + 1, promoCode }).rate : 0;
+  /* One more tick is the free one. */
+  const oneMore = chosen.length > 0 && chosen.length < rows.length && (totalItems + count) % 2 === 1;
   const toggle = (handle: string) =>
     setPicked((current) => {
       const next = new Set(current);
@@ -122,16 +120,10 @@ const PdpBundle = ({ title, anchor, anchorInBag = false, anchorNoun = "This piec
   };
 
   if (!rows.length) return null;
-  /* The gold label follows the ticks: the step these pieces reach. Before
-     anything is ticked it is the offer's first step. */
-  const label =
-    chosen.length === 0 || !(effect.rate > 0)
-      ? `${QUANTITY_OFFERS[0].minQuantity} pieces · ${percent(QUANTITY_OFFERS[0].rate)} off`
-      : bagHasPieces
-        ? `${percent(effect.rate)} off your whole bag`
-        : `${count} pieces · ${percent(effect.rate)} off`;
-  const total =
-    effect.adds > 0 ? rupees(effect.adds) : effect.adds < 0 ? `Your total drops by ${rupees(-effect.adds)}` : "Your total stays the same";
+  /* The gold label follows the ticks: the offer by its name, then how many
+     more are free with them than in the bag as it is. */
+  const label = offerHead(chosen.length ? 2 * (freeCount(totalItems + count) - freeCount(totalItems)) : 0);
+  const total = effect.adds > 0 ? rupees(effect.adds) : "Your total stays the same";
 
   return (
     <section className="rn-panel rn-panel--bundle rn-reveal mt-12 lg:mt-14" aria-labelledby="complete-the-look">
@@ -219,9 +211,9 @@ const PdpBundle = ({ title, anchor, anchorInBag = false, anchorNoun = "This piec
           </p>
         )}
         {chosen.length > 0 && effect.saves > 0 && <p className="nc-small nc-gold">You save {rupees(effect.saves)}</p>}
-        {oneMore > effect.rate && (
+        {oneMore && (
           <p className="nc-small rn-bundle__nudge" data-bundle-nudge>
-            Tick one more for {percent(oneMore)} off {bagHasPieces ? "your whole bag" : `all ${COUNT_WORD[count + 1] ?? count + 1}`}.
+            {offerNext(totalItems + count)}.
           </p>
         )}
       </div>

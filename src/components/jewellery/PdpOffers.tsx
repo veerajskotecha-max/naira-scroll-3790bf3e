@@ -1,5 +1,6 @@
 import { Tag } from "lucide-react";
 import { QUANTITY_OFFERS } from "@/lib/promo";
+import { OFFER_WORDS } from "@/lib/theOffer";
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
@@ -16,11 +17,8 @@ const PdpOffers = ({ price }: { price: number }) => {
       <div className="flex items-center justify-between gap-3 border-b border-nf-gold/20 px-4 py-3">
         <h2 id="pdp-offers" className="flex items-center gap-2 font-cormorant text-[17px] leading-none text-nf-ink">
           <Tag size={14} strokeWidth={1.5} className="text-nf-gold-deep" aria-hidden="true" />
-          The Naira bundle
+          {OFFER_WORDS.name}
         </h2>
-        <span className="font-nf-label text-[9px] uppercase tracking-nf-16 text-nf-gold-text">
-          {QUANTITY_OFFERS.length} offers
-        </span>
       </div>
       <ul className="divide-y divide-nf-gold/15">
         {QUANTITY_OFFERS.map((o, i) => (

@@ -105,7 +105,7 @@ const FullBag = () => {
           email: user.email ?? null,
           items: items.map((item) => ({ name: item.name, quantity: item.quantity, size: item.size ?? null, image: item.image, price: item.priceLabel })),
           item_count: totalItems,
-          total: discountedSubtotal(subtotal, resolveCartDiscount({ totalItems, promoCode: getPromoCode() })) + SHIPPING_CHARGE,
+          total: discountedSubtotal(subtotal, resolveCartDiscount({ totalItems, promoCode: getPromoCode(), lines: items })) + SHIPPING_CHARGE,
           currency: items[0]?.currencyCode || "INR",
           checkout_url: checkoutUrl,
           status: "checkout_started",

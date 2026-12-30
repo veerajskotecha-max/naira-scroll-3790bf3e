@@ -57,7 +57,7 @@ import { swatchOf } from "@/lib/swatch";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { coatingOf, hasZirconeStone, presentJewellery, stoneOf } from "@/lib/jewelleryPresentation";
 import { reportShopperPerformance } from "@/lib/shopperPerformance";
-import { QUANTITY_OFFERS } from "@/lib/promo";
+import { OFFER_WORDS } from "@/lib/theOffer";
 import { clipText, fitTitle } from "@/lib/clipText";
 import { withShopperTags } from "@/lib/shopperTags";
 import { GST_LABEL } from "@/lib/gst";
@@ -533,22 +533,17 @@ const JewelDetailNext = () => {
      so a buy button is visible from the moment the page opens — but never
      over the price. It watches the button itself: the gift line below it
      reaching past the screen's edge put the bar over a button in full view.
-     Nor over the offer's rungs while they are on screen: the panel sits
-     right above Add to cart, so on a 360x780 phone the bar covered the
-     per-piece prices on the first screen. "The rungs" is the offer panel's
-     list, and everything that marks a rung lives inside it, the reached
-     rung's gold rule included: drawn on the panel's foot 8px below the list,
-     that rule sat under the bar on a 390x844 phone while the list counted as
-     clear. Rungs reaching past the screen's edge do not hold it back (an
-     Instagram-sized screen keeps its bar).
+     Nor over the offer while it is on screen, all of its block, whatever
+     look draws it (`[data-offer-ladder]`). An offer reaching past the
+     screen's edge does not hold the bar back (an Instagram-sized screen
+     keeps its bar).
      And once it has stepped away it does not come back for the last few
-     pixels before the button it stands for: with the offer now a row of the
-     table, 104px lie between the rungs' foot and the button's (it was 63),
-     more than the bar's 65, so on a 360x640 phone the bar left for the rungs,
-     slid back in for 40px of scroll and left again as Add to cart came fully
-     into view. While the button is already arriving at the bottom edge, a bar
-     that is away stays away. A bar that is up (the page opened with the
-     button cut by the edge) stays up until the button is whole, as before. */
+     pixels before the button it stands for: while the offer stood above the
+     button, on a 360x640 phone the bar left for the offer, slid back in for
+     40px of scroll and left again as Add to cart came fully into view. While
+     the button is already arriving at the bottom edge, a bar that is away
+     stays away. A bar that is up (the page opened with the button cut by the
+     edge) stays up until the button is whole, as before. */
   const barShown = useRef<boolean | null>(null);
   /* While the page's own price is on screen the bar leaves its copy out: on
      a small phone the two stood 24px apart, the same two figures twice. */
@@ -563,8 +558,8 @@ const JewelDetailNext = () => {
       const price = document.getElementById("product-price");
       const barHeight = stickyBarRef.current?.offsetHeight ?? 72;
       const priceClear = !price || price.getBoundingClientRect().bottom < window.innerHeight - barHeight;
-      const rungs = document.querySelector("[data-offer-ladder] ul")?.getBoundingClientRect();
-      const offerClear = !rungs || rungs.bottom > window.innerHeight || rungs.bottom < window.innerHeight - barHeight;
+      const offer = document.querySelector("[data-offer-ladder]")?.getBoundingClientRect();
+      const offerClear = !offer || offer.bottom > window.innerHeight || offer.bottom < window.innerHeight - barHeight;
       const arriving = r.top < window.innerHeight && r.bottom > window.innerHeight;
       /* The bundle has a button of its own ("Add 2 pieces"): while that is
          on screen the bar steps aside, so two different Adds never share it. */
@@ -764,7 +759,7 @@ const JewelDetailNext = () => {
   /* What adding this piece does to a bag that already holds pieces, said
      beside the button it is about; nothing on an empty bag, where the offer
      panel below says it all. */
-  const offerNote = !isPreorder && totalItems > 0 ? offerLine({ subtotal, totalItems, promoCode }, shown.price, inBag) : "";
+  const offerNote = !isPreorder && totalItems > 0 ? offerLine({ subtotal, totalItems, promoCode, lines: items }, shown.price, inBag) : "";
 
   /* The bag opens at the tap with the piece on its way in, and says so there
      if Shopify cannot add it. It used to open only once Shopify answered,
@@ -1352,15 +1347,15 @@ const JewelDetailNext = () => {
             </p>
             {/* Four promises the shop already makes, and the ways to pay. */}
             <PdpTrust reserved={isPreorder} questionHref={questionHref} />
-            {/* The Buy steps, priced for this piece and filling with the bag:
+            {/* The shop's one offer, and the next step for what is in the bag:
                 under the buttons and their reassurance, so Add to cart stays
                 on the first screen of a tall phone. A piece sold out
                 altogether is reserved on WhatsApp and never reaches the bag,
                 so it is offered nothing it cannot get. */}
             {!soldOut &&
               (look === "c" ? (
-                /* Look "c": the same steps as a row of stones,
-                   with no box round them (look/ShowOffer). */
+                /* Look "c": the offer as a row of stones, with no box round
+                   them (look/ShowOffer). */
                 <ShowOffer
                   handle={piece.handle}
                   mark={lineMark({ id: piece.handle, name: piece.name, quantity: 1, selectedOptions: Object.entries(chosen).map(([name, value]) => ({ name, value })) }, piece)}
@@ -1474,7 +1469,7 @@ const JewelDetailNext = () => {
                     {!soldAsSet && isSetRow(piece, pairings) ? "Complete the set" : "Complete the look"}
                   </h2>
                   <p className="nc-label nc-label--gold shrink-0">
-                    {QUANTITY_OFFERS[0].minQuantity} pieces · {percent(QUANTITY_OFFERS[0].rate)} off
+                    {OFFER_WORDS.name}
                   </p>
                 </div>
                 <div className="mt-4 grid grid-cols-3 gap-3">

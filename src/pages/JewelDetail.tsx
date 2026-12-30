@@ -5,6 +5,7 @@ import { absoluteUrl } from "@/lib/absoluteUrl";
 import { shopifyOgImage, OG_IMAGE_SIZE } from "@/lib/shopifyImage";
 import { productParams, trackPixel } from "@/lib/pixel";
 import { QUANTITY_OFFERS, RUNG_GRID_COLS, TOP_QUANTITY_OFFER } from "@/lib/promo";
+import { OFFER_WORDS } from "@/lib/theOffer";
 import { Helmet } from "react-helmet-async";
 import JsonLd from "@/components/JsonLd";
 import { Heart, Minus, Plus, Truck, MessageSquare, ArrowLeft, ZoomIn, ShoppingBag, TicketPercent } from "lucide-react";
@@ -1000,11 +1001,11 @@ const JewelDetail = () => {
                 still applies the best eligible one without shopper effort. */}
             <section
               className="mt-4 border-y border-[color:rgb(var(--nf-gold-rgb)/0.38)] bg-[var(--nf-surface-raised)] px-3 py-3"
-              aria-label="Multi-buy offers"
+              aria-label="Offer"
             >
               <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-[var(--nf-track-18)] text-[var(--nf-accent-quiet)]">
                 <TicketPercent size={14} strokeWidth={1.6} aria-hidden="true" />
-                <span>The Naira Pairing Offer</span>
+                <span>{OFFER_WORDS.name}</span>
               </div>
               {/* One column per rung, as many as promo.ts holds (two since 7 Nov 2026). */}
               <div className={`mt-2.5 grid ${RUNG_GRID_COLS} divide-x divide-[color:rgb(var(--nf-gold-rgb)/0.32)]`}>

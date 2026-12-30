@@ -3,20 +3,18 @@ import { afterEach, describe, expect, it } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "fs";
 import { resolve } from "path";
+import { offerNow, THE_OFFER } from "@/lib/theOffer";
 import { BagReturns, SimpleLadder } from "./CartDrawerNext";
 
 afterEach(cleanup);
 
-describe("SimpleLadder: quantity offers and spend-based gift", () => {
-  it.each([1, 2, 3, 4, 5])("keeps quantity eligibility at %i pieces", (totalItems) => {
-    const { container } = render(<SimpleLadder totalItems={totalItems} goodsTotal={3000} />);
-    const reached = [...container.querySelectorAll("[data-rung]")].map((rung) => rung.hasAttribute("data-reached"));
-    expect(reached).toEqual([totalItems >= 2, totalItems >= 3]);
-    expect(container.querySelector("[data-chain-gift]")?.hasAttribute("data-reached")).toBe(false);
-  });
-  it.each([[3999, false], [4000, true], [4500, true]] as const)("qualifies the gift at ₹%i: %s", (goodsTotal, eligible) => {
-    const { container } = render(<SimpleLadder totalItems={3} goodsTotal={goodsTotal} />);
-    expect(container.querySelector("[data-chain-gift]")?.hasAttribute("data-reached")).toBe(eligible);
+describe("SimpleLadder: the shop's one offer, a stop on a line", () => {
+  it.each([1, 2, 3, 5])("has one stop, reached at %i pieces when the bag has the offer", (totalItems) => {
+    const { container } = render(<SimpleLadder totalItems={totalItems} />);
+    const rungs = [...container.querySelectorAll("[data-rung]")];
+    expect(rungs.map((rung) => rung.getAttribute("data-rung"))).toEqual([String(THE_OFFER.minQuantity)]);
+    expect(rungs[0].hasAttribute("data-reached")).toBe(totalItems >= THE_OFFER.minQuantity);
+    expect(rungs[0].textContent).toContain(offerNow(THE_OFFER.minQuantity));
   });
 });
 

@@ -32,31 +32,25 @@ import { getSupabase } from "@/integrations/supabase/lazy";
 import { clarityEvent } from "@/lib/clarity";
 import { WHATSAPP_NUMBER, type JewelPiece, type JewelVariant } from "@/data/jewellery";
 import { GST_LABEL } from "@/lib/gst";
-import { CHAIN_GIFT, qualifiesForChain } from "@/lib/giftOffer";
 import { useLook } from "@/lib/look";
 import { bagSuggestions, colourOfLine, lineMark, offeredAs, stackUnits } from "@/lib/showBag";
-import { cardCover } from "@/lib/cardCover";
 import Gem from "@/components/look/Gem";
 import ShowStack from "@/components/look/ShowStack";
-import { ShowGift, ShowGoesWith, ShowTrust } from "@/components/look/ShowBag";
-
-const CHAIN_HANDLE = "toggle-link-chain";
+import { ShowGoesWith, ShowTrust } from "@/components/look/ShowBag";
 
 /*
   The bag, on every page, drawn from the clean system the product page uses
   (components/clean): one face, six colours, one hairline, one button.
 
     Your bag  2 pieces                                    ×
-       Get your offer prices today.
-    Buy 2 · extra 10% off      Buy 3 · extra 20% off        the offer, as words
-    ━━━━━────────────────────────────────────────────────    over one 2px line
+    ━━━━━━━━━━━━◆────────────────────────────────────────    the offer
+                Buy 2 · extra 50% off
     [photo]  the piece, what the line costs, the MRP it
              replaces and the saving, − 1 +, Remove
-    A third piece takes 20% off your bag           (cart/BagAddOn)
+    A second piece takes 50% off your bag          (cart/BagAddOn)
     [photo]  one piece that goes with the bag            [Add]
     ─────────────────────────────────────────────────────
-    Total  incl. 3% GST                    ₹3,448  ₹1,843
-    You save ₹1,605 · includes extra 10% off 2 pieces
+    Total  incl. 3% GST                    ₹3,448  ₹1,024
     Free insured shipping · Arrives 25–27 Nov
           ★ 4.5/5 · Trusted by 10,000+ clients     (cart/BagTrust)
              UPI · Cards · Cash on delivery
@@ -152,8 +146,8 @@ const CartDrawerNext = () => {
   /* The bag's faces are asked for before its first opening. */
   useBagFaces();
   /* Look "c", "Showpiece" (lib/look.ts): the Showpiece bag draws the offer
-     as a row of stones, shows the gift with its photograph, offers pieces at
-     any size of bag and keeps a shorter foot (look/ShowStack, look/ShowBag).
+     as a row of stones, offers pieces at any size of bag and keeps a shorter
+     foot (look/ShowStack, look/ShowBag).
      Every figure is still the one worked out below, as in the former bag. */
   const show = useLook() === "c";
   const { jewellery, isLoading: catalogueLoading } = useLiveJewellery(isDrawerOpen);
@@ -225,7 +219,7 @@ const CartDrawerNext = () => {
   const keepFocus = useKeptFocus(listRef, isLoading);
   const lineSubtotal = subtotal + (pending ? pending.price * pending.quantity : 0);
   /* One resolver for the bag and the checkout hand-off: the total shown is the total charged. */
-  const discount = resolveCartDiscount({ totalItems: lineCount, promoCode });
+  const discount = resolveCartDiscount({ totalItems: lineCount, promoCode, lines });
   const goodsTotal = discountedSubtotal(lineSubtotal, discount);
   const linePrices = discountedCartLines(lines, discount);
   const orderTotal = goodsTotal + SHIPPING_CHARGE;
@@ -341,13 +335,8 @@ const CartDrawerNext = () => {
   /* One piece that goes with the bag, while a richer step is still ahead of
      it (lib/pairings: none from the top step on). Offered against the bag as
      it will be once Shopify answers, and never while a piece is on its way. */
-  /* A bag that has earned the free chain is not offered the same chain for ₹999. */
-  const chainEarned = lines.length > 0 && qualifiesForChain(goodsTotal);
-  const addOn = useMemo(
-    () => bagAddOns(lines.map((item) => item.id), lineCount, jewellery)?.pieces.find((piece) => !(chainEarned && piece.handle === CHAIN_HANDLE)) ?? null,
-    [lines, lineCount, jewellery, chainEarned],
-  );
-  const addOnEffectNow = addOn ? addOnEffect({ subtotal: lineSubtotal, totalItems: lineCount, promoCode }, addOn.price) : null;
+  const addOn = useMemo(() => bagAddOns(lines.map((item) => item.id), lineCount, jewellery)?.pieces[0] ?? null, [lines, lineCount, jewellery]);
+  const addOnEffectNow = addOn ? addOnEffect({ subtotal: lineSubtotal, totalItems: lineCount, promoCode, lines }, addOn.price) : null;
   /* Look "c": up to three pieces beside the bag, each in one
      colour (the colour chosen for the piece added last, when it comes in it)
      and with what it would do to this bag by the bag's own arithmetic. */
@@ -356,11 +345,10 @@ const CartDrawerNext = () => {
     const prefer = chosenOf(lines[lines.length - 1]) as Record<string, string>;
     return bagSuggestions(lines.map((item) => item.id), jewellery, 3, prefer).map((piece) => {
       const offered = offeredAs(piece, prefer);
-      const effect = addOnEffect({ subtotal: lineSubtotal, totalItems: lineCount, promoCode }, offered.price);
-      return { piece, ...offered, effect, lifts: effect.rate > discount.rate, gifts: !chainEarned && qualifiesForChain(goodsTotal + effect.adds) };
+      const effect = addOnEffect({ subtotal: lineSubtotal, totalItems: lineCount, promoCode, lines }, offered.price);
+      return { piece, ...offered, effect, lifts: effect.rate > discount.rate };
     });
-  }, [show, lines, jewellery, lineSubtotal, lineCount, promoCode, discount.rate, chainEarned, goodsTotal]);
-  const chainPiece = show ? catalogueByHandle.get(CHAIN_HANDLE) : undefined;
+  }, [show, lines, jewellery, lineSubtotal, lineCount, promoCode, discount.rate]);
 
   const best = BEST_SELLERS.map((handle) => catalogueByHandle.get(handle)).filter(
     (piece): piece is JewelPiece => Boolean(piece && piece.availableForSale !== false && piece.variantId),
@@ -408,9 +396,9 @@ const CartDrawerNext = () => {
 
         {lines.length > 0 &&
           (show ? (
-            <ShowStack place="bag" units={stackUnits(lines, catalogueByHandle)} totalItems={lineCount} goodsTotal={goodsTotal} chain={chainEarned} rate={discount.rate} />
+            <ShowStack place="bag" units={stackUnits(lines, catalogueByHandle)} totalItems={lineCount} rate={discount.rate} />
           ) : (
-            <SimpleLadder totalItems={lineCount} goodsTotal={goodsTotal} />
+            <SimpleLadder totalItems={lineCount} />
           ))}
         {removed && (
           <div data-undo role="status" className="nc-notice shrink-0">
@@ -444,8 +432,10 @@ const CartDrawerNext = () => {
             >
               <ul className="flex flex-col">
                 {lines.map((item, index) => {
-                  const off = discount.rate > 0;
-                  const paid = off ? linePrices[index].total : item.price * item.quantity;
+                  const cost = item.price * item.quantity;
+                  const paid = discount.rate > 0 ? linePrices[index].total : cost;
+                  /* Only a line with a free piece in it costs less than its own price. */
+                  const off = paid < cost;
                   const mrp = mrpOf(item);
                   return (
                     <BagLine
@@ -463,13 +453,13 @@ const CartDrawerNext = () => {
                       was={mrp ? formatPrice(mrp) : off ? item.priceLabel : null}
                       each={
                         item.quantity > 1
-                          ? `${off ? formatUnitPrice(discountedSubtotal(item.price, discount)) : item.priceLabel} each`
+                          ? `${off ? formatUnitPrice(linePrices[index].unit) : item.priceLabel} each`
                           : null
                       }
                       /* Beside a struck MRP the rate is the whole saving
                          against it, the offer included: "10% off" under
                          ₹1,749 → ₹944 would be the wrong sum. */
-                      off={mrp ? `${Math.round((1 - paid / (mrp * item.quantity)) * 100)}% off` : off ? `${pct(discount.rate)} off` : null}
+                      off={mrp ? `${Math.round((1 - paid / (mrp * item.quantity)) * 100)}% off` : off ? `${pct(1 - paid / cost)} off` : null}
                       adding={cartKeyOf(item) === pendingKey}
                       busy={isLoading}
                       eager={index < 3}
@@ -479,26 +469,6 @@ const CartDrawerNext = () => {
                     />
                   );
                 })}
-                {/* The free Toggle Link Chain, once the bag earns it: the
-                    checkout hand-off adds it to the order at ₹0 (fastrr.ts),
-                    so the bag says so rather than leave it a surprise. */}
-                {show ? (
-                  <ShowGift earned={chainEarned} progress={goodsTotal / CHAIN_GIFT.minimum} photo={chainPiece ? cardCover(chainPiece) : undefined} />
-                ) : chainEarned && (
-                  <li data-gift-line className={`flex items-start justify-between gap-3 border-t ${RULE} px-4 py-3`}>
-                    <span className="flex min-w-0 flex-col">
-                      <span className="nc-text">Toggle Link Chain</span>
-                      <span className="nc-small">Free gift, added to your order at checkout</span>
-                    </span>
-                    <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
-                      <del className="nc-small">
-                        <span className="nc-sr">worth </span>
-                        {formatPrice(CHAIN_GIFT.worth)}
-                      </del>
-                      <span className="nc-text nc-text--strong">Free</span>
-                    </span>
-                  </li>
-                )}
               </ul>
               {show ? (
                 <ShowGoesWith cards={goesWith} adding={adding} disabled={Boolean(adding) || busy} onAdd={(card) => addPiece(card.piece, "bag_pair_added", card.variant)} onLeave={leave} />

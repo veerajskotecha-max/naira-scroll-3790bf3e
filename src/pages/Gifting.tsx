@@ -8,9 +8,9 @@ import PageSEO, { breadcrumbLd } from "@/components/PageSEO";
 import { SITE_URL } from "@/data/siteMeta";
 
 const PRICES = [
-  { say: "Under ₹1,000", to: "/jewellery?under=1000" },
   { say: "Under ₹1,500", to: "/jewellery?under=1500" },
-  { say: "Under ₹2,500", to: "/jewellery?under=2500" },
+  { say: "Under ₹2,000", to: "/jewellery?under=2000" },
+  { say: "Under ₹3,000", to: "/jewellery?under=3000" },
 ];
 const FOR = [
   { say: "For her", to: "/jewellery/collections/necklaces", src: "/assets/j/kind-necklaces-6157f47b.webp", alt: "Two fine gold chains with marquise stones, worn with a white shirt" },

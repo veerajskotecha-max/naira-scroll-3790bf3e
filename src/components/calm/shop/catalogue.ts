@@ -219,7 +219,8 @@ export type Book = {
   kindOf: (handle: string) => Kind;
 };
 
-const priced = (price: number) => (price < 1000 ? "p1" : price <= 1500 ? "p2" : "p3");
+/* As the labels in calm/index.json say them: under ₹2,000, up to ₹3,000, over it. */
+const priced = (price: number) => (price < 2000 ? "p1" : price <= 3000 ? "p2" : "p3");
 const NEW_AFTER = 8; // so many cards stand before the first new one
 
 const write = (jewellery: JewelPiece[] | null, file: PageFile | null): Book => {

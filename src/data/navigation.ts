@@ -31,7 +31,7 @@ export const popularSearches: Array<{ label: string; to: string }> = [
 export const menuEdits: Array<{ label: string; to: string }> = [
   { label: "New Arrivals", to: "/jewellery?sort=newest" },
   { label: "Bestsellers", to: "/jewellery?sort=best" },
-  { label: "Under ₹1,500", to: "/jewellery?under=1499.99" },
+  { label: "Under ₹2,000", to: "/jewellery?under=1999.99" },
   { label: "Naira Petite", to: "/jewellery" },
   
 ];

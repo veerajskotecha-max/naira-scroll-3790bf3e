@@ -67,7 +67,7 @@ describe("the white sheet", () => {
     expect(selectors.length).toBeGreaterThan(15);
     for (const selector of selectors) {
       expect(selector).toMatch(/^html\[data-look="c"\]/);
-      expect(selector).not.toMatch(/#nav-menu|data-bag|sp-goes|sp-gift/);
+      expect(selector).not.toMatch(/#nav-menu|data-bag|sp-goes/);
       // .nf-palette is the bag's own mark.
       if (selector.includes(".nf-clean")) expect(selector).toContain(".nf-clean:not(.nf-palette)");
     }
@@ -136,13 +136,13 @@ describe("the bag's sheet", () => {
   it("leaves no ivory in the bag: every place the look sets it by hand is answered here", () => {
     expect(bag).not.toMatch(/#FBF3EC|#F4EBE2|#FFFBF7/i);
     const show = read("./show.css").replace(/\/\*[\s\S]*?\*\//g, "");
-    const byHand = show.split("}").flatMap((rule) => (/\.sp-(goes|gift|stack|trust|linemark)/.test(rule) && /#FBF3EC|#F4EBE2/i.test(rule) ? [rule.split("{")[0].trim()] : []));
-    expect(byHand.length).toBeGreaterThan(3);
+    const byHand = show.split("}").flatMap((rule) => (/\.sp-(goes|stack|trust|linemark)/.test(rule) && /#FBF3EC|#F4EBE2/i.test(rule) ? [rule.split("{")[0].trim()] : []));
+    expect(byHand.length).toBeGreaterThan(2);
     for (const selector of byHand) expect(bag, selector).toContain(selector.split(" ").pop()!);
   });
 
-  it("keeps the offers' own colours and puts none on a button", () => {
-    expect(bag).not.toMatch(/--lk-|nc-btn|data-checkout|data-earns|sp-gift(?!__photo)/);
+  it("keeps the offer's own colour and puts none on a button", () => {
+    expect(bag).not.toMatch(/--lk-|nc-btn|data-checkout|data-earns/);
     for (const hex of bag.match(/#[0-9A-F]{6}/gi)!) expect(["#FFFFFF", "#F6F5F4"], hex).toContain(hex);
   });
 });

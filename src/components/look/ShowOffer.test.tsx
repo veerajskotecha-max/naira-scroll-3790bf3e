@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { JewelPiece } from "@/data/jewellery";
 import { OFFER_OPEN_LINE } from "@/components/pdp/renew";
 import type { StackMark } from "@/lib/showBag";
+import { OFFER_WORDS } from "@/lib/theOffer";
 import { TONES } from "@/lib/tone";
 
 /* Look "c", "Showpiece" (lib/look.ts): the offer on a piece's page, as the
@@ -36,11 +37,11 @@ describe("the offer on a piece's page", () => {
   it("an empty bag: this piece waits in the first setting, under the offer's own name", () => {
     show();
     const section = document.querySelector("section.sp-offer") as HTMLElement;
-    expect(section.getAttribute("aria-label")).toBe("Buy more, save more");
+    expect(section.querySelector(".sp-offer__head .nc-label")?.textContent).toBe(OFFER_WORDS.name);
     expect(section.hasAttribute("data-offer-ladder")).toBe(true);
     expect(section.getAttribute("data-state")).toBe("0");
     expect(section.querySelector('[data-stack="page"]')).not.toBeNull();
-    expect(settings()).toEqual(["wait", "open", "open", "open"]);
+    expect(settings()).toEqual(["wait", "open"]);
     expect(sentence()).toBe(OFFER_OPEN_LINE);
     expect(section.querySelector("button")).toBeNull();
   });
@@ -48,7 +49,7 @@ describe("the offer on a piece's page", () => {
   it("a bag with a piece: it is set in its own colour, this piece waits next, and the bag is one tap away", () => {
     bag([{ id: "woven-gold-hoops", name: "Woven Gold Hoops", price: 1049, quantity: 1 }]);
     show();
-    expect(settings()).toEqual(["set", "wait", "open", "open"]);
+    expect(settings()).toEqual(["set", "wait"]);
     expect(document.querySelector('[data-setting][data-state="set"] .gm')?.getAttribute("data-kind")).toBe("metal");
     expect(sentence()).toBe("Mix any pieces. No code needed.");
     fireEvent.click(document.querySelector(".sp-offer__head button") as HTMLElement);
@@ -58,13 +59,13 @@ describe("the offer on a piece's page", () => {
   it("this piece, already in the bag, is set once and does not wait again", () => {
     bag([{ id: "baguette-eternity-band", name: "Baguette Eternity Band", price: 899, quantity: 1 }]);
     show();
-    expect(settings()).toEqual(["set", "open", "open", "open"]);
+    expect(settings()).toEqual(["set", "open"]);
   });
 
   it("a pre-order choice: the row steps back and says why", () => {
     bag([{ id: "woven-gold-hoops", name: "Woven Gold Hoops", price: 1049, quantity: 1 }]);
     show({ preorder: true });
-    expect(settings()).toEqual(["open", "open", "open", "open"]);
+    expect(settings()).toEqual(["open", "open"]);
     expect(sentence()).toBe("This offer is for in-stock pieces, not pre-orders.");
     expect(document.querySelector(".sp-offer__head button")).toBeNull();
   });

@@ -46,7 +46,7 @@ const Frame = ({ children, loose }: { children: ReactNode; /** The page has a wi
   return (
     <>
       <Saved />
-      <div className="ca ca--page">
+      <div className="ca ca--page" data-loose={loose || undefined}>
         <Head count={totalItems} stay={totalItems > 0} ways={ways} asks={asks} onBag={() => setDrawerOpen(true)} onMenu={ask(false)} onFind={ask(true)} onHome={() => go("/")} />
         {!loose && children}
         {!loose && foot}

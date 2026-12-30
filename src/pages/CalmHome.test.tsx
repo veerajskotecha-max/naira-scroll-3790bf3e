@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { CHAIN_GIFT } from "@/lib/giftOffer";
-import { QUANTITY_OFFERS } from "@/lib/promo";
 import { index } from "@/components/calm/shop/catalogue";
+import { CHAIN_GIFT } from "@/lib/giftOffer";
+import { OFFER_WORDS } from "@/lib/theOffer";
 
 /* No network: Shopify never answers, so every test sees the first paint. */
 vi.mock("@/lib/shopify", async (importOriginal) => ({
@@ -55,11 +55,11 @@ describe("the home page", () => {
     expect(screen.getByRole("region", { name: "Demi-fine jewellery" }).textContent).toContain(`From ${rupees(least)}`);
   });
 
-  it("says the offers the bag gives", () => {
+  it("says the shop's two offers, each once, and no other", () => {
     open();
-    const said = document.querySelector("main")!.textContent ?? "";
-    for (const { minQuantity, rate } of QUANTITY_OFFERS) expect(said).toContain(`Buy ${minQuantity}${Math.round(rate * 100)}% off`);
-    expect(said).toContain(`From ${rupees(CHAIN_GIFT.minimum)}Free chain`);
+    const offers = [...document.querySelectorAll("main .ca-offers > li")];
+    expect(offers.map((offer) => [...offer.children].map((line) => line.textContent))).toEqual([["On every piece", OFFER_WORDS.name], [`From ${rupees(CHAIN_GIFT.minimum)}`, "Free chain"]]);
+    expect(document.querySelector("main")!.textContent).not.toMatch(/Buy 2\W*(extra )?10%|Buy 3\W*(extra )?20%|from ₹4,000|NAIRA10/i);
   });
 
   it("says what bringing and paying cost where she decides to look around", () => {

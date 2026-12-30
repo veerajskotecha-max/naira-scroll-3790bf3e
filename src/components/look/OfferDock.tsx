@@ -1,8 +1,8 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { percent, rupees } from "@/components/clean";
 import { useCart } from "@/contexts/CartContext";
-import { CHAIN_GIFT, milestonePosition, offerMilestoneProgress, offerMilestoneStates } from "@/lib/giftOffer";
-import { PROMO_EVENT, discountedSubtotal, getPromoCode, ladderHeadline, resolveCartDiscount } from "@/lib/promo";
+import { PROMO_EVENT, QUANTITY_OFFERS, discountedSubtotal, getPromoCode, quantityOfferProgress, resolveCartDiscount, rungPosition } from "@/lib/promo";
+import { offerNext, offerNow } from "@/lib/theOffer";
 
 /*
   Look "c", "Showpiece" (lib/look.ts). The offer dock: once a piece is in
@@ -10,24 +10,19 @@ import { PROMO_EVENT, discountedSubtotal, getPromoCode, ladderHeadline, resolveC
   what the next piece would earn, so Add can leave the shopper in the grid
   (the bag no longer opens over it; "View bag" is one tap away here).
 
-  Its numbers are the bag's. The steps are the bag's (giftOffer.ts), the
-  sentence is the bag's own (promo.ts `ladderHeadline`), and the total is the
-  bag's total after its one discount, the same resolver the checkout is
-  handed. It adds one sum of its own, from those numbers: how far that total
-  is from the free chain, said in rupees and shown on the line (once every
-  piece step is earned, the line runs on toward the gift as the total nears
-  it, where the bag's own line waits at the last step). The colours are the
-  look's: sage for buying more, blush for the gift.
+  Its numbers are the bag's: the steps and the rate are promo.ts's, the total
+  is the bag's after its one discount, by the same resolver the checkout is
+  handed, and the words are the offer's own (lib/theOffer.ts).
 
-  It always says two things on two lines (what the bag has, then the next
-  thing within reach) over the bag's total, so the bar keeps one height as
-  the bag grows.
+  It always says two things on two lines (what the bag has, then what one more
+  piece does) over the bag's total, so the bar keeps one height as the bag
+  grows.
 
   Each step is a small square on the bar's line: empty until it is earned,
   then filled.
 */
 const OfferDock = () => {
-  const { totalItems, subtotal, isDrawerOpen, setDrawerOpen } = useCart();
+  const { items, totalItems, subtotal, isDrawerOpen, setDrawerOpen } = useCart();
   const [promoCode, setPromoCode] = useState<string | null>(() => getPromoCode());
   useEffect(() => {
     const read = () => setPromoCode(getPromoCode());
@@ -35,36 +30,9 @@ const OfferDock = () => {
     return () => window.removeEventListener(PROMO_EVENT, read);
   }, []);
 
-  const discount = resolveCartDiscount({ totalItems, promoCode });
+  const discount = resolveCartDiscount({ totalItems, promoCode, lines: items });
   const goodsTotal = discountedSubtotal(subtotal, discount);
-  const reached = offerMilestoneStates(totalItems, goodsTotal);
-  const progress = offerMilestoneProgress(totalItems, goodsTotal);
-  const earned = reached.filter(Boolean).length;
-  const chain = reached[reached.length - 1];
-  /* The bag's sentence has two halves when a better step is in reach ("10% off
-     your bag · a third piece makes it 20%"): each is given its own line. With
-     one piece it is only the step to come ("A second piece takes 10% off your
-     bag"), so the first line counts the bag instead. */
-  const [first = "", second] = ladderHeadline(totalItems, discount.rate).split(" · ");
-  const counted = `${totalItems} ${totalItems === 1 ? "piece" : "pieces"} in your bag`;
-  let has = first || (discount.rate > 0 ? `${percent(discount.rate)} off your bag` : counted);
-  let next: string | null = null;
-  if (second) next = second.charAt(0).toUpperCase() + second.slice(1);
-  else if (first && discount.rate === 0) {
-    has = counted;
-    next = first.replace(/ your bag$/, "");
-  }
-  /* With no better step to name, the second line is the gift: how far the
-     bag's total is from it, or that it is earned. */
-  const short = Math.max(0, Math.ceil(CHAIN_GIFT.minimum - goodsTotal));
-  /* The line. Once every piece step is earned it runs on from the last of
-     them toward the gift, as far as the total has come toward it. */
-  const pieceSteps = reached.length - 1;
-  const lastPiece = milestonePosition(pieceSteps - 1);
-  const fill =
-    !chain && pieceSteps > 0 && reached.slice(0, pieceSteps).every(Boolean)
-      ? lastPiece + (milestonePosition(pieceSteps) - lastPiece) * Math.min(1, Math.max(0, goodsTotal / CHAIN_GIFT.minimum))
-      : progress;
+  const has = discount.rate > 0 ? `${offerNow(totalItems)} in your bag` : `${totalItems} ${totalItems === 1 ? "piece" : "pieces"} in your bag`;
   const open = totalItems > 0 && !isDrawerOpen;
 
   return (
@@ -72,30 +40,21 @@ const OfferDock = () => {
       {/* Room at the foot of the page, so the dock never covers its last line. */}
       {totalItems > 0 && <div aria-hidden="true" className="h-[92px]" />}
       <div className="sp-dock" data-open={open ? "" : undefined} data-offer-dock="" aria-hidden={!open}>
-        <div className="sp-dock__track" aria-hidden="true" style={{ ["--p" as string]: fill } as CSSProperties}>
+        <div className="sp-dock__track" aria-hidden="true" style={{ ["--p" as string]: quantityOfferProgress(totalItems) } as CSSProperties}>
           <span />
-          {reached.map((done, i) => (
-            <i
-              key={i}
-              style={{ left: `${milestonePosition(i) * 100}%` }}
-              data-reached={done ? "" : undefined}
-              data-gift={i === reached.length - 1 ? "" : undefined}
-            />
+          {QUANTITY_OFFERS.map((offer, i) => (
+            <i key={offer.code} style={{ left: `${rungPosition(i) * 100}%` }} data-reached={totalItems >= offer.minQuantity ? "" : undefined} />
           ))}
         </div>
         <div className="sp-dock__row">
           <div className="sp-dock__say" role="status" aria-live="polite">
-            <p key={`${has}|${next ?? short}`} className="sp-dock__head">
+            <p key={`${has}|${offerNext(totalItems)}`} className="sp-dock__head">
               {has}
-              <span>{next ?? (chain ? <b data-gift="">Free chain earned</b> : `${rupees(short)} more for the free chain`)}</span>
+              <span>{offerNext(totalItems)}</span>
             </p>
-            <p key={`${earned}-${goodsTotal}`} className="sp-dock__sub">
+            <p key={goodsTotal} className="sp-dock__sub">
               Bag {rupees(goodsTotal)}
-              {next ? (
-                <> · {chain ? <b data-gift="">Free chain earned</b> : <>Free chain on {rupees(CHAIN_GIFT.minimum)}+</>}</>
-              ) : discount.rate > 0 ? (
-                " after discounts"
-              ) : null}
+              {discount.rate > 0 && " after discounts"}
             </p>
           </div>
           <button type="button" className="sp-dock__open" onClick={() => setDrawerOpen(true)} tabIndex={open ? 0 : -1} aria-label={`View bag, ${totalItems} ${totalItems === 1 ? "piece" : "pieces"}`}>

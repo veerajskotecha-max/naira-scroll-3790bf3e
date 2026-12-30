@@ -6,7 +6,7 @@
   .nf-clean.nf-palette is the bag's own mark, and no other part of the shop
   carries both. The ground is #FFFFFF and the one tint, the block a photograph
   waits on and a notice stands on, the near-white of the white pages (#F6F5F4).
-  The offers keep their own colours: sage for buying more, blush for the gift.
+  The offer keeps its own colour, sage.
 */
 html[data-look="c"] .nf-clean.nf-palette {
   --background: 0 0% 100%;
@@ -21,7 +21,7 @@ html[data-look="c"] .nf-clean.nf-palette {
 /* The settings in the row of stones are cut out of the ground they stand on. */
 html[data-look="c"] .nf-clean.nf-palette .sp-stack { --sp-ground: #FFFFFF; }
 /* The pieces that go with the bag, and the ground behind each photograph. */
-html[data-look="c"] .nf-clean.nf-palette :is(.sp-goes, .sp-goes__photo, .sp-gift__photo) { background: #FFFFFF; }
+html[data-look="c"] .nf-clean.nf-palette :is(.sp-goes, .sp-goes__photo) { background: #FFFFFF; }
 
 /* A laptop lays a film grain and a darkened edge over the ivory pages
    (components/wow/FilmGrain), and over whatever opens on them: under it this

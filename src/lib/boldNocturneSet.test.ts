@@ -5,12 +5,13 @@ import type { JewelPiece } from "@/data/jewellery";
 import { NOCTURNE_HANDLES } from "@/data/boldNocturneSet";
 import { boldNocturneSetSnapshot } from "@/data/boldNocturneSetSnapshot";
 import { offerLine, orderSet, paramsForView, setTotal, viewOf, withCatalogue } from "./boldNocturneSet";
+import { OFFER_WORDS } from "./theOffer";
 
 const piece = (handle: string, price: number, availableForSale = true) =>
   ({ handle, name: handle, price, availableForSale, category: "Bracelets" }) as unknown as JewelPiece;
-const drops = piece("bold-nocturne-drops", 1299);
-const bracelet = piece("bold-nocturne-bracelet", 1599);
-const chain = piece("bold-nocturne-chain", 1799);
+const drops = piece("bold-nocturne-drops", 2299);
+const bracelet = piece("bold-nocturne-bracelet", 2899);
+const chain = piece("bold-nocturne-chain", 3199);
 const handles = (pieces: JewelPiece[]) => pieces.map((p) => p.handle);
 
 describe("the set's first-paint copy", () => {
@@ -38,28 +39,29 @@ describe("the set's first-paint copy", () => {
 
 describe("the set's price together", () => {
   /* Typed figures drift from the checkout; promo.ts's resolver and rounding
-     are what the bag and Fastrr charge. Three pieces take BUY3's extra 20%. */
-  it("is the three prices and promo.ts's three-piece figure", () => {
-    expect(setTotal([drops, bracelet, chain])).toEqual({ full: 4697, rate: 0.2, withOffer: 3758 });
+     are what the bag and Fastrr charge. One of the three is free, the one that
+     costs least: 2,299 + 2,899 + 3,199 = 8,397, less the 2,299. */
+  it("is the three prices and what the shop's offer makes of them", () => {
+    expect(setTotal([drops, bracelet, chain])).toEqual({ full: 8397, rate: 2299 / 8397, withOffer: 6098 });
   });
 
   /* A set with a piece nobody can buy must not be priced as a set. */
   it("is not given while a piece is sold out or missing", () => {
-    expect(setTotal([drops, piece("bold-nocturne-bracelet", 1599, false), chain])).toBeNull();
+    expect(setTotal([drops, piece("bold-nocturne-bracelet", 2899, false), chain])).toBeNull();
     expect(setTotal([drops, chain])).toBeNull();
   });
 });
 
 describe("the set's stock", () => {
   it("keeps the set's order with sold-out pieces after the buyable ones", () => {
-    const soldDrops = piece("bold-nocturne-drops", 1299, false);
+    const soldDrops = piece("bold-nocturne-drops", 2299, false);
     expect(handles(orderSet([chain, soldDrops, bracelet]))).toEqual(["bold-nocturne-bracelet", "bold-nocturne-chain", "bold-nocturne-drops"]);
   });
 
   /* The catalogue (opened from another view) can be newer than the set's own
      answer: a piece it reads sold out or unlisted must not stay buyable. */
   it("lets the catalogue's sold out or unlisted win over an older in-stock answer", () => {
-    const catalogue = [drops, piece("bold-nocturne-bracelet", 1599, false)];
+    const catalogue = [drops, piece("bold-nocturne-bracelet", 2899, false)];
     const merged = withCatalogue([drops, bracelet, chain], catalogue);
     expect(handles(merged)).toEqual(["bold-nocturne-drops", "bold-nocturne-bracelet"]);
     expect(merged.find((p) => p.handle === "bold-nocturne-bracelet")?.availableForSale).toBe(false);
@@ -68,9 +70,11 @@ describe("the set's stock", () => {
 });
 
 describe("the page's words and address", () => {
-  /* The owner's rule of 25 Nov 2026: the offer is always said as "extra". */
-  it("says the offer from QUANTITY_OFFERS, as extra", () => {
-    expect(offerLine()).toBe("Buy 2, extra 10% off · Buy 3, extra 20% off");
+  /* The drops are free, 2,299; she pays 2,899 and 3,199. A fourth is free too
+     only up to 2,899: a second chain, 3,199, adds 300. So what comes next is
+     said in the words that hold for every piece, never as "so is a 4th". */
+  it("says the shop's one offer in its own words, and what it makes of the three", () => {
+    expect(offerLine()).toBe(`${OFFER_WORDS.name}: 1 of the 3 is free. ${OFFER_WORDS.odd}.`);
   });
 
   it("reads only the two catalogue views, anything else is the set", () => {

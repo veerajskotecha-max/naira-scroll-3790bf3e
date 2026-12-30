@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { JewelPiece } from "@/data/jewellery";
 import { squareBraceletSnapshot } from "@/data/squareBraceletSnapshot";
+import { OFFER_WORDS, offerNext } from "@/lib/theOffer";
 import { cartLineFor } from "@/lib/variants";
 
 /*
@@ -111,8 +112,8 @@ describe("the square and round bracelets' page: the colours", () => {
       "Clear, round", "Navy, round", "Violet, round", "Rouge, round", "Green, round", "Pink, round",
     ]);
     expect([...document.querySelectorAll("[data-group] .sq-group__name")].map((name) => name.textContent)).toEqual(["Square", "Round"]);
-    expect(lede()).toMatch(/Seven colours, ₹1,099 each\.$/);
-    expect(price()).toContain("₹1,099");
+    expect(lede()).toMatch(/Seven colours, ₹1,999 each\.$/);
+    expect(price()).toContain("₹1,999");
   });
 
   /* The owner's line for the adverts, with the condition Fastrr puts on it. */
@@ -120,7 +121,17 @@ describe("the square and round bracelets' page: the colours", () => {
     openPage();
     const line = document.querySelector("[data-prepaid]")?.textContent ?? "";
     expect(line).toContain("Pay online at checkout: extra 5% off");
-    expect(line).toContain("Also on top of a Buy 2 or Buy 3 offer.");
+    expect(line).toContain(`Also on top of ${OFFER_WORDS.name}.`);
+  });
+
+  /* Once on the page, as the product page's tickets, in this colour's figures. */
+  it("puts the shop's offers under the buttons as tickets, priced from the colour chosen", async () => {
+    openPage();
+    const said = () => [...document.querySelectorAll("[data-offer-ladder] .ca-ticket h3")].map((h) => h.textContent);
+    expect(said()).toEqual(["2 pieces for ₹1,999", "4 pieces for ₹3,998", "Free Toggle Link Chain"]);
+    await act(async () => void fireEvent.click(swatch("Clear, round")));
+    expect(said()).toEqual(["2 pieces for ₹1,799", "4 pieces for ₹3,598", "Free Toggle Link Chain"]);
+    expect(page().textContent).not.toMatch(/Buy 2\W*(extra )?10%|Buy 3\W*(extra )?20%|from ₹4,000|buy more, save more/i);
   });
 
   /* Picking a round colour changes the heading, the count and price, the
@@ -134,14 +145,14 @@ describe("the square and round bracelets' page: the colours", () => {
     fireEvent.click(swatch("Clear, round"));
     expect(heading()).toBe("Round Bracelet");
     expect(page().dataset.group).toBe("round");
-    expect(lede()).toMatch(/Six colours, from ₹999\.$/);
-    expect(price()).toContain("₹999");
+    expect(lede()).toMatch(/Six colours, from ₹1,799\.$/);
+    expect(price()).toContain("₹1,799");
     expect(window.location.search).toBe("?colour=round-clear");
     expect(stackTiles()).toEqual(["clear", "navy", "violet", "rouge", "green", "pink"]);
 
     await act(async () => void fireEvent.click(screen.getByRole("button", { name: /^Add to bag/ })));
     expect(mocks.addItem).toHaveBeenCalledTimes(1);
-    expect(mocks.addItem.mock.calls[0][0]).toMatchObject({ id: "riviere-classique-bracelet", variantId: listing("riviere-classique-bracelet").variantId, price: 999 });
+    expect(mocks.addItem.mock.calls[0][0]).toMatchObject({ id: "riviere-classique-bracelet", variantId: listing("riviere-classique-bracelet").variantId, price: 1799 });
     expect(viewContents()).toHaveLength(1);
   });
 
@@ -172,7 +183,7 @@ describe("the square and round bracelets' page: the colours", () => {
     mocks.pieces = squareBraceletSnapshot.filter((piece) => piece.handle !== "lilac-carre-bracelet");
     openPage();
     expect(screen.getAllByRole("radio")).toHaveLength(12);
-    expect(lede()).toMatch(/Six colours, ₹1,099 each\.$/);
+    expect(lede()).toMatch(/Six colours, ₹1,999 each\.$/);
   });
 
   it("links every colour's own page, by group", () => {
@@ -195,6 +206,46 @@ describe("the square and round bracelets' page: selling", () => {
     expect(mocks.open).toHaveBeenCalledTimes(1);
     expect(mocks.addItem).not.toHaveBeenCalled();
     expect(mocks.buyNow).not.toHaveBeenCalled();
+  });
+
+  /* One of every two pieces is free, always the ones that cost least. Clear in
+     the round row is ₹1,799, every other colour ₹1,999. */
+  it("says beside the buttons what Green does to a bag of none, one, two or three", () => {
+    const note = (...handles: string[]) => {
+      cleanup();
+      mocks.items = handles.map((handle) => ({ ...cartLineFor(listing(handle)), quantity: 1, lineId: handle }));
+      openPage();
+      return document.querySelector("[data-offer-note]")?.textContent;
+    };
+    expect(note()).toBe("");
+    expect(note("sapphire-carre-bracelet")).toBe("Free with what is in your bag.");
+    /* With Clear, Green is the dearer one: 1,999 to pay in place of 1,799. */
+    expect(note("riviere-classique-bracelet")).toBe("Your total goes up by ₹200, not ₹1,999: the lower-priced piece is free.");
+    expect(note("sapphire-carre-bracelet", "blush-carre-bracelet")).toBe(`1 piece free in your bag. ${OFFER_WORDS.even}.`);
+    expect(note("sapphire-carre-bracelet", "blush-carre-bracelet", "riviere-classique-bracelet")).toBe("Free with what is in your bag.");
+  });
+
+  const stackSum = () => [...document.querySelectorAll(".rn-bundle__sum > *")].map((line) => line.textContent);
+  const tick = (colour: string) => fireEvent.click(document.querySelector(`[data-stack-colour="${colour}"] input`) as HTMLInputElement);
+
+  it("stacks the round row at its two prices, the lower one free", () => {
+    openPage("/square-bracelet?colour=round-clear");
+    /* Clear and Navy, 1,799 + 1,999 = 3,798: the 1,799 is free. */
+    expect(stackSum()).toEqual(["2 pieces together: ₹1,999was ₹3,798", "You save ₹1,799"]);
+    tick("navy");
+    /* Clear alone. Any other colour costs more, so it is paid and Clear is free. */
+    expect(stackSum()).toEqual(["1 piece: ₹1,799", "Tick one more: the lower-priced one is free."]);
+  });
+
+  /* Two pieces of ₹1,799 in the bag and Navy ticked: 1,999 + 1,799 to pay.
+     Clear would be free with them. Violet would not: 1,999 + 1,999, ₹200 more. */
+  it("calls one more colour free only where every colour left to tick is", () => {
+    mocks.items = [{ ...cartLineFor(listing("riviere-classique-bracelet")), id: "toggle-link-chain", variantId: "gid://shopify/ProductVariant/1", quantity: 2, lineId: "line-1" }];
+    openPage("/square-bracelet?colour=round-navy");
+    tick("clear");
+    expect(stackSum()).toEqual(["Adds₹1,999to your total", "Tick one more: the lower-priced one is free."]);
+    tick("violet");
+    expect(stackSum()).toEqual(["Adds₹2,199to your total", "You save ₹1,799"]);
   });
 
   it("hands Buy now the chosen colour's line, once", async () => {

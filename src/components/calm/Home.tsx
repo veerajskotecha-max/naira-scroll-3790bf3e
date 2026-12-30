@@ -100,7 +100,7 @@ const Home = ({ tops, kinds, best, from, said, press, films, tryOn, outfits, car
           </div>
         </section>
 
-        <Offers pieces={sum.pieces} />
+        <Offers pieces={sum.pieces} chain={sum.chain} />
 
         <section className="ca-gates" id="jewellery" aria-label="Shop by kind">
           <h2 className="ca-sr">Shop by kind</h2>

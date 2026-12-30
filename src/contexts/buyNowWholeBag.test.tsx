@@ -1,12 +1,13 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { THE_OFFER } from "@/lib/theOffer";
 import { CartProvider, useCart } from "./CartContext";
 
 /*
   Buy Now takes the whole bag along (the owner, 29 Dec 2026: "Yes, fix Buy
   now"). For a while it checked out only the piece being viewed: with two
   pieces in the bag, a third bought that way came without them and without the
-  20% off that three pieces earn.
+  offer that more than one piece earns.
 */
 const mocks = vi.hoisted(() => ({ add: vi.fn(), update: vi.fn(), create: vi.fn(), codes: vi.fn(), attrs: vi.fn(), start: vi.fn(), track: vi.fn(), toast: vi.fn() }));
 vi.mock("@/lib/shopify", () => ({
@@ -49,22 +50,24 @@ describe("Buy Now checks out the whole bag", () => {
     const result = shop();
     await act(async () => { await result.current.buyNow(prism); });
     expect(handedOff()).toEqual([["v-hoops", 1], ["v-prism", 1]]);
-    expect(mocks.start.mock.calls[0][1]).toMatchObject({ couponCode: "BUY2" });
+    expect(mocks.start.mock.calls[0][1]).toMatchObject({ couponCode: THE_OFFER.code });
     expect(mocks.start.mock.calls[0][1].fallbackUrl).toContain("https://example.com/bag");
     expect(mocks.create).not.toHaveBeenCalled();
-    expect(mocks.codes).toHaveBeenCalledWith("bag-cart", ["BUY2"]);
+    expect(mocks.codes).toHaveBeenCalledWith("bag-cart", [THE_OFFER.code]);
     expect(mocks.attrs).toHaveBeenCalledWith("bag-cart");
-    // ₹1,299 + ₹1,499, less 10%
-    expect(initiated()).toMatchObject({ value: 2518, num_items: 2, content_ids: ["v-hoops", "v-prism"] });
+    // Of ₹1,299 and ₹1,499 the first is free.
+    expect(initiated()).toMatchObject({ value: 1499, num_items: 2, content_ids: ["v-hoops", "v-prism"] });
     expect(result.current.items.map((i) => i.id)).toEqual(["woven-gold-hoops", "prism-riviere-bracelet"]);
   });
 
-  it("gives a third piece the 20% that three earn", async () => {
+  it("gives a third piece the offer as well", async () => {
     bag([{ ...hoops, quantity: 1, lineId: "l-hoops" }, { ...charms, quantity: 1, lineId: "l-huggies" }]);
     const result = shop();
     await act(async () => { await result.current.buyNow(prism); });
     expect(handedOff()).toEqual([["v-hoops", 1], ["v-huggies", 1], ["v-prism", 1]]);
-    expect(mocks.start.mock.calls[0][1].couponCode).toBe("BUY3");
+    expect(mocks.start.mock.calls[0][1].couponCode).toBe(THE_OFFER.code);
+    // Of three the cheapest is free, the ₹999.
+    expect(initiated()).toMatchObject({ value: 1299 + 1499, num_items: 3 });
   });
 
   it("adds nothing when the piece is in the bag already", async () => {

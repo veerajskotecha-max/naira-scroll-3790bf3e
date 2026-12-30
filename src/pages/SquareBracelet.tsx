@@ -71,7 +71,7 @@ import { cartLineFor } from "@/lib/variants";
   price, the stock, the photographs and every sentence about a colour are that
   colour's listing; the counts are counted; the qualities, the care answers
   and the delivery terms are the product page's own, word for word; every
-  rupee of the buy-more offer is promo.ts's, and the 5% is Fastrr's own
+  rupee of the offer is promo.ts's, and the 5% is Fastrr's own
   saving for paying online (lib/prepaid).
 
   Indexed and pre-built like a product page (scripts/routes.ts), so an advert
@@ -245,7 +245,7 @@ const SquareBracelet = () => {
   const [detailsSeen, setDetailsSeen] = useState(false);
 
   /* The phone's buy bar: shown whenever Add to bag is not fully on screen,
-     but never over the price, the offer's steps or the stack's own button
+     but never over the price, the offer or the stack's own button
      (two different Adds never share the screen). The product page's rule
      (JewelDetailNext), without the cases this page does not have. */
   const [barVisible, setBarVisible] = useState(false);
@@ -260,8 +260,8 @@ const SquareBracelet = () => {
       const barHeight = barRef.current?.offsetHeight ?? 65;
       const price = document.getElementById("square-price")?.getBoundingClientRect();
       const priceClear = !price || price.bottom < window.innerHeight - barHeight;
-      const rungs = document.querySelector("[data-offer-ladder] ul")?.getBoundingClientRect();
-      const offerClear = !rungs || rungs.bottom > window.innerHeight || rungs.bottom < window.innerHeight - barHeight;
+      const offer = document.querySelector("[data-offer-ladder]")?.getBoundingClientRect();
+      const offerClear = !offer || offer.bottom > window.innerHeight || offer.bottom < window.innerHeight - barHeight;
       const stack = document.querySelector("[data-stack-add]")?.getBoundingClientRect();
       const stackClear = !stack || stack.top >= window.innerHeight || stack.bottom <= 0;
       const next = notFullyShown && priceClear && offerClear && stackClear;
@@ -318,8 +318,8 @@ const SquareBracelet = () => {
   const inBag = !soldOut && items.some((item) => cartKeyOf(item) === cartKeyOf(line));
   /* What adding this colour does to a bag that already holds pieces, said
      beside the button it is about; nothing on an empty bag, where the offer
-     panel below says it all. */
-  const offerNote = !soldOut && totalItems > 0 ? offerLine({ subtotal, totalItems, promoCode }, piece.price, inBag) : "";
+     below says it all. */
+  const offerNote = !soldOut && totalItems > 0 ? offerLine({ subtotal, totalItems, promoCode, lines: items }, piece.price, inBag) : "";
 
   const preorderHref = preorderWhatsAppUrl({ name: piece.name, handle: piece.handle, priceLabel: piece.priceLabel });
   const questionHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hi Naira Flore, I have a question about the "${piece.name}".`)}`;
@@ -694,7 +694,7 @@ const SquareBracelet = () => {
                   </p>
                   {/* Four promises the shop already makes, and the ways to pay. */}
                   <PdpTrust reserved={soldOut} questionHref={questionHref} />
-                  {/* The Buy steps, priced for this bracelet and filling with the bag. */}
+                  {/* The offers, each with this piece's own figures. */}
                   {!soldOut && <PdpOfferTracker price={piece.price} />}
 
                   {/* The chosen colour's group, stacked: a square bracelet beside another square one. */}

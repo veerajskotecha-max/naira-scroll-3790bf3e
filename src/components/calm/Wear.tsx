@@ -4,7 +4,8 @@ import { canBe, chosenOf, Cut, fetchInTurn, heldOf, linesOf, partOf, Tick } from
 import Choose from "./Choose";
 import { calm, saving } from "./film";
 import { openSize, type Mate, type Mates, type Tie } from "./goes";
-import { allOf, percent, rupees, sumOf } from "./sums";
+import { offerNow } from "@/lib/theOffer";
+import { allOf, rupees, sumOf } from "./sums";
 import { PLACES, type Lay, type Line, type Piece, type Place } from "./types";
 
 /** Whether it has been cut out to lie on her. */
@@ -253,8 +254,7 @@ const Wear = forwardRef<HTMLButtonElement, {
   const inBag = bag.map((l) => ({ ...l.piece, quantity: l.quantity }));
   const before = sumOf(inBag);
   const after = sumOf([...inBag, ...picks]);
-  const total = (s: typeof after) => s.total + s.off;
-  /* With nothing left to add, the figures are those of her bag; else what these bring to it. */
+  /* With nothing left to add, the figures are those of her bag; else those of her bag with these in it: which of them is free then goes by all that is in there. */
   const done = !picks.length && before.pieces > 0;
   const missing = picks.includes(piece) && lack;
 
@@ -385,12 +385,12 @@ const Wear = forwardRef<HTMLButtonElement, {
         {after.pieces > 0 && (
           <p className="ca-sum__total">
             <span>
-              {done ? "Your bag" : before.pieces ? "Adds to your bag" : picks.length > 1 ? "Together" : "Total"}
-              {after.rate > 0 && <small>{percent(after.rate)} off {allOf(after.pieces)}</small>}
+              {done ? "Your bag" : before.pieces ? "With your bag" : picks.length > 1 ? "Together" : "Total"}
+              {after.off > 0 && <small>{offerNow(after.pieces)}</small>}
               {after.chain && <small>Free chain</small>}
             </span>
             <span>
-              {after.off > before.off && <s>{rupees(total(after) - total(before))}</s>} {rupees(done ? after.total : after.total - before.total)}
+              {after.off > 0 && <s>{rupees(after.goods)}</s>} {rupees(after.total)}
             </span>
           </p>
         )}

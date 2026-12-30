@@ -1,37 +1,27 @@
-import { percent, rupees } from "@/components/clean";
-import { QUANTITY_OFFERS, pieceAtRung } from "@/lib/promo";
-import { CHAIN_GIFT, milestonePosition, offerMilestoneProgress, offerMilestoneStates } from "@/lib/giftOffer";
+import { QUANTITY_OFFERS, quantityOfferProgress, rungPosition } from "@/lib/promo";
+import { offerNow } from "@/lib/theOffer";
 
-type Props = { totalItems: number; goodsTotal: number; price?: number; muted?: boolean; compact?: boolean };
-
-const OfferMilestones = ({ totalItems, goodsTotal, price, muted = false, compact = false }: Props) => {
-  const reached = offerMilestoneStates(totalItems, goodsTotal, muted);
-  const progress = offerMilestoneProgress(totalItems, goodsTotal, muted);
-  const currentQuantity = reached.slice(0, QUANTITY_OFFERS.length).lastIndexOf(true);
+/* The offer in the former bag (cart/BagOffer): a line that fills as the bag
+   does, a stop at each rung and the rung's words under its stop. */
+const OfferMilestones = ({ totalItems }: { totalItems: number }) => {
+  const reached = QUANTITY_OFFERS.map((offer) => totalItems >= offer.minQuantity);
+  const current = reached.lastIndexOf(true);
   return (
-    <div className="rn-milestones" data-compact={compact ? "" : undefined}>
+    <div className="rn-milestones" data-compact="">
       <div className="rn-milestones__track" aria-hidden="true">
-        <span style={{ width: `${progress * 100}%` }} />
-        {reached.map((earned, index) => (
-          <i key={index} style={{ left: `${milestonePosition(index) * 100}%` }} data-reached={earned ? "" : undefined} />
+        <span style={{ width: `${quantityOfferProgress(totalItems) * 100}%` }} />
+        {QUANTITY_OFFERS.map((offer, index) => (
+          <i key={offer.code} style={{ left: `${rungPosition(index) * 100}%` }} data-reached={reached[index] ? "" : undefined} />
         ))}
       </div>
       <ul className="rn-milestones__rungs">
         {QUANTITY_OFFERS.map((offer, index) => (
-          <li key={offer.code} data-rung={offer.minQuantity} data-reached={reached[index] ? "" : undefined} data-current={index === currentQuantity ? "" : undefined}>
+          <li key={offer.code} data-rung={offer.minQuantity} data-reached={reached[index] ? "" : undefined} data-current={index === current ? "" : undefined}>
             <span className="rn-milestones__name">Buy {offer.minQuantity}</span>
-            <span className="rn-milestones__rate">Extra {percent(offer.rate)} off</span>
-            {!muted && price !== undefined && <span className="rn-milestones__detail">{rupees(pieceAtRung(price, offer))} each</span>}
+            <span className="rn-milestones__rate">{offerNow(offer.minQuantity)}</span>
             {reached[index] && <span className="nc-sr">, earned in your bag</span>}
           </li>
         ))}
-        <li data-chain-gift data-reached={reached[reached.length - 1] ? "" : undefined}>
-          <span className="rn-milestones__name">{rupees(CHAIN_GIFT.minimum)}+</span>
-          <span className="rn-milestones__rate" title="Toggle Link Chain">Free chain<span className="nc-sr"> — Toggle Link Chain</span></span>
-          <span className="rn-milestones__detail">Worth {rupees(CHAIN_GIFT.worth)}</span>
-          <span className="rn-milestones__detail">After discounts</span>
-          {reached[reached.length - 1] && <span className="nc-sr">, eligible in your bag</span>}
-        </li>
       </ul>
     </div>
   );

@@ -48,7 +48,7 @@ describe("the Shopify cart's discount code follows the rung", () => {
     bag("prism", "hoops");
     const { result } = renderHook(() => useCart(), { wrapper: CartProvider });
     await act(async () => { result.current.checkout(); });
-    expect(mocks.codes).toHaveBeenCalledWith("c1", ["BUY2"]);
+    expect(mocks.codes).toHaveBeenCalledWith("c1", ["B1G1"]);
     expect(mocks.codes).toHaveBeenCalledTimes(1);
   });
 

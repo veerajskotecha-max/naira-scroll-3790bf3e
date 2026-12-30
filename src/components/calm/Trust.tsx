@@ -2,10 +2,11 @@ import { CHAIN_GIFT } from "@/lib/giftOffer";
 import { clientsLabel, RETURNS, SHOP_RATING } from "@/lib/trust";
 import { captured } from "@/lib/newLook";
 import { PREPAID_RATE } from "@/lib/prepaid";
+import { hasOffer, OFFER_WORDS } from "@/lib/theOffer";
 import { deliveryRangeFromNow, formatDeliveryDate } from "@/lib/serviceability";
 import { dayFor, usePin } from "./Pin";
 import { unparted } from "./bits";
-import { eachAt, percent, rateAt, rupees } from "./sums";
+import { percent, rupees } from "./sums";
 
 /** The shop's rating right by the name; a tap leads to what customers wrote. */
 export const Rated = ({ onTap }: { onTap: () => void }) => (
@@ -70,19 +71,14 @@ export const When = ({ stock }: { stock?: boolean }) => {
   );
 };
 
-/** What more than one brings, each in a cell of its own: on the page of a piece in rupees, what each of them costs then. The one she has reached with what is in her bag stands over a line. */
-const Offers = ({ pieces, price }: { /** With this one, and what is in her bag. */ pieces: number; /** What this one costs by itself. */ price?: number }) => (
+/** The two offers side by side: what each asks for, and what it brings. The one she has with what is in her bag stands over a line. */
+const Offers = ({ pieces, chain }: { /** In her bag. */ pieces: number; /** Her bag brings the free chain. */ chain?: boolean }) => (
   <ul className="ca-offers" aria-label="Offers">
-    {[2, 3].map((n) => (
-      <li key={n} data-now={(n === 3 ? pieces >= 3 : pieces === 2) || undefined}>
-        <small>
-          Buy {n}
-          {price ? `, ${percent(rateAt(n))} off` : ""}
-        </small>
-        <b>{price ? `${rupees(eachAt(price, n))} each` : `${percent(rateAt(n))} off`}</b>
-      </li>
-    ))}
-    <li>
+    <li data-now={hasOffer(pieces) || undefined}>
+      <small>On every piece</small>
+      <b>{OFFER_WORDS.name}</b>
+    </li>
+    <li data-now={chain || undefined}>
       <small>From {rupees(CHAIN_GIFT.minimum)}</small>
       <b>Free chain</b>
     </li>

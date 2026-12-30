@@ -67,7 +67,7 @@ const CartDrawer = () => {
      here is the total charged. Exactly one discount wins — Fastrr carries a
      single coupon — so this must never render a stacked total it cannot
      deliver. */
-  const discount = resolveCartDiscount({ totalItems, promoCode });
+  const discount = resolveCartDiscount({ totalItems, promoCode, lines: items });
   const goodsTotal = discountedSubtotal(subtotal, discount);
   const discountAmount = subtotal - goodsTotal;
   const orderTotal = goodsTotal + SHIPPING_CHARGE;

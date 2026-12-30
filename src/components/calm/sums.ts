@@ -1,19 +1,21 @@
 import { CHAIN_GIFT, qualifiesForChain } from "@/lib/giftOffer";
 import { PREPAID_RATE } from "@/lib/prepaid";
-import { discountedSubtotal, earnedQuantityOffer, getPromoCode, nextQuantityOffer, resolveCartDiscount, TOP_QUANTITY_OFFER } from "@/lib/promo";
+import { discountedSubtotal, getPromoCode, resolveCartDiscount } from "@/lib/promo";
+import { freeOf, freeUpTo } from "@/lib/theOffer";
 
 /*
-  Every figure on the page and in the bag, by the shop's own rules (promo.ts,
-  giftOffer.ts, prepaid.ts). Nothing is priced anywhere else.
+  Every figure on the page and in the bag, by the shop's own rules (theOffer.ts,
+  promo.ts, giftOffer.ts, prepaid.ts). Nothing is priced anywhere else.
 */
 type Priced = { price: number; was?: number | null; quantity?: number };
 
 export const sumOf = (lines: readonly Priced[]) => {
   const many = (l: Priced) => l.quantity ?? 1;
+  const { free } = freeOf(lines);
   const pieces = lines.reduce((n, l) => n + many(l), 0);
   const goods = lines.reduce((n, l) => n + l.price * many(l), 0);
   const mrp = lines.reduce((n, l) => n + Math.max(l.price, l.was ?? 0) * many(l), 0);
-  const offer = resolveCartDiscount({ totalItems: pieces, promoCode: getPromoCode() });
+  const offer = resolveCartDiscount({ totalItems: pieces, promoCode: getPromoCode(), lines });
   const total = discountedSubtotal(goods, offer);
   return {
     pieces,
@@ -22,27 +24,20 @@ export const sumOf = (lines: readonly Priced[]) => {
     mrp,
     /** Under the MRP, offers included. */
     saves: Math.max(0, mrp - total),
-    /** What the offer alone takes off the same pieces bought one at a time. */
+    /** What the offer takes off: the pieces that are free, at their own prices. */
     off: goods - total,
-    rate: offer.rate,
+    /** How many of each line are free, line by line. */
+    free,
+    /** Up to what price one more piece costs nothing; 0 while the next one is one to pay for. */
+    upTo: freeUpTo(lines),
+    /** The dearest of those that are free. A piece of this price or more adds just its own price to an even number of them. */
+    dearest: Math.max(0, ...lines.filter((_, i) => free[i]).map((l) => l.price)),
     chain: qualifiesForChain(total),
-    /** What is missing until it is free, in the prices on the pieces: it goes down by just what the next one costs. */
-    chainShort: qualifiesForChain(total) ? 0 : Math.ceil(CHAIN_GIFT.minimum / (1 - offer.rate)) - goods,
+    /** What is missing until the chain is free. */
+    chainShort: Math.max(0, CHAIN_GIFT.minimum - total),
     /** The total when it is paid online: a further 5% taken at the checkout. */
     online: Math.round(total * (1 - PREPAID_RATE)),
   };
-};
-
-/** The most the offer takes off, and from how many pieces. */
-export const most = { pieces: TOP_QUANTITY_OFFER.minQuantity, rate: TOP_QUANTITY_OFFER.rate };
-/** What so many pieces are off. */
-export const rateAt = (pieces: number) => earnedQuantityOffer(pieces)?.rate ?? 0;
-/** What each of so many pieces of one price costs then. */
-export const eachAt = (price: number, pieces: number) => Math.round(price * (1 - rateAt(pieces)));
-/** The rate the next piece brings, or null when it stays the same: `now` is what her bag is off already, by the pieces in it or by a code of her own. */
-export const nextRate = (pieces: number, now = earnedQuantityOffer(pieces)?.rate ?? 0) => {
-  const next = nextQuantityOffer(pieces);
-  return next && next.minQuantity === pieces + 1 && next.rate > now ? next.rate : null;
 };
 
 /** A crossed-out price in a family of colours only if every colour has one. Or it comes and goes under the thumb, at the same price. */

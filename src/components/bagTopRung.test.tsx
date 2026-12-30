@@ -6,17 +6,11 @@ import { CartProvider, useCart } from "@/contexts/CartContext";
 import CartDrawerNext from "./CartDrawerNext";
 
 /*
-  The top of the offer, in the bag. Since 25 Nov 2026 it is three pieces at
-  20% (BUY3 in Shopify, "3 or more"): the owner took Buy 4 and its 30% away
-  ("so only buy 2 and 3 remain! 10 and 20% offer shown as extra discount on
-  current discount"). A bag of four or five must SHOW 20%, to the rupee, by
-  the same resolver and rounding as the code Fastrr is handed, say it as
-  extra, and name no fourth step. (This file was bagBuy4.test.tsx while four
-  pieces took 30%.) Shopify is only read here.
-
-  Worked by hand: ₹1,499 + ₹2,399 + ₹1,799 + ₹1,299 = ₹6,996; at 20% that is
-  ₹5,596.80, so ₹5,597, and ₹1,399 saved. With ₹999 more, ₹7,995 at 20% is
-  ₹6,396, and ₹1,599 saved.
+  The shop's one offer in the bag, through the real CartProvider: one of every
+  two pieces is free, always those that cost least, to the rupee, by the same
+  resolver as the code Fastrr is handed. The amounts are worked out here by
+  hand from that rule (lib/theOffer.ts). Shopify is only read here. This is the
+  former bag, in its two looks; the calm one has tests of its own.
 */
 const mocks = vi.hoisted(() => ({ fetch: vi.fn() }));
 vi.mock("@/lib/shopify", () => ({
@@ -42,6 +36,15 @@ const look = vi.hoisted(() => ({ value: "c" as "c" | "now" }));
 vi.mock("@/lib/look", async (original) => ({ ...(await original<typeof import("@/lib/look")>()), useLook: () => look.value }));
 
 const PRICES = [1499, 2399, 1799, 1299, 999];
+/* The first two of them, three, four and five: what each line costs and what
+   they come to. Of two and of three the 1,499 is free, of four the 1,499 and
+   the 1,299, of five the 1,299 and the 999. */
+const BAGS: Array<[count: number, lines: number[], total: number]> = [
+  [2, [0, 2399], 2399],
+  [3, [0, 2399, 1799], 4198],
+  [4, [0, 2399, 1799, 0], 4198],
+  [5, [1499, 2399, 1799, 0, 0], 5697],
+];
 const item = (price: number, i: number) => ({
   id: `piece-${i}`,
   variantId: `gid://shopify/ProductVariant/${1000 + i}`,
@@ -84,13 +87,25 @@ const openBagWith = async (prices: number[]) => {
 const text = (selector: string) => document.querySelector(selector)?.textContent ?? "";
 /* The rungs of the former bag's offer strip that carry a mark, by their piece count. */
 const rungs = (mark: string) => [...document.querySelectorAll(`[data-ladder] [data-rung]${mark}`)].map((r) => r.getAttribute("data-rung"));
-/* The row of stones (look/ShowStack): what each setting holds, the gift's last,
-   and what each step under it says. */
+/* The row of stones (look/ShowStack): what each setting holds, and what each
+   step under it says. */
 const settings = () => [...document.querySelectorAll('[data-stack="bag"] [data-setting]')].map((set) => set.getAttribute("data-state"));
 const steps = () => [...document.querySelectorAll('[data-stack="bag"] .sp-stack__steps > li')].map((li) => `${li.querySelector("b")?.firstChild?.textContent}: ${li.getAttribute("data-state")}`);
 const lineTotals = () => [...document.querySelectorAll("[data-line-total]")].map((t) => Number(t.textContent?.replace(/[₹,]/g, "")));
+const linePrices = () => [...document.querySelectorAll("[data-line-price]")].map((p) => p.textContent);
 
-describe("the bag at the top of the offer: three pieces or more, extra 20%", () => {
+const sum = (prices: number[]) => prices.reduce((a, b) => a + b, 0);
+const inr = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
+/* Under the names: the price of each free piece struck, all of it off, and
+   nothing under a piece that is paid for in full. */
+const freeOnes = (lines: number[]) => lines.flatMap((costs, i) => (costs ? [] : [`was ${inr(PRICES[i])}100% off`]));
+/* What the step of two pieces is called. */
+const STEP = "1 piece free";
+/* No word of an offer that has ended, a rate off every piece included, none of
+   the free chain, which this bag has no place for, and no claim of a sale. */
+const ENDED = /Buy 3|Buy 4|third piece|fourth piece|extra \d+%|half price|off everything|free chain|NAIRA10|FRIENDSANDFAMILY|sitewide sale|live today|sale is live|ends today|black friday|up to/i;
+
+describe("the bag with the offer on it", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
@@ -98,47 +113,37 @@ describe("the bag at the top of the offer: three pieces or more, extra 20%", () 
   });
   afterEach(cleanup);
 
-  /* The bag every shopper has: the same rupees, the offer as a row of stones. */
-  it("shows an extra 20% off at four pieces, to the rupee, with every step earned and no fourth", async () => {
-    await openBagWith(PRICES.slice(0, 4));
-    expect(text("[data-total]")).toBe("₹5,597");
-    expect(text("[data-checkout]")).toBe("Checkout₹5,597");
-    const lines = [...document.querySelectorAll("[data-line-price]")].map((p) => p.textContent);
-    expect(lines).toHaveLength(4);
-    lines.forEach((line) => expect(line).toMatch(/20% off$/));
-    expect(lineTotals().reduce((a, b) => a + b, 0)).toBe(5597);
-    /* Three settings for the pieces, one for the gift: ₹5,597 has earned it. */
-    expect(settings()).toEqual(["set", "set", "set", "set"]);
-    expect(steps()).toEqual(["10% off: earned", "20% off: earned", "Free chain: earned"]);
-    expect(document.body.textContent).not.toMatch(/Buy 4|30%|fourth piece/i);
-    expect(text('[data-stack="bag"]')).not.toMatch(/sitewide sale|live today|sale is live|ends today|black friday|up to/i);
+  it.each(BAGS)("with %i pieces one of every two is free, those that cost least, to the rupee, and the lines come to the total", async (count, lines, total) => {
+    await openBagWith(PRICES.slice(0, count));
+    expect(text("[data-total]")).toBe(inr(total));
+    expect(text("[data-checkout]")).toBe(`Checkout${inr(total)}`);
+    expect(lineTotals()).toEqual(lines);
+    expect(sum(lineTotals())).toBe(total);
+    expect(settings()).toEqual(["set", "set"]);
+    expect(document.body.textContent).not.toMatch(ENDED);
+    expect(linePrices()).toEqual(freeOnes(lines));
+    expect(steps()).toEqual([`${STEP}: earned`]);
   });
 
-  it("keeps 20% at five pieces, and shows it at three", async () => {
-    await openBagWith(PRICES);
-    expect(text("[data-total]")).toBe("₹6,396");
-    expect(steps()).toEqual(["10% off: earned", "20% off: earned", "Free chain: earned"]);
-    cleanup();
-    localStorage.clear();
-    /* ₹5,697 at 20% is ₹4,557.60, so ₹4,558: over ₹4,000, so the chain is earned too. */
-    await openBagWith(PRICES.slice(0, 3));
-    expect(text("[data-total]")).toBe("₹4,558");
-    expect(settings()).toEqual(["set", "set", "set", "set"]);
-    expect(document.querySelector("[data-gift-line]")?.textContent).toMatch(/Toggle Link Chain/);
+  it("leaves one piece at its own price, with the offer the one step ahead", async () => {
+    await openBagWith([4999]);
+    expect(text("[data-total]")).toBe("₹4,999");
+    expect(linePrices().join()).not.toMatch(/% off/);
+    expect(settings()).toEqual(["set", "open"]);
+    expect(document.body.textContent).not.toMatch(ENDED);
+    expect(steps()).toEqual([`${STEP}: next`]);
   });
 
-  it("shows an extra 10% at two pieces, with 20% the one step ahead and the chain's distance said", async () => {
-    await openBagWith(PRICES.slice(0, 2));
-    /* ₹3,898 at 10% is ₹3,508.20, so ₹3,508: ₹492 short of the chain. */
-    expect(text("[data-total]")).toBe("₹3,508");
-    expect(settings()).toEqual(["set", "set", "open", "open"]);
-    expect(steps()).toEqual(["10% off: earned", "20% off: next", "Free chain: later"]);
-    expect(text('[data-stack="bag"] .sp-stack__steps > li[data-gift]')).toMatch(/₹492 to go$/);
-    expect(document.querySelector("[data-gift-line]")).toBeNull();
+  /* Kept from an earlier visit: worth nothing now, and not shown. */
+  it("gives one piece nothing for a code of an ended offer", async () => {
+    localStorage.setItem("naira-promo-code", "FRIENDSANDFAMILY");
+    await openBagWith([1499]);
+    expect(text("[data-total]")).toBe("₹1,499");
+    expect(document.body.textContent).not.toMatch(ENDED);
   });
 });
 
-describe("the former bag at the top of the offer (?look=now)", () => {
+describe("the former bag with the offer on it (?look=now)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
@@ -146,44 +151,30 @@ describe("the former bag at the top of the offer (?look=now)", () => {
   });
   afterEach(cleanup);
 
-  it("shows an extra 20% off at four pieces, to the rupee, and no fourth step", async () => {
-    await openBagWith(PRICES.slice(0, 4));
-    expect(text("[data-total]")).toBe("₹5,597");
-
-    const lines = [...document.querySelectorAll("[data-line-price]")].map((p) => p.textContent);
-    expect(lines).toHaveLength(4);
-    lines.forEach((line) => expect(line).toMatch(/20% off$/));
-    // Each line's offer price, from the bag's one rounded total: they add up to it.
-    const totals = [...document.querySelectorAll("[data-line-total]")].map((t) => Number(t.textContent?.replace(/[₹,]/g, "")));
-    expect(totals.reduce((a, b) => a + b, 0)).toBe(5597);
-    // The bag sits on the top rung, Buy 3; the one under it is passed, and the line is full.
-    expect(rungs("")).toEqual(["2", "3"]);
-    expect(rungs("[data-current]")).toEqual(["3"]);
-    expect(rungs("[data-reached]")).toEqual(["2", "3"]);
-    expect((document.querySelector('[data-ladder] .rn-milestones__track > span') as HTMLElement).style.width).toBe("100%");
-    // Nothing in the bag still names Buy 4 or the rate only it gave.
-    expect(document.body.textContent).not.toMatch(/Buy 4|30%|fourth piece/i);
-    // The strip carries the owner's one line above the steps (CartDrawerNext.test.tsx pins its
-    // words; it was "Black Friday sale is live!…" until 2 Dec 2026) and nothing more: no line
-    // that a sale is live or ends today.
+  it.each([BAGS[0], BAGS[2]])("with %i pieces one of every two is free, those that cost least, and its one step is filled", async (count, lines, total) => {
+    await openBagWith(PRICES.slice(0, count));
+    expect(text("[data-total]")).toBe(inr(total));
+    expect(lineTotals()).toEqual(lines);
+    expect(sum(lineTotals())).toBe(total);
+    expect(rungs("")).toEqual(["2"]);
+    expect(rungs("[data-current]")).toEqual(["2"]);
+    expect(rungs("[data-reached]")).toEqual(["2"]);
+    expect((document.querySelector("[data-ladder] .rn-milestones__track > span") as HTMLElement).style.width).toBe("100%");
     expect(document.querySelector("[data-ladder] > p")).toBeNull();
-    expect(text("[data-ladder]")).not.toMatch(/sitewide sale|live today|sale is live|ends today|black friday|up to/i);
+    expect(linePrices()).toEqual(freeOnes(lines));
+    expect(document.body.textContent).not.toMatch(ENDED);
   });
 
-  it("keeps 20% at five pieces", async () => {
-    await openBagWith(PRICES);
-    expect(text("[data-total]")).toBe("₹6,396");
-
-    expect(rungs("[data-current]")).toEqual(["3"]);
+  it("has one piece half the way to it", async () => {
+    await openBagWith([1499]);
+    expect(rungs("[data-reached]")).toEqual([]);
+    expect((document.querySelector("[data-ladder] .rn-milestones__track > span") as HTMLElement).style.width).toBe("25%");
   });
 
-  /* Two ₹1,499 pieces on one line, with ₹2,399 and ₹1,199: ₹6,596 at 20% is
-     ₹5,276.80, so ₹5,277. The bag's leftover rupee lands on the pair (its
-     exact 2,398.40 has the largest fraction; the others are 1,919.20 and
-     959.20), so the pair's line is ₹2,399. Halving that line would read
-     ₹1,200 each (1,199.50, rounded up) while the product page's Buy 3 column
-     says ₹1,199 and Shopify charges ₹1,199.20 a piece. Each is one piece at
-     20%, rounded on its own. */
+  /* Two ₹1,499 pieces on one line, with ₹2,399 and ₹1,199: four pieces, so the
+     ₹1,199 one is free and one of the pair, and ₹2,399 + ₹1,499 = ₹3,898 are to
+     pay. The pair costs ₹1,499, ₹749.50 each, said as ₹750, the figure the
+     product page has for two of them, and 50% is off that line. */
   it("prices each piece of a pair as the product page does", async () => {
     const pair = [{ ...item(1499, 0), quantity: 2 }, item(2399, 1), item(1199, 2)];
     localStorage.setItem("naira-shopify-cart", JSON.stringify({ cartId: "cart-1", checkoutUrl: "https://c/1", items: pair }));
@@ -201,37 +192,10 @@ describe("the former bag at the top of the offer (?look=now)", () => {
     );
     await waitFor(() => expect(mocks.fetch).toHaveBeenCalled());
     await act(async () => {});
-    expect(text("[data-total]")).toBe("₹5,277");
+    expect(text("[data-total]")).toBe("₹3,898");
+    expect(lineTotals()).toEqual([1499, 2399, 0]);
+    expect(sum(lineTotals())).toBe(3898);
     const first = document.querySelector("[data-line]") as HTMLElement;
-    expect(first.querySelector("[data-line-total]")?.textContent).toBe("₹2,399");
-    expect(first.querySelector("[data-line-price]")?.textContent).toBe("was ₹1,499₹1,199 each20% off");
-    // The lines still add up to the bag's total.
-    const totals = [...document.querySelectorAll("[data-line-total]")].map((t) => Number(t.textContent?.replace(/[₹,]/g, "")));
-    expect(totals.reduce((a, b) => a + b, 0)).toBe(5277);
-  });
-
-  /* Three pieces reach the top: ₹1,499 + ₹2,399 + ₹1,799 = ₹5,697, at 20%
-     ₹4,557.60, so ₹4,558 and ₹1,139 saved. The line is full; there is no
-     further step to show. ₹4,558 is over ₹4,000, so the chain is earned too
-     (from 11 Dec 2026), and the bag lists it as a free line. */
-  it("shows an extra 20% at three pieces, the top of the offer", async () => {
-    await openBagWith(PRICES.slice(0, 3));
-    expect(text("[data-total]")).toBe("₹4,558");
-
-    expect(rungs("[data-current]")).toEqual(["3"]);
-    expect(rungs("[data-reached]")).toEqual(["2", "3"]);
-    expect(document.querySelector("[data-chain-gift][data-reached]")).not.toBeNull();
-    expect(document.querySelector("[data-gift-line]")?.textContent).toMatch(/Toggle Link Chain/);
-  });
-
-  /* Two pieces sit on the first step: ₹1,499 + ₹2,399 = ₹3,898, at 10%
-     ₹3,508.20, so ₹3,508 and ₹390 saved, with Buy 3 still ahead. */
-  it("shows an extra 10% at two pieces, with Buy 3 still ahead", async () => {
-    await openBagWith(PRICES.slice(0, 2));
-    expect(text("[data-total]")).toBe("₹3,508");
-
-    expect(rungs("[data-current]")).toEqual(["2"]);
-    expect(rungs("[data-reached]")).toEqual(["2"]);
-    expect((document.querySelector('[data-ladder] .rn-milestones__track > span') as HTMLElement).style.width).toBe("16.666666666666664%");
+    expect(first.querySelector("[data-line-price]")?.textContent).toBe("was ₹1,499₹750 each50% off");
   });
 });

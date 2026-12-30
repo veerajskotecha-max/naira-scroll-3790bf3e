@@ -2,16 +2,17 @@ import { useEffect, useState } from "react";
 import { useCart } from "@/contexts/CartContext";
 import { CleanFact, CleanRungs, rupees } from "@/components/clean";
 import { getPromoCode, pdpOfferStatus, pieceAtRung, PROMO_EVENT, QUANTITY_OFFERS, TOP_QUANTITY_OFFER } from "@/lib/promo";
+import { OFFER_WORDS } from "@/lib/theOffer";
 
 /*
-  The buy-more offer on the product page: the OFFER row of the facts table
+  The shop's offer on the product page: the OFFER row of the facts table
   under the price (the owner, 2 Nov 2026: "offer display on pdp too below
   price and features like Palmonas"; 20 Nov 2026: "cleaner, remove clutter").
 
   It used to be a gold box with a legend on its top rule, serif numerals and
   dividers. Now it is words in a table row, like the qualities above it: the
-  rungs in equal columns ("Buy 2 · 10%"), this piece's price at each
-  rung under its name, and one line saying what the offer does to the bag.
+  rungs in equal columns (there is one now), this piece's price at each rung
+  under its name, and one line saying what the offer does to the bag.
   No box, no rule between rungs, no icon. The rung the bag has reached turns
   gold; one it has climbed past steps back.
 
@@ -21,9 +22,9 @@ import { getPromoCode, pdpOfferStatus, pieceAtRung, PROMO_EVENT, QUANTITY_OFFERS
   piece still on its way in does not count yet). There is no code to copy:
   the bag applies the rung itself and hands Fastrr the one code.
 
-  The list of rungs is the element the phone's buy bar keeps off while it is
-  on screen (JewelDetailNext reads `[data-offer-ladder] ul`), so everything
-  that marks a rung lives inside that list.
+  The block is the element the phone's buy bar keeps off while it is on
+  screen (JewelDetailNext reads `[data-offer-ladder]`), so everything that
+  marks a rung lives inside it.
 
   A pre-order choice (a size or metal Shopify has sold out of) is reserved on
   WhatsApp and never reaches the bag, so the per-piece figures would be a
@@ -34,7 +35,7 @@ import { getPromoCode, pdpOfferStatus, pieceAtRung, PROMO_EVENT, QUANTITY_OFFERS
   (JewelDetailNext).
 */
 const PdpOfferLadder = ({ price, preorder = false }: { price: number; preorder?: boolean }) => {
-  const { totalItems, subtotal, setDrawerOpen } = useCart();
+  const { items, totalItems, subtotal, setDrawerOpen } = useCart();
   const [promoCode, setCode] = useState<string | null>(() => getPromoCode());
   useEffect(() => {
     const sync = () => setCode(getPromoCode());
@@ -47,17 +48,18 @@ const PdpOfferLadder = ({ price, preorder = false }: { price: number; preorder?:
      about this bag, what it says of an empty one: where the offer applies. */
   const line = preorder
     ? "Not on pre-orders. In-stock pieces only."
-    : pdpOfferStatus({ subtotal, totalItems, promoCode }, price) || pdpOfferStatus({ subtotal: 0, totalItems: 0 }, price);
+    : pdpOfferStatus({ subtotal, totalItems, promoCode, lines: items }, price) || pdpOfferStatus({ subtotal: 0, totalItems: 0 }, price);
   const bagHasPieces = totalItems > 0;
 
   return (
     <CleanFact label="Offer">
-      <div data-offer-ladder data-state={Math.min(totalItems, TOP_QUANTITY_OFFER.minQuantity)} role="group" aria-label="Buy more, pay less">
+      <div data-offer-ladder data-state={Math.min(totalItems, TOP_QUANTITY_OFFER.minQuantity)} role="group" aria-label="Offer">
         {/* Under 360px three columns were 68px each and "Buy 2 · 10%" is as
             wide, so the rungs ran into one another ("10%Buy 3"). There each
             rung is a line of its own: its name, then its price. */}
         <CleanRungs
           offers={QUANTITY_OFFERS}
+          name={OFFER_WORDS.name}
           totalItems={totalItems}
           muted={preorder}
           each={preorder ? undefined : (offer) => `${rupees(pieceAtRung(price, offer))} each`}

@@ -98,7 +98,7 @@ describe("the size picked reaches a Fastrr order", () => {
 
   it("hands each sized line its Size, and the order a note of every size", async () => {
     window.shiprocketCheckoutEvents = { buyDirect: handoff };
-    expect(await startFastrrCheckout(bag, { couponCode: "BUY3" })).toBe(true);
+    expect(await startFastrrCheckout(bag, { couponCode: "B1G1" })).toBe(true);
     const payload = handoff.mock.calls[0][0];
     expect(payload.products).toEqual([
       { variantId: "47501788938402", quantity: 1, customAttributes: { Size: "US 8" } },
@@ -118,10 +118,10 @@ describe("the size picked reaches a Fastrr order", () => {
 });
 
 /**
- * The free Toggle Link Chain reaches the order the way BUY2 and BUY3 do:
- * through the hand-off. Fastrr carries one coupon only, so the chain is one
- * more product — the ₹0 "Toggle Link Chain — Free Gift" listing — added when
- * the pieces come to ₹4,000 or more after the coupon the bag resolved.
+ * The free Toggle Link Chain reaches the order the way B1G1 does: through the
+ * hand-off. Fastrr carries one coupon only, so the chain is one more product —
+ * the ₹0 "Toggle Link Chain — Free Gift" listing — added when what she pays
+ * for the pieces, the free ones left out, comes to ₹5,000 or more.
  */
 describe("the free chain reaches a Fastrr order", () => {
   const handoff = vi.fn();
@@ -133,37 +133,37 @@ describe("the free chain reaches a Fastrr order", () => {
   const piece = (id: string, price: number, quantity = 1) =>
     item({ id, variantId: `gid://shopify/ProductVariant/4750178${id.length}00${price}`, name: id, price, quantity });
 
-  it("adds the ₹0 gift line to an order of ₹4,000 or more, and notes it on the order", async () => {
+  it("adds the ₹0 gift line to an order of ₹5,000 or more, and notes it on the order", async () => {
     window.shiprocketCheckoutEvents = { buyDirect: handoff };
-    await startFastrrCheckout([piece("a", 4000)]);
+    await startFastrrCheckout([piece("a", 5000)]);
     const payload = handoff.mock.calls[0][0];
     expect(payload.products).toContainEqual(GIFT);
     expect(payload.products).toHaveLength(2);
     expect(payload.cartAttributes.free_gift).toBe("Toggle Link Chain");
   });
 
-  it("counts the order after its coupon: ₹6,250 at BUY3 is ₹5,000, ₹4,999 at BUY3 is ₹3,999", async () => {
+  it("counts what the coupon leaves to pay: of three pieces the cheapest is free", async () => {
     window.shiprocketCheckoutEvents = { buyDirect: handoff };
-    await startFastrrCheckout([piece("a", 2500), piece("b", 2500), piece("c", 1250)], { couponCode: "BUY3" });
+    await startFastrrCheckout([piece("a", 2600), piece("b", 2400), piece("c", 2399)], { couponCode: "B1G1" });
     expect(handoff.mock.calls[0][0].products).toContainEqual(GIFT);
-    expect(handoff.mock.calls[0][0].couponCode).toBe("BUY3");
+    expect(handoff.mock.calls[0][0].couponCode).toBe("B1G1");
 
-    await startFastrrCheckout([piece("a", 2000), piece("b", 2000), piece("c", 999)], { couponCode: "BUY3" });
+    await startFastrrCheckout([piece("a", 2600), piece("b", 2399), piece("c", 2399)], { couponCode: "B1G1" });
     expect(handoff.mock.calls[1][0].products).not.toContainEqual(GIFT);
   });
 
-  it("adds nothing below ₹4,000", async () => {
+  it("adds nothing below ₹5,000", async () => {
     window.shiprocketCheckoutEvents = { buyDirect: handoff };
-    await startFastrrCheckout([piece("a", 3999)]);
+    await startFastrrCheckout([piece("a", 4999)]);
     const payload = handoff.mock.calls[0][0];
-    expect(payload.products).toEqual([{ variantId: "47501781003999", quantity: 1 }]);
+    expect(payload.products).toEqual([{ variantId: "47501781004999", quantity: 1 }]);
     expect(payload.cartAttributes).not.toHaveProperty("free_gift");
   });
 
   it("never adds a second chain to an order that already carries one", async () => {
     window.shiprocketCheckoutEvents = { buyDirect: handoff };
     const gift = item({ id: "toggle-link-chain-free-gift", variantId: "gid://shopify/ProductVariant/51190855237794", price: 0 });
-    await startFastrrCheckout([piece("a", 4500), gift]);
+    await startFastrrCheckout([piece("a", 5500), gift]);
     const gifts = handoff.mock.calls[0][0].products.filter((p: { variantId: string }) => p.variantId === GIFT.variantId);
     expect(gifts).toHaveLength(1);
   });

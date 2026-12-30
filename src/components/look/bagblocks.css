@@ -5,8 +5,8 @@
     - Each piece is a framed box of its own: the photograph fills its left
       side from edge to edge, and quantity and Remove are one strip along its
       foot, in cells of 44px.
-    - The gift and the piece that goes with the bag are boxes of the same make,
-      each photograph flush, "Add" a cell of its own.
+    - The piece that goes with the bag is a box of the same make, its
+      photograph flush, "Add" a cell of its own.
     - The offer above and the total below stand on the near-white tint, as two
       closed blocks with the white list between them.
 
@@ -33,10 +33,6 @@ html[data-look="c"] .nf-clean.nf-palette [data-line-foot] .nc-stepper button { h
 html[data-look="c"] .nf-clean.nf-palette [data-line-foot] .nc-stepper button::before { inset: 0; }
 html[data-look="c"] .nf-clean.nf-palette [data-line-foot] .nc-stepper output { height: 44px; line-height: 44px; border-inline: 1px solid var(--bk-frame); font-weight: 500; }
 html[data-look="c"] .nf-clean.nf-palette [data-line-foot] > button { padding-right: 12px; }
-
-/* ---------- the gift ---------- */
-html[data-look="c"] .nf-clean.nf-palette .sp-gift { min-height: 74px; padding: 10px 10px 10px 74px; border: 1px solid var(--bk-frame); }
-html[data-look="c"] .nf-clean.nf-palette .sp-gift__photo { position: absolute; inset: 0 auto 0 0; width: 64px; height: auto; }
 
 /* ---------- what goes with the bag ---------- */
 html[data-look="c"] .nf-clean.nf-palette .sp-goes__row { padding: 10px 16px; }

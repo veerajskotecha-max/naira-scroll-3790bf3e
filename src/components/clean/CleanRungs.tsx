@@ -3,7 +3,7 @@ import { percent } from "./format";
 import { rungStates } from "./rungs";
 
 /*
-  The buy-more offer as words: "Buy 2 · extra 10% off" for each rung, in
+  The offer as words: "Buy 2 · extra 50% off" for each rung, in
   equal columns, with no box, rule or icon. "Extra" since 25 Nov 2026, the
   owner's ask: the offer comes on top of the saving a piece already shows. The rung the bag sits on is gold; one it
   has climbed past steps back. The product page adds this piece's price at
@@ -18,6 +18,8 @@ type Props = {
   totalItems: number;
   /** A second line under a rung, e.g. this piece's price there ("₹944 each"). */
   each?: (offer: Offer) => ReactNode;
+  /** What the rungs are called, where it is not so much off so many pieces. */
+  name?: string;
   /** Centred, with " off" always drawn: the bag's strip. */
   centered?: boolean;
   /** No rung can be earned (a pre-order choice): every rung steps back and none is marked. */
@@ -25,7 +27,7 @@ type Props = {
   className?: string;
 };
 
-const CleanRungs = ({ offers, totalItems, each, centered = false, muted = false, className = "" }: Props) => {
+const CleanRungs = ({ offers, totalItems, each, name, centered = false, muted = false, className = "" }: Props) => {
   const states = rungStates(muted ? 0 : totalItems, offers.map((offer) => offer.minQuantity));
   return (
     <ul className={`nc-rungs ${centered ? "nc-rungs--center" : ""} ${className}`.trim()} data-muted={muted ? "" : undefined}>
@@ -42,8 +44,12 @@ const CleanRungs = ({ offers, totalItems, each, centered = false, muted = false,
             data-passed={state === "passed" ? "" : undefined}
           >
             <span className="nc-rung__name">
-              Buy {offer.minQuantity} · extra {percent(offer.rate)}
-              <span className="nc-rung__off"> off</span>
+              {name ?? (
+                <>
+                  Buy {offer.minQuantity} · extra {percent(offer.rate)}
+                  <span className="nc-rung__off"> off</span>
+                </>
+              )}
             </span>
             {each ? <span className="nc-rung__each">{each(offer)}</span> : null}
             {state === "current" ? <span className="nc-sr">, in your bag</span> : null}

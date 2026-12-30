@@ -1,11 +1,13 @@
 import { discountedSubtotal, type ResolvedDiscount } from "./promo";
+import { freeOf } from "./theOffer";
 
-/** Allocate the bag's rounded goods total so individual lines never quote a different sum. */
+/** The bag's rounded goods total by its lines, so they never quote a different sum: the free pieces cost nothing, the others their price. */
 export const discountedCartLines = (
   lines: ReadonlyArray<{ price: number; quantity: number }>,
   discount: ResolvedDiscount,
 ): Array<{ total: number; unit: number }> => {
-  const exact = lines.map((line) => line.price * line.quantity * (1 - discount.rate));
+  const { free } = freeOf(lines);
+  const exact = lines.map((line, i) => (discount.off !== undefined ? line.price * (line.quantity - free[i]) : line.price * line.quantity * (1 - discount.rate)));
   const totals = exact.map(Math.floor);
   const target = discountedSubtotal(lines.reduce((sum, line) => sum + line.price * line.quantity, 0), discount);
   const remainder = target - totals.reduce((sum, total) => sum + total, 0);

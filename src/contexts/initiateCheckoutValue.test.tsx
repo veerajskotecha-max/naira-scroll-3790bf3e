@@ -1,13 +1,18 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { THE_OFFER } from "@/lib/theOffer";
 import { CartProvider, useCart } from "./CartContext";
 
 /*
   InitiateCheckout's value was the bag's sum before its discount: a two-piece
   bag (2399 + 999) told Meta 3398 while the bag showed, and the shopper was
-  charged, its Total after BUY2 (₹3,058 at today's 10%). It now reports the
-  bag's Total.
+  charged, its Total after the offer. It now reports the bag's Total.
 */
+/** What is to pay: the dearer half of the pieces, with an odd number the one in the middle too. */
+const toPay = (items: { price: number; quantity: number }[]) => {
+  const prices = items.flatMap((i) => Array<number>(i.quantity).fill(i.price)).sort((a, b) => b - a);
+  return prices.slice(0, Math.ceil(prices.length / 2)).reduce((sum, price) => sum + price, 0);
+};
 const mocks = vi.hoisted(() => ({ track: vi.fn(), start: vi.fn(), promo: { code: null as string | null } }));
 vi.mock("@/lib/shopify", () => ({
   addLineToShopifyCart: vi.fn(),
@@ -48,31 +53,20 @@ beforeEach(() => {
 
 describe("InitiateCheckout's value is what the shopper is charged", () => {
   it.each([
-    ["one piece, no offer", [line("prism-riviere-bracelet", "47501788348578", 2399)], null, 2399, null],
-    ["two pieces, BUY2 (10%)", [line("prism-riviere-bracelet", "47501788348578", 2399), line("brushed-gold-huggies", "47501787594914", 999)], null, 3058, "BUY2"],
-    // 2,399 + 2,399 + 999 = 5,797, at 20% 4,637.60.
-    ["three pieces, BUY3 (20%)", [line("prism-riviere-bracelet", "47501788348578", 2399, 2), line("brushed-gold-huggies", "47501787594914", 999)], null, 4638, "BUY3"],
-    // 2,997 at 20% is 2,397.60: the bag rounds once, to 2,398.
-    ["three of one piece, BUY3 (20%)", [line("brushed-gold-huggies", "47501787594914", 999, 3)], null, 2398, "BUY3"],
-    ["one piece with a typed 10% code", [line("prism-riviere-bracelet", "47501788348578", 2399)], "NAIRA10", 2159, "NAIRA10"],
-    // NAIRA10 (10%) ties BUY2 (10%) at two pieces: on a tie the rung goes, at the same charge.
-    ["two pieces with the typed 10% code", [line("prism-riviere-bracelet", "47501788348578", 2399), line("brushed-gold-huggies", "47501787594914", 999)], "NAIRA10", 3058, "BUY2"],
-    // FRIENDSANDFAMILY (20%) beats BUY2 (10%) at two pieces: the typed code goes, and the value is its 20% off.
-    ["two pieces with the typed 20% code", [line("prism-riviere-bracelet", "47501788348578", 2399), line("brushed-gold-huggies", "47501787594914", 999)], "FRIENDSANDFAMILY", 2718, "FRIENDSANDFAMILY"],
-    // FRIENDSANDFAMILY ties BUY3 at three pieces but covers only the jewellery in Shopify: the rung goes.
-    ["three pieces with the typed 20% code", [line("prism-riviere-bracelet", "47501788348578", 2399, 2), line("brushed-gold-huggies", "47501787594914", 999)], "FRIENDSANDFAMILY", 4638, "BUY3"],
-    // Buy 4 is gone (25 Nov 2026): four pieces stay on BUY3. 1,499 + 2,399 + 1,799 + 1,299 = 6,996, at 20% 5,596.80.
-    ["four pieces, still BUY3 (20%)", FOUR, null, 5597, "BUY3"],
-    // With ₹999 more, 7,995 at 20% is 6,396.
-    ["five pieces, still BUY3 (20%)", [...FOUR, line("tile-stone-bangle", "5005", 999)], null, 6396, "BUY3"],
-    // The typed 20% ties the rung at four pieces as well: the rung goes.
-    ["four pieces with the typed 20% code", FOUR, "FRIENDSANDFAMILY", 5597, "BUY3"],
-    // The typed 10% is under the rung: BUY3 goes.
-    ["four pieces with the typed 10% code", FOUR, "NAIRA10", 5597, "BUY3"],
-    // BUY4 is no code any more: typed, or left in storage, it is ignored and the rung goes. 5,697 at 20% is 4,557.60.
-    ["three pieces with BUY4 typed", FOUR.slice(0, 3), "BUY4", 4558, "BUY3"],
-    ["four pieces with BUY4 typed", FOUR, "BUY4", 5597, "BUY3"],
-  ])("%s", async (_bag, items, code, charged, coupon) => {
+    ["one piece, no offer", [line("prism-riviere-bracelet", "47501788348578", 2399)], null, false],
+    ["two pieces", [line("prism-riviere-bracelet", "47501788348578", 2399), line("brushed-gold-huggies", "47501787594914", 999)], null, true],
+    ["three pieces", [line("prism-riviere-bracelet", "47501788348578", 2399, 2), line("brushed-gold-huggies", "47501787594914", 999)], null, true],
+    ["three of one piece", [line("brushed-gold-huggies", "47501787594914", 999, 3)], null, true],
+    ["four pieces", FOUR, null, true],
+    ["five pieces", [...FOUR, line("tile-stone-bangle", "5005", 999)], null, true],
+    // The codes of the offers before this one are no codes any more: typed, or
+    // left in storage, they are ignored.
+    ["one piece with NAIRA10 left in storage", [line("prism-riviere-bracelet", "47501788348578", 2399)], "NAIRA10", false],
+    ["two pieces with NAIRA10 left in storage", [line("prism-riviere-bracelet", "47501788348578", 2399), line("brushed-gold-huggies", "47501787594914", 999)], "NAIRA10", true],
+    ["two pieces with FRIENDSANDFAMILY left in storage", [line("prism-riviere-bracelet", "47501788348578", 2399), line("brushed-gold-huggies", "47501787594914", 999)], "FRIENDSANDFAMILY", true],
+    ["three pieces with FRIENDSANDFAMILY left in storage", [line("prism-riviere-bracelet", "47501788348578", 2399, 2), line("brushed-gold-huggies", "47501787594914", 999)], "FRIENDSANDFAMILY", true],
+    ["three pieces with BUY4 left in storage", FOUR.slice(0, 3), "BUY4", true],
+  ])("%s", async (_bag, items, code, offer) => {
     bag(...items);
     mocks.promo.code = code;
     const { result } = renderHook(() => useCart(), { wrapper: CartProvider });
@@ -81,11 +75,11 @@ describe("InitiateCheckout's value is what the shopper is charged", () => {
     });
     await vi.waitFor(() => expect(mocks.start).toHaveBeenCalledTimes(1));
     const [params] = initiateCheckout();
-    expect(params.value).toBe(charged);
+    expect(params.value).toBe(toPay(items));
     expect(params.currency).toBe("INR");
     // The items and their own prices are unchanged.
     expect(params.contents).toEqual(items.map((i) => ({ id: i.variantId.split("/").pop(), quantity: i.quantity, item_price: i.price })));
     // The coupon handed to Shiprocket is the same discount.
-    expect(mocks.start.mock.calls[0][1].couponCode).toBe(coupon);
+    expect(mocks.start.mock.calls[0][1].couponCode).toBe(offer ? THE_OFFER.code : null);
   });
 });

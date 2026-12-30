@@ -9,6 +9,10 @@ import { resolve } from "node:path";
   on the sheet, in which order, and what each state changes. The cart is a
   stand-in here (nothing reaches Shopify); the rupees come from the bag's own
   resolver, as in the real one.
+
+  The offer (lib/theOffer.ts) makes one of every two pieces free, the one that
+  costs less: the hoops at ₹1,049 beside the ring at ₹1,199, so the two come
+  to ₹1,199.
 */
 type Line = { id: string; variantId: string; name: string; price: number; priceLabel: string; currencyCode: string; image: string; quantity: number; lineId: string | null; size?: string; selectedOptions?: Array<{ name: string; value: string }> };
 const line = (id: string, name: string, price: number, extra: Partial<Line> = {}): Line => ({
@@ -50,13 +54,16 @@ const open = (items: Line[], more: Record<string, unknown> = {}) => {
 };
 const sheet = () => document.querySelector('[role="dialog"]') as HTMLElement;
 const text = (selector: string) => document.querySelector(selector)?.textContent ?? null;
+const all = (selector: string) => [...document.querySelectorAll(selector)].map((each) => each.textContent);
 /* The offer at the top of the bag: a row of stones, or the former ladder. */
 const OFFER = '[data-stack="bag"], [data-ladder]';
 /* The step the bag stands on: the last one earned, or the ladder's rung. */
 const step = () =>
   look.value === "c"
-    ? [...document.querySelectorAll('[data-stack="bag"] .sp-stack__steps > li[data-state="earned"]:not([data-gift])')].map((li) => li.querySelector("b")?.textContent).pop() ?? null
+    ? [...document.querySelectorAll('[data-stack="bag"] .sp-stack__steps > li[data-state="earned"]')].map((li) => li.querySelector("b")?.textContent).pop() ?? null
     : document.querySelector("[data-rung][data-current]")?.getAttribute("data-rung") ?? null;
+/* What it is with two pieces: the words under the second stone, or the ladder's rung of two. */
+const WITH_TWO = { c: "1 piece free", now: "2" } as const;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -320,21 +327,25 @@ describe.each([
       expect(step()).toBeNull();
     });
 
-    it("two pieces: Buy 2 reached, each line struck with its rate, one saving sentence", () => {
+    it("two pieces: the offer reached, the lower-priced one free and struck, the other at its own price, and the lines come to the total", () => {
       open([hoops, ring]);
-      expect(text("[data-total]")).toBe("₹2,023");
+      expect(text("[data-total]")).toBe("₹1,199");
 
       expect(document.querySelector("[data-next-rung]")).toBeNull();
-      expect([...document.querySelectorAll("[data-line-price]")].map((row) => row.textContent)).toEqual(["was ₹1,04910% off", "was ₹1,19910% off"]);
-      expect([...document.querySelectorAll("[data-line-total]")].map((total) => total.textContent)).toEqual(["₹944", "₹1,079"]);
-      expect(step()).toBe(shop === "c" ? "10% off" : "2");
+      expect(all("[data-line-total]")).toEqual(["₹0", "₹1,199"]);
       for (const saving of document.querySelectorAll("[data-you-save], [data-line-price] > span:last-child")) expect(saving.className).toMatch(/\bnc-gold\b/);
+      /* All of the hoops' price is off. The ring is paid for in full, so it
+         has no row, like a piece alone: nothing struck and no rate. */
+      expect(all("[data-line-price]")).toEqual(["was ₹1,049100% off"]);
+      expect(step()).toBe(WITH_TWO[shop]);
     });
 
-    it("two of one piece at full price would read each; with Buy 2 it reads the struck price, each and the rate", () => {
+    /* One of the two is free: ₹1,049 for both, which is ₹524.50 each, said as
+       ₹525, and 50% off the line's ₹2,098. */
+    it("two of one piece at full price would read each; with the offer it reads the struck price, each and the rate", () => {
       open([{ ...hoops, quantity: 2 }]);
-      expect(text("[data-line-price]")).toBe("was ₹1,049₹944 each10% off");
-      expect(text("[data-line-total]")).toBe("₹1,888");
+      expect(text("[data-line-total]")).toBe("₹1,049");
+      expect(text("[data-line-price]")).toBe("was ₹1,049₹525 each50% off");
     });
 
     it("a line with choices says them under its name", () => {
@@ -342,11 +353,12 @@ describe.each([
       expect(document.querySelector("[data-line]")?.textContent).toContain("Metal: Silver · Size: US 7");
     });
 
-    it("a typed code: the saving is the code's", () => {
+    it("a code of an ended offer kept from an earlier visit: nothing is taken off, and it is not named", () => {
       localStorage.setItem("naira-promo-code", "NAIRA10");
       open([hoops]);
-
-      expect(text("[data-line-price]")).toBe("was ₹1,04910% off");
+      expect(text("[data-total]")).toBe("₹1,049");
+      expect(document.querySelector("[data-line-price], [data-total-was]")).toBeNull();
+      expect(document.body.textContent).not.toMatch(/NAIRA/i);
     });
 
     /* The piece on its way in is listed and counted from the tap. */
@@ -356,12 +368,11 @@ describe.each([
       const arriving = document.querySelector("[data-adding]") as HTMLElement;
       expect(arriving.getAttribute("data-line")).toBe("woven-gold-hoops");
       expect(arriving.querySelector('[role="status"]')?.textContent).toContain("Adding to your bag…");
-      expect(step()).toBe(shop === "c" ? "10% off" : "2");
       const checkout = document.querySelector("[data-checkout]") as HTMLButtonElement;
       expect(checkout).toBeDisabled();
-      /* 1,199 + 1,049 = 2,248 at 10% is 2,023.20 → ₹2,023. */
-      expect(checkout.textContent).toBe(shop === "c" ? "Checkout₹2,023" : "Checkout");
+      expect(checkout.textContent).toBe(shop === "c" ? "Checkout₹1,199" : "Checkout");
       expect(checkout.querySelector("svg")).toBeTruthy();
+      expect(step()).toBe(WITH_TWO[shop]);
     });
 
     it("busy: quantity, Remove and Checkout wait for Shopify", () => {

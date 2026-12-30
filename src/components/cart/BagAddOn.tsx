@@ -15,7 +15,7 @@ import type { JewelPiece } from "@/data/jewellery";
   offer and the bag's real arithmetic.
 
   The heading is what the next piece does, in the words the bag's foot has
-  always used ("A third piece takes 20% off your bag"). The line under the
+  always used ("A second piece takes 50% off your bag"). The line under the
   name is what this piece does to THIS bag (promo.ts `addOnEffect`, the
   bag's resolver and rounding), and says whose figure it is: "Adds ₹355 to
   your total". On its own, beside the piece's struck price, "Adds ₹355" read
@@ -50,7 +50,7 @@ const BagAddOn = ({ piece, effect, rate, totalItems, adding, disabled, onAdd, on
   const lifts = effect.rate > rate;
   return (
     <aside data-bag-addon={piece.handle} className="rn-addon rn-tick-in" aria-label="Goes with your bag">
-      <p className="nc-label nc-label--gold rn-addon__head">{nextPieceLine(totalItems, rate, effect.rate) || "Goes with your bag"}</p>
+      <p className="nc-label nc-label--gold rn-addon__head">{nextPieceLine(totalItems) || "Goes with your bag"}</p>
       <div className="rn-addon__row">
         <Link to={href} onClick={onLeave} tabIndex={-1} aria-hidden="true" className="shrink-0">
           <img src={shopifyImage(cardCover(piece), 120) || cardCover(piece)} alt="" className="rn-addon__photo" width={48} height={60} loading="lazy" />

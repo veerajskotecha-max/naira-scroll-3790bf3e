@@ -88,7 +88,7 @@ const RING = "US 6"; // the size a ring that comes in one is put into the bag as
 const taken = new Map<string, Item>();
 
 /** A piece as the shop's bag takes it. */
-export const itemOf = (piece: Piece): Item => {
+const itemOf = (piece: Piece): Item => {
   const back = taken.get(piece.handle);
   if (back) return back;
   const handle = piece.of ?? piece.handle;
@@ -130,6 +130,9 @@ const change = async (key: string, to: number) => {
   if (!item || !shop || (to && item.quantity === to)) return;
   await (to ? shop.updateQuantity(item.id, item.size, to, item.variantId) : shop.removeItem(item.id, item.size, item.variantId));
   await rest(DRAWN);
+  /* There were not so many left: it says so, in the shop's own words for it. */
+  const kept = shop.items.find((i) => cartKeyOf(i) === key)?.quantity;
+  if (kept && kept < to && to > item.quantity) say(`Only ${kept} of ${item.name} left, all in your bag.`);
 };
 
 const put = (piece: Piece, quantity: number) => {

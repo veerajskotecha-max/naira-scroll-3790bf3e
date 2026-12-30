@@ -1,4 +1,5 @@
 import { forwardRef, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Adds } from "./Adds";
 import { canBe, chosenOf, Cut, fetchInTurn, heldOf, linesOf, partOf, Tick } from "./bits";
 import Choose from "./Choose";
 import { calm, saving } from "./film";
@@ -200,10 +201,12 @@ const Wear = forwardRef<HTMLButtonElement, {
   lack?: string | null;
   /** It is a set she looks at: she is seen whole from the start, and all three pieces are ticked. */
   whole?: boolean;
+  /** What she has added has just gone into the bag. */
+  done?: boolean;
   onAdd: (pieces: Piece[]) => void;
   onBag: () => void;
   onOpen: (mate: Mate) => void;
-}>(({ piece, model, mates: all, like, bag, lack, whole, onAdd, onBag, onOpen }, button) => {
+}>(({ piece, model, mates: all, like, bag, lack, whole, done: added, onAdd, onBag, onOpen }, button) => {
   const own = piece.place;
   const self = useMemo<Mate>(() => ({ key: piece.handle, tie: 2, piece, whole: piece, picks: [] }), [piece]);
   /* Earrings are not tried on with a set that brings its own. */
@@ -392,9 +395,13 @@ const Wear = forwardRef<HTMLButtonElement, {
           </p>
         )}
       </div>
-      <button ref={button} type="button" className="ca-buy" disabled={!picks.length && !bag.length} onClick={() => (picks.length ? onAdd(picks) : onBag())}>
-        {missing ? (missing === "Choose your size" ? "Choose your ring size first" : missing) : picks.length > 1 ? `Add ${allOf(picks.length)} to bag` : picks.length ? "Add to bag" : bag.length ? "View your bag" : "Add to bag"}
-      </button>
+      <Adds
+        ref={button}
+        say={missing ? (missing === "Choose your size" ? "Choose your ring size first" : missing) : picks.length > 1 ? `Add ${allOf(picks.length)} to bag` : picks.length ? "Add to bag" : bag.length ? "View your bag" : "Add to bag"}
+        done={added}
+        disabled={!picks.length && !bag.length}
+        onClick={() => (picks.length ? onAdd(picks) : onBag())}
+      />
     </section>
   );
 });

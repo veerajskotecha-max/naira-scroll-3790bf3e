@@ -39,7 +39,7 @@ import { GST_LABEL } from "@/lib/gst";
 import { coatingOf, hasZirconeStone } from "@/lib/jewelleryPresentation";
 import { addWorkingDays, deliveryRangeFromNow, formatDeliveryDate, getServiceability, isValidPincode } from "@/lib/serviceability";
 import { OG_IMAGE_SIZE, shopifyImage, shopifyOgImage, shopifySrcSet } from "@/lib/shopifyImage";
-import { SHOP_RATING, clientsLabel } from "@/lib/trust";
+import { RETURN_OFFERS, RETURNS, SHOP_RATING, clientsLabel } from "@/lib/trust";
 import { cartLineFor } from "@/lib/variants";
 
 /*
@@ -749,7 +749,8 @@ const SquareBracelet = () => {
                           is refused in some regions (lib/serviceability), so it is
                           promised for most pincodes and checked for the shopper's own below. */}
                       <p>
-                        {!soldOut && `${PREPAID_LINE}. ${PREPAID_TERMS} Cash on delivery on most pincodes: check yours below. `}7-day returns on eligible pieces.{" "}
+                        {!soldOut && `${PREPAID_LINE}. ${PREPAID_TERMS} COD available on most pincodes: check yours below. `}
+                        {RETURNS}: tell us within 7 days if a piece is faulty or its size is wrong. We offer {RETURN_OFFERS}.{" "}
                         <Link to="/exchange-return-policy" className="nc-link nc-link--ink whitespace-nowrap">
                           Read the policy
                         </Link>

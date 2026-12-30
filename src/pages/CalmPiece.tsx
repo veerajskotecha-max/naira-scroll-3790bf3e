@@ -1,14 +1,13 @@
-import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useMemo, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { toast } from "sonner";
 import { linesOf, Pic, Price, want } from "@/components/calm/bits";
 import { likeOf } from "@/components/calm/goes";
 import Head from "@/components/calm/Head";
 import Page from "@/components/calm/Page";
 import type { Piece } from "@/components/calm/types";
 import { index, lightOf, readSaved, SAVED_ID, savedBook, savedText, useBook, type Book, type PageFile } from "@/components/calm/shop/catalogue";
-import { itemOf, settled, useCalmCart } from "@/components/calm/shop/cart";
+import { useCalmCart } from "@/components/calm/shop/cart";
 import { FILE_ID, useFile } from "@/components/calm/shop/files";
 import { saidOf, useFilms } from "@/components/calm/shop/films";
 import { wayTo } from "@/components/calm/shop/go";
@@ -16,7 +15,6 @@ import { useUnready } from "@/components/calm/shop/Saved";
 import { useFrame } from "@/components/calm/shop/useFrame";
 import Header from "@/components/Header";
 import JsonLd from "@/components/JsonLd";
-import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
 import type { JewelPiece } from "@/data/jewellery";
 import { useLiveJewellery } from "@/hooks/useLiveJewellery";
@@ -150,7 +148,6 @@ const Own = ({ piece, book, file }: { piece: Piece; book: Book; file: PageFile |
   const [params, setParams] = useSearchParams();
   const { jewellery, isLive, isLoading } = useLiveJewellery();
   const cart = useCalmCart(book);
-  const { buyNow } = useCart();
   const { toggleItem, isWishlisted } = useWishlist();
   const jewel = (isLive ? jewellery : []).find((p) => p.handle === handle) ?? (landed?.handle === handle ? landed : undefined);
 
@@ -191,18 +188,6 @@ const Own = ({ piece, book, file }: { piece: Piece; book: Book; file: PageFile |
   const { open } = frame;
   const onOpen = useCallback((p: Piece) => open(p), [open]);
 
-  const [buying, setBuying] = useState(false);
-  const onBuy = async (p: Piece) => {
-    if (buying) return;
-    setBuying(true);
-    try {
-      /* What is still on its way into her bag goes first. */
-      if (await settled()) await buyNow(itemOf(p));
-      else toast.error("Your bag is still being filled. Please try again in a moment.");
-    } finally {
-      setBuying(false);
-    }
-  };
   const onKeep = (p: Piece) => {
     const say = p.chosen;
     toggleItem({
@@ -226,8 +211,8 @@ const Own = ({ piece, book, file }: { piece: Piece; book: Book; file: PageFile |
       {file ? (
         <Page
           key={page} piece={piece} family={family} model={index.model} kin={kin} find={book.find} cart={cart} asks={frame.asks} said={said} reels={films} press={PRESS} more={more}
-          ways={frame.ways} up={frame.up} trailed={frame.trailed} kept={isWishlisted(handle)} buying={buying}
-          onColour={onColour} onLook={onLook} onKeep={onKeep} onOpen={onOpen} onMenu={frame.onMenu} onFind={frame.onFind} onHome={frame.onHome} onBag={frame.onBag} onBuy={onBuy}
+          ways={frame.ways} up={frame.up} trailed={frame.trailed} kept={isWishlisted(handle)}
+          onColour={onColour} onLook={onLook} onKeep={onKeep} onOpen={onOpen} onMenu={frame.onMenu} onFind={frame.onFind} onHome={frame.onHome} onBag={frame.onBag}
         />
       ) : (
         /* Its file is on the way: what the list knew of it. */

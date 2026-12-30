@@ -1,12 +1,14 @@
 import type { Piece } from "./types";
 
 /*
-  What a piece is made of: two or three marks over the buttons, and the lines
-  under Details. Every piece of the shop is coated by PVD, those in the colour
+  What a piece is made of and what that means for her: four or five marks over
+  the button, and the lines under Details. Every piece of the shop is coated by PVD, those in the colour
   of gold with 18K gold (the owner, 29 Dec 2026). The words prepared for the
   pieces do not all say so; it is put right here, for all of them at once.
+  Skin-friendly and the 3-year assurance on the plating were marks of the page
+  before this one, and are back (the owner, 30 Dec 2026).
 */
-export type Trait = { icon: "lasts" | "metal" | "stone"; say: string };
+export type Trait = { icon: "lasts" | "metal" | "stone" | "skin" | "years"; say: string };
 
 /* How to look after it stands elsewhere, under Care. */
 const own = ({ details = [] }: Piece) => details.filter((d) => !d.startsWith("Care: "));
@@ -36,6 +38,8 @@ export const traitsOf = (piece: Piece): Trait[] => {
     { icon: "lasts", say: "Anti-tarnish" },
     { icon: "metal", say: metalOf(piece, piece.chosen) },
     ...(/cubic zirconia/i.test(lines.join("\n")) ? [{ icon: "stone" as const, say: alone(lines, piece.place) ? "Zirconia stone" : "Zirconia stones" }] : []),
+    { icon: "skin", say: "Skin-friendly" },
+    { icon: "years", say: "3-year assurance" },
   ];
 };
 

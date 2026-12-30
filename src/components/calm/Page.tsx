@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useBackToClose } from "@/hooks/useBackToClose";
+import { Adds, Flight, nod, outOf, wayOf, type Out } from "./Adds";
 import { chosenOf, fetchInTurn, heldOf, herIn, holds, linesOf, listOf, openPicks, pageOf, plainly, Price, ready as asIs, To, want } from "./bits";
 import Choose, { lacks, Marks, Quick, type Picks } from "./Choose";
 import { calm, saving } from "./film";
@@ -29,8 +30,10 @@ import "./calm.css";
 */
 /** The last of the photographs: its gift box. */
 const ARRIVES = "How it arrives";
+const MOST = 9; // so many of one piece the bag takes
+const SEEN = 200; // so long the bag is seen to have it, before it opens, in milliseconds
 
-const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press, more, ways, up, trailed, kept, buying: going, children, onColour, onLook, onKeep, onOpen, onMenu, onFind, onHome, onBag, onBuy }: {
+const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press, more, ways, up, trailed, kept, children, onColour, onLook, onKeep, onOpen, onMenu, onFind, onHome, onBag }: {
   piece: Piece;
   /** The piece and its other colours. */
   family: Piece[];
@@ -57,8 +60,6 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
   press?: { src: string; ar: number };
   /** She has kept it for later. */
   kept?: boolean;
-  /** The payment page is on its way. */
-  buying?: boolean;
   children?: ReactNode;
   onColour: (piece: Piece) => void;
   /** The piece as it is chosen now, in this colour or metal. */
@@ -69,8 +70,6 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
   onFind: () => void;
   onHome: () => void;
   onBag: () => void;
-  /** Straight to the payment page with this piece alone. */
-  onBuy: (piece: Piece) => void;
 }) => {
   const page = piece.family ?? piece.handle;
   const wide = useWide();
@@ -100,7 +99,8 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
     let on = true;
     const at = family.indexOf(piece);
     const beside = family.length > 1 ? [...new Set([1, -1].map((by) => family[(at + by + family.length) % family.length]))] : [];
-    const t = window.setTimeout(() => void fetchInTurn([piece.her.near, turns ? undefined : piece.whole.src, ...beside.map((p) => p.jewel?.src), ...beside.map((p) => (turns && p.her.peek) || p.her.near)], () => on), 400);
+    /* The small one goes into the bag with it. */
+    const t = window.setTimeout(() => void fetchInTurn([piece.her.near, turns ? undefined : piece.whole.src, (piece.small ?? piece.whole).thumb, ...beside.map((p) => p.jewel?.src), ...beside.map((p) => (turns && p.her.peek) || p.her.near)], () => on), 400);
     return () => {
       on = false;
       clearTimeout(t);
@@ -179,10 +179,33 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
   const { requestClose: closePhotos } = useBackToClose("caPhotos", shown !== null, view);
   const photo = (of: "worn" | "close" | "whole") => setShown(Math.max(0, ((turns ? piece : inIt).photos ?? []).findIndex((p) => (of === "close" && inIt.jewel?.whole ? p.src === inIt.whole.src : p.of === of))));
 
-  const add = (pieces: Piece[]) => {
+  /* What is on its way into the bag at this moment, and where it set out; the button says that it is added a little longer. Then the bag opens. */
+  const [off, setOff] = useState<{ pieces: Piece[]; from: Out } | null>(null);
+  const [done, setDone] = useState(false);
+  const next = useRef(0);
+  useEffect(() => () => clearTimeout(next.current), []);
+  /* `by` is the button that was tapped. */
+  const add = (pieces: Piece[], by?: Element | null) => {
+    if (done) return;
     navigator.vibrate?.(10);
-    cart.add(pieces);
-    onBag();
+    /* One that is in there already goes in once more. */
+    const there = (p: Piece) => cart.lines.find((l) => l.piece.handle === p.handle);
+    if (by && pieces.every((p) => (there(p)?.quantity ?? 0) >= MOST)) return onBag();
+    const more = by ? pieces.filter(there) : [];
+    const fresh = pieces.filter((p) => !more.includes(p));
+    more.forEach((p) => cart.set(p.handle, Math.min(MOST, there(p)!.quantity + 1)));
+    if (fresh.length) cart.add(fresh);
+    if (!by) return onBag();
+    setDone(true);
+    setOff({ pieces: pieces.slice(0, 3), from: outOf(by, wide || by === addAll.current ? null : document.querySelector(".ca-jewel")) });
+    next.current = window.setTimeout(() => {
+      setOff(null);
+      nod();
+      next.current = window.setTimeout(() => {
+        onBag();
+        next.current = window.setTimeout(() => setDone(false), 420);
+      }, SEEN);
+    }, wayOf(Math.min(3, pieces.length)));
   };
   /* Another piece than the one of this page, from one of the rows. */
   const put = (p: Piece) => {
@@ -199,20 +222,15 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
   };
   const mine = held.has(now.handle);
   const not = lacks(piece, picks);
-  const buyIt = () => {
-    if (mine) return onBag();
-    if (!not) return add([now]);
-    setAsked(true);
-    buy.current?.scrollIntoView({ block: "center", behavior: calm() ? ("instant" as ScrollBehavior) : "smooth" });
-  };
-  /* Bought at once, together with what is in her bag. */
-  const buyNow = () => {
-    if (!not) return onBuy(now);
+  const buyIt = (by: Element) => {
+    if (!not) return add([now], by);
     setAsked(true);
     buy.current?.scrollIntoView({ block: "center", behavior: calm() ? ("instant" as ScrollBehavior) : "smooth" });
   };
   const gone = piece.out ? "Ask when it is back" : null;
-  const buying = mine ? "View your bag" : not ?? "Add to bag";
+  /* It always adds (the owner, 30 Dec 2026); a size that is still to be chosen is asked for where the sizes stand. */
+  const spent = !!not?.endsWith("sold out");
+  const buying = spent ? not! : "Add to bag";
   /* The photograph shows another one than was chosen. */
   const unseen = piece.choice?.flatMap((c, i) => c.of.filter((o) => c.name !== "Size" && o.say === picks[i] && !o.whole && c.of.some((x) => x.whole)))[0];
   /* A ring whose size is to be chosen says that where the sizes stand. */
@@ -263,7 +281,7 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
         </p>
       )}
       {!turns && family.length > 1 && <Marks label="Colour" of={family.map((p) => ({ say: p.colour ?? p.name, mark: p.mark, out: p.out, to: pageOf(p), name: p.name, p }))} now={piece.colour} onPick={({ p }) => onColour(p)} />}
-      {piece.choice && <Choose piece={piece} picks={picks} missing={asked} onHow={() => (setGuide((n) => n + 1), goTo(guideAt))} onPick={(p) => {
+      {piece.choice && <Choose piece={piece} picks={picks} missing={asked && "Choose your size"} onHow={() => (setGuide((n) => n + 1), goTo(guideAt))} onPick={(p) => {
         /* Wherever she meets it again it is in the colour she saw it in last. */
         const said = piece.choice!.findIndex((c, i) => c.name !== "Size" && p[i] && p[i] !== picks[i]);
         if (said >= 0) {
@@ -280,34 +298,25 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
           {gone}
         </a>
       ) : (
-        <div className="ca-two">
-          {!not?.endsWith("sold out") && (
-            <button type="button" className="ca-buy ca-buy--line" aria-busy={going || undefined} onClick={buyNow}>
-              {going ? "One moment…" : "Buy now"}
-            </button>
-          )}
-          <button ref={buy} type="button" className="ca-buy" data-gone={(!mine && not?.endsWith("sold out")) || undefined} onClick={buyIt}>
-            {buying}
-          </button>
-        </div>
+        <Adds ref={buy} say={buying} done={done} data-gone={spent || undefined} onClick={(e) => buyIt(e.currentTarget)} />
       )}
       {piece.out ? (
         <button type="button" className="ca-buy ca-buy--line" onClick={() => goTo(alike)}>
           See pieces like it
         </button>
       ) : (
-        <When />
+        <When stock={!spent} />
       )}
     </div>
   );
   const below = (
     <>
-      {!piece.out && <Offers pieces={count + (mine ? 0 : 1)} />}
+      {!piece.out && <Offers pieces={count + (mine ? 0 : 1)} price={now.price} />}
       <Know key={page} piece={piece} chosen={now.chosen} asks={asks} guide={guide} at={guideAt} />
     </>
   );
   const size = !!piece.real?.cm && <Real piece={inIt} />;
-  const together = wearable(now) && <Wear key={page} ref={addAll} piece={now} model={model} mates={mates} like={like} bag={cart.lines} lack={not} onAdd={(ps) => (not && ps.includes(now) ? buyIt() : add(ps))} onBag={onBag} onOpen={see} />;
+  const together = wearable(now) && <Wear key={page} ref={addAll} piece={now} model={model} mates={mates} like={like} bag={cart.lines} lack={not} done={done} onAdd={(ps) => (not && ps.includes(now) ? buyIt(addAll.current!) : add(ps, addAll.current))} onBag={onBag} onOpen={see} />;
   const heardAll = (
     <div ref={heardOf}>
       <Said key={`said-${page}`} said={heard} show={reads} />
@@ -338,7 +347,8 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
 
   return (
     <div className="ca">
-      <Head count={count} stay={count > 0} ways={ways} asks={asks} onBag={onBag} onMenu={onMenu} onFind={onFind} onHome={onHome} />
+      {/* What is on its way is counted when it is in there. */}
+      <Head count={count - (off ? off.pieces.length : 0)} stay={count > 0} ways={ways} asks={asks} onBag={onBag} onMenu={onMenu} onFind={onFind} onHome={onHome} />
       <main>
         {wide ? (
           <>
@@ -404,18 +414,10 @@ const Page = ({ piece, family, model, kin, find, cart, asks, said, reels, press,
             WhatsApp us
           </a>
         ) : (
-          <div className="ca-two">
-            {!not && (
-              <button type="button" className="ca-buy ca-buy--line" aria-busy={going || undefined} onClick={buyNow}>
-                {going ? "One moment…" : "Buy now"}
-              </button>
-            )}
-            <button type="button" className="ca-buy" onClick={buyIt}>
-              {mine ? "View bag" : not === "Choose your size" ? "Choose size" : not ?? "Add to bag"}
-            </button>
-          </div>
+          <Adds say={buying} done={done} data-gone={spent || undefined} onClick={(e) => buyIt(e.currentTarget)} />
         )}
       </div>
+      {off && !calm() && <Flight pieces={off.pieces} from={off.from} />}
       <Quick open={quick} onClose={closeQuick} onAdd={(p) => leaveQuick(() => add([p]))} />
       <Photos shown={shown} piece={turns ? piece : inIt} onClose={closePhotos} />
     </div>

@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { JewelPiece } from "@/data/jewellery";
+import { RETURNS } from "@/lib/trust";
 import PdpAssurances from "./PdpAssurances";
 import PdpBundle from "./PdpBundle";
 import PdpOfferTracker from "./PdpOfferTracker";
@@ -100,7 +101,7 @@ describe("PdpAssurances: three quick benefits, ticked", () => {
 describe("PdpTrust: what the shop already promises, under the buttons", () => {
   it("says four things and shows the ways to pay", () => {
     render(<PdpTrust />);
-    expect([...document.querySelectorAll(".rn-trust b")].map((b) => b.textContent)).toEqual(["Free shipping", "7-day returns", "3-year assurance", "Cash on delivery"]);
+    expect([...document.querySelectorAll(".rn-trust b")].map((b) => b.textContent)).toEqual(["Free shipping", "Easy 7 day", "3-year assurance", "COD available"]);
     /* The marks alone: cash on delivery is the grid's fourth line, said once. */
     expect(document.querySelector(".rn-pay")?.textContent).toBe("Pay by UPI, Visa or Mastercard.");
     expect(document.querySelector("[data-upi-badges]")).not.toBeNull();
@@ -122,7 +123,7 @@ describe("PdpTrust: what the shop already promises, under the buttons", () => {
 
   it("leaves the ways to pay out for a piece reserved on WhatsApp", () => {
     render(<PdpTrust reserved />);
-    expect([...document.querySelectorAll(".rn-trust b")].map((b) => b.textContent)).toEqual(["Free shipping", "7-day returns", "3-year assurance"]);
+    expect([...document.querySelectorAll(".rn-trust b")].map((b) => b.textContent)).toEqual(["Free shipping", "Easy 7 day", "3-year assurance"]);
     expect(document.querySelector(".rn-pay")).toBeNull();
   });
 
@@ -131,14 +132,13 @@ describe("PdpTrust: what the shop already promises, under the buttons", () => {
     expect(container.textContent).not.toMatch(/\bleft\b|sold|viewing|hurry|only \d|today only|minutes/i);
   });
 
-  it("promises no more than the shop's own pages do", () => {
+  it("says what may come back, and paying in cash, in the words of every other page", () => {
     render(<PdpTrust />);
     const said = [...document.querySelectorAll(".rn-trust li")].map((li) => li.textContent);
-    /* The returns policy covers a piece that arrives faulty, and the pincode
-       rules refuse cash on delivery in some regions. */
-    expect(said).toContain("7-day returnsOn eligible pieces");
-    expect(said).toContain("Cash on deliveryOn most pincodes");
-    expect(said.join(" ")).not.toMatch(/exchange or return|easy/i);
+    expect([...document.querySelectorAll(".rn-trust li")].map((li) => [...li.querySelectorAll("b, span > span")].map((e) => e.textContent).join(" "))).toContain(RETURNS);
+    /* The pincode rules refuse cash on delivery in some regions. */
+    expect(said).toContain("COD availableOn most pincodes");
+    expect(said.join(" ")).not.toMatch(/eligible|cash on delivery/i);
   });
 });
 

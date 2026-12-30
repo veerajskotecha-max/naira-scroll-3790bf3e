@@ -5,7 +5,7 @@ import { PREPAID_RATE } from "@/lib/prepaid";
 import { deliveryRangeFromNow, formatDeliveryDate } from "@/lib/serviceability";
 import { dayFor, usePin } from "./Pin";
 import { unparted } from "./bits";
-import { percent, rateAt, rupees } from "./sums";
+import { eachAt, percent, rateAt, rupees } from "./sums";
 
 /** The shop's rating right by the name; a tap leads to what customers wrote. */
 export const Rated = ({ onTap }: { onTap: () => void }) => (
@@ -54,32 +54,32 @@ export const Pays = () => (
   </p>
 );
 
-/** All that is said under the buttons: when it would be with her, by the whole country or by her pincode once she has typed it, that she can pay in cash, that it may come back, and what paying before saves. */
-export const When = () => {
+/** All that is said under the button: that it is there (`stock`), when it would be with her, by the whole country or by her pincode once she has typed it, that she can pay in cash, that it may come back, and what paying before saves. */
+export const When = ({ stock }: { stock?: boolean }) => {
   const day = dayFor(usePin());
   /* The pages saved with the shop name no days: these are counted from the day she comes. */
   const days = day ? ` by ${formatDeliveryDate(day.by)}` : captured() ? "" : `, ${unparted(deliveryRangeFromNow())}`;
   return (
-    <>
-      <p className="ca-when">
-        <span>Free delivery{days}</span>
-        {(!day || day.cod) && <span>COD available</span>}
-      </p>
-      <p className="ca-when">
-        <span>{RETURNS}</span>
-        <span>{percent(PREPAID_RATE)} off prepaid orders</span>
-      </p>
-    </>
+    <ul className="ca-when">
+      {stock && <li className="ca-when__stock">In stock</li>}
+      <li>Free delivery{days}</li>
+      {(!day || day.cod) && <li className="ca-when__cash">COD available</li>}
+      <li className="ca-when__back">{RETURNS}</li>
+      <li>{percent(PREPAID_RATE)} off prepaid orders</li>
+    </ul>
   );
 };
 
-/** What more than one brings, each in a cell of its own. The one she has reached with what is in her bag stands over a line. */
-const Offers = ({ pieces }: { /** With this one, and what is in her bag. */ pieces: number }) => (
+/** What more than one brings, each in a cell of its own: on the page of a piece in rupees, what each of them costs then. The one she has reached with what is in her bag stands over a line. */
+const Offers = ({ pieces, price }: { /** With this one, and what is in her bag. */ pieces: number; /** What this one costs by itself. */ price?: number }) => (
   <ul className="ca-offers" aria-label="Offers">
     {[2, 3].map((n) => (
       <li key={n} data-now={(n === 3 ? pieces >= 3 : pieces === 2) || undefined}>
-        <small>Buy {n}</small>
-        <b>{percent(rateAt(n))} off</b>
+        <small>
+          Buy {n}
+          {price ? `, ${percent(rateAt(n))} off` : ""}
+        </small>
+        <b>{price ? `${rupees(eachAt(price, n))} each` : `${percent(rateAt(n))} off`}</b>
       </li>
     ))}
     <li>

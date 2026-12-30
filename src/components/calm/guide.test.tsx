@@ -87,7 +87,7 @@ describe("on the page", () => {
   const open = (handle: string) => {
     const none = () => {};
     const p = piece(handle);
-    render(<Page piece={p} family={[p]} model={list.model} kin={{} as never} find={() => undefined} cart={{ lines: [], add: none, set: none, remove: none }} asks={{ href: "#", number: "" }} said={[]} more={[]} ways={{ of: ["All"], onPick: none } as never} up={none} onColour={none} onOpen={none} onMenu={none} onFind={none} onHome={none} onBag={none} onBuy={none} />);
+    render(<Page piece={p} family={[p]} model={list.model} kin={{} as never} find={() => undefined} cart={{ lines: [], add: none, set: none, remove: none }} asks={{ href: "#", number: "" }} said={[]} more={[]} ways={{ of: ["All"], onPick: none } as never} up={none} onColour={none} onOpen={none} onMenu={none} onFind={none} onHome={none} onBag={none} />);
     return screen.getAllByRole("button", { name: "Size guide" }).find((b) => b.closest(".ca-fold"))!;
   };
 

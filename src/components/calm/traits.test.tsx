@@ -19,7 +19,10 @@ const lines = (p: Piece) => p.details!.filter((d) => !d.startsWith("Care: "));
 const count = (says: (string | undefined)[]) => says.reduce<Record<string, number>>((all, s) => ({ ...all, [s ?? "none"]: (all[s ?? "none"] ?? 0) + 1 }), {});
 const say = (p: Piece, chosen?: string) => traitsOf({ ...p, chosen }).map((t) => t.say);
 
-describe("the marks over the buttons", () => {
+/* The stone's mark, where it has one. */
+const stone = (p: Piece, chosen?: string) => traitsOf({ ...p, chosen }).find((t) => t.icon === "stone")?.say;
+
+describe("the marks over the button", () => {
   it("say of every piece that it keeps its colour, and every page does so in its own words", () => {
     expect(pieces).toHaveLength(222);
     for (const { p, chosen, id } of each) {
@@ -43,15 +46,20 @@ describe("the marks over the buttons", () => {
     expect(say(piece("watch-link-ring"), "Silver, US 7")[1]).toBe("PVD coated");
   });
 
-  it("speak of zirconia only where the piece's own words do; without it there are two", () => {
+  /* The owner, 30 Dec 2026: bring back "3-year assurance" and "Skin-friendly". */
+  it("end with what every piece is: kind to the skin, and its plating assured for 3 years", () => {
+    for (const { p, chosen, id } of each) expect(say(p, chosen).slice(-2), id).toEqual(["Skin-friendly", "3-year assurance"]);
+  });
+
+  it("speak of zirconia only where the piece's own words do; without it there are four", () => {
     for (const { p, chosen, id } of each) {
       const marks = say(p, chosen);
-      if (marks.length > 2) expect([p.about, ...lines(p)].join("\n"), id).toMatch(/cubic zirconia/i);
+      if (stone(p, chosen)) expect([p.about, ...lines(p)].join("\n"), id).toMatch(/cubic zirconia/i);
       /* The list says it as well, but of this one it names the metal only. */
-      if (p.handle !== "two-tone-heart-snake-chain") expect(marks.length, id).toBe(/zirconia/i.test(p.made!) ? 3 : 2);
+      if (p.handle !== "two-tone-heart-snake-chain") expect(marks.length, id).toBe(/zirconia/i.test(p.made!) ? 5 : 4);
     }
-    expect(count(pieces.map((p) => say(p)[2]))).toEqual({ "Zirconia stones": 156, "Zirconia stone": 21, none: 45 });
-    expect(pieces.filter((p) => say(p)[2] === "Zirconia stone").map((p) => p.handle).sort()).toEqual([
+    expect(count(pieces.map((p) => stone(p)))).toEqual({ "Zirconia stones": 156, "Zirconia stone": 21, none: 45 });
+    expect(pieces.filter((p) => stone(p) === "Zirconia stone").map((p) => p.handle).sort()).toEqual([
       "asscher-solitaire-pendant", "asscher-solitaire-ring", "baroque-bloom-cuff", "crystal-pear-ear-cuff", "cushion-bezel-pendant", "cushion-solitaire-ring", "dewdrop-bezel-necklace",
       "emerald-square-ear-cuff", "lumiere-oval-solitaire-pendant", "lumiere-oval-solitaire-ring", "marquise-molten-bar-ring", "molten-crystal-pendant-petite", "molten-solitaire-pendant",
       "molten-wave-oval-ring", "petite-pear-solitaire-necklace", "petite-pear-solitaire-ring", "round-solitaire-pendant", "serpentine-whisper-chain", "serpentine-whisper-chain-silver",
@@ -59,9 +67,9 @@ describe("the marks over the buttons", () => {
     ]);
   });
 
-  it("never say more than that, and never more than fits on one line", () => {
+  it("never say more than that", () => {
     const all = new Set(each.flatMap(({ p, chosen }) => say(p, chosen)));
-    expect([...all].sort()).toEqual(["18K gold PVD", "Anti-tarnish", "PVD coated", "Rose gold PVD", "Zirconia stone", "Zirconia stones"]);
+    expect([...all].sort()).toEqual(["18K gold PVD", "3-year assurance", "Anti-tarnish", "PVD coated", "Rose gold PVD", "Skin-friendly", "Zirconia stone", "Zirconia stones"]);
   });
 });
 
@@ -115,34 +123,39 @@ describe("the row on the page", () => {
   const open = (handle: string) => {
     const none = () => {};
     const p = piece(handle);
-    render(<Page piece={p} family={[p]} model={list.model} kin={{} as never} find={() => undefined} cart={{ lines: [], add: none, set: none, remove: none }} asks={{ href: "#", number: "" }} said={[]} more={[]} ways={{ of: ["All"], onPick: none } as never} up={none} onColour={none} onOpen={none} onMenu={none} onFind={none} onHome={none} onBag={none} onBuy={none} />);
+    render(<Page piece={p} family={[p]} model={list.model} kin={{} as never} find={() => undefined} cart={{ lines: [], add: none, set: none, remove: none }} asks={{ href: "#", number: "" }} said={[]} more={[]} ways={{ of: ["All"], onPick: none } as never} up={none} onColour={none} onOpen={none} onMenu={none} onFind={none} onHome={none} onBag={none} />);
     return screen.getByRole("list", { name: "What it is made of" });
   };
   const said = (row: HTMLElement) => within(row).getAllByRole("listitem").map((li) => li.textContent);
 
-  it("stands right over the buttons, with a drawing to each mark that is not read out", () => {
+  it("stands right over the button, with a drawing to each mark that is not read out", () => {
     const row = open("asscher-solitaire-ring");
-    expect(said(row)).toEqual(["Anti-tarnish", "18K gold PVD", "Zirconia stone"]);
-    expect(row.nextElementSibling).toHaveClass("ca-two");
+    expect(said(row)).toEqual(["Anti-tarnish", "18K gold PVD", "Zirconia stone", "Skin-friendly", "3-year assurance"]);
+    expect(row.nextElementSibling).toHaveClass("ca-buy");
     for (const li of within(row).getAllByRole("listitem")) expect(li.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });
 
   it("changes with the metal, and so do the Details", () => {
     const row = open("granule-dome-ring");
     const details = () => screen.getByRole("button", { name: /^Details/ }).closest(".ca-fold")!.textContent!;
-    expect(said(row)).toEqual(["Anti-tarnish", "18K gold PVD"]);
+    expect(said(row)).toEqual(["Anti-tarnish", "18K gold PVD", "Skin-friendly", "3-year assurance"]);
     expect(details()).toContain("PVD 18K gold coating, anti-tarnish");
     fireEvent.click(within(row.parentElement!).getByRole("radio", { name: "Silver" }));
-    expect(said(row)).toEqual(["Anti-tarnish", "PVD coated"]);
+    expect(said(row)).toEqual(["Anti-tarnish", "PVD coated", "Skin-friendly", "3-year assurance"]);
     expect(details()).toContain("PVD coating, anti-tarnish");
     expect(details()).not.toMatch(/gold|18K/i);
   });
 
-  it("is as high as the photograph has become lower, so the buttons stay where they were", () => {
+  it("says each mark in two short lines, and leaves no space out", () => {
+    const row = open("asscher-solitaire-ring");
+    expect(within(row).getAllByRole("listitem").map((li) => [...li.querySelectorAll("span")].map((s) => s.textContent))).toEqual([["Anti-", "tarnish"], ["18K gold ", "PVD"], ["Zirconia ", "stone"], ["Skin-", "friendly"], ["3-year ", "assurance"]]);
+  });
+
+  it("is as high as the photograph has become lower, so the button stays where it was", () => {
     const css = read("src/components/calm/calm.css");
     const low = css.slice(css.indexOf(".ca-first { --traits:"));
     const px = (of: string, rule: RegExp) => Number(rule.exec(of)![1]);
-    const sum = (of: string, at: string) => px(of, new RegExp(`${at}\\.ca-traits \\{[^}]*padding-top: (\\d+)px`)) + px(of, new RegExp(`${at}\\.ca-traits \\{[^}]*line-height: (\\d+)px`)) + px(of, new RegExp(`${at}\\.ca-traits svg \\{[^}]*height: (\\d+)px; margin`)) + px(of, new RegExp(`${at}\\.ca-traits svg \\{[^}]*margin(?:-bottom)?:(?: 0 auto)? (\\d+)px`));
+    const sum = (of: string, at: string) => px(of, new RegExp(`${at}\\.ca-traits \\{[^}]*padding-top: (\\d+)px`)) + 2 * px(of, new RegExp(`${at}\\.ca-traits \\{[^}]*line-height: (\\d+)px`)) + px(of, new RegExp(`${at}\\.ca-traits svg \\{[^}]*height: (\\d+)px; margin`)) + px(of, new RegExp(`${at}\\.ca-traits svg \\{[^}]*margin(?:-bottom)?:(?: 0 auto)? (\\d+)px`));
     expect(sum(css, "\\n")).toBe(px(css, /\n {2}--traits: (\d+)px/));
     expect(sum(low, "\\.ca-first ")).toBe(px(low, /--traits: (\d+)px/));
     expect(css).toMatch(/\n\.ca-traits \{[^}]*height: var\(--traits\)/);

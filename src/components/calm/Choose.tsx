@@ -31,7 +31,7 @@ export const Marks = <T extends { say: string; mark?: string; out?: boolean; /**
 );
 
 /** What there is to choose of a piece: its colour or metal by a photograph of it, its size in US numbers. What cannot be had is struck through. */
-const Choose = ({ piece, picks, only, missing, how, onHow, onPick }: { piece: Piece; picks: Picks; /** The rest of it is settled. */ only?: "Size"; /** She was asked for it. */ missing?: boolean; /** Each size says its millimetres, too, and under them stands how to measure. */ how?: boolean; /** To the size guide: the way there stands right under the sizes. */ onHow?: () => void; onPick: (picks: Picks) => void }) => (
+const Choose = ({ piece, picks, only, missing, how, onHow, onPick }: { piece: Piece; picks: Picks; /** The rest of it is settled. */ only?: "Size"; /** She was asked for it, and in which words, if nothing else says them. */ missing?: boolean | string; /** Each size says its millimetres, too, and under them stands how to measure. */ how?: boolean; /** To the size guide: the way there stands right under the sizes. */ onHow?: () => void; onPick: (picks: Picks) => void }) => (
   <>
     {piece.choice!.map((c, at) => {
       if (only && c.name !== only) return null;
@@ -44,7 +44,7 @@ const Choose = ({ piece, picks, only, missing, how, onHow, onPick }: { piece: Pi
       if (c.name !== "Size") return <Marks key={c.name} label={c.name} of={c.of.map((o) => ({ ...o, out: o.out || !canBe(piece, [], at, o.say) }))} now={picks[at]} onPick={(o: Option) => take(o.say)} />;
       return (
         <div key={c.name} className="ca-ring" data-how={how || undefined}>
-          <div className="ca-sizes" role="radiogroup" aria-label="Ring size" data-missing={(missing && !picks[at]) || undefined}>
+          <div className="ca-sizes" role="radiogroup" aria-label="Ring size" data-missing={(!!missing && !picks[at]) || undefined}>
             <span aria-hidden="true">
               US
               {how && <small>mm</small>}
@@ -58,6 +58,11 @@ const Choose = ({ piece, picks, only, missing, how, onHow, onPick }: { piece: Pi
           </div>
           {onHow && !how && (
             <p className="ca-small">
+              {typeof missing === "string" && !picks[at] && (
+                <b className="ca-asks" role="alert">
+                  {missing}
+                </b>
+              )}
               <button type="button" className="ca-link" onClick={onHow}>
                 Size guide
               </button>

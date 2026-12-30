@@ -73,7 +73,7 @@ describe("redesigned product page", () => {
      its name. It now carries the shop's own figures (lib/trust), the ones the
      bag shows, and still jumps to the reviews. */
   it("shows the shop's own rating and client count in the head, not a bundled review count", () => {
-    expect(code).toMatch(/import \{ SHOP_RATING, clientsLabel \} from "@\/lib\/trust"/);
+    expect(code).toMatch(/import \{ RETURN_OFFERS, RETURNS, SHOP_RATING, clientsLabel \} from "@\/lib\/trust"/);
     const link = code.match(/<a\s+href="#customer-reviews"[\s\S]*?<\/a>/)![0];
     expect(link).toMatch(/\{SHOP_RATING\}/);
     expect(link).toMatch(/\{clientsLabel\} clients/);
@@ -193,11 +193,12 @@ describe("redesigned product page", () => {
     expect(code).toMatch(/\[piece\?\.handle, variantKey, colourParam, variantLink\]/);
   });
 
-  it("routes Buy Now through checkout with the chosen variant, but reserves pre-orders on WhatsApp", () => {
-    const handler = code.match(/const handleBuyNow = async \(\) => \{[\s\S]*?\n {2}\};/)?.[0] ?? "";
+  /* The owner, 30 Dec 2026: "Remove buy now from pdp, and let it add to bag always". */
+  it("always adds the chosen variant to the bag, but reserves pre-orders on WhatsApp", () => {
+    const handler = code.match(/const handleAddToCart = async \(\) => \{[\s\S]*?\n {2}\};/)?.[0] ?? "";
     expect(handler).toContain("if (isPreorder) return handlePreOrder();");
-    expect(handler).toContain("await buyNow(cartItem());");
-    expect(handler).toContain("if (buying || cartLoading) return;");
+    expect(handler).toMatch(/setDrawerOpen\(true\);\s*await addItem\(cartItem\(\)\);/);
+    expect(code).not.toMatch(/buyNow|Buy now"/);
   });
 
   it("suggests a second piece before the reviews", () => {
@@ -308,27 +309,18 @@ describe("redesigned product page", () => {
     expect(code).not.toMatch(/>\s*Bestseller\s*</i);
   });
 
-  /* Buy now, narrower, then the one filled button with the price in it: the
-     same order as the phone's bar, where the price comes first (the page had
-     them one way and the bar the other). The words are the bag's own ("Add
-     to bag": the offer line, the drawer and "View bag" all say bag). No
-     payment discs in a button. The bar's watcher is a direct child of
-     #product-actions. */
-  it("keeps the buttons as #product-actions' own children, the price in the one that adds, the promise right under them", () => {
+  /* One filled button with the price in it, here and in the phone's bar. The
+     words are the bag's own ("Add to bag"). No payment discs in a button. The
+     bar's watcher is a direct child of #product-actions. */
+  it("keeps the button as #product-actions' own child, the price in it, the promise right under it", () => {
     const actions = code.slice(code.indexOf('id="product-actions"'), code.indexOf("<PdpTrust"));
     expect(actions).toMatch(/Add to bag\s*<span className="rn-price-in">\{shown\.priceLabel\}<\/span>/);
-    expect(actions).toMatch(/\{buying \? "Opening…" : "Buy now"\}/);
     /* A piece that cannot ship now has one button, and it says where it leads. */
     expect(actions).toMatch(/"Pre-order on WhatsApp"/);
     expect(code).not.toMatch(/Reserve now|Add to cart"|Buy Now/);
     expect(actions).not.toMatch(/<div/);
-    /* Buy now first, as in the bar; both are the box's own children. */
-    expect(actions.indexOf("handleBuyNow")).toBeLessThan(actions.indexOf("handleAddToCart"));
-    /* Once this piece is in the bag the filled button opens the bag, and
-       nothing is added a second time. */
-    expect(actions).toMatch(/inBag \? \(\s*"View bag"\s*\)/);
+    expect(actions).not.toMatch(/View bag/);
     expect(code).toMatch(/const inBag = !isPreorder && items\.some\(\(item\) => cartKeyOf\(item\) === cartKeyOf\(cartItem\(\)\)\);/);
-    expect(code).toMatch(/setDrawerOpen\(true\);\s*if \(inBag\) return;\s*await addItem\(cartItem\(\)\);/);
     /* What adding it does to a bag that holds pieces is said just above. */
     expect(code.indexOf("data-offer-note")).toBeLessThan(code.indexOf('id="product-actions"'));
     expect(code).toMatch(/const offerNote = !isPreorder && totalItems > 0 \? offerLine\(\{ subtotal, totalItems, promoCode \}, shown\.price, inBag\) : "";/);
@@ -348,11 +340,10 @@ describe("redesigned product page", () => {
     /* The question it opens is about this piece, and is a question: the old
        link began "I'd love to pre-order" on pieces that ship today. */
     expect(code).toMatch(/`Hi Naira Flore, I have a question about the "\$\{piece\.name\}"\$\{choiceLine \? ` in \$\{choiceLine\}` : ""\}\.`/);
-    /* The bar: the price, then the same two buttons. */
+    /* The bar: the price, then the same button. */
     const bar = code.slice(code.indexOf('className="rn-bar"'));
     expect(bar).toMatch(/<b>\{shown\.priceLabel\}<\/b>/);
-    expect(bar).toMatch(/\{buying \? "Opening…" : "Buy now"\}/);
-    expect(bar).toMatch(/\{isPreorder \? "Pre-order" : inBag \? "View bag" : "Add to bag"\}/);
+    expect(bar).toMatch(/\{isPreorder \? "Pre-order" : "Add to bag"\}/);
     /* While the page's own price is on screen the bar does not print it again. */
     expect(bar).toMatch(/data-price-shown=\{priceOnScreen \? "" : undefined\}/);
     /* A ring says the size it is about to add. */

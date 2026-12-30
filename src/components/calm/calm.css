@@ -25,7 +25,7 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
   --drawer: cubic-bezier(.32, .72, 0, 1);
   --side: 20px;
   --head: 52px;
-  --traits: 56px;
+  --traits: 69px;
   --cm: 60px;
   --col: 480px;
   --page: min(100vw, var(--col));
@@ -75,11 +75,21 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-buy:active { transform: scale(.985); }
 .ca-buy:disabled { opacity: .35; }
 .ca-buy[aria-busy="true"] { opacity: .7; }
-/* Two ways on, side by side: the one most take is black and a little wider. */
-.ca-two { display: flex; gap: 10px; width: 100%; }
-.ca-two > .ca-buy { flex: 1.35; width: auto; min-width: 0; margin: 0; }
 .ca-buy--line { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.ca-two > .ca-buy--line { flex: 1; }
+/* Once the piece is in the bag its words go up, and behind a tick come the others. */
+.ca-buy--adds { position: relative; overflow: hidden; }
+.ca-buy--adds > span { display: block; transition: transform 240ms var(--out), opacity 160ms ease; }
+.ca-buy--adds > span + span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; animation: ca-added 300ms var(--out); }
+.ca-buy--adds[data-done] > span:first-child { transform: translateY(-60%); opacity: 0; }
+.ca-buy--adds path { stroke-width: 1.6; stroke-dasharray: 16; animation: ca-ticks 340ms var(--out) 90ms backwards; }
+@keyframes ca-added { from { transform: translateY(60%); opacity: 0; } }
+@keyframes ca-ticks { from { stroke-dashoffset: 16; } }
+/* The piece on its way into the bag, over all that stands on the page. */
+.ca-flight { position: fixed; z-index: 31; pointer-events: none; }
+.ca-flight > span, .ca-flight > span > .ca-cut { position: absolute; inset: 0; will-change: transform; }
+/* On a white card with a fine edge, as in the bag: whatever it goes over, it is one thing. */
+.ca-flight > span > .ca-cut { background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.ca-flight .ca-pic { opacity: 1; transition: none; }
 
 .ca-pic { opacity: 0; transition: opacity 320ms ease; }
 .ca-pic[data-in] { opacity: 1; }
@@ -187,14 +197,18 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-rated span { margin: 0 3px; }
 .ca-rated u { text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: #BDB6B0; }
 .ca-rated::after { content: ""; position: absolute; inset: -12px -20px; }
-.ca-when { margin-top: 11px; font-size: 13px; line-height: 20px; text-align: center; color: var(--muted); }
-.ca-when + .ca-when { margin-top: 0; }
-:is(.ca-when, .ca-of) > span { display: inline-block; }
-:is(.ca-when, .ca-of) > span + span::before { content: "\00b7"; margin: 0 6px; }
-/* Where the second line has no room for both, each stands on a line of its own, without the point between them. */
+/* In two lines, broken before what may come back. */
+.ca-when { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 11px; font-size: 13px; line-height: 20px; white-space: nowrap; color: var(--muted); }
+.ca-when::after { content: ""; order: 1; flex-basis: 100%; }
+.ca-when__back, .ca-when__back ~ li { order: 2; }
+.ca-of > span { display: inline-block; }
+:is(.ca-when li + li, .ca-of > span + span)::before { content: "\00b7"; margin: 0 6px; }
+.ca-when .ca-when__back::before { content: none; }
+/* In three where two have no room: when it comes, how it is paid, what may come back. */
 @media (max-width: 374px) {
-  .ca-when + .ca-when > span { display: block; }
-  .ca-when + .ca-when > span + span::before { content: none; }
+  .ca-when__cash { order: 2; }
+  .ca-when .ca-when__cash::before, .ca-when li:not(.ca-when__cash) + .ca-when__back + li::before { content: none; }
+  .ca-when .ca-when__back { order: 3; flex-basis: 100%; text-align: center; }
 }
 .ca-pays { display: flex; align-items: center; justify-content: center; gap: 11px; height: 20px; margin-top: 13px; color: var(--muted); font-size: 13px; line-height: 20px; white-space: nowrap; }
 .ca-pays svg { flex: none; stroke: none; }
@@ -212,11 +226,15 @@ html.nf-calm.nf-calm, html.nf-calm.nf-calm body { overflow-x: visible; backgroun
 .ca-slides li[data-made] { --made: 20px; }
 .ca-slides li:is([data-of="close"], [data-of="real"]) .ca-made { left: 50%; bottom: 84px; padding: 0; background: none; transform: translateX(-50%); }
 .ca-first__foot > .ca-small { margin: 3px -8px 0; text-align: center; text-wrap: balance; }
-.ca-first__foot > :is(.ca-two, .ca-buy) { margin-top: 14px; }
-/* What it is made of, in three marks, or in two in the middle. All of the row is --traits high, and the photograph gives up as much: so the buttons stay where they were without it. */
-.ca-traits { display: flex; justify-content: center; align-self: stretch; height: var(--traits); padding-top: 12px; font-size: 13px; line-height: 17px; text-align: center; white-space: nowrap; }
-.ca-traits li { flex: 0 0 calc(100% / 3); }
+.ca-first__foot > .ca-buy { margin-top: 14px; }
+/* What it is made of, in four or five marks, each in two short lines. All of the row is --traits high, and the photograph gives up as much: so the button stays where it was without it. */
+.ca-traits { display: flex; justify-content: center; align-self: stretch; height: var(--traits); padding-top: 12px; font-size: 12px; line-height: 15px; text-align: center; white-space: nowrap; }
+.ca-traits li { flex: 1 1 0; min-width: 0; max-width: 25%; }
+.ca-traits span { display: block; }
 .ca-traits svg { display: block; width: 23px; height: 23px; margin: 0 auto 4px; }
+/* It can be sent at once: a small green point before it. */
+.ca-when__stock { color: var(--ink); }
+.ca-when__stock::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 6px 2px 0; border-radius: 50%; background: #4E8A6B; vertical-align: middle; }
 /* The colours: real stones side by side, the chosen one a little higher. */
 .ca-stones { display: flex; justify-content: center; margin-bottom: 6px; touch-action: pan-y pinch-zoom; }
 .ca-stones :is(a, button) { display: grid; place-items: center; width: 44px; height: 62px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -631,6 +649,7 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
 .ca-ring .ca-open p { padding: 4px 0 6px; text-wrap: balance; }
 .ca-first__foot .ca-ring .ca-open, .ca-first__foot .ca-ring > .ca-small { text-align: center; }
 .ca-sizes[data-missing] { animation: ca-ask 360ms ease; }
+.ca-asks { margin-right: 12px; color: var(--ink); }
 @keyframes ca-ask { 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } }
 .ca-first__foot > .ca-marks { margin: 0 0 2px; }
 .ca-first__foot > .ca-marks :is(a, button), .ca-quick .ca-marks :is(a, button) { width: 44px; height: 46px; }
@@ -726,10 +745,7 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
 .ca-dock .ca-price { display: block; font-size: 16px; line-height: 20px; }
 .ca-dock .ca-price s { display: block; margin: 0; font-size: 13px; line-height: 17px; }
 .ca-dock p > small { display: block; max-width: 92px; overflow: hidden; line-height: 17px; text-overflow: ellipsis; white-space: nowrap; }
-.ca-dock .ca-buy { flex: none; width: 138px; height: 46px; line-height: 46px; }
-.ca-dock .ca-two { flex: 1; max-width: 268px; gap: 8px; }
-.ca-dock .ca-two > .ca-buy { flex: 1.25; width: auto; }
-.ca-dock .ca-two > .ca-buy--line { flex: 1; }
+.ca-dock .ca-buy { flex: 1; width: auto; max-width: 224px; height: 46px; line-height: 46px; }
 
 /* ---- What lies over the page ---- */
 .ca-over { position: fixed; z-index: 60; inset: 0; pointer-events: auto; display: flex; align-items: flex-end; justify-content: center; background: rgb(26 22 20 / .34); animation: ca-in 200ms ease; }
@@ -899,13 +915,13 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
   .ca-trust { margin: 8px 0 10px; }
 }
 @media (max-height: 600px) {
-  .ca-first { --traits: 42px; }
-  .ca-first .ca-traits { padding-top: 8px; font-size: 12px; line-height: 15px; }
+  .ca-first { --traits: 55px; }
+  .ca-first .ca-traits { padding-top: 8px; font-size: 12px; line-height: 14px; }
   .ca-first .ca-traits svg { width: 18px; height: 18px; margin-bottom: 1px; stroke-width: 1.5; }
   .ca-jewel { flex-basis: calc(184px - var(--traits)); }
   .ca-peek { --tall: 46px; }
   .ca-stones { margin-bottom: 4px; }
-  .ca-first__foot > :is(.ca-two, .ca-buy) { margin-top: 10px; }
+  .ca-first__foot > .ca-buy { margin-top: 10px; }
   .ca-pays { margin-top: 9px; }
 }
 /* ---- Wider than a phone ---- */
@@ -1029,8 +1045,8 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
   .ca-buying .ca-first__foot > * { order: 2; }
   .ca-buying .ca-first__foot > :is(.ca-rated, .ca-h, .ca-price, .ca-of) { order: 0; }
   .ca-buying .ca-first__foot > .ca-stones { order: 1; justify-content: flex-start; margin: 4px 0 0 -9px; }
-  .ca-buying .ca-first__foot > :is(.ca-two, .ca-buy) { margin-top: 20px; }
-  .ca-buying .ca-when { text-align: left; }
+  .ca-buying .ca-first__foot > .ca-buy { margin-top: 20px; }
+  .ca-buying .ca-when { justify-content: flex-start; }
   .ca-buying :is(.ca-offers, .ca-know) { margin: 0; }
   .ca-guide__card { width: 100%; max-width: 480px; margin-inline: auto; }
 
@@ -1066,7 +1082,7 @@ button.ca-review > .ca-sign { position: absolute; right: 0; top: 50%; translate:
   .ca-dock b.ca-sr { position: static; width: auto; height: auto; margin: 0; clip-path: none; color: var(--ink); font-size: 15px; }
   .ca-dock .ca-price s { display: inline; margin-left: 8px; }
   .ca-dock p > small { max-width: none; }
-  .ca-dock .ca-two { flex: none; width: 320px; max-width: none; }
+  .ca-dock .ca-buy { flex: none; width: 240px; }
 
   /* ---- What lies over the page: the bag, the filter and the search at the right, a question in the middle ---- */
   .ca-over { align-items: center; }

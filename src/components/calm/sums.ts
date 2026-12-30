@@ -37,6 +37,8 @@ export const sumOf = (lines: readonly Priced[]) => {
 export const most = { pieces: TOP_QUANTITY_OFFER.minQuantity, rate: TOP_QUANTITY_OFFER.rate };
 /** What so many pieces are off. */
 export const rateAt = (pieces: number) => earnedQuantityOffer(pieces)?.rate ?? 0;
+/** What each of so many pieces of one price costs then. */
+export const eachAt = (price: number, pieces: number) => Math.round(price * (1 - rateAt(pieces)));
 /** The rate the next piece brings, or null when it stays the same: `now` is what her bag is off already, by the pieces in it or by a code of her own. */
 export const nextRate = (pieces: number, now = earnedQuantityOffer(pieces)?.rate ?? 0) => {
   const next = nextQuantityOffer(pieces);

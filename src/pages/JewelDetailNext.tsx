@@ -61,7 +61,8 @@ import { QUANTITY_OFFERS } from "@/lib/promo";
 import { clipText, fitTitle } from "@/lib/clipText";
 import { withShopperTags } from "@/lib/shopperTags";
 import { GST_LABEL } from "@/lib/gst";
-import { SHOP_RATING, clientsLabel } from "@/lib/trust";
+import { PREPAID_RATE } from "@/lib/prepaid";
+import { RETURN_OFFERS, RETURNS, SHOP_RATING, clientsLabel } from "@/lib/trust";
 
 /*
   The product page, at /jewellery/<handle> (and at /preview/jewellery/<handle>,
@@ -358,9 +359,8 @@ const JewelDetailNext = () => {
   }, [piece, lookupMissing, catalogueLoading, snapshotPending, lookup.isLoading, isLive, handle]);
   const isMobile = useIsMobile();
   const { toggleItem, isWishlisted } = useWishlist();
-  const { items, totalItems, subtotal, addItem, buyNow, setDrawerOpen, isLoading: cartLoading } = useCart();
+  const { items, totalItems, subtotal, addItem, setDrawerOpen, isLoading: cartLoading } = useCart();
   const promoCode = usePromoCode();
-  const [buying, setBuying] = useState(false);
 
   /* Naira's palette for everything on screen while this page is open,
      including the bag and dialogs, which render outside the page. */
@@ -772,19 +772,7 @@ const JewelDetailNext = () => {
   const handleAddToCart = async () => {
     if (isPreorder) return handlePreOrder();
     setDrawerOpen(true);
-    if (inBag) return;
     await addItem(cartItem());
-  };
-
-  const handleBuyNow = async () => {
-    if (isPreorder) return handlePreOrder();
-    if (buying || cartLoading) return;
-    setBuying(true);
-    try {
-      await buyNow(cartItem());
-    } finally {
-      setBuying(false);
-    }
   };
 
   /* Reservations never enter the payment flow. */
@@ -1312,29 +1300,21 @@ const JewelDetailNext = () => {
             <p className="rn-offer-note nc-small nc-gold" data-offer-note aria-live="polite" hidden={!offerNote}>
               {offerNote}
             </p>
-            {/* Quantity stays in the bag; both actions use the same chosen
-                variant. The buttons are this box's own children: the phone's
-                buy bar watches the first of them. Buy now first and narrower,
-                then the one filled button with the price in it, at the right
-                where the bar keeps it too. A piece that cannot ship now has
-                one button, and it says where it leads. */}
+            {/* One button, with the price in it, and it always adds the chosen
+                variant to the bag, once more if it is in there (the owner,
+                30 Dec 2026). It is this box's own child: the phone's buy bar
+                watches it. On a piece that cannot ship now it says where it
+                leads. */}
             <div id="product-actions" className={`rn-actions ${offerNote ? "mt-3" : "mt-5"}`}>
-              {!isPreorder && (
-                <button type="button" onClick={handleBuyNow} disabled={cartLoading || buying} className={`${cleanButton()} rn-buy`}>
-                  {buying ? "Opening…" : "Buy now"}
-                </button>
-              )}
               <button
                 type="button"
                 onClick={isPreorder ? handlePreOrder : handleAddToCart}
-                disabled={cartLoading || buying}
+                disabled={cartLoading}
                 className={cleanButton({ fill: "ink" })}
                 data-in-bag={inBag ? "" : undefined}
               >
                 {isPreorder ? (
                   "Pre-order on WhatsApp"
-                ) : inBag ? (
-                  "View bag"
                 ) : (
                   <>
                     Add to bag
@@ -1454,7 +1434,8 @@ const JewelDetailNext = () => {
                     so it is promised for most pincodes and checked for hers
                     below; a pre-order is arranged on WhatsApp, not paid here. */}
                 <p>
-                  {!isPreorder && "Cash on delivery on most pincodes: check yours below. "}7-day returns on eligible pieces.{" "}
+                  {!isPreorder && `COD available on most pincodes: check yours below. ${percent(PREPAID_RATE)} off prepaid orders. `}
+                  {RETURNS}: tell us within 7 days if a piece is faulty or its size is wrong. We offer {RETURN_OFFERS}.{" "}
                   <Link to="/exchange-return-policy" className="nc-link nc-link--ink whitespace-nowrap">
                     Read the policy
                   </Link>
@@ -1593,18 +1574,13 @@ const JewelDetailNext = () => {
               )
             )}
           </p>
-          {!isPreorder && (
-            <button type="button" onClick={handleBuyNow} disabled={cartLoading || buying} className={cleanButton({ size: "bar" })}>
-              {buying ? "Opening…" : "Buy now"}
-            </button>
-          )}
           <button
             type="button"
             onClick={isPreorder ? handlePreOrder : handleAddToCart}
-            disabled={cartLoading || buying}
+            disabled={cartLoading}
             className={cleanButton({ fill: "ink", size: "bar" })}
           >
-            {isPreorder ? "Pre-order" : inBag ? "View bag" : "Add to bag"}
+            {isPreorder ? "Pre-order" : "Add to bag"}
           </button>
         </div>
       </div>

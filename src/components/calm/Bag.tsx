@@ -310,7 +310,16 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onOpen, onAll, onChecko
               )}
               <p className="ca-sum__total">
                 <span>Total</span>
-                <span>{rupees(sum.total)}</span>
+                <span>
+                  {/* What the same pieces come to at their crossed-out prices, the one above the other in every row. */}
+                  {sum.saves > 0 && (
+                    <s>
+                      <span className="ca-sr">instead of </span>
+                      {rupees(sum.mrp)}
+                    </s>
+                  )}
+                  {rupees(sum.total)}
+                </span>
               </p>
               <p>
                 <span>Pay online, {percent(PREPAID_RATE)} off</span>
@@ -336,7 +345,7 @@ const Bag = ({ open, onClose, cart, ideas, first, chain, onOpen, onAll, onChecko
                 void onCheckout().finally(() => setGoing(false));
               }}
             >
-              {going ? "One moment…" : "Checkout"}
+              {going ? "One moment…" : `Checkout · ${rupees(sum.total)}`}
             </button>
           </footer>
         )}

@@ -7,22 +7,22 @@ import PayRow from "./PayRow";
   plainly, and the ways to pay as their own marks.
 
     Free shipping           insured and gift-boxed: the delivery terms
-    7-day returns           "On eligible pieces", the footer's own words
+    Easy 7 day exchange     as on every page (lib/trust, RETURNS)
+    and returns
     3-year assurance        the plating assurance (Care, and the footer)
-    Cash on delivery        on most pincodes: lib/serviceability refuses it
+    COD available           on most pincodes: lib/serviceability refuses it
                             in some regions, so the line does not promise all
 
-  Nothing here is new, and nothing says more than its source does. The
-  returns line said "Exchange or return" until the copy review of 25 Nov
-  2026: the published policy covers a piece that arrives faulty, so the line
-  keeps to the words the footer already uses and the dropdown below links
-  the policy itself.
+  Nothing here is new, and nothing says more than its source does. Until
+  30 Dec 2026 two of the lines had words of their own, "7-day returns, on
+  eligible pieces" and "Cash on delivery"; the owner asked for the rest of the
+  shop's. The dropdown below says what may come back, and links the policy.
 */
 const ITEMS = [
   { icon: Truck, title: "Free shipping", detail: "Insured, gift-boxed" },
-  { icon: RotateCcw, title: "7-day returns", detail: "On eligible pieces" },
+  { icon: RotateCcw, title: "Easy 7 day", detail: "exchange and returns" },
   { icon: BadgeCheck, title: "3-year assurance", detail: "On the plating" },
-  { icon: Banknote, title: "Cash on delivery", detail: "On most pincodes" },
+  { icon: Banknote, title: "COD available", detail: "On most pincodes" },
 ] as const;
 
 /* A piece pre-ordered on WhatsApp is paid for there, not at checkout: it keeps
